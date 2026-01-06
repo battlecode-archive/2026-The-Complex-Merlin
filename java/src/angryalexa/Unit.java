@@ -12,7 +12,7 @@ public class Unit {
     public static MapLocation cheese_target, explore_target, enemy_target;
     public static int enemy_chase_start_time;
     public static int W, H;
-    public static StringBuilder[] pass;
+    public static StringBuilder[] pass, seen;
     public static MapLocation home;
     public static RobotInfo[] ally_infos;
     public static int start_time;
@@ -26,10 +26,13 @@ public class Unit {
         Rng.seed();
         W = rc.getMapWidth();
         H = rc.getMapHeight();
+        explore_target = new MapLocation(W / 2, H / 2);
         pass = new StringBuilder[H];
+        seen = new StringBuilder[H];
         String s = "0".repeat(W);
         for (int i = H; --i >= 0;) {
             pass[i] = new StringBuilder(s);
+            seen[i] = new StringBuilder(s);
         }
         ally_infos = rc.senseNearbyRobots(20, rc.getTeam());
         for (RobotInfo ally_info : ally_infos) {
@@ -48,24 +51,29 @@ public class Unit {
 
     public static void sense() {
         map_infos = rc.senseNearbyMapInfos();
-        StringBuilder[] pass = Unit.pass;
+        StringBuilder[] pass = Unit.pass, seen = Unit.seen;
         for (int i = map_infos.length; --i >= 0;) {
             MapInfo map_info = map_infos[i];
             MapLocation loc = map_info.getMapLocation();
             int x = loc.x, y = loc.y;
             if (map_info.isPassable()) {
-                pass[y].setCharAt(x, '1');
-            } else {
-                pass[y].setCharAt(x, '2');
-            }
-            if(map_info.hasCheeseMine()) {
-                String val = String.valueOf((char)(W * loc.y + loc.x));
-                if(mines.indexOf(val) == -1) {
-                    mines.append((char)(W * loc.y + loc.x));
-                    mines_visit_time.append((char)0);
+                if (map_info.hasCheeseMine()) {
+                    char c = (char) (W * loc.y + loc.x);
+                    String val = String.valueOf(c);
+                    if(mines.indexOf(val) == -1) {
+                        mines.append(c);
+                        mines_visit_time.append((char) 0);
+                    }
+                    mines_visit_time.setCharAt(mines.indexOf(val), (char) rc.getRoundNum());
+                } else {
+                    pass[y].setCharAt(x, '1');
                 }
-                mines_visit_time.setCharAt(mines.indexOf(val), (char)rc.getRoundNum());
+            } else if (map_info.isDirt()) {
+                pass[y].setCharAt(x, '2');
+            } else {
+                pass[y].setCharAt(x, '3');
             }
+            seen[y].setCharAt(x, '1');
         }
         robot_infos = rc.senseNearbyRobots();
     }
@@ -75,6 +83,7 @@ public class Unit {
         MapLocation loc = rc.getLocation();
 
         sense();
+        Symmetry.update();
 
         if(rc.isBeingCarried()) {
             rc.squeak(1);
@@ -91,7 +100,6 @@ public class Unit {
                 for (int i = 8; --i >= 0; ) {
                     Direction dir = Direction.allDirections()[i];
                     MapLocation cur = loc.add(dir).add(dir);
-                    System.out.println(rc.getGlobalCheese());
                     if (rc.canBuildRat(cur)) {
                         rc.turn(dir.opposite());
                         rc.buildRat(cur);
@@ -109,7 +117,7 @@ public class Unit {
 
             for (MapInfo map_info : map_infos) {
                 if (map_info.getCheeseAmount() > 0 && map_info.isPassable()) {
-                    if (cheeses.length() == 10) break;
+                    if (cheeses.length() == 20) break;
                     MapLocation cur = map_info.getMapLocation();
                     char c = (char) (cur.x << 6 | cur.y);
                     if (cheeses.indexOf(String.valueOf(c)) == -1) {
@@ -118,16 +126,16 @@ public class Unit {
                 }
             }
 
+            if (rc.getRoundNum() - start_time > 40) {
+                cheese_target = null;
+            }
+
             while (true) {
                 if (cheese_target != null) {
                     if (rc.canSenseLocation(cheese_target)) {
                         if (rc.senseMapInfo(cheese_target).getCheeseAmount() == 0) {
                             cheese_target = null;
                         }
-                    }
-
-                    if (rc.getRoundNum() - start_time > 40) {
-                        cheese_target = null;
                     }
 
                     if (cheese_target != null) break;
