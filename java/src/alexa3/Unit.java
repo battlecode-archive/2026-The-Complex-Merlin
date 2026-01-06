@@ -140,7 +140,7 @@ public class Unit {
                     if(explore_target == null) {
                         for(int i = 0; i < mines.length(); i++) {
                             if(rc.getRoundNum() - (int)mines_visit_time.charAt(i) >= 15) {
-                                explore_target = new MapLocation(i % W, mines.charAt(i) / W);
+                                explore_target = new MapLocation(mines.charAt(i) % W, mines.charAt(i) / W);
                                 break;
                             }
                         }
