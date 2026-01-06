@@ -21,8 +21,8 @@ public class Unit {
                 for (int i = 8; --i >= 0; ) {
                     Direction dir = Direction.allDirections()[i];
                     MapLocation cur = loc.add(dir).add(dir);
-                    if (rc.canBuildRobot(cur)) {
-                        rc.buildRobot(cur);
+                    if (rc.canBuildRat(cur)) {
+                        rc.buildRat(cur);
                     }
                 }
             }
