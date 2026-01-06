@@ -155,7 +155,7 @@ public class Unit {
             }
 
             int raw_cheese = rc.getRawCheese();
-            if(enemy_target != null && rc.senseRobotAtLocation(enemy_target).getHealth() > 40) {
+            if(enemy_target != null) {
                 if(rc.canCarryRat(enemy_target)) {
                     rc.carryRat(enemy_target);
                     enemy_target = null;
