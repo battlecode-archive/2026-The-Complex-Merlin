@@ -1,9 +1,16 @@
 package philip;
 
-import battlecode.common.RobotController;
+import battlecode.common.*;
 
 public class RobotPlayer {
     public static void run(RobotController rc) {
-        (new Unit(rc)).loop();
+        try {
+            (new Unit(rc)).loop();
+        } catch (Exception e) {
+            System.out.println("Exception");
+            e.printStackTrace();
+            rc.setTimelineMarker("Exception", 255, 0, 0);
+            rc.resign();
+        }
     }
 }
