@@ -3,18 +3,18 @@ package philip;
 import battlecode.common.Clock;
 
 public class Profiler {
-    int start;
+    public static int start;
 
-    void start() {
+    public static void start() {
         start = Clock.getBytecodeNum();
     }
 
-    void end() {
+    public static void end() {
         int elapsed = Clock.getBytecodeNum() - start - 1;
         System.out.println(elapsed);
     }
 
-    void end(int limit) throws Exception {
+    public static void end(int limit) throws Exception {
         int elapsed = Clock.getBytecodeNum() - start - 1;
         if (elapsed > limit) {
             throw new Exception("Too much bytecode");

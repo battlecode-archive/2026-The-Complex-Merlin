@@ -6,22 +6,45 @@ public class Unit {
     public static RobotController rc;
     public static String indicator = "";
     public static Direction[] directions = Direction.allDirections();
-    public static Nav nav = new GreedyNav();
+    public static Nav nav = new Bug0();
     public static MapInfo[] map_infos;
-    public static MapLocation cheese_target;
+    public static MapLocation cheese_target, explore_target;
+    public static int W, H;
+    public static StringBuilder[] pass;
+    public static MapLocation home;
 
     Unit(RobotController rc) {
         Unit.rc = rc;
         Rng.seed();
+        W = rc.getMapWidth();
+        H = rc.getMapHeight();
+        pass = new StringBuilder[H];
+        String s = "0".repeat(W);
+        for (int i = H; --i >= 0;) {
+            pass[i] = new StringBuilder(s);
+        }
     }
 
     void sense() {
         map_infos = rc.senseNearbyMapInfos();
+        StringBuilder[] pass = Unit.pass;
+        for (int i = map_infos.length; --i >= 0;) {
+            MapInfo map_info = map_infos[i];
+            MapLocation loc = map_info.getMapLocation();
+            int x = loc.x, y = loc.y;
+            if (map_info.isPassable()) {
+                pass[y].setCharAt(x, '1');
+            } else {
+                pass[y].setCharAt(x, '0');
+            }
+        }
     }
 
     void run() throws Exception {
         Rng.init_xss();
         MapLocation loc = rc.getLocation();
+
+        sense();
 
         if (rc.getType() == UnitType.RAT_KING) {
             if (rc.getCurrentRatCost() <= 30) {
@@ -53,41 +76,27 @@ public class Unit {
 
             if (cheese_target != null) {
                 nav.move(cheese_target);
-            }
-        }
-
-        int score = 0;
-        Direction best = null;
-        if (rc.canTurn()) {
-            for (int i = 8; --i >= 0; ) {
-                Direction dir = directions[i];
-                int cur = Rng.xss();
-                if (cur >= score) {
-                    score = cur;
-                    best = dir;
+            } else {
+                if (explore_target != null) {
+                    if (loc.distanceSquaredTo(explore_target) <= 2) {
+                        explore_target = null;
+                    }
                 }
-            }
-            rc.turn(best);
-            score = 0;
-            best = null;
-        }
 
-        for (int i = 8; --i >= 0; ) {
-            Direction dir = directions[i];
-            if (rc.canMove(dir)) {
-                int cur = Rng.xss();
-                if (cur >= score) {
-                    score = cur;
-                    best = dir;
+                if (explore_target == null) {
+                    explore_target = new MapLocation(Rng.xss() % W, Rng.xss() % H);
                 }
+
+                nav.move(explore_target);
             }
-        }
 
-        if (best != null) {
-            rc.move(best);
+            pick_or_give_cheese();
         }
+    }
 
-        for (int i = 8; --i >= 0;) {
+    public void pick_or_give_cheese() throws GameActionException {
+        MapLocation loc = rc.getLocation();
+        for (int i = 9; --i >= 0;) {
             MapLocation cur = loc.add(directions[i]);
             if (rc.canPickUpCheese(cur)) {
                 rc.pickUpCheese(cur);
