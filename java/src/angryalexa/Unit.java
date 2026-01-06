@@ -8,13 +8,12 @@ public class Unit {
     public static Direction[] directions = Direction.allDirections();
     public static Nav nav = new Bug2();
     public static MapInfo[] map_infos;
-    public static RobotInfo[] robot_infos;
+    public static RobotInfo[] ally_infos, enemy_infos;
     public static MapLocation cheese_target, explore_target, enemy_target;
     public static int enemy_chase_start_time;
     public static int W, H;
     public static StringBuilder[] pass;
     public static MapLocation home;
-    public static RobotInfo[] ally_infos;
     public static int start_time;
     public static StringBuilder cheeses = new StringBuilder();
 
@@ -46,7 +45,7 @@ public class Unit {
         }
     }
 
-    public static void sense() {
+    public static void sense() throws GameActionException {
         map_infos = rc.senseNearbyMapInfos();
         StringBuilder[] pass = Unit.pass;
         for (int i = map_infos.length; --i >= 0;) {
@@ -67,7 +66,7 @@ public class Unit {
                 mines_visit_time.setCharAt(mines.indexOf(val), (char)rc.getRoundNum());
             }
         }
-        robot_infos = rc.senseNearbyRobots();
+        enemy_infos = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
     }
 
     void run() throws Exception {
@@ -100,9 +99,9 @@ public class Unit {
                 }
             }
         } else {
-            for(RobotInfo robot_info : robot_infos) {
-                if(robot_info.getTeam() != rc.getTeam() && robot_info.getHealth() <= rc.getHealth()) {
-                    enemy_target = robot_info.getLocation();
+            for(RobotInfo enemy_info : enemy_infos) {
+                if(enemy_info.getHealth() <= rc.getHealth()) {
+                    enemy_target = enemy_info.getLocation();
                     enemy_chase_start_time = rc.getRoundNum();
                 }
             }
