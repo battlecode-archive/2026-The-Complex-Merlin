@@ -6,7 +6,7 @@ public class Unit {
     public static RobotController rc;
     public static String indicator = "";
     public static Direction[] directions = Direction.allDirections();
-    public static Nav nav = new Bug0();
+    public static Nav nav = new Bug2();
     public static MapInfo[] map_infos;
     public static MapLocation cheese_target, explore_target;
     public static int W, H;
@@ -39,7 +39,7 @@ public class Unit {
         }
     }
 
-    void sense() {
+    public static void sense() {
         map_infos = rc.senseNearbyMapInfos();
         StringBuilder[] pass = Unit.pass;
         for (int i = map_infos.length; --i >= 0;) {
@@ -49,7 +49,7 @@ public class Unit {
             if (map_info.isPassable()) {
                 pass[y].setCharAt(x, '1');
             } else {
-                pass[y].setCharAt(x, '0');
+                pass[y].setCharAt(x, '2');
             }
         }
     }
@@ -91,11 +91,13 @@ public class Unit {
                 }
             }
 
-            if (cheese_target != null) {
-                nav.move(cheese_target);
+            int raw_cheese = rc.getRawCheese();
+            if (raw_cheese >= 100 || (cheese_target != null && raw_cheese >= 15)) {
+                nav.move(home);
             } else {
-                if (rc.getRawCheese() >= 15) {
-                    nav.move(home);
+                if (cheese_target != null) {
+                    rc.setIndicatorLine(loc, cheese_target, 255, 255, 0);
+                    nav.move(cheese_target);
                 } else {
                     if (explore_target != null) {
                         if (loc.distanceSquaredTo(explore_target) <= 2) {
@@ -106,9 +108,10 @@ public class Unit {
                     if (explore_target == null) {
                         explore_target = new MapLocation(Rng.xss() % W, Rng.xss() % H);
                     }
-                }
 
-                nav.move(explore_target);
+                    nav.move(explore_target);
+                    rc.setIndicatorLine(loc, explore_target, 255, 0, 0 );
+                }
             }
 
             pick_or_give_cheese();
