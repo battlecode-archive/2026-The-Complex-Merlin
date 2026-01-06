@@ -68,7 +68,6 @@ public class Unit {
                 for (int i = 8; --i >= 0; ) {
                     Direction dir = Direction.allDirections()[i];
                     MapLocation cur = loc.add(dir).add(dir);
-                    System.out.println(rc.getGlobalCheese());
                     if (rc.canBuildRat(cur)) {
                         rc.turn(dir.opposite());
                         rc.buildRat(cur);

@@ -1,6 +1,7 @@
 package alexa3;
 
 import battlecode.common.*;
+import philip.Profiler;
 
 public class Unit {
     public static RobotController rc;
@@ -10,7 +11,7 @@ public class Unit {
     public static MapInfo[] map_infos;
     public static MapLocation cheese_target, explore_target;
     public static int W, H;
-    public static StringBuilder[] pass;
+    public static StringBuilder[] pass, seen;
     public static MapLocation home;
     public static RobotInfo[] ally_infos;
     public static int start_time;
@@ -25,9 +26,11 @@ public class Unit {
         W = rc.getMapWidth();
         H = rc.getMapHeight();
         pass = new StringBuilder[H];
+        seen = new StringBuilder[H];
         String s = "0".repeat(W);
         for (int i = H; --i >= 0;) {
             pass[i] = new StringBuilder(s);
+            seen[i] = new StringBuilder(s);
         }
         ally_infos = rc.senseNearbyRobots(20, rc.getTeam());
         for (RobotInfo ally_info : ally_infos) {
@@ -46,24 +49,28 @@ public class Unit {
 
     public static void sense() {
         map_infos = rc.senseNearbyMapInfos();
-        StringBuilder[] pass = Unit.pass;
+        StringBuilder[] pass = Unit.pass, seen = Unit.seen;
         for (int i = map_infos.length; --i >= 0;) {
             MapInfo map_info = map_infos[i];
             MapLocation loc = map_info.getMapLocation();
             int x = loc.x, y = loc.y;
             if (map_info.isPassable()) {
-                pass[y].setCharAt(x, '1');
-            } else {
-                pass[y].setCharAt(x, '2');
-            }
-            if(map_info.hasCheeseMine()) {
-                String val = String.valueOf((char)(W * loc.y + loc.x));
-                if(mines.indexOf(val) == -1) {
-                    mines.append((char)(W * loc.y + loc.x));
-                    mines_visit_time.append((char)0);
+                if (map_info.hasCheeseMine()) {
+                    String val = String.valueOf((char)(W * loc.y + loc.x));
+                    if(mines.indexOf(val) == -1) {
+                        mines.append((char)(W * loc.y + loc.x));
+                        mines_visit_time.append((char)0);
+                    }
+                    mines_visit_time.setCharAt(mines.indexOf(val), (char)rc.getRoundNum());
+                } else {
+                    pass[y].setCharAt(x, '1');
                 }
-                mines_visit_time.setCharAt(mines.indexOf(val), (char)rc.getRoundNum());
+            } else if (map_info.isDirt()) {
+                pass[y].setCharAt(x, '2');
+            } else {
+                pass[y].setCharAt(x, '3');
             }
+            seen[y].setCharAt(x, '1');
         }
     }
 
@@ -72,6 +79,7 @@ public class Unit {
         MapLocation loc = rc.getLocation();
 
         sense();
+        Symmetry.update();
 
         if (rc.getType() == UnitType.RAT_KING) {
             if ((rc.getCurrentRatCost() <= 10 && rc.canTurn() && rc.getGlobalCheese() >= 300)
@@ -79,7 +87,6 @@ public class Unit {
                 for (int i = 8; --i >= 0; ) {
                     Direction dir = Direction.allDirections()[i];
                     MapLocation cur = loc.add(dir).add(dir);
-                    System.out.println(rc.getGlobalCheese());
                     if (rc.canBuildRat(cur)) {
                         rc.turn(dir.opposite());
                         rc.buildRat(cur);
