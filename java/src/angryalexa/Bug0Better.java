@@ -1,4 +1,4 @@
-package alexa2;
+package angryalexa;
 
 import battlecode.common.Direction;
 import battlecode.common.GameActionException;

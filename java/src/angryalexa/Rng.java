@@ -1,4 +1,4 @@
-package alexa2;
+package angryalexa;
 
 import battlecode.common.MapLocation;
 import battlecode.common.RobotController;

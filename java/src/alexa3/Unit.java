@@ -39,7 +39,7 @@ public class Unit {
 
         if (rc.getType() != UnitType.RAT_KING) {
             if (home == null) {
-                throw new Exception("No home");
+                home = rc.getLocation();
             }
         }
     }
@@ -72,6 +72,11 @@ public class Unit {
         MapLocation loc = rc.getLocation();
 
         sense();
+
+        if(rc.isBeingCarried()) {
+            rc.squeak(1);
+            return;
+        }
 
         if (rc.getType() == UnitType.RAT_KING) {
             if ((rc.getCurrentRatCost() <= 10 && rc.canTurn() && rc.getGlobalCheese() >= 300)
