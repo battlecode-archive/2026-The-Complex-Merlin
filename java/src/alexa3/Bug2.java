@@ -17,7 +17,7 @@ public class Bug2 implements Nav {
     public void move(MapLocation target) throws GameActionException {
         RobotController rc = Unit.rc;
 
-        if (!rc.isMovementReady()) return;
+        if (!rc.isMovementReady() || rc.isBeingCarried()) return;
 
         if (!target.equals(this.target)) {
             this.target = target;
@@ -38,6 +38,7 @@ public class Bug2 implements Nav {
                 } else {
                     cur_dir = dir.rotateRight();
                 }
+                prev_dir = cur_dir;
                 start = loc;
             }
         } else {
