@@ -13,6 +13,8 @@ public class Unit {
     public static StringBuilder[] pass;
     public static MapLocation home;
     public static RobotInfo[] ally_infos;
+    public static int start_time;
+    public static StringBuilder cheeses = new StringBuilder();
 
     Unit(RobotController rc) throws Exception {
         Unit.rc = rc;
@@ -61,7 +63,7 @@ public class Unit {
         sense();
 
         if (rc.getType() == UnitType.RAT_KING) {
-            if (rc.getCurrentRatCost() <= 10 && rc.canTurn() && rc.getGlobalCheese() >= 300) {
+            if (rc.getCurrentRatCost() <= 20 && rc.canTurn() && rc.getGlobalCheese() >= 300) {
                 for (int i = 8; --i >= 0; ) {
                     Direction dir = Direction.allDirections()[i];
                     MapLocation cur = loc.add(dir).add(dir);
@@ -74,25 +76,43 @@ public class Unit {
                 }
             }
         } else {
-            if (cheese_target != null) {
-                if (rc.canSenseLocation(cheese_target)) {
-                    if (rc.senseMapInfo(cheese_target).getCheeseAmount() == 0) {
-                        cheese_target = null;
+            for (MapInfo map_info : map_infos) {
+                if (map_info.getCheeseAmount() > 0 && map_info.isPassable()) {
+                    if (cheeses.length() == 10) break;
+                    MapLocation cur = map_info.getMapLocation();
+                    char c = (char) (cur.x << 6 | cur.y);
+                    if (cheeses.indexOf(String.valueOf(c)) == -1) {
+                        cheeses.append(c);
                     }
                 }
             }
 
-            if (cheese_target == null) {
-                for (MapInfo map_info : map_infos) {
-                    if (map_info.getCheeseAmount() > 0 && map_info.isPassable()) {
-                        cheese_target = map_info.getMapLocation();
-                        break;
+            while (true) {
+                if (cheese_target != null) {
+                    if (rc.canSenseLocation(cheese_target)) {
+                        if (rc.senseMapInfo(cheese_target).getCheeseAmount() == 0) {
+                            cheese_target = null;
+                        }
                     }
+
+                    if (rc.getRoundNum() - start_time > 40) {
+                        cheese_target = null;
+                    }
+
+                    if (cheese_target != null) break;
                 }
+
+                if (cheeses.isEmpty()) break;
+
+                int len = cheeses.length();
+                int hash = cheeses.charAt(len - 1);
+                cheeses.deleteCharAt(len - 1);
+                cheese_target = new MapLocation(hash >> 6, hash & 63);
+                start_time = rc.getRoundNum();
             }
 
             int raw_cheese = rc.getRawCheese();
-            if (raw_cheese >= 100 || (cheese_target != null && raw_cheese >= 15)) {
+            if (raw_cheese >= 100 || (cheese_target == null && raw_cheese >= 15)) {
                 nav.move(home);
             } else {
                 if (cheese_target != null) {
@@ -115,6 +135,10 @@ public class Unit {
             }
 
             pick_or_give_cheese();
+
+            if (rc.canTurn()) {
+                rc.turn(rc.getDirection().rotateLeft().rotateLeft());
+            }
         }
     }
 
