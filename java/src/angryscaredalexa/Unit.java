@@ -17,8 +17,8 @@ public class Unit {
     public static int start_time;
     public static StringBuilder cheeses = new StringBuilder();
 
-    public static StringBuilder mines = new StringBuilder();
-    public static StringBuilder mines_visit_time = new StringBuilder();
+    public static StringBuilder mines = new StringBuilder(), mines_queue = new StringBuilder();
+    public static int[] mines_visit_time = new int[100];
 
     Unit(RobotController rc) throws Exception {
         Unit.rc = rc;
@@ -57,13 +57,15 @@ public class Unit {
             int x = loc.x, y = loc.y;
             if (map_info.isPassable()) {
                 if (map_info.hasCheeseMine()) {
-                    char c = (char) (W * loc.y + loc.x);
+                    int hash = (loc.x >>> 1) << 5 | loc.y >>> 1;
+                    char c = (char) hash;
                     String val = String.valueOf(c);
-                    if(mines.indexOf(val) == -1) {
-                        mines.append(c);
-                        mines_visit_time.append((char) 0);
+                    int idx = mines.indexOf(val);
+                    if (idx == -1) {
+                        mines_queue.append(c);
+                    } else {
+                        mines_visit_time[idx] = rc.getRoundNum();
                     }
-                    mines_visit_time.setCharAt(mines.indexOf(val), (char) rc.getRoundNum());
                 } else {
                     pass[y].setCharAt(x, '1');
                 }
@@ -77,23 +79,75 @@ public class Unit {
         enemy_infos = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
     }
 
+    public static void read_array() throws GameActionException {
+        while (mines.length() < 60) {
+            int hash = rc.readSharedArray(mines.length());
+            if (hash == 0) break;
+            --hash;
+            char c = (char) hash;
+            mines.append(c);
+            int idx = mines_queue.indexOf(String.valueOf(c));
+            if (idx != -1) {
+                mines_queue.deleteCharAt(idx);
+            }
+        }
+        indicator += mines.length();
+    }
+
+    public static void broadcast_queue() {
+        if (mines_queue.isEmpty()) return;
+
+        if (rc.getLocation().distanceSquaredTo(home) <= 16) {
+            int msg = 0;
+            for (int i = Math.min(3, mines_queue.length()); --i >= 0;) {
+                char c = mines_queue.charAt(0);
+                mines_queue.deleteCharAt(0);
+                ++c;
+                msg = msg << 10 | c;
+            }
+            rc.squeak(msg);
+        }
+    }
+
+    public static void read_squeaks() throws GameActionException {
+        Message[] msgs = rc.readSqueaks(rc.getRoundNum() - 1);
+        for (Message msg : msgs) {
+            for (int info = msg.getBytes(); info > 0; info >>>= 10) {
+                if (mines.length() == 60) return;
+                int hash = info & 1023;
+                char c = (char) hash;
+                --c;
+                int idx = mines.indexOf(String.valueOf(c));
+                if (idx == -1) {
+                    rc.writeSharedArray(mines.length(), hash);
+                    mines.append(c);
+                }
+            }
+        }
+    }
+
     void run() throws Exception {
         Rng.init_xss();
         MapLocation loc = rc.getLocation();
 
         sense();
         Symmetry.update();
+        if (rc.getType() == UnitType.BABY_RAT) {
+            read_array();
+            broadcast_queue();
+        }
 
-        if(rc.isBeingCarried()) {
-            rc.squeak(1);
+        if (rc.isBeingCarried()) {
             return;
         }
 
-        if(rc.canThrowRat()) {
+        if (rc.canThrowRat()) {
             rc.throwRat();
         }
 
         if (rc.getType() == UnitType.RAT_KING) {
+            read_squeaks();
+
             if ((rc.getCurrentRatCost() <= 10 && rc.canTurn() && rc.getGlobalCheese() >= 300)
                 || (rc.getCurrentRatCost() <= 20 && rc.canTurn() && rc.getGlobalCheese() >= 1200)) {
                 for (int i = 8; --i >= 0; ) {
@@ -108,8 +162,8 @@ public class Unit {
                 }
             }
         } else {
-            for(RobotInfo enemy_info : enemy_infos) {
-                if(enemy_info.getHealth() <= rc.getHealth()) {
+            for (RobotInfo enemy_info : enemy_infos) {
+                if (enemy_info.getHealth() <= rc.getHealth()) {
                     enemy_target = enemy_info.getLocation();
                     enemy_chase_start_time = rc.getRoundNum();
                 }
@@ -139,10 +193,6 @@ public class Unit {
                         if (rc.senseMapInfo(cheese_target).getCheeseAmount() == 0) {
                             cheese_target = null;
                         }
-                    }
-
-                    if (rc.getRoundNum() - start_time > 40) {
-                        cheese_target = null;
                     }
 
                     if (cheese_target != null) break;
@@ -217,10 +267,13 @@ public class Unit {
                         }
                     }
 
-                    if(explore_target == null) {
-                        for(int i = 0; i < mines.length(); i++) {
-                            if(rc.getRoundNum() - (int)mines_visit_time.charAt(i) >= 15) {
-                                explore_target = new MapLocation(mines.charAt(i) % W, mines.charAt(i) / W);
+                    if (explore_target == null) {
+                        for (int i = 0; i < mines.length(); i++) {
+                            if (rc.getRoundNum() - mines_visit_time[i] >= 15) {
+                                int hash = mines.charAt(i);
+                                int x = hash >>> 5 << 1;
+                                int y = (hash & 31) << 1;
+                                explore_target = new MapLocation(x, y);
                                 break;
                             }
                         }
