@@ -3,6 +3,8 @@ package alexa3;
 import battlecode.common.*;
 import philip.Profiler;
 
+import java.util.Map;
+
 public class Unit {
     public static RobotController rc;
     public static String indicator = "";
@@ -25,6 +27,7 @@ public class Unit {
         Rng.seed();
         W = rc.getMapWidth();
         H = rc.getMapHeight();
+        explore_target = new MapLocation(W / 2, H / 2);
         pass = new StringBuilder[H];
         seen = new StringBuilder[H];
         String s = "0".repeat(W);
@@ -56,12 +59,13 @@ public class Unit {
             int x = loc.x, y = loc.y;
             if (map_info.isPassable()) {
                 if (map_info.hasCheeseMine()) {
-                    String val = String.valueOf((char)(W * loc.y + loc.x));
+                    char c = (char) (W * loc.y + loc.x);
+                    String val = String.valueOf(c);
                     if(mines.indexOf(val) == -1) {
-                        mines.append((char)(W * loc.y + loc.x));
-                        mines_visit_time.append((char)0);
+                        mines.append(c);
+                        mines_visit_time.append((char) 0);
                     }
-                    mines_visit_time.setCharAt(mines.indexOf(val), (char)rc.getRoundNum());
+                    mines_visit_time.setCharAt(mines.indexOf(val), (char) rc.getRoundNum());
                 } else {
                     pass[y].setCharAt(x, '1');
                 }
@@ -97,7 +101,7 @@ public class Unit {
         } else {
             for (MapInfo map_info : map_infos) {
                 if (map_info.getCheeseAmount() > 0 && map_info.isPassable()) {
-                    if (cheeses.length() == 10) break;
+                    if (cheeses.length() == 20) break;
                     MapLocation cur = map_info.getMapLocation();
                     char c = (char) (cur.x << 6 | cur.y);
                     if (cheeses.indexOf(String.valueOf(c)) == -1) {
@@ -106,16 +110,16 @@ public class Unit {
                 }
             }
 
+            if (rc.getRoundNum() - start_time > 40) {
+                cheese_target = null;
+            }
+
             while (true) {
                 if (cheese_target != null) {
                     if (rc.canSenseLocation(cheese_target)) {
                         if (rc.senseMapInfo(cheese_target).getCheeseAmount() == 0) {
                             cheese_target = null;
                         }
-                    }
-
-                    if (rc.getRoundNum() - start_time > 40) {
-                        cheese_target = null;
                     }
 
                     if (cheese_target != null) break;
