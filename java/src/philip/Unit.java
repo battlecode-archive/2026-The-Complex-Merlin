@@ -63,7 +63,8 @@ public class Unit {
         sense();
 
         if (rc.getType() == UnitType.RAT_KING) {
-            if (rc.getCurrentRatCost() <= 20 && rc.canTurn() && rc.getGlobalCheese() >= 300) {
+            if ((rc.getCurrentRatCost() <= 10 && rc.canTurn() && rc.getGlobalCheese() >= 300)
+                || (rc.getCurrentRatCost() <= 20 && rc.canTurn() && rc.getGlobalCheese() >= 1200)) {
                 for (int i = 8; --i >= 0; ) {
                     Direction dir = Direction.allDirections()[i];
                     MapLocation cur = loc.add(dir).add(dir);

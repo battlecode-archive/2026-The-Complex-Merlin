@@ -135,6 +135,10 @@ public class Unit {
             }
 
             pick_or_give_cheese();
+
+            if (rc.canTurn()) {
+                rc.turn(rc.getDirection().rotateLeft().rotateLeft());
+            }
         }
     }
 
