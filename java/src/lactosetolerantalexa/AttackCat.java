@@ -85,8 +85,20 @@ public class AttackCat {
             rc.squeak(0);
         }
 
-        if (rc.canAttack(cat_loc) && rc.getAllCheese() >= 3) {
+        if (rc.getRawCheese() >= 55 && rc.canAttack(cat_loc, 55)) {
+            rc.attack(cat_loc, 55);
+        }
+        if (rc.getRawCheese() >= 21 && rc.canAttack(cat_loc, 21)) {
+            rc.attack(cat_loc, 21);
+        }
+        if (rc.getRawCheese() >= 8 && rc.canAttack(cat_loc, 8)) {
+            rc.attack(cat_loc, 8);
+        }
+        if (rc.getRawCheese() >= 3 && rc.canAttack(cat_loc, 3)) {
             rc.attack(cat_loc, 3);
+        }
+        if(rc.canAttack(cat_loc)) {
+            rc.attack(cat_loc);
         }
     }
 }

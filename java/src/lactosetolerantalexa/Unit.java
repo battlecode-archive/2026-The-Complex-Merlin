@@ -28,6 +28,8 @@ public class Unit {
     public static int bestdist;
     public static int explore_last_gain;
 
+    public static int[] log_num = {1, 2, 3, 8, 21, 55};
+
     Unit(RobotController rc) throws Exception {
         Unit.rc = rc;
         Rng.seed();

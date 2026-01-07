@@ -6,6 +6,7 @@ public class BabyRat {
     public static void run() throws Exception {
         RobotController rc = Unit.rc;
         MapLocation loc = rc.getLocation();
+        int[] log_num = Unit.log_num;
 
         Unit.update_home();
         Unit.read_array();
@@ -54,60 +55,11 @@ public class BabyRat {
             cheeses.delete(0, cheeses.length() - 20);
         }
 
-
-        Unit.enemy_infos = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
-        if(!rc.isCooperation()) {
-            for (RobotInfo enemy_info : Unit.enemy_infos) {
-                if (enemy_info.getType() == UnitType.RAT_KING) {
-                    Unit.enemy_target = enemy_info.getLocation();
-                    Unit.enemy_robotinfo = enemy_info;
-                    Unit.enemy_chase_start_time = rc.getRoundNum();
-                    break;
-                }
-                if (enemy_info.getHealth() <= rc.getHealth()) {
-                    Unit.enemy_target = enemy_info.getLocation();
-                    Unit.enemy_robotinfo = enemy_info;
-                    Unit.enemy_chase_start_time = rc.getRoundNum();
-                }
-                else {
-                    Unit.danger = enemy_info.getLocation();
-                }
-            }
-        }
-
-        if (Unit.danger != null) {
-            if (!rc.canSenseRobotAtLocation(Unit.danger)) {
-                Unit.danger = null;
-            }
-            else if (rc.senseRobotAtLocation(Unit.danger).getTeam() == rc.getTeam()) {
-                Unit.danger = null;
-            }
-        }
-
-        if (Unit.enemy_target != null) {
-            if (!rc.canSenseRobotAtLocation(Unit.enemy_target)) {
-                Unit.enemy_target = null;
-            } else if (rc.senseRobotAtLocation(Unit.enemy_target).getTeam() == rc.getTeam()) {
-                Unit.enemy_target = null;
-            }
-        }
-        if (Unit.enemy_target != null) {
-            if (rc.senseRobotAtLocation(Unit.enemy_target).getType() != UnitType.RAT_KING
-                    && rc.getRoundNum() - Unit.enemy_chase_start_time > 30) {
-                Unit.enemy_target = null;
-            }
-        }
-        if (Unit.enemy_target != null) Unit.enemy_robotinfo = rc.senseRobotAtLocation(Unit.enemy_target);
-
         int raw_cheese = rc.getRawCheese();
-        if (Unit.enemy_target != null) {
-            if (rc.canCarryRat(Unit.enemy_target)) {
-                rc.carryRat(Unit.enemy_target);
-                Unit.enemy_target = null;
-                Unit.enemy_pickup_time = rc.getRoundNum();
-            }
-        }
 
+        if(!rc.isCooperation()) {
+            Combat.detect_enemies();
+        }
         Unit.cat_infos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
         RobotInfo cat_info = null;
         if(Unit.cat_infos.length > 0) cat_info = Unit.cat_infos[0];
@@ -194,34 +146,17 @@ public class BabyRat {
             else {
                 Unit.nav.move(cat_location.subtract(cat_info.getDirection()));
             }
-            if (rc.getRawCheese() >= 55 && rc.canAttack(cat_location, 55)) {
-                rc.attack(cat_location, 55);
-            }
-            if (rc.getRawCheese() >= 21 && rc.canAttack(cat_location, 21)) {
-                rc.attack(cat_location, 21);
-            }
-            if (rc.getRawCheese() >= 8 && rc.canAttack(cat_location, 8)) {
-                rc.attack(cat_location, 8);
-            }
-            if (rc.getRawCheese() >= 3 && rc.canAttack(cat_location, 3)) {
-                rc.attack(cat_location, 3);
+            for(int i = log_num.length - 1; i >= 0; i--) {
+                if(rc.getRawCheese() >= log_num[i] && rc.canAttack(cat_location, log_num[i])) {
+                    rc.attack(cat_location, log_num[i]);
+                }
             }
         }
         else if (Unit.danger != null) {
-            if (rc.getAllCheese() >= 200 && rc.getRawCheese() >= 45 && rc.canAttack(Unit.danger, 55)) {
-                rc.attack(Unit.danger, 55);
-            }
-            if (rc.getAllCheese() >= 100 && rc.getRawCheese() >= 18 && rc.canAttack(Unit.danger, 21)) {
-                rc.attack(Unit.danger, 21);
-            }
-            if (rc.getAllCheese() >= 50 && rc.getRawCheese() >= 8 && rc.canAttack(Unit.danger, 8)) {
-                rc.attack(Unit.danger, 8);
-            }
-            if (rc.getAllCheese() >= 10 && rc.canAttack(Unit.danger, 3)) {
-                rc.attack(Unit.danger, 3);
-            }
-            if(rc.canAttack(Unit.enemy_target)) {
-                rc.attack(Unit.enemy_target);
+            for(int i = log_num.length - 1; i >= 0; i--) {
+                if(rc.getRawCheese() >= log_num[i] && rc.canAttack(Unit.danger, log_num[i])) {
+                    rc.attack(Unit.danger, log_num[i]);
+                }
             }
             Direction dirL = Unit.danger.directionTo(rc.getLocation());
             Direction dirR = Unit.danger.directionTo(rc.getLocation());
@@ -260,29 +195,10 @@ public class BabyRat {
                 dirL = dirL.rotateLeft();
                 dirR = dirR.rotateRight();
             }
-            if (rc.canSenseRobotAtLocation(Unit.enemy_target) &&
-                    rc.senseRobotAtLocation(Unit.enemy_target).getRawCheeseAmount() >= 70) {
-                if (rc.getAllCheese() >= 200 && rc.canAttack(Unit.enemy_target, 55)) {
-                    rc.attack(Unit.enemy_target, 55);
+            for(int i = log_num.length - 1; i >= 0; i--) {
+                if(rc.getRawCheese() >= log_num[i] && rc.canAttack(Unit.enemy_target, log_num[i])) {
+                    rc.attack(Unit.enemy_target, log_num[i]);
                 }
-            }
-            if (rc.canSenseRobotAtLocation(Unit.enemy_target) &&
-                    rc.senseRobotAtLocation(Unit.enemy_target).getRawCheeseAmount() >= 30) {
-                if (rc.getAllCheese() >= 100 && rc.canAttack(Unit.enemy_target, 21)) {
-                    rc.attack(Unit.enemy_target, 21);
-                }
-            }
-            if (rc.canSenseRobotAtLocation(Unit.enemy_target) &&
-                    rc.senseRobotAtLocation(Unit.enemy_target).getRawCheeseAmount() >= 15) {
-                if (rc.getAllCheese() >= 50 && rc.getAllCheese() >= 8 && rc.canAttack(Unit.enemy_target, 8)) {
-                    rc.attack(Unit.enemy_target, 8);
-                }
-            }
-            if (rc.getAllCheese() >= 10 && rc.canAttack(Unit.enemy_target, 3) && rc.getAllCheese() >= 3) {
-                rc.attack(Unit.enemy_target, 3);
-            }
-            if(rc.canAttack(Unit.enemy_target)) {
-                rc.attack(Unit.enemy_target);
             }
             Unit.explore_last_gain = rc.getRoundNum();
         }
