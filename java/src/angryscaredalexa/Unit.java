@@ -36,7 +36,7 @@ public class Unit {
             pass[i] = new StringBuilder(s);
             seen[i] = new StringBuilder(s);
         }
-        ally_infos = rc.senseNearbyRobots(20, rc.getTeam());
+        ally_infos = rc.senseNearbyRobots(-1, rc.getTeam());
         for (RobotInfo ally_info : ally_infos) {
             if (ally_info.getType() == UnitType.RAT_KING) {
                 home = ally_info.getLocation();
@@ -79,6 +79,7 @@ public class Unit {
             }
             seen[y].setCharAt(x, '1');
         }
+        ally_infos = rc.senseNearbyRobots(-1, rc.getTeam());
         enemy_infos = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
     }
 
@@ -156,6 +157,9 @@ public class Unit {
                 Spawning.attempt_spawn();
             }
         } else {
+            Bfs.compute_pass();
+            Bfs.calculate_reach();
+
             enemy_infos = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
             for(RobotInfo enemy_info : enemy_infos) {
                 if(enemy_info.getType() == UnitType.RAT_KING) {
