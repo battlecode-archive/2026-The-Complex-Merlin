@@ -8,8 +8,8 @@ public class BabyRat {
         MapLocation loc = rc.getLocation();
 
         Unit.update_home();
-        Unit.read_array();
-        Unit.broadcast_queue();
+        Communications.read_array();
+        Communications.broadcast_queue();
 
         if (rc.isBeingCarried()) {
             return;

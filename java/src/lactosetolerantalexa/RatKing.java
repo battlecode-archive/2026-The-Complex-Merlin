@@ -5,9 +5,8 @@ import battlecode.common.*;
 public class RatKing {
     public static void run() throws GameActionException {
         RobotController rc = Unit.rc;
-        MapLocation loc = rc.getLocation();
 
-        Unit.read_squeaks();
+        Communications.read_squeaks();
 
         if (Unit.cat_infos.length > 0) {
             RobotInfo cat_info = Unit.cat_infos[0];
@@ -29,7 +28,7 @@ public class RatKing {
 
             KingMicro.do_micro();
 
-            loc = rc.getLocation();
+            MapLocation loc = rc.getLocation();
             x = loc.x >>> 1;
             y = loc.y >>> 1;
             hash = x << 5 | y;
