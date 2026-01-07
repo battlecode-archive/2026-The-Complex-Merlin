@@ -27,9 +27,6 @@ public class Unit {
     public static int bestdist;
     public static int explore_last_gain;
 
-    public static int adrenaline = 0;
-    public static MapLocation cat_loc;
-
     Unit(RobotController rc) throws Exception {
         Unit.rc = rc;
         Rng.seed();
@@ -72,7 +69,18 @@ public class Unit {
                     String val = String.valueOf(c);
                     int idx = mines.indexOf(val);
                     if (idx == -1) {
-                        mines_queue.append(c);
+                        idx = mines_queue.indexOf(val);
+                        if (idx == -1) {
+                            mines_queue.append(c);
+
+                            if (Symmetry.rot) {
+                                explore_target = new MapLocation(W - 1 - x, H - 1 - y);
+                            } else if (Symmetry.hor) {
+                                explore_target = new MapLocation(W - 1 - x, H);
+                            } else if (Symmetry.ver) {
+                                explore_target = new MapLocation(W, H - 1 - y);
+                            }
+                        }
                     } else {
                         mines_visit_time[idx] = rc.getRoundNum();
                     }
@@ -112,7 +120,7 @@ public class Unit {
         int hash = rc.readSharedArray(62);
         int x = hash >>> 5 << 1, y = (hash & 31) << 1;
         home = new MapLocation(x, y);
-        rc.setIndicatorLine(rc.getLocation(), home, 0, 255, 0);
+//        rc.setIndicatorLine(rc.getLocation(), home, 0, 255, 0);
     }
 
     public static void broadcast_queue() {
@@ -154,6 +162,7 @@ public class Unit {
         sense();
         Symmetry.update();
         if (rc.getType() == UnitType.BABY_RAT) {
+            update_home();
             read_array();
             broadcast_queue();
         }
@@ -167,11 +176,12 @@ public class Unit {
 
             if (cat_infos.length > 0) {
                 RobotInfo cat_info = cat_infos[0];
-                cat_loc = cat_info.getLocation();
-                adrenaline = 8;
+                AttackCat.cat_loc = cat_info.getLocation();
+                AttackCat.adrenaline = 8;
             }
+            MapLocation cat_loc = AttackCat.cat_loc;
 
-            if (--adrenaline >= 0) {
+            if (--AttackCat.adrenaline >= 0) {
                 int x = cat_loc.x, y = cat_loc.y;
                 ++x;
                 ++y;
@@ -197,8 +207,6 @@ public class Unit {
                 Spawning.econ_spawn();
             }
         } else {
-            pick_or_give_cheese();
-
             Bfs.compute_pass();
             Bfs.calculate_reach();
 
@@ -454,8 +462,13 @@ public class Unit {
                     int len = cheeses.length();
                     int hash = cheeses.charAt(len - 1);
                     cheeses.deleteCharAt(len - 1);
+
                     cheese_target = new MapLocation(hash >> 6, hash & 63);
-                    start_time = rc.getRoundNum();
+                    if (cheese_target.distanceSquaredTo(loc) > 50) {
+                        cheese_target = null;
+                    } else {
+                        start_time = rc.getRoundNum();
+                    }
                 }
 
                 if (rc.isMovementReady()) {
@@ -532,17 +545,27 @@ public class Unit {
         }
     }
 
+    public void update_home() {
+        for (int i = ally_infos.length; --i >= 0;) {
+            RobotInfo ally_info = ally_infos[i];
+            if (ally_info.getType() == UnitType.RAT_KING) {
+                home = ally_info.getLocation();
+                break;
+            }
+        }
+    }
+
     public void pick_or_give_cheese() throws GameActionException {
+        int raw_cheese = rc.getRawCheese();
+        if (rc.canTransferCheese(home, raw_cheese)) {
+            rc.transferCheese(home, raw_cheese);
+        }
+
         MapLocation loc = rc.getLocation();
         for (int i = 9; --i >= 0;) {
             MapLocation cur = loc.add(directions[i]);
             if (rc.canPickUpCheese(cur)) {
                 rc.pickUpCheese(cur);
-            } else {
-                int raw_cheese = rc.getRawCheese();
-                if (rc.canTransferCheese(cur, raw_cheese)) {
-                    rc.transferCheese(cur, raw_cheese);
-                }
             }
         }
     }
@@ -563,6 +586,7 @@ public class Unit {
                 rc.setTimelineMarker("Exception", 255, 0, 0);
                 rc.resign();
             } finally {
+                debug(rc.getRawCheese());
                 if (rc.getRoundNum() != round) {
                     System.out.println("OVERFLOW " + round + " -> " + rc.getRoundNum());
                     rc.setTimelineMarker("OVERFLOW " + rc.getType() + " " + rc.getLocation(), 255, 255, 0);
@@ -573,5 +597,9 @@ public class Unit {
                 Clock.yield();
             }
         }
+    }
+
+    public static void debug(Object o) {
+        indicator += "\n" + o;
     }
 }
