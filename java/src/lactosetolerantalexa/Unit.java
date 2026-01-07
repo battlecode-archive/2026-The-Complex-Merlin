@@ -162,10 +162,6 @@ public class Unit {
             return;
         }
 
-        if (rc.canThrowRat()) {
-            rc.throwRat();
-        }
-
         if (rc.getType() == UnitType.RAT_KING) {
             read_squeaks();
 
@@ -206,12 +202,12 @@ public class Unit {
             Bfs.compute_pass();
             Bfs.calculate_reach();
 
-            if (AttackCat.check()) {
+            if (!rc.isCooperation() && AttackCat.check()) {
                 AttackCat.attack_cat();
                 return;
             }
 
-            if (rc.canThrowRat()) {
+            if (rc.canThrowRat() && rc.getCarrying().getTeam() != rc.getTeam()) {
                 rc.throwRat();
             }
 
@@ -315,7 +311,7 @@ public class Unit {
             RobotInfo cat_info = null;
             if(cat_infos.length > 0) cat_info = cat_infos[0];
 
-            if(cat_info != null) {
+            if(!(!rc.isCooperation() && AttackCat.check()) && cat_info != null) {
                 MapLocation cat_location = cat_info.getLocation();
                 boolean seen_by_cat = false;
                 Direction cat_to_me = cat_location.directionTo(rc.getLocation());
@@ -347,8 +343,17 @@ public class Unit {
                 else {
                     nav.move(cat_location.subtract(cat_info.getDirection()));
                 }
-                if(rc.canAttack(cat_location, 3) && rc.getAllCheese() >= 3) {
-                    rc.attack(cat_location, 3);
+                if (rc.getRawCheese() >= 45 && rc.canAttack(danger, 55)) {
+                    rc.attack(danger, 55);
+                }
+                if (rc.getRawCheese() >= 18 && rc.canAttack(danger, 21)) {
+                    rc.attack(danger, 21);
+                }
+                if (rc.getRawCheese() >= 8 && rc.canAttack(danger, 8)) {
+                    rc.attack(danger, 8);
+                }
+                if (rc.canAttack(danger, 3)) {
+                    rc.attack(danger, 3);
                 }
             }
             else if (danger != null) {
