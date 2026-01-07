@@ -11,3 +11,4 @@ java/gradle.properties
 
 **/gradle
 **/.build
+**/build
