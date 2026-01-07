@@ -274,6 +274,6 @@ public class Symmetry {
                 case 1:
             }
         }
-        Unit.indicator = ver + " " + hor + " " + rot;
+        Unit.debug(ver + " " + hor + " " + rot);
     }
 }
