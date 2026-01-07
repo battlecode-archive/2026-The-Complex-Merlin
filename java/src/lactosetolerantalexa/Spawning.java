@@ -9,28 +9,26 @@ public class Spawning {
         RobotController rc = Unit.rc;
         MapLocation loc = rc.getLocation();
         Direction dir = (new MapLocation(loc.x << 1, loc.y << 1)).directionTo(new MapLocation(cat.x << 1 | 1, cat.y << 1 | 1));
-        MapLocation opt = rc.getLocation().add(dir).add(dir);
 
         if(rc.isCooperation()) {
             if(rc.getRoundNum() - last_spawn <= 2 && loc.distanceSquaredTo(cat) >= 6) return;
             if(rc.getCurrentRatCost() > 40) return;
-            for (int i = 9; --i >= 0;) {
-                MapLocation cur = opt.add(Unit.directions[i]);
-                if (rc.canBuildRat(cur)) {
-                    rc.buildRat(cur);
-                    last_spawn = rc.getRoundNum();
-                    return;
-                }
-            }
         }
-        else {
-            for (int i = 9; --i >= 0;) {
-                MapLocation cur = opt.add(Unit.directions[i]);
-                if (rc.canBuildRat(cur)) {
-                    rc.buildRat(cur);
-                    return;
-                }
+        Direction dirL = dir;
+        Direction dirR = dir;
+        for (int i = 0; i < 4; i++) {
+            MapLocation temp_loc = loc.add(dirL).add(dirL);
+            if (rc.canBuildRat(temp_loc) && temp_loc.distanceSquaredTo(cat) > 1) {
+                rc.buildRat(temp_loc);
+                break;
             }
+            temp_loc = loc.add(dirR).add(dirR);
+            if (rc.canBuildRat(temp_loc) && temp_loc.distanceSquaredTo(cat) > 1) {
+                rc.buildRat(temp_loc);
+                break;
+            }
+            dirL = dirL.rotateLeft();
+            dirR = dirR.rotateRight();
         }
     }
 
