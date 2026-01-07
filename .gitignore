@@ -8,3 +8,6 @@ java/gradle.properties
 
 .idea
 .gradle
+
+**/gradle
+**/.build
