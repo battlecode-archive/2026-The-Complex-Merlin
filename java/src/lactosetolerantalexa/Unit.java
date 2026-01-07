@@ -286,14 +286,17 @@ public class Unit {
             }
 
             if (danger != null) {
-                if (rc.getRawCheese() >= 80 && rc.canAttack(danger, 100)) {
-                    rc.attack(danger, 100);
+                if (rc.getRawCheese() >= 45 && rc.canAttack(danger, 55)) {
+                    rc.attack(danger, 55);
                 }
-                if (rc.getRawCheese() >= 10 && rc.canAttack(danger, 10)) {
-                    rc.attack(danger, 10);
+                if (rc.getRawCheese() >= 18 && rc.canAttack(danger, 21)) {
+                    rc.attack(danger, 21);
                 }
-                if (rc.canAttack(danger, 1)) {
-                    rc.attack(danger, 1);
+                if (rc.getRawCheese() >= 8 && rc.canAttack(danger, 8)) {
+                    rc.attack(danger, 8);
+                }
+                if (rc.canAttack(danger, 3)) {
+                    rc.attack(danger, 3);
                 }
                 Direction dirL = danger.directionTo(rc.getLocation());
                 Direction dirR = danger.directionTo(rc.getLocation());
@@ -333,13 +336,25 @@ public class Unit {
                     dirR = dirR.rotateRight();
                 }
                 if (rc.canSenseRobotAtLocation(enemy_target) &&
-                    rc.senseRobotAtLocation(enemy_target).getRawCheeseAmount() >= 15) {
-                    if (rc.canAttack(enemy_target, 10)) {
-                        rc.attack(enemy_target, 10);
+                        rc.senseRobotAtLocation(enemy_target).getRawCheeseAmount() >= 70) {
+                    if (rc.canAttack(enemy_target, 55)) {
+                        rc.attack(enemy_target, 55);
                     }
                 }
-                if (rc.canAttack(enemy_target, 1)) {
-                    rc.attack(enemy_target, 1);
+                if (rc.canSenseRobotAtLocation(enemy_target) &&
+                        rc.senseRobotAtLocation(enemy_target).getRawCheeseAmount() >= 30) {
+                    if (rc.canAttack(enemy_target, 21)) {
+                        rc.attack(enemy_target, 21);
+                    }
+                }
+                if (rc.canSenseRobotAtLocation(enemy_target) &&
+                    rc.senseRobotAtLocation(enemy_target).getRawCheeseAmount() >= 15) {
+                    if (rc.canAttack(enemy_target, 8)) {
+                        rc.attack(enemy_target, 8);
+                    }
+                }
+                if (rc.canAttack(enemy_target, 3)) {
+                    rc.attack(enemy_target, 3);
                 }
                 explore_last_gain = rc.getRoundNum();
             }
