@@ -210,8 +210,8 @@ public class Unit {
                 }
             }
 
-            if (cheeses.length() > 10) {
-                cheeses.delete(0, cheeses.length() - 10);
+            if (cheeses.length() > 20) {
+                cheeses.delete(0, cheeses.length() - 20);
             }
 
             if(danger != null) {
