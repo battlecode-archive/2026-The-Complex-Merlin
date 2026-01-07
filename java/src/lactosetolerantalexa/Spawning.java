@@ -3,8 +3,28 @@ package lactosetolerantalexa;
 import battlecode.common.*;
 
 public class Spawning {
-    public static void attempt_spawn() throws GameActionException {
+    public static void defence_spawn(MapLocation cat) throws GameActionException {
         RobotController rc = Unit.rc;
+        MapLocation loc = rc.getLocation();
+        Direction dir = (new MapLocation(loc.x << 1, loc.y << 1)).directionTo(new MapLocation(cat.x << 1 | 1, cat.y << 1 | 1));
+        MapLocation opt = rc.getLocation().add(dir).add(dir);
+
+        for (int i = 9; --i >= 0;) {
+            MapLocation cur = opt.add(Unit.directions[i]);
+            if (rc.canBuildRat(cur)) {
+                rc.buildRat(cur);
+                return;
+            }
+        }
+    }
+
+    public static void econ_spawn() throws GameActionException {
+        RobotController rc = Unit.rc;
+        if (!rc.canTurn()) return;
+
+        int cost = rc.getCurrentRatCost(), cheese = rc.getGlobalCheese();
+        if (!(cost <= 10 && cheese >= 300) && !(cost <= 20 && cheese >= 1200)) return;
+
         int closest = 10000;
         MapLocation best = null, centre = Unit.centre;
         

@@ -8,7 +8,7 @@ public class Unit {
     public static Direction[] directions = Direction.allDirections();
     public static Nav nav = new Bug2();
     public static MapInfo[] map_infos;
-    public static RobotInfo[] ally_infos, enemy_infos;
+    public static RobotInfo[] ally_infos, enemy_infos, cat_infos;
     public static RobotInfo enemy_robotinfo;
     public static MapLocation centre, cheese_target, explore_target, enemy_target, danger;
     public static int enemy_chase_start_time;
@@ -26,6 +26,8 @@ public class Unit {
 
     public static int bestdist;
     public static int explore_last_gain;
+
+    public static int adrenaline = 0;
 
     Unit(RobotController rc) throws Exception {
         Unit.rc = rc;
@@ -92,6 +94,7 @@ public class Unit {
         }
         ally_infos = rc.senseNearbyRobots(-1, rc.getTeam());
         enemy_infos = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
+        cat_infos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
     }
 
     public static void read_array() throws GameActionException {
@@ -106,7 +109,11 @@ public class Unit {
                 mines_queue.deleteCharAt(idx);
             }
         }
-        indicator += mines.length();
+//        for (int i = mines.length(); --i >= 0;) {
+//            int hash = mines.charAt(i);
+//            int x = hash >>> 5 << 1, y = (hash & 31) << 1;
+//            rc.setIndicatorLine(rc.getLocation(), new MapLocation(x, y), 200, 200, 0);
+//        }
     }
 
     public static void broadcast_queue() {
@@ -163,9 +170,17 @@ public class Unit {
         if (rc.getType() == UnitType.RAT_KING) {
             read_squeaks();
 
-            if ((rc.getCurrentRatCost() <= 10 && rc.canTurn() && rc.getGlobalCheese() >= 300)
-                || (rc.getCurrentRatCost() <= 20 && rc.canTurn() && rc.getGlobalCheese() >= 1200)) {
-                Spawning.attempt_spawn();
+            if (cat_infos.length > 0) {
+                RobotInfo cat_info = cat_infos[0];
+                MapLocation cat_loc = cat_info.getLocation();
+                int x = cat_loc.x, y = cat_loc.y;
+                ++x;
+                ++y;
+                int hash = (x >>> 1 << 5) | (y >>> 1);
+                rc.writeSharedArray(63, hash);
+                Spawning.defence_spawn(cat_loc);
+            } else {
+                Spawning.econ_spawn();
             }
         } else {
             pick_or_give_cheese();
