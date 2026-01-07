@@ -178,13 +178,11 @@ public class Unit {
 
             if (cat_infos.length > 0) {
                 RobotInfo cat_info = cat_infos[0];
-                cat_loc = cat_info.getLocation();
-                adrenaline = 8;
-                if(rc.canTurn()) {
-                    rc.turn(rc.getLocation().directionTo(cat_loc));
-                }
                 AttackCat.cat_loc = cat_info.getLocation();
                 AttackCat.adrenaline = 8;
+                if(rc.canTurn()) {
+                    rc.turn(rc.getLocation().directionTo(AttackCat.cat_loc));
+                }
             }
             MapLocation cat_loc = AttackCat.cat_loc;
 
@@ -368,7 +366,7 @@ public class Unit {
                     }
                     dirL = (new MapLocation(cat_location.x << 1, cat_location.y << 1)).directionTo(new MapLocation(home.x << 1 | 1, home.y << 1 | 1));
                     dirR = dirL;
-                    for (int i = 0; i < 3; i++) {
+                    for (int i = 0; i < 2; i++) {
                         MapLocation temp_loc = cat_location.add(dirL).add(dirL);
                         if (rc.canPlaceCatTrap(temp_loc)) {
                             rc.placeCatTrap(temp_loc);

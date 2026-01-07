@@ -40,7 +40,7 @@ public class Spawning {
 
         int cost = rc.getCurrentRatCost(), cheese = rc.getGlobalCheese();
 //        if (!(cost <= 10 && cheese >= 300) && !(cost <= 20 && cheese >= 1200)) return;
-        if (!(cost <= 10 && cheese >= 100) && !(cost <= 20 && cheese >= 1200)) return;
+        if (!(cost <= 10 && cheese >= 200) && !(cost <= 20 && cheese >= 1200)) return;
 
         int closest = 10000;
         MapLocation best = null, centre = Unit.centre;
