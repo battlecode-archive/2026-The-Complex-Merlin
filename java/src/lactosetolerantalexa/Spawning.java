@@ -12,7 +12,7 @@ public class Spawning {
         MapLocation opt = rc.getLocation().add(dir).add(dir);
 
         if(rc.isCooperation()) {
-            if(rc.getRoundNum() - last_spawn <= 2) return;
+            if(rc.getRoundNum() - last_spawn <= 2 && loc.distanceSquaredTo(cat) >= 6) return;
             if(rc.getCurrentRatCost() > 40) return;
             for (int i = 9; --i >= 0;) {
                 MapLocation cur = opt.add(Unit.directions[i]);
@@ -40,7 +40,7 @@ public class Spawning {
 
         int cost = rc.getCurrentRatCost(), cheese = rc.getGlobalCheese();
 //        if (!(cost <= 10 && cheese >= 300) && !(cost <= 20 && cheese >= 1200)) return;
-        if (!(cost <= 10 && cheese >= 200) && !(cost <= 20 && cheese >= 1200)) return;
+        if (!(cost <= 10 && cheese >= 150) && !(cost <= 20 && cheese >= 1200)) return;
 
         int closest = 10000;
         MapLocation best = null, centre = Unit.centre;

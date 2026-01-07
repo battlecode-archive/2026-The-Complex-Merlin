@@ -226,24 +226,6 @@ public class Unit {
 
             pick_or_give_cheese();
 
-            enemy_infos = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
-            for (RobotInfo enemy_info : enemy_infos) {
-                if (enemy_info.getType() == UnitType.RAT_KING) {
-                    enemy_target = enemy_info.getLocation();
-                    enemy_robotinfo = enemy_info;
-                    enemy_chase_start_time = rc.getRoundNum();
-                    break;
-                }
-                if (enemy_info.getHealth() <= rc.getHealth()) {
-                    enemy_target = enemy_info.getLocation();
-                    enemy_robotinfo = enemy_info;
-                    enemy_chase_start_time = rc.getRoundNum();
-                }
-                else {
-                    danger = enemy_info.getLocation();
-                }
-            }
-
             for (int i = cheeses.length(); --i >= 0;) {
                 int hash = cheeses.charAt(i);
                 int x = hash >>> 6, y = hash & 63;
@@ -310,11 +292,6 @@ public class Unit {
                 }
             }
             if (enemy_target != null) enemy_robotinfo = rc.senseRobotAtLocation(enemy_target);
-
-            if(rc.isCooperation()) {
-                enemy_target = null;
-                danger = null;
-            }
 
             int raw_cheese = rc.getRawCheese();
             if (enemy_target != null) {
@@ -504,7 +481,7 @@ public class Unit {
                 explore_last_gain = rc.getRoundNum();
             }
             else if (raw_cheese >= Math.max(5, (50 + (W + H - 60) / 3 + ((int)Math.sqrt(rc.getLocation().distanceSquaredTo(home))) / 2
-                - Math.max(0, (int)(Math.sqrt(300 - rc.getGlobalCheese())) * 5)))
+                - Math.max(0, (300 - rc.getGlobalCheese()) / 5)))
                     || (cheese_target == null && raw_cheese >= 20)) {
                 nav.move(home);
                 explore_last_gain = rc.getRoundNum();
@@ -630,6 +607,9 @@ public class Unit {
             MapLocation cur = loc.add(directions[i]);
             if (rc.canPickUpCheese(cur)) {
                 rc.pickUpCheese(cur);
+            }
+            if(rc.canRemoveCatTrap(cur) && (rc.getRoundNum() - born_turn) > 50) {
+                rc.removeCatTrap(cur);
             }
         }
     }
