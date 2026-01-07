@@ -7,6 +7,8 @@ public class Spawning {
 
     public static void defence_spawn(MapLocation cat) throws GameActionException {
         RobotController rc = Unit.rc;
+        if (!rc.isActionReady()) return;
+
         MapLocation loc = rc.getLocation();
         Direction dir = (new MapLocation(loc.x << 1, loc.y << 1)).directionTo(new MapLocation(cat.x << 1 | 1, cat.y << 1 | 1));
 
@@ -14,21 +16,365 @@ public class Spawning {
             if(rc.getRoundNum() - last_spawn <= 2 && loc.distanceSquaredTo(cat) >= 6) return;
             if(rc.getCurrentRatCost() > 40) return;
         }
-        Direction dirL = dir;
-        Direction dirR = dir;
-        for (int i = 0; i < 4; i++) {
-            MapLocation temp_loc = loc.add(dirL).add(dirL);
-            if (rc.canBuildRat(temp_loc) && temp_loc.distanceSquaredTo(cat) > 1) {
-                rc.buildRat(temp_loc);
-                break;
+
+        int bad_range = 10;
+        MapLocation cat_loc = AttackCat.cat_loc, best = null, cur;
+        int score = 10000;
+
+        cur = loc.translate(-3, -2);
+        if (rc.canBuildRat(cur)) {
+            int dist = cur.distanceSquaredTo(cat_loc);
+            if (dist > bad_range) {
+                if (dist < score) {
+                    best = cur;
+                    score = dist;
+                }
             }
-            temp_loc = loc.add(dirR).add(dirR);
-            if (rc.canBuildRat(temp_loc) && temp_loc.distanceSquaredTo(cat) > 1) {
-                rc.buildRat(temp_loc);
-                break;
+        }
+
+        cur = loc.translate(-3, -1);
+        if (rc.canBuildRat(cur)) {
+            int dist = cur.distanceSquaredTo(cat_loc);
+            if (dist > bad_range) {
+                if (dist < score) {
+                    best = cur;
+                    score = dist;
+                }
             }
-            dirL = dirL.rotateLeft();
-            dirR = dirR.rotateRight();
+        }
+
+        cur = loc.translate(-3, 0);
+        if (rc.canBuildRat(cur)) {
+            int dist = cur.distanceSquaredTo(cat_loc);
+            if (dist > bad_range) {
+                if (dist < score) {
+                    best = cur;
+                    score = dist;
+                }
+            }
+        }
+
+        cur = loc.translate(-3, 1);
+        if (rc.canBuildRat(cur)) {
+            int dist = cur.distanceSquaredTo(cat_loc);
+            if (dist > bad_range) {
+                if (dist < score) {
+                    best = cur;
+                    score = dist;
+                }
+            }
+        }
+
+        cur = loc.translate(-3, 2);
+        if (rc.canBuildRat(cur)) {
+            int dist = cur.distanceSquaredTo(cat_loc);
+            if (dist > bad_range) {
+                if (dist < score) {
+                    best = cur;
+                    score = dist;
+                }
+            }
+        }
+
+        cur = loc.translate(-2, -2);
+        if (rc.canBuildRat(cur)) {
+            int dist = cur.distanceSquaredTo(cat_loc);
+            if (dist > bad_range) {
+                if (dist < score) {
+                    best = cur;
+                    score = dist;
+                }
+            }
+        }
+
+        cur = loc.translate(-2, -1);
+        if (rc.canBuildRat(cur)) {
+            int dist = cur.distanceSquaredTo(cat_loc);
+            if (dist > bad_range) {
+                if (dist < score) {
+                    best = cur;
+                    score = dist;
+                }
+            }
+        }
+
+        cur = loc.translate(-2, 0);
+        if (rc.canBuildRat(cur)) {
+            int dist = cur.distanceSquaredTo(cat_loc);
+            if (dist > bad_range) {
+                if (dist < score) {
+                    best = cur;
+                    score = dist;
+                }
+            }
+        }
+
+        cur = loc.translate(-2, 1);
+        if (rc.canBuildRat(cur)) {
+            int dist = cur.distanceSquaredTo(cat_loc);
+            if (dist > bad_range) {
+                if (dist < score) {
+                    best = cur;
+                    score = dist;
+                }
+            }
+        }
+
+        cur = loc.translate(-2, 2);
+        if (rc.canBuildRat(cur)) {
+            int dist = cur.distanceSquaredTo(cat_loc);
+            if (dist > bad_range) {
+                if (dist < score) {
+                    best = cur;
+                    score = dist;
+                }
+            }
+        }
+
+        cur = loc.translate(-1, -3);
+        if (rc.canBuildRat(cur)) {
+            int dist = cur.distanceSquaredTo(cat_loc);
+            if (dist > bad_range) {
+                if (dist < score) {
+                    best = cur;
+                    score = dist;
+                }
+            }
+        }
+
+        cur = loc.translate(-1, -2);
+        if (rc.canBuildRat(cur)) {
+            int dist = cur.distanceSquaredTo(cat_loc);
+            if (dist > bad_range) {
+                if (dist < score) {
+                    best = cur;
+                    score = dist;
+                }
+            }
+        }
+
+        cur = loc.translate(-1, 2);
+        if (rc.canBuildRat(cur)) {
+            int dist = cur.distanceSquaredTo(cat_loc);
+            if (dist > bad_range) {
+                if (dist < score) {
+                    best = cur;
+                    score = dist;
+                }
+            }
+        }
+
+        cur = loc.translate(-1, 3);
+        if (rc.canBuildRat(cur)) {
+            int dist = cur.distanceSquaredTo(cat_loc);
+            if (dist > bad_range) {
+                if (dist < score) {
+                    best = cur;
+                    score = dist;
+                }
+            }
+        }
+
+        cur = loc.translate(0, -3);
+        if (rc.canBuildRat(cur)) {
+            int dist = cur.distanceSquaredTo(cat_loc);
+            if (dist > bad_range) {
+                if (dist < score) {
+                    best = cur;
+                    score = dist;
+                }
+            }
+        }
+
+        cur = loc.translate(0, -2);
+        if (rc.canBuildRat(cur)) {
+            int dist = cur.distanceSquaredTo(cat_loc);
+            if (dist > bad_range) {
+                if (dist < score) {
+                    best = cur;
+                    score = dist;
+                }
+            }
+        }
+
+        cur = loc.translate(0, 2);
+        if (rc.canBuildRat(cur)) {
+            int dist = cur.distanceSquaredTo(cat_loc);
+            if (dist > bad_range) {
+                if (dist < score) {
+                    best = cur;
+                    score = dist;
+                }
+            }
+        }
+
+        cur = loc.translate(0, 3);
+        if (rc.canBuildRat(cur)) {
+            int dist = cur.distanceSquaredTo(cat_loc);
+            if (dist > bad_range) {
+                if (dist < score) {
+                    best = cur;
+                    score = dist;
+                }
+            }
+        }
+
+        cur = loc.translate(1, -3);
+        if (rc.canBuildRat(cur)) {
+            int dist = cur.distanceSquaredTo(cat_loc);
+            if (dist > bad_range) {
+                if (dist < score) {
+                    best = cur;
+                    score = dist;
+                }
+            }
+        }
+
+        cur = loc.translate(1, -2);
+        if (rc.canBuildRat(cur)) {
+            int dist = cur.distanceSquaredTo(cat_loc);
+            if (dist > bad_range) {
+                if (dist < score) {
+                    best = cur;
+                    score = dist;
+                }
+            }
+        }
+
+        cur = loc.translate(1, 2);
+        if (rc.canBuildRat(cur)) {
+            int dist = cur.distanceSquaredTo(cat_loc);
+            if (dist > bad_range) {
+                if (dist < score) {
+                    best = cur;
+                    score = dist;
+                }
+            }
+        }
+
+        cur = loc.translate(1, 3);
+        if (rc.canBuildRat(cur)) {
+            int dist = cur.distanceSquaredTo(cat_loc);
+            if (dist > bad_range) {
+                if (dist < score) {
+                    best = cur;
+                    score = dist;
+                }
+            }
+        }
+
+        cur = loc.translate(2, -2);
+        if (rc.canBuildRat(cur)) {
+            int dist = cur.distanceSquaredTo(cat_loc);
+            if (dist > bad_range) {
+                if (dist < score) {
+                    best = cur;
+                    score = dist;
+                }
+            }
+        }
+
+        cur = loc.translate(2, -1);
+        if (rc.canBuildRat(cur)) {
+            int dist = cur.distanceSquaredTo(cat_loc);
+            if (dist > bad_range) {
+                if (dist < score) {
+                    best = cur;
+                    score = dist;
+                }
+            }
+        }
+
+        cur = loc.translate(2, 0);
+        if (rc.canBuildRat(cur)) {
+            int dist = cur.distanceSquaredTo(cat_loc);
+            if (dist > bad_range) {
+                if (dist < score) {
+                    best = cur;
+                    score = dist;
+                }
+            }
+        }
+
+        cur = loc.translate(2, 1);
+        if (rc.canBuildRat(cur)) {
+            int dist = cur.distanceSquaredTo(cat_loc);
+            if (dist > bad_range) {
+                if (dist < score) {
+                    best = cur;
+                    score = dist;
+                }
+            }
+        }
+
+        cur = loc.translate(2, 2);
+        if (rc.canBuildRat(cur)) {
+            int dist = cur.distanceSquaredTo(cat_loc);
+            if (dist > bad_range) {
+                if (dist < score) {
+                    best = cur;
+                    score = dist;
+                }
+            }
+        }
+
+        cur = loc.translate(3, -2);
+        if (rc.canBuildRat(cur)) {
+            int dist = cur.distanceSquaredTo(cat_loc);
+            if (dist > bad_range) {
+                if (dist < score) {
+                    best = cur;
+                    score = dist;
+                }
+            }
+        }
+
+        cur = loc.translate(3, -1);
+        if (rc.canBuildRat(cur)) {
+            int dist = cur.distanceSquaredTo(cat_loc);
+            if (dist > bad_range) {
+                if (dist < score) {
+                    best = cur;
+                    score = dist;
+                }
+            }
+        }
+
+        cur = loc.translate(3, 0);
+        if (rc.canBuildRat(cur)) {
+            int dist = cur.distanceSquaredTo(cat_loc);
+            if (dist > bad_range) {
+                if (dist < score) {
+                    best = cur;
+                    score = dist;
+                }
+            }
+        }
+
+        cur = loc.translate(3, 1);
+        if (rc.canBuildRat(cur)) {
+            int dist = cur.distanceSquaredTo(cat_loc);
+            if (dist > bad_range) {
+                if (dist < score) {
+                    best = cur;
+                    score = dist;
+                }
+            }
+        }
+
+        cur = loc.translate(3, 2);
+        if (rc.canBuildRat(cur)) {
+            int dist = cur.distanceSquaredTo(cat_loc);
+            if (dist > bad_range) {
+                if (dist < score) {
+                    best = cur;
+                    score = dist;
+                }
+            }
+        }
+
+        if (best != null) {
+            rc.buildRat(best);
         }
     }
 
