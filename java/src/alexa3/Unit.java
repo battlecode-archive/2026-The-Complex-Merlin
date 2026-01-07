@@ -1,7 +1,6 @@
 package alexa3;
 
 import battlecode.common.*;
-import philip.Profiler;
 
 import java.util.Map;
 
@@ -81,6 +80,8 @@ public class Unit {
     void run() throws Exception {
         Rng.init_xss();
         MapLocation loc = rc.getLocation();
+
+        Unit.indicator += rc.isBeingCarried();
 
         sense();
         Symmetry.update();
