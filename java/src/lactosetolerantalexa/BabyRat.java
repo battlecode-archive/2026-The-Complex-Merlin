@@ -7,7 +7,7 @@ public class BabyRat {
         RobotController rc = Unit.rc;
         MapLocation loc = rc.getLocation();
 
-        Unit.update_home();
+        Sensing.update_home();
         Communications.read_array();
         Communications.broadcast_queue();
 
