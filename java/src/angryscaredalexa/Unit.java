@@ -10,7 +10,7 @@ public class Unit {
     public static MapInfo[] map_infos;
     public static RobotInfo[] ally_infos, enemy_infos;
     public static RobotInfo enemy_robotinfo;
-    public static MapLocation cheese_target, explore_target, enemy_target, danger, throw_target, wall_target;
+    public static MapLocation centre, cheese_target, explore_target, enemy_target, danger;
     public static int enemy_chase_start_time;
     public static int enemy_pickup_time;
     public static int W, H;
@@ -27,7 +27,8 @@ public class Unit {
         Rng.seed();
         W = rc.getMapWidth();
         H = rc.getMapHeight();
-        explore_target = new MapLocation(W / 2, H / 2);
+        centre = new MapLocation(W / 2, H / 2);
+        explore_target = centre;
         pass = new StringBuilder[H];
         seen = new StringBuilder[H];
         String s = "0".repeat(W);
@@ -35,7 +36,7 @@ public class Unit {
             pass[i] = new StringBuilder(s);
             seen[i] = new StringBuilder(s);
         }
-        ally_infos = rc.senseNearbyRobots(20, rc.getTeam());
+        ally_infos = rc.senseNearbyRobots(-1, rc.getTeam());
         for (RobotInfo ally_info : ally_infos) {
             if (ally_info.getType() == UnitType.RAT_KING) {
                 home = ally_info.getLocation();
@@ -78,6 +79,7 @@ public class Unit {
             }
             seen[y].setCharAt(x, '1');
         }
+        ally_infos = rc.senseNearbyRobots(-1, rc.getTeam());
         enemy_infos = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
     }
 
@@ -132,9 +134,6 @@ public class Unit {
         Rng.init_xss();
         MapLocation loc = rc.getLocation();
 
-        if(enemy_target != null) rc.setIndicatorDot(enemy_target, 255, 0, 0);
-        if(throw_target != null) rc.setIndicatorDot(throw_target, 0, 255, 0);
-
         sense();
         Symmetry.update();
         if (rc.getType() == UnitType.BABY_RAT) {
@@ -146,13 +145,8 @@ public class Unit {
             return;
         }
 
-        if(rc.getCarrying() != null) {
-            if(rc.canThrowRat()) {
-                if (rc.getRoundNum() - enemy_pickup_time >= 10
-                || !rc.senseMapInfo(rc.getLocation().add(rc.getDirection()).add(rc.getDirection())).isPassable()) {
-                    rc.throwRat();
-                }
-            }
+        if (rc.canThrowRat()) {
+            rc.throwRat();
         }
 
         if (rc.getType() == UnitType.RAT_KING) {
@@ -160,17 +154,30 @@ public class Unit {
 
             if ((rc.getCurrentRatCost() <= 10 && rc.canTurn() && rc.getGlobalCheese() >= 300)
                 || (rc.getCurrentRatCost() <= 20 && rc.canTurn() && rc.getGlobalCheese() >= 1200)) {
-                for (int i = 8; --i >= 0; ) {
-                    Direction dir = Direction.allDirections()[i];
-                    MapLocation cur = loc.add(dir).add(dir);
-                    if (rc.canBuildRat(cur)) {
-                        rc.turn(dir.opposite());
-                        rc.buildRat(cur);
-                        break;
-                    }
-                }
+                Spawning.attempt_spawn();
             }
         } else {
+            Bfs.compute_pass();
+            Bfs.calculate_reach();
+
+            enemy_infos = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
+            for(RobotInfo enemy_info : enemy_infos) {
+                if(enemy_info.getType() == UnitType.RAT_KING) {
+                    enemy_target = enemy_info.getLocation();
+                    enemy_robotinfo = enemy_info;
+                    enemy_chase_start_time = rc.getRoundNum();
+                    break;
+                }
+                if(enemy_info.getHealth() <= rc.getHealth()) {
+                    enemy_target = enemy_info.getLocation();
+                    enemy_robotinfo = enemy_info;
+                    enemy_chase_start_time = rc.getRoundNum();
+                }
+                else {
+                    danger = enemy_info.getLocation();
+                }
+            }
+
             for (MapInfo map_info : map_infos) {
                 if (map_info.getCheeseAmount() > 0 && map_info.isPassable()) {
                     if (cheeses.length() == 20) break;
@@ -206,24 +213,6 @@ public class Unit {
                 start_time = rc.getRoundNum();
             }
 
-            enemy_infos = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
-            for(RobotInfo enemy_info : enemy_infos) {
-                if(enemy_info.getType() == UnitType.RAT_KING) {
-                    enemy_target = enemy_info.getLocation();
-                    enemy_robotinfo = enemy_info;
-                    enemy_chase_start_time = rc.getRoundNum();
-                    break;
-                }
-                if(enemy_info.getHealth() <= rc.getHealth()) {
-                    enemy_target = enemy_info.getLocation();
-                    enemy_robotinfo = enemy_info;
-                    enemy_chase_start_time = rc.getRoundNum();
-                }
-                else {
-                    danger = enemy_info.getLocation();
-                }
-            }
-
             if(danger != null) {
                 if(!rc.canSenseRobotAtLocation(danger)) {
                     danger = null;
@@ -231,46 +220,22 @@ public class Unit {
                 else if(rc.senseRobotAtLocation(danger).getTeam() == rc.getTeam()) {
                     danger = null;
                 }
-                else if(rc.senseRobotAtLocation(danger).getHealth() <= rc.getHealth()) {
-                    if(enemy_target == null) enemy_target = danger;
-                    danger = null;
-                }
             }
 
             if(enemy_target != null) {
                 if (!rc.canSenseRobotAtLocation(enemy_target)) {
                     enemy_target = null;
-                }
-                else if (rc.senseRobotAtLocation(enemy_target).getTeam() == rc.getTeam()) {
-                    enemy_target = null;
-                }
-                else if(rc.senseRobotAtLocation(enemy_target).getHealth() > rc.getHealth()) {
-                    if(danger == null) danger = enemy_target;
+                } else if (rc.senseRobotAtLocation(enemy_target).getTeam() == rc.getTeam()) {
                     enemy_target = null;
                 }
             }
             if(enemy_target != null) {
                 if (rc.senseRobotAtLocation(enemy_target).getType() != UnitType.RAT_KING
-                        && rc.getRoundNum() - enemy_chase_start_time > 40) {
+                        && rc.getRoundNum() - enemy_chase_start_time > 30) {
                     enemy_target = null;
                 }
             }
             if(enemy_target != null) enemy_robotinfo = rc.senseRobotAtLocation(enemy_target);
-
-            if(throw_target != null && rc.getCarrying() == null) {
-                MapLocation potential_thrown_guy = throw_target.add(throw_target.directionTo(wall_target));
-                RobotInfo temp_robot = null;
-                if(rc.canSenseRobotAtLocation(potential_thrown_guy)) {
-                    temp_robot = rc.senseRobotAtLocation(potential_thrown_guy);
-                }
-                if(temp_robot != null && temp_robot.getTeam() != rc.getTeam()) {
-                    enemy_target = temp_robot.getLocation();
-                }
-                else {
-                    wall_target = null;
-                    throw_target = null;
-                }
-            }
 
             int raw_cheese = rc.getRawCheese();
             if(enemy_target != null) {
@@ -278,11 +243,6 @@ public class Unit {
                     rc.carryRat(enemy_target);
                     enemy_target = null;
                     enemy_pickup_time = rc.getRoundNum();
-                    wall_target = WallFinder.find_wall();
-                    if(wall_target != null) {
-                        Direction temp_dir = rc.getLocation().directionTo(wall_target);
-                        throw_target = wall_target.subtract(temp_dir).subtract(temp_dir);
-                    }
                 }
             }
             if(danger != null) {
@@ -295,9 +255,6 @@ public class Unit {
                 }
                 nav.move(rc.getLocation().add(danger.directionTo(rc.getLocation())));
             }
-            else if(throw_target != null) {
-                nav.move(throw_target);
-            }
             else if(enemy_target != null) {
                 UnitType enemy_type = enemy_robotinfo.getType();
                 int enemy_cheese = enemy_robotinfo.getRawCheeseAmount();
@@ -306,15 +263,15 @@ public class Unit {
                 if(enemy_type == UnitType.RAT_KING) {
                     traploc = enemy_target.add(rc.getDirection()).add(rc.getDirection());
                 }
-                if(rc.canPlaceRatTrap(traploc) && rc.getRawCheese() >= 5) {
+                if(rc.canPlaceRatTrap(traploc)) {
                     rc.placeRatTrap(traploc);
                 }
                 MapLocation atkloc = enemy_target;
                 if(enemy_type == UnitType.RAT_KING) {
                     atkloc = enemy_target.subtract(rc.getDirection());
                 }
-                if(enemy_cheese + rc.getRawCheese() > 40) {
-                    if(rc.canAttack(atkloc, 10)) {
+                if(enemy_cheese + rc.getRawCheese() > 50) {
+                    if(rc.canAttack(atkloc, 10) && rc.getRawCheese() >= 10) {
                         rc.attack(atkloc, 10);
                     }
                 }
@@ -359,9 +316,6 @@ public class Unit {
             if (rc.canTurn()) {
                 if(danger != null) {
                     rc.turn(rc.getLocation().directionTo(danger));
-                }
-                else if(wall_target != null) {
-                    rc.turn(rc.getLocation().directionTo(wall_target));
                 }
                 else if(enemy_target != null) {
                     rc.turn(rc.getLocation().directionTo(enemy_target));
