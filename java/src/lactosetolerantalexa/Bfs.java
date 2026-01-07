@@ -51,8 +51,8 @@ public class Bfs {
         m0 |= (m0 << 1) | (m0 >>> 1);
         m1 |= (m1 << 1) | (m1 >>> 1);
         m0 |= (m0 >>> 10) | (m1 << 54);
-        m1 = (m1 >>> 10 | m1 | m1 << 10 | m0 >>> 54) & reach0;
-        m0 = (m0 << 10 | m0) & reach1;
+        m1 = (m1 >>> 10 | m1 | m1 << 10 | m0 >>> 54) & reach1;
+        m0 = (m0 << 10 | m0) & reach0;
 
         return new long[]{m0, m1};
     }
@@ -91,14 +91,9 @@ public class Bfs {
             case 1:
         }
 
-        StringBuilder seen = new StringBuilder();
-
         RobotInfo[] ally_infos = Unit.ally_infos;
         for (int i = 0; i < ally_infos.length; ++i) {
             RobotInfo ally_info = ally_infos[i];
-            String string_info = ally_info.toString();
-            if (seen.indexOf(string_info) != -1) continue;
-            seen.append(string_info);
 
             MapLocation cur = ally_info.getLocation();
             int dx = cur.x - loc.x, dy = cur.y - loc.y;
@@ -111,6 +106,7 @@ public class Bfs {
                     pass1 &= ~(1L << (dx + dy * 10 - 16));
                 }
             }
+
             if (ally_info.getType() == UnitType.RAT_KING) {
                 ++dy;
                 if (dy <= 1) {
@@ -199,48 +195,12 @@ public class Bfs {
                         pass1 &= ~(1L << (dx + dy * 10 - 16));
                     }
                 }
-            } else if (ally_info.getType() == UnitType.CAT) {
-                ++dy;
-                if (dy <= 1) {
-                    if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        pass0 &= ~(1L << (dx + dy * 10 + 48));
-                    }
-                } else {
-                    if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        pass1 &= ~(1L << (dx + dy * 10 - 16));
-                    }
-                }
-
-                ++dx;
-                if (dy <= 1) {
-                    if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        pass0 &= ~(1L << (dx + dy * 10 + 48));
-                    }
-                } else {
-                    if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        pass1 &= ~(1L << (dx + dy * 10 - 16));
-                    }
-                }
-
-                --dy;
-                if (dy <= 1) {
-                    if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        pass0 &= ~(1L << (dx + dy * 10 + 48));
-                    }
-                } else {
-                    if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        pass1 &= ~(1L << (dx + dy * 10 - 16));
-                    }
-                }
             }
         }
 
         RobotInfo[] enemy_infos = Unit.enemy_infos;
         for (int i = 0; i < enemy_infos.length; ++i) {
             RobotInfo enemy_info = enemy_infos[i];
-            String string_info = enemy_info.toString();
-            if (seen.indexOf(string_info) != -1) continue;
-            seen.append(string_info);
 
             MapLocation cur = enemy_info.getLocation();
             int dx = cur.x - loc.x, dy = cur.y - loc.y;
@@ -253,6 +213,7 @@ public class Bfs {
                     pass1 &= ~(1L << (dx + dy * 10 - 16));
                 }
             }
+
             if (enemy_info.getType() == UnitType.RAT_KING) {
                 ++dy;
                 if (dy <= 1) {
@@ -341,38 +302,54 @@ public class Bfs {
                         pass1 &= ~(1L << (dx + dy * 10 - 16));
                     }
                 }
-            } else if (enemy_info.getType() == UnitType.CAT) {
-                ++dy;
-                if (dy <= 1) {
-                    if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        pass0 &= ~(1L << (dx + dy * 10 + 48));
-                    }
-                } else {
-                    if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        pass1 &= ~(1L << (dx + dy * 10 - 16));
-                    }
-                }
+            }
+        }
 
-                ++dx;
-                if (dy <= 1) {
-                    if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        pass0 &= ~(1L << (dx + dy * 10 + 48));
-                    }
-                } else {
-                    if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        pass1 &= ~(1L << (dx + dy * 10 - 16));
-                    }
-                }
+        RobotInfo[] cat_infos = Unit.cat_infos;
+        for (int i = 0; i < cat_infos.length; ++i) {
+            RobotInfo cat_info = cat_infos[i];
 
-                --dy;
-                if (dy <= 1) {
-                    if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        pass0 &= ~(1L << (dx + dy * 10 + 48));
-                    }
-                } else {
-                    if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        pass1 &= ~(1L << (dx + dy * 10 - 16));
-                    }
+            MapLocation cur = cat_info.getLocation();
+            int dx = cur.x - loc.x, dy = cur.y - loc.y;
+            if (dy <= 1) {
+                if (dy >= -4 && dx >= -4 && dx <= 4) {
+                    pass0 &= ~(1L << (dx + dy * 10 + 48));
+                }
+            } else {
+                if (dy <= 4 && dx >= -4 && dx <= 4) {
+                    pass1 &= ~(1L << (dx + dy * 10 - 16));
+                }
+            }
+            ++dy;
+            if (dy <= 1) {
+                if (dy >= -4 && dx >= -4 && dx <= 4) {
+                    pass0 &= ~(1L << (dx + dy * 10 + 48));
+                }
+            } else {
+                if (dy <= 4 && dx >= -4 && dx <= 4) {
+                    pass1 &= ~(1L << (dx + dy * 10 - 16));
+                }
+            }
+
+            ++dx;
+            if (dy <= 1) {
+                if (dy >= -4 && dx >= -4 && dx <= 4) {
+                    pass0 &= ~(1L << (dx + dy * 10 + 48));
+                }
+            } else {
+                if (dy <= 4 && dx >= -4 && dx <= 4) {
+                    pass1 &= ~(1L << (dx + dy * 10 - 16));
+                }
+            }
+
+            --dy;
+            if (dy <= 1) {
+                if (dy >= -4 && dx >= -4 && dx <= 4) {
+                    pass0 &= ~(1L << (dx + dy * 10 + 48));
+                }
+            } else {
+                if (dy <= 4 && dx >= -4 && dx <= 4) {
+                    pass1 &= ~(1L << (dx + dy * 10 - 16));
                 }
             }
         }
@@ -500,6 +477,8 @@ public class Bfs {
     }
 
     public static boolean move(long r0, long r1) throws Exception {
+        if ((r0 & 0b1000000000000000000000000000000000000000000000000L) > 0) return true;
+
         long reach0 = Bfs.reach0, reach1 = Bfs.reach1;
         r0 &= reach0;
         r1 &= reach1;
