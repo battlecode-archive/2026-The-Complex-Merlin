@@ -188,24 +188,6 @@ public class Unit {
             Bfs.compute_pass();
             Bfs.calculate_reach();
 
-            enemy_infos = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
-            for (RobotInfo enemy_info : enemy_infos) {
-                if (enemy_info.getType() == UnitType.RAT_KING) {
-                    enemy_target = enemy_info.getLocation();
-                    enemy_robotinfo = enemy_info;
-                    enemy_chase_start_time = rc.getRoundNum();
-                    break;
-                }
-                if (enemy_info.getHealth() <= rc.getHealth()) {
-                    enemy_target = enemy_info.getLocation();
-                    enemy_robotinfo = enemy_info;
-                    enemy_chase_start_time = rc.getRoundNum();
-                }
-                else {
-                    danger = enemy_info.getLocation();
-                }
-            }
-
             for (int i = cheeses.length(); --i >= 0;) {
                 int hash = cheeses.charAt(i);
                 int x = hash >>> 6, y = hash & 63;
@@ -227,6 +209,26 @@ public class Unit {
 
             if (cheeses.length() > 20) {
                 cheeses.delete(0, cheeses.length() - 20);
+            }
+
+            enemy_infos = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
+            if(!rc.isCooperation()) {
+                for (RobotInfo enemy_info : enemy_infos) {
+                    if (enemy_info.getType() == UnitType.RAT_KING) {
+                        enemy_target = enemy_info.getLocation();
+                        enemy_robotinfo = enemy_info;
+                        enemy_chase_start_time = rc.getRoundNum();
+                        break;
+                    }
+                    if (enemy_info.getHealth() <= rc.getHealth()) {
+                        enemy_target = enemy_info.getLocation();
+                        enemy_robotinfo = enemy_info;
+                        enemy_chase_start_time = rc.getRoundNum();
+                    }
+                    else {
+                        danger = enemy_info.getLocation();
+                    }
+                }
             }
 
             if (danger != null) {
@@ -262,7 +264,47 @@ public class Unit {
                 }
             }
 
-            if (danger != null) {
+            cat_infos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
+            RobotInfo cat_info = null;
+            if(cat_infos.length > 0) cat_info = cat_infos[0];
+
+            if(cat_info != null) {
+                MapLocation cat_location = cat_info.getLocation();
+                boolean seen_by_cat = false;
+                Direction cat_to_me = cat_location.directionTo(rc.getLocation());
+                if(cat_to_me == cat_info.getDirection()) seen_by_cat = true;
+                if(cat_to_me == cat_info.getDirection().rotateLeft()) seen_by_cat = true;
+                if(cat_to_me == cat_info.getDirection().rotateLeft().rotateLeft()) seen_by_cat = true;
+                if(cat_to_me == cat_info.getDirection().rotateRight()) seen_by_cat = true;
+                if(cat_to_me == cat_info.getDirection().rotateRight().rotateRight()) seen_by_cat = true;
+                if(seen_by_cat) {
+                    nav.move(rc.getLocation().subtract(rc.getLocation().directionTo(home)));
+
+                    Direction dirL = cat_to_me;
+                    Direction dirR = cat_to_me;
+                    for (int i = 0; i < 4; i++) {
+                        MapLocation temp_loc = cat_location.add(dirL);
+                        if (rc.canPlaceCatTrap(temp_loc)) {
+                            rc.placeCatTrap(temp_loc);
+                            break;
+                        }
+                        temp_loc = cat_location.add(dirR);
+                        if (rc.canPlaceCatTrap(temp_loc)) {
+                            rc.placeCatTrap(temp_loc);
+                            break;
+                        }
+                        dirL = dirL.rotateLeft();
+                        dirR = dirR.rotateRight();
+                    }
+                }
+                else {
+                    nav.move(cat_location.subtract(cat_info.getDirection()));
+                }
+                if(rc.canAttack(cat_location, 3) && rc.getAllCheese() >= 3) {
+                    rc.attack(cat_location, 3);
+                }
+            }
+            else if (danger != null) {
                 if (rc.getRawCheese() >= 45 && rc.canAttack(danger, 55)) {
                     rc.attack(danger, 55);
                 }
@@ -330,7 +372,7 @@ public class Unit {
                         rc.attack(enemy_target, 8);
                     }
                 }
-                if (rc.canAttack(enemy_target, 3)) {
+                if (rc.canAttack(enemy_target, 3) && rc.getAllCheese() >= 3) {
                     rc.attack(enemy_target, 3);
                 }
                 explore_last_gain = rc.getRoundNum();
@@ -385,19 +427,21 @@ public class Unit {
                                     cnt++;
                                 }
                             }
-                            int num = (Rng.lcg() % cnt) + 1;
-                            for (int i = 0; i < mines.length(); i++) {
-                                if (rc.getRoundNum() - mines_visit_time[i] >= 30) {
-                                    num--;
-                                }
-                                if (num == 0) {
-                                    int hash = mines.charAt(i);
-                                    int x = hash >>> 5 << 1;
-                                    int y = (hash & 31) << 1;
-                                    explore_target = new MapLocation(x, y);
-                                    bestdist = rc.getLocation().distanceSquaredTo(explore_target);
-                                    explore_last_gain = rc.getRoundNum();
-                                    break;
+                            if(cnt > 0) {
+                                int num = (Rng.lcg() % cnt) + 1;
+                                for (int i = 0; i < mines.length(); i++) {
+                                    if (rc.getRoundNum() - mines_visit_time[i] >= 30) {
+                                        num--;
+                                    }
+                                    if (num == 0) {
+                                        int hash = mines.charAt(i);
+                                        int x = hash >>> 5 << 1;
+                                        int y = (hash & 31) << 1;
+                                        explore_target = new MapLocation(x, y);
+                                        bestdist = rc.getLocation().distanceSquaredTo(explore_target);
+                                        explore_last_gain = rc.getRoundNum();
+                                        break;
+                                    }
                                 }
                             }
                         }
