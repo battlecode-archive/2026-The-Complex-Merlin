@@ -335,7 +335,7 @@ public class Unit {
                 }
 
                 if (rc.isMovementReady()) {
-                    long[] mask = Bfs.compute_mask(cheeses);
+                    long[] mask = Bfs.compute_adj_mask(cheeses);
                     if (Bfs.move(mask[0], mask[1])) {
                         // Yay
                     } else if (cheese_target != null) {
