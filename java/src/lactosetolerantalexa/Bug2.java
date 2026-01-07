@@ -19,12 +19,14 @@ public class Bug2 implements Nav {
 
         if (!rc.isMovementReady() || rc.isBeingCarried()) return;
 
+        MapLocation loc = rc.getLocation();
+        if (loc.equals(target)) return;
+
         if (!target.equals(this.target)) {
             this.target = target;
             start = null;
         }
 
-        MapLocation loc = rc.getLocation();
         Direction dir = loc.directionTo(target), cur_dir;
         boolean can_move = rc.canMove(dir);
         if (start == null) {
