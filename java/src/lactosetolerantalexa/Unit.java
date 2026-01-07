@@ -193,14 +193,8 @@ public class Unit {
                 int hash = (x >>> 1 << 5) | (y >>> 1);
                 rc.writeSharedArray(63, hash);
                 Spawning.defence_spawn(cat_loc);
-                Direction dir = loc.directionTo(cat_loc).opposite();
-                if (rc.canMove(dir)) {
-                    rc.move(dir);
-                } else if (rc.canMove(dir.rotateLeft())) {
-                    rc.move(dir.rotateLeft());
-                } else if (rc.canMove(dir.rotateRight())) {
-                    rc.move(dir.rotateRight());
-                }
+
+                KingMicro.do_micro();
 
                 loc = rc.getLocation();
                 x = loc.x >>> 1;
