@@ -10,7 +10,7 @@ public class Unit {
     public static MapInfo[] map_infos;
     public static RobotInfo[] ally_infos, enemy_infos;
     public static RobotInfo enemy_robotinfo;
-    public static MapLocation cheese_target, explore_target, enemy_target, danger;
+    public static MapLocation centre, cheese_target, explore_target, enemy_target, danger;
     public static int enemy_chase_start_time;
     public static int enemy_pickup_time;
     public static int W, H;
@@ -27,7 +27,8 @@ public class Unit {
         Rng.seed();
         W = rc.getMapWidth();
         H = rc.getMapHeight();
-        explore_target = new MapLocation(W / 2, H / 2);
+        centre = new MapLocation(W / 2, H / 2);
+        explore_target = centre;
         pass = new StringBuilder[H];
         seen = new StringBuilder[H];
         String s = "0".repeat(W);
@@ -152,15 +153,7 @@ public class Unit {
 
             if ((rc.getCurrentRatCost() <= 10 && rc.canTurn() && rc.getGlobalCheese() >= 300)
                 || (rc.getCurrentRatCost() <= 20 && rc.canTurn() && rc.getGlobalCheese() >= 1200)) {
-                for (int i = 8; --i >= 0; ) {
-                    Direction dir = Direction.allDirections()[i];
-                    MapLocation cur = loc.add(dir).add(dir);
-                    if (rc.canBuildRat(cur)) {
-                        rc.turn(dir.opposite());
-                        rc.buildRat(cur);
-                        break;
-                    }
-                }
+                Spawning.attempt_spawn();
             }
         } else {
             enemy_infos = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
