@@ -490,7 +490,7 @@ public class Unit {
                     cheese_target = null;
                 }
 
-                for (int i = cheeses.length(); --i >= 0;) {
+                for (int i = cheeses.length();;) {
                     if (cheese_target != null) {
                         if (rc.canSenseLocation(cheese_target)) {
                             if (rc.senseMapInfo(cheese_target).getCheeseAmount() == 0) {
@@ -501,6 +501,8 @@ public class Unit {
                         if (cheese_target != null) break;
                     }
 
+                    if (i == 0) break;
+                    --i;
                     int hash = cheeses.charAt(i);
 
                     cheese_target = new MapLocation(hash >> 6, hash & 63);
