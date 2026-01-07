@@ -28,6 +28,7 @@ public class Unit {
     public static int explore_last_gain;
 
     public static int adrenaline = 0;
+    public static MapLocation cat_loc;
 
     Unit(RobotController rc) throws Exception {
         Unit.rc = rc;
@@ -35,7 +36,6 @@ public class Unit {
         W = rc.getMapWidth();
         H = rc.getMapHeight();
         centre = new MapLocation(W / 2, H / 2);
-        explore_target = centre;
         pass = new StringBuilder[H];
         seen = new StringBuilder[H];
         String s = "0".repeat(W);
@@ -43,18 +43,12 @@ public class Unit {
             pass[i] = new StringBuilder(s);
             seen[i] = new StringBuilder(s);
         }
-        ally_infos = rc.senseNearbyRobots(-1, rc.getTeam());
-        for (RobotInfo ally_info : ally_infos) {
-            if (ally_info.getType() == UnitType.RAT_KING) {
-                home = ally_info.getLocation();
-                break;
-            }
-        }
 
-        if (rc.getType() != UnitType.RAT_KING) {
-            if (home == null) {
-                home = rc.getLocation();
-            }
+        if (rc.getType() == UnitType.RAT_KING) {
+            MapLocation loc = rc.getLocation();
+            int x = loc.x >> 1, y = loc.y >> 1;
+            int hash = x << 5 | y;
+            rc.writeSharedArray(62, hash);
         }
 
         cost_when_born = rc.getCurrentRatCost();
@@ -114,6 +108,11 @@ public class Unit {
 //            int x = hash >>> 5 << 1, y = (hash & 31) << 1;
 //            rc.setIndicatorLine(rc.getLocation(), new MapLocation(x, y), 200, 200, 0);
 //        }
+
+        int hash = rc.readSharedArray(62);
+        int x = hash >>> 5 << 1, y = (hash & 31) << 1;
+        home = new MapLocation(x, y);
+        rc.setIndicatorLine(rc.getLocation(), home, 0, 255, 0);
     }
 
     public static void broadcast_queue() {
@@ -172,14 +171,33 @@ public class Unit {
 
             if (cat_infos.length > 0) {
                 RobotInfo cat_info = cat_infos[0];
-                MapLocation cat_loc = cat_info.getLocation();
+                cat_loc = cat_info.getLocation();
+                adrenaline = 8;
+            }
+
+            if (--adrenaline >= 0) {
                 int x = cat_loc.x, y = cat_loc.y;
                 ++x;
                 ++y;
                 int hash = (x >>> 1 << 5) | (y >>> 1);
                 rc.writeSharedArray(63, hash);
                 Spawning.defence_spawn(cat_loc);
+                Direction dir = loc.directionTo(cat_loc).opposite();
+                if (rc.canMove(dir)) {
+                    rc.move(dir);
+                } else if (rc.canMove(dir.rotateLeft())) {
+                    rc.move(dir.rotateLeft());
+                } else if (rc.canMove(dir.rotateRight())) {
+                    rc.move(dir.rotateRight());
+                }
+
+                loc = rc.getLocation();
+                x = loc.x >>> 1;
+                y = loc.y >>> 1;
+                hash = x << 5 | y;
+                rc.writeSharedArray(62, hash);
             } else {
+                rc.writeSharedArray(63, 0);
                 Spawning.econ_spawn();
             }
         } else {
@@ -187,6 +205,35 @@ public class Unit {
 
             Bfs.compute_pass();
             Bfs.calculate_reach();
+
+            if (AttackCat.check()) {
+                AttackCat.attack_cat();
+                return;
+            }
+
+            if (rc.canThrowRat()) {
+                rc.throwRat();
+            }
+
+            pick_or_give_cheese();
+
+            enemy_infos = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
+            for (RobotInfo enemy_info : enemy_infos) {
+                if (enemy_info.getType() == UnitType.RAT_KING) {
+                    enemy_target = enemy_info.getLocation();
+                    enemy_robotinfo = enemy_info;
+                    enemy_chase_start_time = rc.getRoundNum();
+                    break;
+                }
+                if (enemy_info.getHealth() <= rc.getHealth()) {
+                    enemy_target = enemy_info.getLocation();
+                    enemy_robotinfo = enemy_info;
+                    enemy_chase_start_time = rc.getRoundNum();
+                }
+                else {
+                    danger = enemy_info.getLocation();
+                }
+            }
 
             for (int i = cheeses.length(); --i >= 0;) {
                 int hash = cheeses.charAt(i);
