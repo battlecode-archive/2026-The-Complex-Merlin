@@ -68,7 +68,7 @@ public class AttackCat {
         }
 
         Direction dir = loc.directionTo(cat_loc);
-        if (rc.canTurn() && !rc.getDirection().equals(dir)) {
+        if (rc.canTurn() && dir != Direction.CENTER) {
             rc.turn(dir);
         }
 
@@ -85,20 +85,20 @@ public class AttackCat {
             rc.squeak(0);
         }
 
-        if (rc.getRawCheese() >= 55 && rc.canAttack(cat_loc, 55)) {
-            rc.attack(cat_loc, 55);
-        }
-        if (rc.getRawCheese() >= 21 && rc.canAttack(cat_loc, 21)) {
-            rc.attack(cat_loc, 21);
-        }
-        if (rc.getRawCheese() >= 8 && rc.canAttack(cat_loc, 8)) {
-            rc.attack(cat_loc, 8);
-        }
-        if (rc.getRawCheese() >= 3 && rc.canAttack(cat_loc, 3)) {
-            rc.attack(cat_loc, 3);
-        }
-        if(rc.canAttack(cat_loc)) {
-            rc.attack(cat_loc);
+        int[] log_num = Unit.log_num;
+        for(int i = log_num.length - 1; i >= 0; i--) {
+            if(rc.getRawCheese() >= log_num[i] && rc.canAttack(cat_loc, log_num[i])) {
+                rc.attack(cat_loc, log_num[i]);
+            }
+            if(rc.getRawCheese() >= log_num[i] && rc.canAttack(cat_loc.add(Direction.NORTH), log_num[i])) {
+                rc.attack(cat_loc.add(Direction.NORTH), log_num[i]);
+            }
+            if(rc.getRawCheese() >= log_num[i] && rc.canAttack(cat_loc.add(Direction.EAST), log_num[i])) {
+                rc.attack(cat_loc.add(Direction.EAST), log_num[i]);
+            }
+            if(rc.getRawCheese() >= log_num[i] && rc.canAttack(cat_loc.add(Direction.NORTHEAST), log_num[i])) {
+                rc.attack(cat_loc.add(Direction.NORTHEAST), log_num[i]);
+            }
         }
     }
 
