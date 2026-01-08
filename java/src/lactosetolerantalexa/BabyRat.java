@@ -217,7 +217,6 @@ public class BabyRat {
                 long[] mask = Bfs.compute_adj_mask(cheeses);
                 if (Bfs.move(mask[0], mask[1])) {
                     // Yay
-                } else if (Unit.cheese_target != null) {
                     rc.setIndicatorLine(loc, Unit.cheese_target, 255, 255, 0);
                     Unit.nav.move(Unit.cheese_target);
                 } else {
@@ -273,12 +272,10 @@ public class BabyRat {
 
         if (rc.canTurn()) {
             if (Unit.danger != null) {
-                rc.turn(rc.getLocation().directionTo(Unit.danger));
-            }
-            else if (Unit.enemy_target != null) {
-                rc.turn(rc.getLocation().directionTo(Unit.enemy_target));
-            }
-            else {
+                rc.turn(loc.directionTo(Unit.danger));
+            } else if (Unit.enemy_target != null) {
+                rc.turn(loc.directionTo(Unit.enemy_target));
+            } else {
                 rc.turn(rc.getDirection().rotateLeft().rotateLeft());
             }
         }

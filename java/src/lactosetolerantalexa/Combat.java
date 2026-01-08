@@ -66,4 +66,62 @@ public class Combat {
         Unit.enemy_robotinfo = enemy_robotinfo;
         Unit.enemy_chase_start_time = enemy_chase_start_time;
     }
+
+    public static void attack_danger() throws GameActionException {
+        RobotController rc = Unit.rc;
+        MapLocation danger = Unit.danger;
+        MapLocation loc = rc.getLocation();
+        Direction dirL = danger.directionTo(loc);
+        Direction dirR = danger.directionTo(loc);
+        for (int i = 0; i < 4; i++) {
+            MapLocation temp_loc = danger.add(dirL);
+            if (rc.canPlaceRatTrap(temp_loc)) {
+                rc.placeRatTrap(temp_loc);
+                break;
+            }
+            temp_loc = danger.add(dirR);
+            if (rc.canPlaceRatTrap(temp_loc)) {
+                rc.placeRatTrap(temp_loc);
+                break;
+            }
+            dirL = dirL.rotateLeft();
+            dirR = dirR.rotateRight();
+        }
+        int[] log_num = Unit.log_num;
+        for(int i = log_num.length - 1; i >= 0; i--) {
+            if(rc.getRawCheese() >= log_num[i] && rc.canAttack(Unit.danger, log_num[i])) {
+                rc.attack(Unit.danger, log_num[i]);
+            }
+        }
+        Unit.nav.move(loc.add(Unit.danger.directionTo(loc)));
+    }
+
+    public static void attack_enemy() throws Exception {
+        RobotController rc = Unit.rc;
+        MapLocation loc = rc.getLocation();
+        MapLocation enemy_target = Unit.enemy_target;
+        Unit.nav.move(enemy_target);
+        Direction dirL = loc.directionTo(enemy_target);
+        Direction dirR = loc.directionTo(enemy_target);
+        for (int i = 0; i < 4; i++) {
+            MapLocation temp_loc = enemy_target.add(dirL);
+            if (rc.canPlaceRatTrap(temp_loc)) {
+                rc.placeRatTrap(temp_loc);
+                break;
+            }
+            temp_loc = enemy_target.add(dirR);
+            if (rc.canPlaceRatTrap(temp_loc)) {
+                rc.placeRatTrap(temp_loc);
+                break;
+            }
+            dirL = dirL.rotateLeft();
+            dirR = dirR.rotateRight();
+        }
+        int[] log_num = Unit.log_num;
+        for(int i = log_num.length - 1; i >= 0; i--) {
+            if(rc.getRawCheese() >= log_num[i] && rc.canAttack(enemy_target, log_num[i])) {
+                rc.attack(enemy_target, log_num[i]);
+            }
+        }
+    }
 }

@@ -101,4 +101,95 @@ public class AttackCat {
             rc.attack(cat_loc);
         }
     }
+
+    public static void attack_cat(RobotInfo cat_info) throws GameActionException {
+        RobotController rc = Unit.rc;
+        MapLocation cat_location = cat_info.getLocation();
+        if(rc.getRoundNum() - Unit.born_turn <= 25) {
+            Direction dirL = (new MapLocation(Unit.home.x << 1, Unit.home.y << 1)).directionTo(new MapLocation(cat_location.x << 1 | 1, cat_location.y << 1 | 1));
+            Direction dirR = dirL;
+            for (int i = 0; i < 4; i++) {
+                MapLocation temp_loc = Unit.home.add(dirL).add(dirL);
+                if (rc.canPlaceCatTrap(temp_loc)) {
+                    rc.placeCatTrap(temp_loc);
+                    break;
+                }
+                temp_loc = Unit.home.add(dirR).add(dirR);
+                if (rc.canPlaceCatTrap(temp_loc)) {
+                    rc.placeCatTrap(temp_loc);
+                    break;
+                }
+                dirL = dirL.rotateLeft();
+                dirR = dirR.rotateRight();
+            }
+            dirL = (new MapLocation(cat_location.x << 1, cat_location.y << 1)).directionTo(new MapLocation(Unit.home.x << 1 | 1, Unit.home.y << 1 | 1));
+            dirR = dirL;
+            for (int i = 0; i < 3; i++) {
+                MapLocation temp_loc = cat_location.add(dirL);
+                if (rc.canPlaceCatTrap(temp_loc)) {
+                    rc.placeCatTrap(temp_loc);
+                    break;
+                }
+                temp_loc = cat_location.add(dirR);
+                if (rc.canPlaceCatTrap(temp_loc)) {
+                    rc.placeCatTrap(temp_loc);
+                    break;
+                }
+                dirL = dirL.rotateLeft();
+                dirR = dirR.rotateRight();
+            }
+            dirL = (new MapLocation(cat_location.x << 1, cat_location.y << 1)).directionTo(new MapLocation(Unit.home.x << 1 | 1, Unit.home.y << 1 | 1));
+            dirR = dirL;
+            for (int i = 0; i < 2; i++) {
+                MapLocation temp_loc = cat_location.add(dirL).add(dirL);
+                if (rc.canPlaceCatTrap(temp_loc)) {
+                    rc.placeCatTrap(temp_loc);
+                    break;
+                }
+                temp_loc = cat_location.add(dirR).add(dirR);
+                if (rc.canPlaceCatTrap(temp_loc)) {
+                    rc.placeCatTrap(temp_loc);
+                    break;
+                }
+                dirL = dirL.rotateLeft();
+                dirR = dirR.rotateRight();
+            }
+        }
+        boolean seen_by_cat = false;
+        Direction cat_to_me = cat_location.directionTo(rc.getLocation());
+        if(cat_to_me == cat_info.getDirection()) seen_by_cat = true;
+        if(cat_to_me == cat_info.getDirection().rotateLeft()) seen_by_cat = true;
+        if(cat_to_me == cat_info.getDirection().rotateLeft().rotateLeft()) seen_by_cat = true;
+        if(cat_to_me == cat_info.getDirection().rotateRight()) seen_by_cat = true;
+        if(cat_to_me == cat_info.getDirection().rotateRight().rotateRight()) seen_by_cat = true;
+        if(seen_by_cat) {
+            Unit.nav.move(rc.getLocation().subtract(rc.getLocation().directionTo(Unit.home)));
+
+            Direction dirL = cat_to_me;
+            Direction dirR = cat_to_me;
+            for (int i = 0; i < 4; i++) {
+                MapLocation temp_loc = cat_location.add(dirL);
+                if (rc.canPlaceCatTrap(temp_loc)) {
+                    rc.placeCatTrap(temp_loc);
+                    break;
+                }
+                temp_loc = cat_location.add(dirR);
+                if (rc.canPlaceCatTrap(temp_loc)) {
+                    rc.placeCatTrap(temp_loc);
+                    break;
+                }
+                dirL = dirL.rotateLeft();
+                dirR = dirR.rotateRight();
+            }
+        }
+        else {
+            Unit.nav.move(cat_location.subtract(cat_info.getDirection()));
+        }
+        int[] log_num = Unit.log_num;
+        for(int i = log_num.length - 1; i >= 0; i--) {
+            if(rc.getRawCheese() >= log_num[i] && rc.canAttack(cat_location, log_num[i])) {
+                rc.attack(cat_location, log_num[i]);
+            }
+        }
+    }
 }
