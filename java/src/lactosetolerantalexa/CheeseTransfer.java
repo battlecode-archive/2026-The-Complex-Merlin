@@ -18,7 +18,7 @@ public class CheeseTransfer {
             if (rc.canPickUpCheese(cur)) {
                 rc.pickUpCheese(cur);
             }
-            if(rc.canRemoveCatTrap(cur) && aged) {
+            if(rc.canRemoveCatTrap(cur) && aged && Unit.cat_infos.length == 0) {
                 rc.removeCatTrap(cur);
             }
         }

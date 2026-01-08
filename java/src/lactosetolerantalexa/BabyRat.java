@@ -27,17 +27,17 @@ public class BabyRat {
             rc.throwRat();
         }
 
-        CheeseTransfer.pick_or_give_cheese();
-
-        Economy.detect_cheese();
-        int raw_cheese = rc.getRawCheese();
-
         if (!rc.isCooperation()) {
             Combat.detect_enemies();
         }
         Unit.cat_infos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
         RobotInfo cat_info = null;
         if (Unit.cat_infos.length > 0) cat_info = Unit.cat_infos[0];
+
+        CheeseTransfer.pick_or_give_cheese();
+
+        Economy.detect_cheese();
+        int raw_cheese = rc.getRawCheese();
 
         if (!(!rc.isCooperation() && AttackCat.check()) && cat_info != null) {
             AttackCat.attack_cat(cat_info);
