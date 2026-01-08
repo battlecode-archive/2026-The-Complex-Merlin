@@ -28,33 +28,9 @@ public class BabyRat {
             rc.throwRat();
         }
 
-        Unit.pick_or_give_cheese();
+        CheeseTransfer.pick_or_give_cheese();
 
-        StringBuilder cheeses = Unit.cheeses;
-        for (int i = cheeses.length(); --i >= 0;) {
-            int hash = cheeses.charAt(i);
-            int x = hash >>> 6, y = hash & 63;
-            MapLocation cur = new MapLocation(x, y);
-            if (rc.canSenseLocation(cur) && rc.senseMapInfo(cur).getCheeseAmount() <= 0) {
-                cheeses.deleteCharAt(i);
-            }
-        }
-
-        MapInfo[] map_infos = Unit.map_infos;
-        for (MapInfo map_info : map_infos) {
-            if (map_info.getCheeseAmount() > 0 && map_info.isPassable()) {
-                MapLocation cur = map_info.getMapLocation();
-                char c = (char) (cur.x << 6 | cur.y);
-                if (cheeses.indexOf(String.valueOf(c)) == -1) {
-                    cheeses.append(c);
-                }
-            }
-        }
-
-        if (cheeses.length() > 20) {
-            cheeses.delete(0, cheeses.length() - 20);
-        }
-
+        Economy.detect_cheese();
         int raw_cheese = rc.getRawCheese();
 
         if(!rc.isCooperation()) {
@@ -212,6 +188,7 @@ public class BabyRat {
                 Unit.cheese_target = null;
             }
 
+            StringBuilder cheeses = Unit.cheeses;
             for (int i = cheeses.length();;) {
                 if (Unit.cheese_target != null) {
                     if (rc.canSenseLocation(Unit.cheese_target)) {
@@ -306,6 +283,6 @@ public class BabyRat {
             }
         }
 
-        Unit.pick_or_give_cheese();
+        CheeseTransfer.pick_or_give_cheese();
     }
 }

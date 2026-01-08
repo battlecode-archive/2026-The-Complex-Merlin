@@ -73,23 +73,6 @@ public class Unit {
         }
     }
 
-    public static void pick_or_give_cheese() throws GameActionException {
-        int raw_cheese = rc.getRawCheese();
-        if (rc.canTransferCheese(home, raw_cheese)) {
-            rc.transferCheese(home, raw_cheese);
-        }
-        MapLocation loc = rc.getLocation();
-        for (int i = 9; --i >= 0;) {
-            MapLocation cur = loc.add(directions[i]);
-            if (rc.canPickUpCheese(cur)) {
-                rc.pickUpCheese(cur);
-            }
-            if(rc.canRemoveCatTrap(cur) && (rc.getRoundNum() - born_turn) > 50) {
-                rc.removeCatTrap(cur);
-            }
-        }
-    }
-
     public void loop() {
         while (true) {
             int round = rc.getRoundNum();
