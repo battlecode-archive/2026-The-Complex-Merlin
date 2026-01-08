@@ -54,7 +54,13 @@ public class VirtualBug2 implements Nav{
             int idx = path.length();
             if (idx >= 8) {
                 idx -= 6;
-                if (path.indexOf(path.substring(idx)) < idx) break;
+                if (path.indexOf(path.substring(idx)) < idx) {
+                    if (rc.getLocation().equals(loc)) {
+                        reset();
+                        return;
+                    }
+                    break;
+                }
             }
 
             Direction dir = loc.directionTo(target);
