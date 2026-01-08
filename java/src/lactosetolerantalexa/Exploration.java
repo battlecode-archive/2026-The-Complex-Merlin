@@ -14,7 +14,7 @@ public class Exploration {
         RobotController rc = Unit.rc;
         MapLocation loc = rc.getLocation();
         int x = loc.x - 6, y = loc.y - 6;
-        for (int t = 10; --t >= 0;) {
+        for (int t = 3; --t >= 0;) {
             int xi = x + Rng.xss() % 13, yi = y + Rng.xss() % 13;
             MapLocation cur = new MapLocation(xi, yi);
             if (rc.onTheMap(cur)) {

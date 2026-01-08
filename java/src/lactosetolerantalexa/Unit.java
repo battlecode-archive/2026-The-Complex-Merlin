@@ -6,11 +6,11 @@ public class Unit {
     public static RobotController rc;
     public static String indicator = "";
     public static Direction[] directions = Direction.allDirections();
-    public static Nav nav = new Bug2();
+    public static Nav nav = new VirtualBug2();
     public static MapInfo[] map_infos;
     public static RobotInfo[] ally_infos, enemy_infos, cat_infos;
     public static RobotInfo enemy_robotinfo;
-    public static MapLocation centre, cheese_target, explore_target, enemy_target, danger;
+    public static MapLocation centre, cheese_target, explore_target, enemy_target, danger, wall_target, throw_target;
     public static int enemy_chase_start_time;
     public static int enemy_pickup_time;
     public static int W, H;
@@ -28,7 +28,7 @@ public class Unit {
     public static int bestdist;
     public static int explore_last_gain;
 
-    public static int[] log_num = {0, 2, 3, 8, 21, 55};
+    public static int[] log_num = {0, 1, 2, 5, 10, 17, 26, 37, 50, 65, 101};
 
     Unit(RobotController rc) throws Exception {
         Unit.rc = rc;
@@ -49,18 +49,20 @@ public class Unit {
             int x = loc.x >> 1, y = loc.y >> 1;
             int hash = x << 5 | y;
             rc.writeSharedArray(62, hash);
+        } else {
+            cost_when_born = rc.getCurrentRatCost();
+            if (cost_when_born <= 10) explore_target = new MapLocation(W / 2, H / 2);
         }
 
-        cost_when_born = rc.getCurrentRatCost();
         born_turn = rc.getRoundNum();
-        if (cost_when_born <= 10) explore_target = new MapLocation(W / 2, H / 2);
     }
 
 
     void run() throws Exception {
         Rng.init_xss();
 
-        Sensing.sense();
+        Sensing.sense(false);
+        Stats.update();
         Symmetry.update();
 
         if (rc.getType() == UnitType.RAT_KING) {

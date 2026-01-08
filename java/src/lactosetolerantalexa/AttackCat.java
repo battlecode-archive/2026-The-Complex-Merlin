@@ -3,25 +3,30 @@ package lactosetolerantalexa;
 import battlecode.common.*;
 
 public class AttackCat {
-    public static int adrenaline;
     public static MapLocation cat_loc;
 
     public static boolean check() throws GameActionException {
-        RobotController rc = Unit.rc;
-        int hash = rc.readSharedArray(63);
-        if (hash == 0) {
-            cat_loc = null;
-            return false;
+        RobotInfo[] cat_infos = Unit.cat_infos;
+        if (cat_infos.length > 0) {
+            cat_loc = cat_infos[0].getLocation();
+            return true;
         } else {
-            --hash;
-            int x = hash >>> 5 << 1;
-            int y = (hash & 31) << 1;
-            cat_loc = new MapLocation(x, y);
-
-            if (rc.getLocation().distanceSquaredTo(cat_loc) <= 30) {
-                return true;
-            } else {
+            RobotController rc = Unit.rc;
+            int hash = rc.readSharedArray(63);
+            if (hash == 0) {
+                cat_loc = null;
                 return false;
+            } else {
+                --hash;
+                int x = hash >>> 5 << 1;
+                int y = (hash & 31) << 1;
+                cat_loc = new MapLocation(x, y);
+
+                if (rc.getLocation().distanceSquaredTo(cat_loc) <= 30) {
+                    return true;
+                } else {
+                    return false;
+                }
             }
         }
     }
@@ -68,7 +73,7 @@ public class AttackCat {
         }
 
         Direction dir = loc.directionTo(cat_loc);
-        if (rc.canTurn() && !rc.getDirection().equals(dir)) {
+        if (rc.canTurn() && dir != Direction.CENTER) {
             rc.turn(dir);
         }
 
@@ -78,27 +83,31 @@ public class AttackCat {
         loc = rc.getLocation();
 
         if (rc.getCarrying() != null) {
-            if (rc.canThrowRat() && rc.getDirection().equals(loc.directionTo(cat_loc))) {
+            Unit.debug(cat_loc);
+            Unit.debug(rc.getCarrying());
+            dir = loc.directionTo(cat_loc);
+            if (rc.canThrowRat() && rc.getDirection() == loc.directionTo(cat_loc)) {
+                rc.setIndicatorLine(rc.getLocation(), rc.getLocation().add(dir).add(dir), 0, 255, 255);
                 rc.throwRat();
             }
         } else {
             rc.squeak(0);
         }
 
-        if (rc.getRawCheese() >= 55 && rc.canAttack(cat_loc, 55)) {
-            rc.attack(cat_loc, 55);
-        }
-        if (rc.getRawCheese() >= 21 && rc.canAttack(cat_loc, 21)) {
-            rc.attack(cat_loc, 21);
-        }
-        if (rc.getRawCheese() >= 8 && rc.canAttack(cat_loc, 8)) {
-            rc.attack(cat_loc, 8);
-        }
-        if (rc.getRawCheese() >= 3 && rc.canAttack(cat_loc, 3)) {
-            rc.attack(cat_loc, 3);
-        }
-        if(rc.canAttack(cat_loc)) {
-            rc.attack(cat_loc);
+        int[] log_num = Unit.log_num;
+        for(int i = log_num.length - 1; i >= 0; i--) {
+            if(rc.getRawCheese() >= log_num[i] && rc.canAttack(cat_loc, log_num[i])) {
+                rc.attack(cat_loc, log_num[i]);
+            }
+            if(rc.getRawCheese() >= log_num[i] && rc.canAttack(cat_loc.add(Direction.NORTH), log_num[i])) {
+                rc.attack(cat_loc.add(Direction.NORTH), log_num[i]);
+            }
+            if(rc.getRawCheese() >= log_num[i] && rc.canAttack(cat_loc.add(Direction.EAST), log_num[i])) {
+                rc.attack(cat_loc.add(Direction.EAST), log_num[i]);
+            }
+            if(rc.getRawCheese() >= log_num[i] && rc.canAttack(cat_loc.add(Direction.NORTHEAST), log_num[i])) {
+                rc.attack(cat_loc.add(Direction.NORTHEAST), log_num[i]);
+            }
         }
     }
 
@@ -355,6 +364,9 @@ public class AttackCat {
             place_trap_around(cat_location, cat_dir);
             place_trap_around(cat_location.add(cat_dir), cat_dir);
         }
+        else if(loc.distanceSquaredTo(Unit.home) > 150) {
+            Unit.nav.move(Unit.home);
+        }
         else {
             Direction best = null;
             MapLocation home = Unit.home;
@@ -380,7 +392,9 @@ public class AttackCat {
             }
         }
         int[] log_num = Unit.log_num;
-        for(int i = log_num.length - 1; i >= 0; i--) {
+        int start = log_num.length - 1;
+        if(!seen_by_cat) start = 2;
+        for(int i = start; i >= 0; i--) {
             if(rc.getRawCheese() >= log_num[i] && rc.canAttack(cat_location, log_num[i])) {
                 rc.attack(cat_location, log_num[i]);
             }

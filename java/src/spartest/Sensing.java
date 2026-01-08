@@ -1,0 +1,66 @@
+package spartest;
+
+import battlecode.common.*;
+
+public class Sensing {
+    public static void sense() throws GameActionException {
+        RobotController rc = Unit.rc;
+        MapInfo[] map_infos = rc.senseNearbyMapInfos();
+        Unit.map_infos = map_infos;
+        StringBuilder[] pass = Unit.pass, seen = Unit.seen;
+        StringBuilder mines = Unit.mines, mines_queue = Unit.mines_queue;
+        int[] mines_visit_time = Unit.mines_visit_time;
+        int W = Unit.W, H = Unit.H;
+        for (int i = map_infos.length; --i >= 0;) {
+            MapInfo map_info = map_infos[i];
+            MapLocation loc = map_info.getMapLocation();
+            int x = loc.x, y = loc.y;
+            if (map_info.isPassable()) {
+                if (map_info.hasCheeseMine()) {
+                    int hash = (loc.x >>> 1) << 5 | loc.y >>> 1;
+                    char c = (char) hash;
+                    String val = String.valueOf(c);
+                    int idx = mines.indexOf(val);
+                    if (idx == -1) {
+                        idx = mines_queue.indexOf(val);
+                        if (idx == -1) {
+                            mines_queue.append(c);
+
+                            if (Symmetry.rot) {
+                                Unit.explore_target = new MapLocation(W - 1 - x, H - 1 - y);
+                            } else if (Symmetry.hor) {
+                                Unit.explore_target = new MapLocation(W - 1 - x, y);
+                            } else if (Symmetry.ver) {
+                                Unit.explore_target = new MapLocation(x, H - 1 - y);
+                            }
+                        }
+                    } else {
+                        mines_visit_time[idx] = rc.getRoundNum();
+                    }
+                }
+                pass[y].setCharAt(x, '1');
+            } else if (map_info.isDirt()) {
+                pass[y].setCharAt(x, '2');
+            } else {
+                pass[y].setCharAt(x, '3');
+            }
+            seen[y].setCharAt(x, '1');
+        }
+        Unit.ally_infos = rc.senseNearbyRobots(-1, rc.getTeam());
+        Unit.enemy_infos = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
+        Unit.cat_infos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
+
+        Exploration.update();
+    }
+
+    public static void update_home() {
+        RobotInfo[] ally_infos = Unit.ally_infos;
+        for (int i = ally_infos.length; --i >= 0;) {
+            RobotInfo ally_info = ally_infos[i];
+            if (ally_info.getType() == UnitType.RAT_KING) {
+                Unit.home = ally_info.getLocation();
+                break;
+            }
+        }
+    }
+}
