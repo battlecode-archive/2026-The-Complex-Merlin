@@ -29,9 +29,9 @@ public class BabyRat {
             rc.throwRat();
         }
 
-        if (!rc.isCooperation()) {
+//        if (!rc.isCooperation()) {
             Combat.detect_enemies();
-        }
+//        }
         Unit.cat_infos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
         RobotInfo cat_info = null;
         if (Unit.cat_infos.length > 0) cat_info = Unit.cat_infos[0];
