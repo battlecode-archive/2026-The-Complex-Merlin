@@ -102,94 +102,255 @@ public class AttackCat {
         }
     }
 
+    public static void place_trap_around(MapLocation loc, Direction dir) throws GameActionException {
+        RobotController rc = Unit.rc;
+        MapLocation temp_loc;
+        MapLocation[][] grid = new MapLocation[4][4];
+        grid[0][0] = loc.add(Direction.NORTH).add(Direction.NORTHWEST);
+        grid[0][1] = loc.add(Direction.NORTH).add(Direction.NORTH);
+        grid[0][2] = loc.add(Direction.NORTH).add(Direction.NORTHEAST);
+        grid[0][3] = loc.add(Direction.NORTHEAST).add(Direction.NORTHEAST);
+
+        grid[1][0] = loc.add(Direction.NORTHWEST);
+        grid[2][0] = loc.add(Direction.WEST);
+
+        grid[1][3] = loc.add(Direction.NORTHEAST).add(Direction.EAST);
+        grid[2][3] = loc.add(Direction.EAST).add(Direction.EAST);
+
+        grid[3][0] = loc.add(Direction.SOUTHWEST);
+        grid[3][1] = loc.add(Direction.SOUTH);
+        grid[3][2] = loc.add(Direction.SOUTHEAST);
+        grid[3][3] = loc.add(Direction.SOUTHEAST).add(Direction.EAST);
+        if(dir == Direction.NORTH) {
+            temp_loc = grid[0][1];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+            temp_loc = grid[0][2];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+            temp_loc = grid[0][0];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+            temp_loc = grid[0][3];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+            temp_loc = grid[1][0];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+            temp_loc = grid[1][3];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+        }
+        if(dir == Direction.NORTHEAST) {
+            temp_loc = grid[0][3];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+            temp_loc = grid[0][2];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+            temp_loc = grid[1][3];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+            temp_loc = grid[0][1];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+            temp_loc = grid[2][3];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+        }
+        if(dir == Direction.EAST) {
+            temp_loc = grid[1][3];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+            temp_loc = grid[2][3];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+            temp_loc = grid[0][3];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+            temp_loc = grid[3][3];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+            temp_loc = grid[0][2];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+            temp_loc = grid[3][2];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+        }
+        if(dir == Direction.SOUTHEAST) {
+            temp_loc = grid[3][3];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+            temp_loc = grid[2][3];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+            temp_loc = grid[3][2];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+            temp_loc = grid[1][3];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+            temp_loc = grid[3][1];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+        }
+        if(dir == Direction.SOUTH) {
+            temp_loc = grid[3][1];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+            temp_loc = grid[3][2];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+            temp_loc = grid[3][0];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+            temp_loc = grid[3][3];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+            temp_loc = grid[2][0];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+            temp_loc = grid[2][3];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+        }
+        if(dir == Direction.SOUTHWEST) {
+            temp_loc = grid[3][0];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+            temp_loc = grid[3][1];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+            temp_loc = grid[2][0];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+            temp_loc = grid[3][2];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+            temp_loc = grid[1][0];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+        }
+        if(dir == Direction.WEST) {
+            temp_loc = grid[1][0];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+            temp_loc = grid[2][0];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+            temp_loc = grid[0][0];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+            temp_loc = grid[3][0];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+            temp_loc = grid[0][1];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+            temp_loc = grid[3][1];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+        }
+        if(dir == Direction.NORTHWEST) {
+            temp_loc = grid[0][0];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+            temp_loc = grid[0][1];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+            temp_loc = grid[1][0];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+            temp_loc = grid[0][2];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+            temp_loc = grid[2][0];
+            if(rc.canPlaceCatTrap(temp_loc)) {
+                rc.placeCatTrap(temp_loc);
+            }
+        }
+    }
+
     public static void attack_cat(RobotInfo cat_info) throws GameActionException {
         RobotController rc = Unit.rc;
         MapLocation cat_location = cat_info.getLocation();
+        Direction cat_dir = cat_info.getDirection();
+        MapLocation loc = rc.getLocation();
 
         boolean seen_by_cat = false;
-        Direction cat_to_me = cat_location.directionTo(rc.getLocation());
-        if(cat_to_me == cat_info.getDirection()) seen_by_cat = true;
-        if(cat_to_me == cat_info.getDirection().rotateLeft()) seen_by_cat = true;
-        if(cat_to_me == cat_info.getDirection().rotateLeft().rotateLeft()) seen_by_cat = true;
-        if(cat_to_me == cat_info.getDirection().rotateRight()) seen_by_cat = true;
-        if(cat_to_me == cat_info.getDirection().rotateRight().rotateRight()) seen_by_cat = true;
+        Direction cat_to_me = cat_location.directionTo(loc);
+        if(cat_to_me == cat_dir) seen_by_cat = true;
+        if(cat_to_me == cat_dir.rotateLeft()) seen_by_cat = true;
+        if(cat_to_me == cat_dir.rotateLeft().rotateLeft()) seen_by_cat = true;
+        if(cat_to_me == cat_dir.rotateRight()) seen_by_cat = true;
+        if(cat_to_me == cat_dir.rotateRight().rotateRight()) seen_by_cat = true;
 
-        if(rc.getRoundNum() - Unit.born_turn <= 15) {
-            Direction dirL = (new MapLocation(Unit.home.x << 1, Unit.home.y << 1)).directionTo(new MapLocation(cat_location.x << 1 | 1, cat_location.y << 1 | 1));
-            Direction dirR = dirL;
-            for (int i = 0; i < 4; i++) {
-                MapLocation temp_loc = Unit.home.add(dirL).add(dirL);
-                if (rc.canPlaceCatTrap(temp_loc)) {
-                    rc.placeCatTrap(temp_loc);
-                    break;
-                }
-                temp_loc = Unit.home.add(dirR).add(dirR);
-                if (rc.canPlaceCatTrap(temp_loc)) {
-                    rc.placeCatTrap(temp_loc);
-                    break;
-                }
-                dirL = dirL.rotateLeft();
-                dirR = dirR.rotateRight();
-            }
-            dirL = (new MapLocation(cat_location.x << 1, cat_location.y << 1)).directionTo(new MapLocation(Unit.home.x << 1 | 1, Unit.home.y << 1 | 1));
-            dirR = dirL;
-            for (int i = 0; i < 3; i++) {
-                MapLocation temp_loc = cat_location.add(dirL);
-                if (rc.canPlaceCatTrap(temp_loc)) {
-                    rc.placeCatTrap(temp_loc);
-                    break;
-                }
-                temp_loc = cat_location.add(dirR);
-                if (rc.canPlaceCatTrap(temp_loc)) {
-                    rc.placeCatTrap(temp_loc);
-                    break;
-                }
-                dirL = dirL.rotateLeft();
-                dirR = dirR.rotateRight();
-            }
-            dirL = (new MapLocation(cat_location.x << 1, cat_location.y << 1)).directionTo(new MapLocation(Unit.home.x << 1 | 1, Unit.home.y << 1 | 1));
-            dirR = dirL;
-            for (int i = 0; i < 2; i++) {
-                MapLocation temp_loc = cat_location.add(dirL).add(dirL);
-                if (rc.canPlaceCatTrap(temp_loc)) {
-                    rc.placeCatTrap(temp_loc);
-                    break;
-                }
-                temp_loc = cat_location.add(dirR).add(dirR);
-                if (rc.canPlaceCatTrap(temp_loc)) {
-                    rc.placeCatTrap(temp_loc);
-                    break;
-                }
-                dirL = dirL.rotateLeft();
-                dirR = dirR.rotateRight();
-            }
+        if(rc.getRoundNum() - Unit.born_turn <= 15 || seen_by_cat) {
+            place_trap_around(cat_location, cat_dir);
+            place_trap_around(cat_location.add(cat_dir), cat_dir);
+
 //            Unit.nav.move(cat_location.subtract(cat_info.getDirection()));
-        }
-        else if(seen_by_cat) {
-            Unit.nav.move(rc.getLocation().subtract(rc.getLocation().directionTo(Unit.home)));
-
-            Direction dirL = cat_to_me;
-            Direction dirR = cat_to_me;
-            for (int i = 0; i < 4; i++) {
-                MapLocation temp_loc = cat_location.add(dirL);
-                if (rc.canPlaceCatTrap(temp_loc)) {
-                    rc.placeCatTrap(temp_loc);
-                    break;
-                }
-                temp_loc = cat_location.add(dirR);
-                if (rc.canPlaceCatTrap(temp_loc)) {
-                    rc.placeCatTrap(temp_loc);
-                    break;
-                }
-                dirL = dirL.rotateLeft();
-                dirR = dirR.rotateRight();
-            }
-        }
-        else if(rc.getGlobalCheese() >= 500) {
+//            Unit.nav.move(loc.subtract(loc.directionTo(Unit.home)));
             Unit.nav.move(cat_location.subtract(cat_info.getDirection()));
+
+            place_trap_around(cat_location, cat_dir);
+            place_trap_around(cat_location.add(cat_dir), cat_dir);
+        }
+        else if(rc.getGlobalCheese() >= 800) {
+            place_trap_around(cat_location, cat_dir);
+            place_trap_around(cat_location.add(cat_dir), cat_dir);
+
+            Unit.nav.move(cat_location.subtract(cat_info.getDirection()));
+
+            place_trap_around(cat_location, cat_dir);
+            place_trap_around(cat_location.add(cat_dir), cat_dir);
         }
         else {
-            Unit.nav.move(rc.getLocation().add(cat_to_me).add(cat_to_me));
+            Unit.nav.move(loc.add(cat_to_me).add(cat_to_me));
         }
         int[] log_num = Unit.log_num;
         for(int i = log_num.length - 1; i >= 0; i--) {

@@ -18,8 +18,8 @@ public class Spawning {
         cat = new MapLocation(cat.x << 1 | 1, cat.y << 1 | 1);
 
         if(rc.isCooperation()) {
-            if (Unit.ally_infos.length > 2) {
-                if (rc.getRoundNum() - last_spawn <= 2 && twice_loc.distanceSquaredTo(cat) >= 24) return;
+            if (Unit.ally_infos.length >= 4) {
+                if (rc.getRoundNum() - last_spawn <= 3 && twice_loc.distanceSquaredTo(cat) >= 24) return;
                 if (rc.getCurrentRatCost() > 50) return;
             }
         }
