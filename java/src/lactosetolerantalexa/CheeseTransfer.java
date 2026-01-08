@@ -13,6 +13,22 @@ public class CheeseTransfer {
         MapLocation loc = rc.getLocation();
         Direction[] directions = Unit.directions;
         boolean aged = rc.getRoundNum() - Unit.born_turn > 50;
+        if (rc.canTurn()) {
+            StringBuilder cheeses = Unit.cheeses;
+            for (int i = cheeses.length(); --i >= 0; ) {
+                int hash = cheeses.charAt(i);
+                MapLocation cur = new MapLocation(hash >>> 6, hash & 63);
+                if (cur.isAdjacentTo(loc)) {
+                    Direction dir = loc.directionTo(cur);
+                    if (dir != Direction.CENTER) {
+                        if (rc.getDirection() != dir) {
+                            rc.turn(dir);
+                            break;
+                        }
+                    }
+                }
+            }
+        }
         for (int i = 9; --i >= 0;) {
             MapLocation cur = loc.add(directions[i]);
             if (rc.canPickUpCheese(cur)) {
