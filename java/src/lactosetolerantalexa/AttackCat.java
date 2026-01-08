@@ -383,7 +383,9 @@ public class AttackCat {
             }
         }
         int[] log_num = Unit.log_num;
-        for(int i = log_num.length - 1; i >= 0; i--) {
+        int start = log_num.length - 1;
+        if(!seen_by_cat) start = 2;
+        for(int i = start; i >= 0; i--) {
             if(rc.getRawCheese() >= log_num[i] && rc.canAttack(cat_location, log_num[i])) {
                 rc.attack(cat_location, log_num[i]);
             }

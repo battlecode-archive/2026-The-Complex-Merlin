@@ -28,7 +28,7 @@ public class Unit {
     public static int bestdist;
     public static int explore_last_gain;
 
-    public static int[] log_num = {0, 1, 2, 4, 9, 16, 25, 36, 49, 64, 100};
+    public static int[] log_num = {0, 1, 2, 5, 10, 17, 26, 37, 50, 65, 101};
 
     Unit(RobotController rc) throws Exception {
         Unit.rc = rc;
