@@ -465,11 +465,11 @@ public class Bfs {
 
         if (dy <= 1) {
             if (dy >= -4 && dx >= -4 && dx <= 4) {
-                return move(~(1L << (dx + dy * 10 + 48)), 0);
+                return move(1L << (dx + dy * 10 + 48), 0);
             }
         } else {
             if (dy <= 4 && dx >= -4 && dx <= 4) {
-                return move(0, ~(1L << (dx + dy * 10 - 16)));
+                return move(0, 1L << (dx + dy * 10 - 16));
             }
         }
 
