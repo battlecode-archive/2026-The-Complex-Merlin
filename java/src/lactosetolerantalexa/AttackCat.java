@@ -326,8 +326,8 @@ public class AttackCat {
         if(cat_to_me == cat_dir) seen_by_cat = true;
         if(cat_to_me == cat_dir.rotateLeft()) seen_by_cat = true;
         if(cat_to_me == cat_dir.rotateLeft().rotateLeft()) seen_by_cat = true;
-        if(cat_to_me == cat_dir.rotateRight()) seen_by_cat = true;
-        if(cat_to_me == cat_dir.rotateRight().rotateRight()) seen_by_cat = true;
+//        if(cat_to_me == cat_dir.rotateRight()) seen_by_cat = true;
+//        if(cat_to_me == cat_dir.rotateRight().rotateRight()) seen_by_cat = true;
 
         if(rc.getRoundNum() - Unit.born_turn <= 15 || seen_by_cat) {
             place_trap_around(cat_location, cat_dir);
@@ -355,6 +355,9 @@ public class AttackCat {
             place_trap_around(cat_location, cat_dir);
             place_trap_around(cat_location.add(cat_dir), cat_dir);
         }
+        else if(loc.distanceSquaredTo(Unit.home) > 150) {
+            Unit.nav.move(Unit.home);
+        }
         else {
             Direction best = null;
             MapLocation home = Unit.home;
@@ -380,7 +383,9 @@ public class AttackCat {
             }
         }
         int[] log_num = Unit.log_num;
-        for(int i = log_num.length - 1; i >= 0; i--) {
+        int start = log_num.length - 1;
+        if(!seen_by_cat) start = 2;
+        for(int i = start; i >= 0; i--) {
             if(rc.getRawCheese() >= log_num[i] && rc.canAttack(cat_location, log_num[i])) {
                 rc.attack(cat_location, log_num[i]);
             }
