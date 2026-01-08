@@ -3,6 +3,8 @@ package lactosetolerantalexa;
 import battlecode.common.*;
 
 public class Economy {
+    public static int dissatisfaction;
+
     public static void detect_cheese() throws GameActionException {
         RobotController rc = Unit.rc;
         StringBuilder cheeses = Unit.cheeses;
@@ -28,6 +30,13 @@ public class Economy {
 
         if (cheeses.length() > 20) {
             cheeses.delete(0, cheeses.length() - 20);
+        }
+
+        if (cheeses.length() > 5) {
+            dissatisfaction -= 15;
+            if (dissatisfaction < 0) dissatisfaction = 0;
+        } else {
+            dissatisfaction++;
         }
     }
 }

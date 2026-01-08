@@ -102,8 +102,9 @@ public class AttackCat {
         }
     }
 
-    public static void attack_cat(RobotInfo cat_info) throws GameActionException {
+    public static void attack_cat(RobotInfo cat_info) throws Exception {
         RobotController rc = Unit.rc;
+        MapLocation loc = rc.getLocation();
         MapLocation cat_location = cat_info.getLocation();
 
         boolean seen_by_cat = false;
@@ -165,8 +166,29 @@ public class AttackCat {
             }
 //            Unit.nav.move(cat_location.subtract(cat_info.getDirection()));
         }
-        else if(seen_by_cat) {
-            Unit.nav.move(rc.getLocation().subtract(rc.getLocation().directionTo(Unit.home)));
+        else if (seen_by_cat) {
+            Direction best = null;
+            MapLocation home = Unit.home;
+            long cur_dist = loc.distanceSquaredTo(home), score = 0;
+            Direction[] directions = Unit.directions;
+            for (int i = 8; --i >= 0; ) {
+                Direction dir = directions[i];
+                if (rc.canMove(dir)) {
+                    MapLocation cur = loc.add(dir);
+                    long dist = cur.distanceSquaredTo(home);
+                    if (dist > cur_dist) {
+                        dist = dist << 31 | Rng.xss();
+                        if (dist > score) {
+                            best = dir;
+                            score = dist;
+                        }
+                    }
+                }
+            }
+
+            if (best != null) {
+                Movement.move(best);
+            }
 
             Direction dirL = cat_to_me;
             Direction dirR = cat_to_me;
@@ -186,7 +208,10 @@ public class AttackCat {
             }
         }
         else if(rc.getGlobalCheese() >= 500) {
-            Unit.nav.move(cat_location.subtract(cat_info.getDirection()));
+            MapLocation target = cat_location.subtract(cat_info.getDirection());
+            if (!Bfs.move(target)) {
+                Unit.nav.move(cat_location.subtract(cat_info.getDirection()));
+            }
         }
         else {
             Unit.nav.move(rc.getLocation().add(cat_to_me).add(cat_to_me));

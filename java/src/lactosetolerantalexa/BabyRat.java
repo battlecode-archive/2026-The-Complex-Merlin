@@ -18,6 +18,8 @@ public class BabyRat {
         Bfs.compute_pass();
         Bfs.calculate_reach();
 
+        Movement.urgent = false;
+
         if (!rc.isCooperation() && AttackCat.check()) {
             AttackCat.feed_cat();
             return;
@@ -39,6 +41,15 @@ public class BabyRat {
         RobotInfo cat_info = null;
         if (Unit.cat_infos.length > 0) cat_info = Unit.cat_infos[0];
 
+        StringBuilder cheeses = Unit.cheeses;
+
+        int cheese_limit = 50 + (Unit.W + Unit.H - 60) / 3 + ((int)Math.sqrt(rc.getLocation().distanceSquaredTo(Unit.home))) / 2;
+        cheese_limit -= Math.max(0, (300 - rc.getGlobalCheese()) / 5);
+        cheese_limit += cheeses.length() * 3;
+        if (cheese_limit < 5) {
+            cheese_limit = 5;
+        }
+
         if (!(!rc.isCooperation() && AttackCat.check()) && cat_info != null) {
             AttackCat.attack_cat(cat_info);
         } else if (Unit.danger != null) {
@@ -47,10 +58,8 @@ public class BabyRat {
         } else if (Unit.enemy_target != null) {
             Combat.attack_enemy();
             Unit.explore_last_gain = rc.getRoundNum();
-        } else if (raw_cheese >= Math.max(5, (50 + (Unit.W + Unit.H - 60) / 3 + ((int)Math.sqrt(rc.getLocation().distanceSquaredTo(Unit.home))) / 2
-                - Math.max(0, (300 - rc.getGlobalCheese()) / 5)))
-                || (Unit.cheese_target == null && raw_cheese >= 20)) {
-            Unit.debug("home");
+        } else if (raw_cheese >= cheese_limit || (Unit.cheese_target == null && raw_cheese >= 20)) {
+            Movement.urgent = true;
             Unit.nav.move(Unit.home);
             Unit.explore_last_gain = rc.getRoundNum();
         } else {
@@ -58,7 +67,6 @@ public class BabyRat {
                 Unit.cheese_target = null;
             }
 
-            StringBuilder cheeses = Unit.cheeses;
             for (int i = cheeses.length();;) {
                 if (Unit.cheese_target != null) {
                     if (rc.canSenseLocation(Unit.cheese_target)) {
@@ -98,33 +106,37 @@ public class BabyRat {
                     }
 
                     if (Unit.explore_target == null) {
-                        int cnt = 0;
-                        for (int i = 0; i < Unit.mines.length(); i++) {
-                            if (rc.getRoundNum() - Unit.mines_visit_time[i] >= 30) {
-                                cnt++;
-                            }
-                        }
-                        if(cnt > 0) {
-                            int num = (Rng.lcg() % cnt) + 1;
+                        if (Economy.dissatisfaction <= 50) {
+                            int cnt = 0;
                             for (int i = 0; i < Unit.mines.length(); i++) {
                                 if (rc.getRoundNum() - Unit.mines_visit_time[i] >= 30) {
-                                    num--;
-                                }
-                                if (num == 0) {
-                                    int hash = Unit.mines.charAt(i);
-                                    int x = hash >>> 5 << 1;
-                                    int y = (hash & 31) << 1;
-                                    Unit.explore_target = new MapLocation(x, y);
-                                    Unit.bestdist = rc.getLocation().distanceSquaredTo(Unit.explore_target);
-                                    Unit.explore_last_gain = rc.getRoundNum();
-                                    break;
+                                    cnt++;
                                 }
                             }
+                            if (cnt > 0) {
+                                int num = (Rng.lcg() % cnt) + 1;
+                                for (int i = 0; i < Unit.mines.length(); i++) {
+                                    if (rc.getRoundNum() - Unit.mines_visit_time[i] >= 30) {
+                                        num--;
+                                    }
+                                    if (num == 0) {
+                                        int hash = Unit.mines.charAt(i);
+                                        int x = hash >>> 5 << 1;
+                                        int y = (hash & 31) << 1;
+                                        Unit.explore_target = new MapLocation(x, y);
+                                        Unit.bestdist = rc.getLocation().distanceSquaredTo(Unit.explore_target);
+                                        Unit.explore_last_gain = rc.getRoundNum();
+                                        break;
+                                    }
+                                }
+                            }
+                        } else {
+                            Economy.dissatisfaction = 0;
                         }
                     }
 
                     if (Unit.explore_target == null) {
-                        Unit.explore_target = new MapLocation(Rng.xss() % Unit.W, Rng.xss() % Unit.H);
+                        Unit.explore_target = Exploration.random_target();
                         Unit.bestdist = rc.getLocation().distanceSquaredTo(Unit.explore_target);
                         Unit.explore_last_gain = rc.getRoundNum();
                     }
@@ -149,7 +161,7 @@ public class BabyRat {
                 rc.turn(loc.directionTo(Unit.danger));
             } else if (Unit.enemy_target != null) {
                 rc.turn(loc.directionTo(Unit.enemy_target));
-            } else {
+            } else if (!Movement.urgent) {
                 rc.turn(rc.getDirection().rotateLeft().rotateLeft());
             }
         }

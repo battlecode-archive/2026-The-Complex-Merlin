@@ -54,9 +54,6 @@ public class Unit {
         cost_when_born = rc.getCurrentRatCost();
         born_turn = rc.getRoundNum();
         if (cost_when_born <= 10) explore_target = new MapLocation(W / 2, H / 2);
-        else explore_target = new MapLocation(Rng.xss() % W, Rng.xss() % H);
-        bestdist = rc.getLocation().distanceSquaredTo(explore_target);
-        explore_last_gain = rc.getRoundNum();
     }
 
 

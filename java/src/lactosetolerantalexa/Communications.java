@@ -20,11 +20,11 @@ public class Communications {
                 mines_queue.deleteCharAt(idx);
             }
         }
-//        for (int i = mines.length(); --i >= 0;) {
-//            int hash = mines.charAt(i);
-//            int x = hash >>> 5 << 1, y = (hash & 31) << 1;
-//            rc.setIndicatorLine(rc.getLocation(), new MapLocation(x, y), 200, 200, 0);
-//        }
+        for (int i = mines.length(); --i >= 0;) {
+            int hash = mines.charAt(i);
+            int x = hash >>> 5 << 1, y = (hash & 31) << 1;
+            rc.setIndicatorLine(rc.getLocation(), new MapLocation(x, y), 200, 200, 0);
+        }
 
         int hash = rc.readSharedArray(62);
         int x = hash >>> 5 << 1, y = (hash & 31) << 1;

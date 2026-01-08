@@ -50,7 +50,7 @@ public class Bug2 implements Nav {
         boolean can_move = rc.canMove(dir);
         if (start == null) {
             if (can_move) {
-                rc.move(dir);
+                Movement.move(dir);
 
                 loc = rc.getLocation();
                 int x = loc.x, y = loc.y;
@@ -88,10 +88,10 @@ public class Bug2 implements Nav {
                     if (rc.canMove(cur_dir)) {
                         MapLocation cur = loc.add(cur_dir);
                         if (prod * ((dx * (cur.y - y0)) - (cur.x - x0) * dy) <= 0) {
-                            rc.move(dir);
+                            Movement.move(dir);
                             start = null;
                         } else {
-                            rc.move(cur_dir);
+                            Movement.move(cur_dir);
                             prev_dir = cur_dir;
                         }
 
@@ -110,10 +110,10 @@ public class Bug2 implements Nav {
                     if (rc.canMove(cur_dir)) {
                         MapLocation cur = loc.add(cur_dir);
                         if (prod * ((dx * (cur.y - y0)) - (cur.x - x0) * dy) <= 0) {
-                            rc.move(dir);
+                            Movement.move(dir);
                             start = null;
                         } else {
-                            rc.move(cur_dir);
+                            Movement.move(cur_dir);
                             prev_dir = cur_dir;
                         }
 
@@ -132,7 +132,7 @@ public class Bug2 implements Nav {
             if (turn) {
                 for (int i = 0; i < 7; ++i) {
                     if (rc.canMove(cur_dir)) {
-                        rc.move(cur_dir);
+                        Movement.move(cur_dir);
                         prev_dir = cur_dir;
 
                         loc = rc.getLocation();
@@ -148,7 +148,7 @@ public class Bug2 implements Nav {
             } else {
                 for (int i = 0; i < 7; ++i) {
                     if (rc.canMove(cur_dir)) {
-                        rc.move(cur_dir);
+                        Movement.move(cur_dir);
                         prev_dir = cur_dir;
 
                         loc = rc.getLocation();
