@@ -8,9 +8,19 @@ public class Sensing {
         MapInfo[] map_infos = rc.senseNearbyMapInfos();
         Unit.map_infos = map_infos;
         StringBuilder[] pass = Unit.pass, seen = Unit.seen;
-        StringBuilder mines = Unit.mines, mines_queue = Unit.mines_queue;
+        StringBuilder mines = Unit.mines, mines_queue = Unit.mines_queue, cheeses = Unit.cheeses;
         int[] mines_visit_time = Unit.mines_visit_time;
         int W = Unit.W, H = Unit.H;
+
+        for (int i = cheeses.length(); --i >= 0;) {
+            int hash = cheeses.charAt(i);
+            int x = hash >>> 6, y = hash & 63;
+            MapLocation cur = new MapLocation(x, y);
+            if (rc.canSenseLocation(cur) && rc.senseMapInfo(cur).getCheeseAmount() <= 0) {
+                cheeses.deleteCharAt(i);
+            }
+        }
+
         for (int i = map_infos.length; --i >= 0;) {
             MapInfo map_info = map_infos[i];
             MapLocation loc = map_info.getMapLocation();
@@ -39,6 +49,13 @@ public class Sensing {
                     }
                 }
                 pass[y].setCharAt(x, '1');
+
+                if (map_info.getCheeseAmount() > 0) {
+                    char c = (char) (x << 6 | y);
+                    if (cheeses.indexOf(String.valueOf(c)) == -1) {
+                        cheeses.append(c);
+                    }
+                }
             } else if (map_info.isDirt()) {
                 pass[y].setCharAt(x, '2');
             } else {

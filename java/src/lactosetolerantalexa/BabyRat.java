@@ -49,7 +49,7 @@ public class BabyRat {
 
         CheeseTransfer.pick_or_give_cheese();
 
-        Economy.detect_cheese();
+        Economy.process_cheese();
         int raw_cheese = rc.getRawCheese();
 
         StringBuilder cheeses = Unit.cheeses;
