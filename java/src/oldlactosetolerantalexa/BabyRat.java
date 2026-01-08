@@ -1,4 +1,4 @@
-package oldlactosetolerantalexa.lactosetolerantalexa;
+package oldlactosetolerantalexa;
 
 import battlecode.common.*;
 
@@ -61,9 +61,20 @@ public class BabyRat {
             Combat.attack_enemy();
             Unit.explore_last_gain = rc.getRoundNum();
         } else if (raw_cheese >= cheese_limit || (Unit.cheese_target == null && raw_cheese >= 20 * rc.getHealth() / 100)) {
-            Movement.urgent = true;
-            Unit.nav.move(Unit.home);
-            Unit.explore_last_gain = rc.getRoundNum();
+            Unit.debug("go home");
+            if (loc.distanceSquaredTo(Unit.home) > 8) {
+                Movement.urgent = true;
+                Unit.nav.move(Unit.home);
+                Unit.explore_last_gain = rc.getRoundNum();
+            }
+
+            loc = rc.getLocation();
+            if (loc.distanceSquaredTo(Unit.home) <= 20) {
+                Direction dir = loc.directionTo(Unit.home);
+                if (rc.canTurn() && rc.getDirection() != dir) {
+                    rc.turn(dir);
+                }
+            }
         } else {
             if (rc.getRoundNum() - Unit.start_time > 40) {
                 Unit.cheese_target = null;
@@ -95,7 +106,7 @@ public class BabyRat {
 
             if (rc.isMovementReady()) {
                 long[] mask = Bfs.compute_adj_mask(cheeses);
-                if (Bfs.move(mask[0], mask[1])) {
+                if (Bfs.move(mask[0], mask[1], false)) {
                     Unit.nav.reset();
                 } else if (Unit.cheese_target != null) {
                     rc.setIndicatorLine(loc, Unit.cheese_target, 255, 255, 0);
@@ -166,7 +177,8 @@ public class BabyRat {
             } else if (Unit.enemy_target != null) {
                 rc.turn(loc.directionTo(Unit.enemy_target));
             } else if (!Movement.urgent) {
-                rc.turn(rc.getDirection().rotateLeft().rotateLeft());
+//                Unit.debug("Yeah not urgent");
+//                rc.turn(rc.getDirection().rotateLeft().rotateLeft());
             }
         }
 

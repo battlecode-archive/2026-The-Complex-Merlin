@@ -15,6 +15,11 @@ public class Bug0Better implements Nav {
     Direction prev_dir;
 
     @Override
+    public void reset() {
+        target = null;
+    }
+
+    @Override
     public void move(MapLocation target) throws GameActionException {
         RobotController rc = Unit.rc;
 

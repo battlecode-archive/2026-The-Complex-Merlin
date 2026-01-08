@@ -1,4 +1,4 @@
-package oldlactosetolerantalexa.lactosetolerantalexa;
+package oldlactosetolerantalexa;
 
 import battlecode.common.*;
 
@@ -37,9 +37,8 @@ public class Sensing {
                     } else {
                         mines_visit_time[idx] = rc.getRoundNum();
                     }
-                } else {
-                    pass[y].setCharAt(x, '1');
                 }
+                pass[y].setCharAt(x, '1');
             } else if (map_info.isDirt()) {
                 pass[y].setCharAt(x, '2');
             } else {

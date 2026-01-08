@@ -3,7 +3,7 @@ package lactosetolerantalexa;
 import battlecode.common.*;
 
 public class RatKing {
-    public static void run() throws GameActionException {
+    public static void run() throws Exception {
         RobotController rc = Unit.rc;
 
         Communications.read_squeaks();

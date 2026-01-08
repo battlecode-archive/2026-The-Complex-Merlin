@@ -14,6 +14,11 @@ public class Bug0 implements Nav {
     boolean wall = false;
 
     @Override
+    public void reset() {
+        target = null;
+    }
+
+    @Override
     public void move(MapLocation target) throws GameActionException {
         RobotController rc = Unit.rc;
 

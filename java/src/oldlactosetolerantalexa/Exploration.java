@@ -1,4 +1,4 @@
-package oldlactosetolerantalexa.lactosetolerantalexa;
+package oldlactosetolerantalexa;
 
 import battlecode.common.MapLocation;
 import battlecode.common.RobotController;

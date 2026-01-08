@@ -1,12 +1,11 @@
-package oldlactosetolerantalexa.lactosetolerantalexa;
+package oldlactosetolerantalexa;
 
-import battlecode.common.GameActionException;
 import battlecode.common.MapLocation;
 import battlecode.common.RobotController;
 import battlecode.common.RobotInfo;
 
 public class RatKing {
-    public static void run() throws GameActionException {
+    public static void run() throws Exception {
         RobotController rc = Unit.rc;
 
         Communications.read_squeaks();
