@@ -1,6 +1,7 @@
 package lactosetolerantalexa;
 
 import battlecode.common.*;
+import org.hibernate.mapping.IdentifierBag;
 
 public class Spawning {
     public static int last_spawn;
@@ -18,8 +19,10 @@ public class Spawning {
         cat = new MapLocation(cat.x << 1 | 1, cat.y << 1 | 1);
 
         if(rc.isCooperation()) {
-            if(rc.getRoundNum() - last_spawn <= 2 && loc.distanceSquaredTo(cat) >= 6) return;
-            if(rc.getCurrentRatCost() > 40) return;
+            if (Unit.ally_infos.length > 2) {
+                if (rc.getRoundNum() - last_spawn <= 2 && twice_loc.distanceSquaredTo(cat) >= 24) return;
+                if (rc.getCurrentRatCost() > 40) return;
+            }
         }
 
         int bad_range = 18;
@@ -44,6 +47,7 @@ public class Spawning {
             MapLocation twice = twice_loc.translate(-6, -2);
             long dist = twice.distanceSquaredTo(cat);
             if (dist > bad_range) {
+                dist = dist << 31 | Rng.mcg();
                 if (dist < score) {
                     best = cur;
                     score = dist;
@@ -56,6 +60,7 @@ public class Spawning {
             MapLocation twice = twice_loc.translate(-6, 0);
             long dist = twice.distanceSquaredTo(cat);
             if (dist > bad_range) {
+                dist = dist << 31 | Rng.mcg();
                 if (dist < score) {
                     best = cur;
                     score = dist;
@@ -68,6 +73,7 @@ public class Spawning {
             MapLocation twice = twice_loc.translate(-6, 2);
             long dist = twice.distanceSquaredTo(cat);
             if (dist > bad_range) {
+                dist = dist << 31 | Rng.mcg();
                 if (dist < score) {
                     best = cur;
                     score = dist;
@@ -80,6 +86,7 @@ public class Spawning {
             MapLocation twice = twice_loc.translate(-6, 4);
             long dist = twice.distanceSquaredTo(cat);
             if (dist > bad_range) {
+                dist = dist << 31 | Rng.mcg();
                 if (dist < score) {
                     best = cur;
                     score = dist;
@@ -92,6 +99,7 @@ public class Spawning {
             MapLocation twice = twice_loc.translate(-4, -4);
             long dist = twice.distanceSquaredTo(cat);
             if (dist > bad_range) {
+                dist = dist << 31 | Rng.mcg();
                 if (dist < score) {
                     best = cur;
                     score = dist;
@@ -104,6 +112,7 @@ public class Spawning {
             MapLocation twice = twice_loc.translate(-4, -2);
             long dist = twice.distanceSquaredTo(cat);
             if (dist > bad_range) {
+                dist = dist << 31 | Rng.mcg();
                 if (dist < score) {
                     best = cur;
                     score = dist;
@@ -116,6 +125,7 @@ public class Spawning {
             MapLocation twice = twice_loc.translate(-4, 0);
             long dist = twice.distanceSquaredTo(cat);
             if (dist > bad_range) {
+                dist = dist << 31 | Rng.mcg();
                 if (dist < score) {
                     best = cur;
                     score = dist;
@@ -128,6 +138,7 @@ public class Spawning {
             MapLocation twice = twice_loc.translate(-4, 2);
             long dist = twice.distanceSquaredTo(cat);
             if (dist > bad_range) {
+                dist = dist << 31 | Rng.mcg();
                 if (dist < score) {
                     best = cur;
                     score = dist;
@@ -140,6 +151,7 @@ public class Spawning {
             MapLocation twice = twice_loc.translate(-4, 4);
             long dist = twice.distanceSquaredTo(cat);
             if (dist > bad_range) {
+                dist = dist << 31 | Rng.mcg();
                 if (dist < score) {
                     best = cur;
                     score = dist;
@@ -152,6 +164,7 @@ public class Spawning {
             MapLocation twice = twice_loc.translate(-2, -6);
             long dist = twice.distanceSquaredTo(cat);
             if (dist > bad_range) {
+                dist = dist << 31 | Rng.mcg();
                 if (dist < score) {
                     best = cur;
                     score = dist;
@@ -164,6 +177,7 @@ public class Spawning {
             MapLocation twice = twice_loc.translate(-2, -4);
             long dist = twice.distanceSquaredTo(cat);
             if (dist > bad_range) {
+                dist = dist << 31 | Rng.mcg();
                 if (dist < score) {
                     best = cur;
                     score = dist;
@@ -176,6 +190,7 @@ public class Spawning {
             MapLocation twice = twice_loc.translate(-2, 4);
             long dist = twice.distanceSquaredTo(cat);
             if (dist > bad_range) {
+                dist = dist << 31 | Rng.mcg();
                 if (dist < score) {
                     best = cur;
                     score = dist;
@@ -188,6 +203,7 @@ public class Spawning {
             MapLocation twice = twice_loc.translate(-2, 6);
             long dist = twice.distanceSquaredTo(cat);
             if (dist > bad_range) {
+                dist = dist << 31 | Rng.mcg();
                 if (dist < score) {
                     best = cur;
                     score = dist;
@@ -200,6 +216,7 @@ public class Spawning {
             MapLocation twice = twice_loc.translate(0, -6);
             long dist = twice.distanceSquaredTo(cat);
             if (dist > bad_range) {
+                dist = dist << 31 | Rng.mcg();
                 if (dist < score) {
                     best = cur;
                     score = dist;
@@ -212,6 +229,7 @@ public class Spawning {
             MapLocation twice = twice_loc.translate(0, -4);
             long dist = twice.distanceSquaredTo(cat);
             if (dist > bad_range) {
+                dist = dist << 31 | Rng.mcg();
                 if (dist < score) {
                     best = cur;
                     score = dist;
@@ -224,6 +242,7 @@ public class Spawning {
             MapLocation twice = twice_loc.translate(0, 4);
             long dist = twice.distanceSquaredTo(cat);
             if (dist > bad_range) {
+                dist = dist << 31 | Rng.mcg();
                 if (dist < score) {
                     best = cur;
                     score = dist;
@@ -236,6 +255,7 @@ public class Spawning {
             MapLocation twice = twice_loc.translate(0, 6);
             long dist = twice.distanceSquaredTo(cat);
             if (dist > bad_range) {
+                dist = dist << 31 | Rng.mcg();
                 if (dist < score) {
                     best = cur;
                     score = dist;
@@ -248,6 +268,7 @@ public class Spawning {
             MapLocation twice = twice_loc.translate(2, -6);
             long dist = twice.distanceSquaredTo(cat);
             if (dist > bad_range) {
+                dist = dist << 31 | Rng.mcg();
                 if (dist < score) {
                     best = cur;
                     score = dist;
@@ -260,6 +281,7 @@ public class Spawning {
             MapLocation twice = twice_loc.translate(2, -4);
             long dist = twice.distanceSquaredTo(cat);
             if (dist > bad_range) {
+                dist = dist << 31 | Rng.mcg();
                 if (dist < score) {
                     best = cur;
                     score = dist;
@@ -272,6 +294,7 @@ public class Spawning {
             MapLocation twice = twice_loc.translate(2, 4);
             long dist = twice.distanceSquaredTo(cat);
             if (dist > bad_range) {
+                dist = dist << 31 | Rng.mcg();
                 if (dist < score) {
                     best = cur;
                     score = dist;
@@ -284,6 +307,7 @@ public class Spawning {
             MapLocation twice = twice_loc.translate(2, 6);
             long dist = twice.distanceSquaredTo(cat);
             if (dist > bad_range) {
+                dist = dist << 31 | Rng.mcg();
                 if (dist < score) {
                     best = cur;
                     score = dist;
@@ -296,6 +320,7 @@ public class Spawning {
             MapLocation twice = twice_loc.translate(4, -4);
             long dist = twice.distanceSquaredTo(cat);
             if (dist > bad_range) {
+                dist = dist << 31 | Rng.mcg();
                 if (dist < score) {
                     best = cur;
                     score = dist;
@@ -308,6 +333,7 @@ public class Spawning {
             MapLocation twice = twice_loc.translate(4, -2);
             long dist = twice.distanceSquaredTo(cat);
             if (dist > bad_range) {
+                dist = dist << 31 | Rng.mcg();
                 if (dist < score) {
                     best = cur;
                     score = dist;
@@ -320,6 +346,7 @@ public class Spawning {
             MapLocation twice = twice_loc.translate(4, 0);
             long dist = twice.distanceSquaredTo(cat);
             if (dist > bad_range) {
+                dist = dist << 31 | Rng.mcg();
                 if (dist < score) {
                     best = cur;
                     score = dist;
@@ -332,6 +359,7 @@ public class Spawning {
             MapLocation twice = twice_loc.translate(4, 2);
             long dist = twice.distanceSquaredTo(cat);
             if (dist > bad_range) {
+                dist = dist << 31 | Rng.mcg();
                 if (dist < score) {
                     best = cur;
                     score = dist;
@@ -344,6 +372,7 @@ public class Spawning {
             MapLocation twice = twice_loc.translate(4, 4);
             long dist = twice.distanceSquaredTo(cat);
             if (dist > bad_range) {
+                dist = dist << 31 | Rng.mcg();
                 if (dist < score) {
                     best = cur;
                     score = dist;
@@ -356,6 +385,7 @@ public class Spawning {
             MapLocation twice = twice_loc.translate(6, -4);
             long dist = twice.distanceSquaredTo(cat);
             if (dist > bad_range) {
+                dist = dist << 31 | Rng.mcg();
                 if (dist < score) {
                     best = cur;
                     score = dist;
@@ -368,6 +398,7 @@ public class Spawning {
             MapLocation twice = twice_loc.translate(6, -2);
             long dist = twice.distanceSquaredTo(cat);
             if (dist > bad_range) {
+                dist = dist << 31 | Rng.mcg();
                 if (dist < score) {
                     best = cur;
                     score = dist;
@@ -380,6 +411,7 @@ public class Spawning {
             MapLocation twice = twice_loc.translate(6, 0);
             long dist = twice.distanceSquaredTo(cat);
             if (dist > bad_range) {
+                dist = dist << 31 | Rng.mcg();
                 if (dist < score) {
                     best = cur;
                     score = dist;
@@ -392,6 +424,7 @@ public class Spawning {
             MapLocation twice = twice_loc.translate(6, 2);
             long dist = twice.distanceSquaredTo(cat);
             if (dist > bad_range) {
+                dist = dist << 31 | Rng.mcg();
                 if (dist < score) {
                     best = cur;
                     score = dist;
@@ -404,6 +437,7 @@ public class Spawning {
             MapLocation twice = twice_loc.translate(6, 4);
             long dist = twice.distanceSquaredTo(cat);
             if (dist > bad_range) {
+                dist = dist << 31 | Rng.mcg();
                 if (dist < score) {
                     best = cur;
                     score = dist;
