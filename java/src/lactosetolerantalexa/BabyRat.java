@@ -27,20 +27,20 @@ public class BabyRat {
 
         Combat.handle_throwing();
 
-//        if (!rc.isCooperation()) {
-        Combat.detect_enemies();
-        if(Unit.throw_target != null && rc.getCarrying() == null) {
-            MapLocation potential_throw = loc.add(loc.directionTo(Unit.wall_target));
-            if(rc.canSenseLocation(potential_throw)) {
-                if (rc.senseRobotAtLocation(potential_throw) != null
-                        && rc.senseRobotAtLocation(potential_throw).getTeam() == rc.getTeam().opponent()) {
-                    Unit.enemy_target = potential_throw;
+        if (!rc.isCooperation()) {
+            Combat.detect_enemies();
+            if(Unit.throw_target != null && rc.getCarrying() == null) {
+                MapLocation potential_throw = loc.add(loc.directionTo(Unit.wall_target));
+                if(rc.canSenseLocation(potential_throw)) {
+                    if (rc.senseRobotAtLocation(potential_throw) != null
+                            && rc.senseRobotAtLocation(potential_throw).getTeam() == rc.getTeam().opponent()) {
+                        Unit.enemy_target = potential_throw;
+                    }
+                    Unit.throw_target = null;
+                    Unit.wall_target = null;
                 }
-                Unit.throw_target = null;
-                Unit.wall_target = null;
             }
         }
-//        }
         Unit.cat_infos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
         RobotInfo cat_info = null;
         if (Unit.cat_infos.length > 0) cat_info = Unit.cat_infos[0];
