@@ -1,7 +1,6 @@
 package lactosetolerantalexa;
 
 import battlecode.common.*;
-import org.hibernate.mapping.IdentifierBag;
 
 public class Spawning {
     public static int last_spawn;
@@ -446,6 +445,7 @@ public class Spawning {
         }
 
         if (best != null) {
+            last_spawn = rc.getRoundNum();
             rc.buildRat(best);
         }
     }
