@@ -29,11 +29,6 @@ public class BabyRat {
             rc.throwRat();
         }
 
-        CheeseTransfer.pick_or_give_cheese();
-
-        Economy.detect_cheese();
-        int raw_cheese = rc.getRawCheese();
-
         if (!rc.isCooperation()) {
             Combat.detect_enemies();
         }
@@ -41,11 +36,17 @@ public class BabyRat {
         RobotInfo cat_info = null;
         if (Unit.cat_infos.length > 0) cat_info = Unit.cat_infos[0];
 
+        CheeseTransfer.pick_or_give_cheese();
+
+        Economy.detect_cheese();
+        int raw_cheese = rc.getRawCheese();
+
         StringBuilder cheeses = Unit.cheeses;
 
         int cheese_limit = 50 + (Unit.W + Unit.H - 60) / 3 + ((int)Math.sqrt(rc.getLocation().distanceSquaredTo(Unit.home))) / 2;
-        cheese_limit -= Math.max(0, (300 - rc.getGlobalCheese()) / 5);
+        cheese_limit -= Math.max(0, (300 - rc.getGlobalCheese()) / 4);
         cheese_limit += cheeses.length() * 3;
+        cheese_limit -= Math.max(0, (int)((100 - rc.getHealth()) * 0.5));
         if (cheese_limit < 5) {
             cheese_limit = 5;
         }
@@ -58,7 +59,7 @@ public class BabyRat {
         } else if (Unit.enemy_target != null) {
             Combat.attack_enemy();
             Unit.explore_last_gain = rc.getRoundNum();
-        } else if (raw_cheese >= cheese_limit || (Unit.cheese_target == null && raw_cheese >= 20)) {
+        } else if (raw_cheese >= cheese_limit || (Unit.cheese_target == null && raw_cheese >= 20 * rc.getHealth() / 100)) {
             Movement.urgent = true;
             Unit.nav.move(Unit.home);
             Unit.explore_last_gain = rc.getRoundNum();
