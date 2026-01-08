@@ -47,6 +47,7 @@ public class VirtualBug2 implements Nav{
         StringBuilder[] pass = Unit.pass;
 
         walk: for (int t = 5; --t >= 0;) {
+            if (Clock.getBytecodeNum() <= 2000) break;
             loc = locs[len - 1];
             rc.setIndicatorDot(loc, 0, t * 10 + 165, 0);
             if (loc.isAdjacentTo(target)) break;
@@ -73,8 +74,8 @@ public class VirtualBug2 implements Nav{
                         Direction face = rc.getLocation().directionTo(next);
                         if (!rc.getDirection().equals(face)) {
                             rc.turn(face);
-                            if (Clock.getBytecodesLeft() > 10000) {
-                                Sensing.sense();
+                            if (Clock.getBytecodesLeft() > 5000) {
+                                Sensing.sense(true);
                                 move(target);
                             }
                         }
@@ -158,8 +159,8 @@ public class VirtualBug2 implements Nav{
                                     Direction face = rc.getLocation().directionTo(next);
                                     if (!rc.getDirection().equals(face)) {
                                         rc.turn(face);
-                                        if (Clock.getBytecodesLeft() > 10000) {
-                                            Sensing.sense();
+                                        if (Clock.getBytecodesLeft() > 5000) {
+                                            Sensing.sense(true);
                                             move(target);
                                         }
                                     }
@@ -199,8 +200,8 @@ public class VirtualBug2 implements Nav{
                                     Direction face = rc.getLocation().directionTo(next);
                                     if (!rc.getDirection().equals(face)) {
                                         rc.turn(face);
-                                        if (Clock.getBytecodesLeft() > 10000) {
-                                            Sensing.sense();
+                                        if (Clock.getBytecodesLeft() > 5000) {
+                                            Sensing.sense(true);
                                             move(target);
                                         }
                                     }
@@ -242,8 +243,8 @@ public class VirtualBug2 implements Nav{
                                     Direction face = rc.getLocation().directionTo(next);
                                     if (!rc.getDirection().equals(face)) {
                                         rc.turn(face);
-                                        if (Clock.getBytecodesLeft() > 10000) {
-                                            Sensing.sense();
+                                        if (Clock.getBytecodesLeft() > 5000) {
+                                            Sensing.sense(true);
                                             move(target);
                                         }
                                     }
@@ -277,8 +278,8 @@ public class VirtualBug2 implements Nav{
                                     Direction face = rc.getLocation().directionTo(next);
                                     if (!rc.getDirection().equals(face)) {
                                         rc.turn(face);
-                                        if (Clock.getBytecodesLeft() > 10000) {
-                                            Sensing.sense();
+                                        if (Clock.getBytecodesLeft() > 5000) {
+                                            Sensing.sense(true);
                                             move(target);
                                         }
                                     }
