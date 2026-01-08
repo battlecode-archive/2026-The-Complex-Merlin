@@ -62,6 +62,7 @@ public class Unit {
         Rng.init_xss();
 
         Sensing.sense();
+        Stats.update();
         Symmetry.update();
 
         if (rc.getType() == UnitType.RAT_KING) {

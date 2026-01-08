@@ -88,7 +88,9 @@ public class Terraform {
     public static void clear_surroundings() throws GameActionException {
         RobotController rc = Unit.rc;
         if (!rc.isActionReady()) return;
-        if (rc.getGlobalCheese() <= 3300) return;
+        if (Stats.cortisol <= 20) {
+            if (rc.getGlobalCheese() <= 3300) return;
+        }
 
         MapLocation loc = rc.getLocation();
         MapLocation[] locs = new MapLocation[9];

@@ -3,7 +3,6 @@ package lactosetolerantalexa;
 import battlecode.common.*;
 
 public class AttackCat {
-    public static int adrenaline;
     public static MapLocation cat_loc;
 
     public static boolean check() throws GameActionException {

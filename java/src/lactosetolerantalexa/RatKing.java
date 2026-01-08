@@ -11,7 +11,7 @@ public class RatKing {
         if (Unit.cat_infos.length > 0) {
             RobotInfo cat_info = Unit.cat_infos[0];
             AttackCat.cat_loc = cat_info.getLocation();
-            AttackCat.adrenaline = 6;
+            Stats.adrenaline = 6;
             if(rc.canTurn()) {
                 rc.turn(rc.getLocation().directionTo(AttackCat.cat_loc));
             }
@@ -21,7 +21,7 @@ public class RatKing {
         RobotInfo[] enemy_infos = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
         MapLocation loc = rc.getLocation();
 
-        if (--AttackCat.adrenaline >= 0) {
+        if (--Stats.adrenaline >= 0) {
             int x = cat_loc.x, y = cat_loc.y;
             ++x;
             ++y;
