@@ -165,6 +165,8 @@ public class BabyRat {
             }
         }
 
+        Terraform.clear_surroundings();
+
         loc = rc.getLocation();
         if (rc.canTurn()) {
             if(cat_info != null) {

@@ -73,8 +73,10 @@ public class VirtualBug2 implements Nav{
                         Direction face = rc.getLocation().directionTo(next);
                         if (!rc.getDirection().equals(face)) {
                             rc.turn(face);
-                            Sensing.sense();
-                            move(target);
+                            if (Clock.getBytecodesLeft() > 10000) {
+                                Sensing.sense();
+                                move(target);
+                            }
                         }
                     }
                     break;
@@ -156,8 +158,10 @@ public class VirtualBug2 implements Nav{
                                     Direction face = rc.getLocation().directionTo(next);
                                     if (!rc.getDirection().equals(face)) {
                                         rc.turn(face);
-                                        Sensing.sense();
-                                        move(target);
+                                        if (Clock.getBytecodesLeft() > 10000) {
+                                            Sensing.sense();
+                                            move(target);
+                                        }
                                     }
                                 }
                                 break walk;
@@ -195,8 +199,10 @@ public class VirtualBug2 implements Nav{
                                     Direction face = rc.getLocation().directionTo(next);
                                     if (!rc.getDirection().equals(face)) {
                                         rc.turn(face);
-                                        Sensing.sense();
-                                        move(target);
+                                        if (Clock.getBytecodesLeft() > 10000) {
+                                            Sensing.sense();
+                                            move(target);
+                                        }
                                     }
                                 }
                                 break walk;
@@ -236,8 +242,10 @@ public class VirtualBug2 implements Nav{
                                     Direction face = rc.getLocation().directionTo(next);
                                     if (!rc.getDirection().equals(face)) {
                                         rc.turn(face);
-                                        Sensing.sense();
-                                        move(target);
+                                        if (Clock.getBytecodesLeft() > 10000) {
+                                            Sensing.sense();
+                                            move(target);
+                                        }
                                     }
                                 }
                                 break walk;
@@ -269,8 +277,10 @@ public class VirtualBug2 implements Nav{
                                     Direction face = rc.getLocation().directionTo(next);
                                     if (!rc.getDirection().equals(face)) {
                                         rc.turn(face);
-                                        Sensing.sense();
-                                        move(target);
+                                        if (Clock.getBytecodesLeft() > 10000) {
+                                            Sensing.sense();
+                                            move(target);
+                                        }
                                     }
                                 }
                                 break walk;

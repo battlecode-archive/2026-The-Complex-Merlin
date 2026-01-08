@@ -36,7 +36,9 @@ public class RatKing {
         } else {
             rc.writeSharedArray(63, 0);
             Spawning.econ_spawn();
-        }
 
+            Terraform.unstuck_king();
+        }
+        Unit.debug(rc.getGlobalCheese());
     }
 }
