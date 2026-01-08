@@ -60,7 +60,7 @@ public class BabyRat {
         if (cheese_limit < 5) {
             cheese_limit = 5;
         }
-        cheese_limit *= 4;
+        cheese_limit *= 2;
 
         if (!(!rc.isCooperation() && AttackCat.check()) && cat_info != null) {
             AttackCat.attack_cat(cat_info);
