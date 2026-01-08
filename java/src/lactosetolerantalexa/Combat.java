@@ -79,11 +79,22 @@ public class Combat {
         Unit.enemy_chase_start_time = enemy_chase_start_time;
     }
 
+    public static int cheese_score(int num_enemy_cheese) {
+        RobotController rc = Unit.rc;
+        int raw_cheese = rc.getRawCheese(), global_cheese = rc.getGlobalCheese();
+        return Math.min(2 * (raw_cheese + num_enemy_cheese), global_cheese / 10);
+    }
+
     public static void attack_danger() throws GameActionException {
         RobotController rc = Unit.rc;
         MapLocation danger = Unit.danger;
         MapLocation loc = rc.getLocation();
-        if(rc.getRawCheese() >= 30) {
+
+        RobotInfo danger_info = null;
+        if(rc.canSenseRobotAtLocation(danger)) danger_info = rc.senseRobotAtLocation(danger);
+        int cheese_score = cheese_score(danger_info == null ? 0 : danger_info.getRawCheeseAmount());
+
+        if(cheese_score >= 30) {
             Direction dirL = danger.directionTo(loc);
             Direction dirR = danger.directionTo(loc);
             for (int i = 0; i < 4; i++) {
@@ -101,9 +112,10 @@ public class Combat {
                 dirR = dirR.rotateRight();
             }
         }
+
         int[] log_num = Unit.log_num;
         for (int i = log_num.length - 1; i >= 0; i--) {
-            if (rc.getRawCheese() >= log_num[i] && rc.canAttack(danger, log_num[i])) {
+            if (cheese_score >= log_num[i] && rc.canAttack(danger, log_num[i])) {
                 rc.attack(danger, log_num[i]);
             }
         }
@@ -152,8 +164,8 @@ public class Combat {
             }
             Unit.wall_target = wall_target;
         }
-        int num_enemy_cheese = (enemy_info == null ? 0 : enemy_info.getRawCheeseAmount());
-        if(rc.getRawCheese() + num_enemy_cheese >= 30) {
+        int cheese_score = cheese_score(enemy_info == null ? 0 : enemy_info.getRawCheeseAmount());
+        if(cheese_score >= 30) {
             Direction dirL = loc.directionTo(enemy_target);
             Direction dirR = loc.directionTo(enemy_target);
             for (int i = 0; i < 4; i++) {
@@ -174,9 +186,9 @@ public class Combat {
 
         if (rc.canAttack(enemy_target)) {
             int[] log_num = Unit.log_num;
-            int raw_cheese = rc.getRawCheese(), global_cheese = rc.getGlobalCheese();
             for (int i = log_num.length - 1; i >= 0; i--) {
-                if (raw_cheese + num_enemy_cheese >= log_num[i] && raw_cheese + global_cheese >= log_num[i]) {
+                if (cheese_score >= log_num[i]
+                        && rc.getRawCheese() + rc.getGlobalCheese() >= log_num[i]) {
                     rc.attack(enemy_target, log_num[i]);
                     break;
                 }
