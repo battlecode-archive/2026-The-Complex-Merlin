@@ -13,6 +13,12 @@ public class Bug0Greedy implements Nav {
     boolean turn = false;
     int prev_dist = -1;
 
+    @Override
+    public void reset() {
+        target = null;
+    }
+
+
     public void move(MapLocation target) throws GameActionException {
         RobotController rc = Unit.rc;
 

@@ -8,6 +8,11 @@ public class BugAwu implements Nav {
     boolean turn;
 
     @Override
+    public void reset() {
+        target = null;
+    }
+
+    @Override
     public void move(MapLocation target) throws GameActionException {
         RobotController rc = Unit.rc;
         if (!rc.isMovementReady()) return;

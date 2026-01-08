@@ -7,6 +7,9 @@ import battlecode.common.RobotController;
 
 public class GreedyNav implements Nav {
     @Override
+    public void reset() {}
+
+    @Override
     public void move(MapLocation target) throws GameActionException {
         RobotController rc = Unit.rc;
 
