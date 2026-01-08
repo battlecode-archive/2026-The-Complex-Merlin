@@ -3,25 +3,30 @@ package lactosetolerantalexa;
 import battlecode.common.*;
 
 public class AttackCat {
-    public static int adrenaline;
     public static MapLocation cat_loc;
 
     public static boolean check() throws GameActionException {
-        RobotController rc = Unit.rc;
-        int hash = rc.readSharedArray(63);
-        if (hash == 0) {
-            cat_loc = null;
-            return false;
+        RobotInfo[] cat_infos = Unit.cat_infos;
+        if (cat_infos.length > 0) {
+            cat_loc = cat_infos[0].getLocation();
+            return true;
         } else {
-            --hash;
-            int x = hash >>> 5 << 1;
-            int y = (hash & 31) << 1;
-            cat_loc = new MapLocation(x, y);
-
-            if (rc.getLocation().distanceSquaredTo(cat_loc) <= 30) {
-                return true;
-            } else {
+            RobotController rc = Unit.rc;
+            int hash = rc.readSharedArray(63);
+            if (hash == 0) {
+                cat_loc = null;
                 return false;
+            } else {
+                --hash;
+                int x = hash >>> 5 << 1;
+                int y = (hash & 31) << 1;
+                cat_loc = new MapLocation(x, y);
+
+                if (rc.getLocation().distanceSquaredTo(cat_loc) <= 30) {
+                    return true;
+                } else {
+                    return false;
+                }
             }
         }
     }
@@ -78,7 +83,11 @@ public class AttackCat {
         loc = rc.getLocation();
 
         if (rc.getCarrying() != null) {
-            if (rc.canThrowRat() && rc.getDirection().equals(loc.directionTo(cat_loc))) {
+            Unit.debug(cat_loc);
+            Unit.debug(rc.getCarrying());
+            dir = loc.directionTo(cat_loc);
+            if (rc.canThrowRat() && rc.getDirection() == loc.directionTo(cat_loc)) {
+                rc.setIndicatorLine(rc.getLocation(), rc.getLocation().add(dir).add(dir), 0, 255, 255);
                 rc.throwRat();
             }
         } else {

@@ -139,7 +139,9 @@ public class Combat {
         if(rc.canSenseLocation(enemy_target)) {
             enemy_info = rc.senseRobotAtLocation(enemy_target);
         }
-        Unit.nav.move(enemy_target);
+        if (!Bfs.move(enemy_target)) {
+            Unit.nav.move(enemy_target);
+        }
         if(rc.canCarryRat(enemy_target)) {
             rc.carryRat(enemy_target);
             Unit.enemy_pickup_time = rc.getRoundNum();
@@ -169,10 +171,15 @@ public class Combat {
                 dirR = dirR.rotateRight();
             }
         }
-        int[] log_num = Unit.log_num;
-        for(int i = log_num.length - 1; i >= 0; i--) {
-            if(rc.getRawCheese() + num_enemy_cheese >= log_num[i] && rc.canAttack(enemy_target, log_num[i])) {
-                rc.attack(enemy_target, log_num[i]);
+
+        if (rc.canAttack(enemy_target)) {
+            int[] log_num = Unit.log_num;
+            int raw_cheese = rc.getRawCheese(), global_cheese = rc.getGlobalCheese();
+            for (int i = log_num.length - 1; i >= 0; i--) {
+                if (raw_cheese + num_enemy_cheese >= log_num[i] && raw_cheese + global_cheese >= log_num[i]) {
+                    rc.attack(enemy_target, log_num[i]);
+                    break;
+                }
             }
         }
     }

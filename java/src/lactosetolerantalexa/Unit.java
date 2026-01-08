@@ -49,11 +49,12 @@ public class Unit {
             int x = loc.x >> 1, y = loc.y >> 1;
             int hash = x << 5 | y;
             rc.writeSharedArray(62, hash);
+        } else {
+            cost_when_born = rc.getCurrentRatCost();
+            if (cost_when_born <= 10) explore_target = new MapLocation(W / 2, H / 2);
         }
 
-        cost_when_born = rc.getCurrentRatCost();
         born_turn = rc.getRoundNum();
-        if (cost_when_born <= 10) explore_target = new MapLocation(W / 2, H / 2);
     }
 
 
@@ -61,6 +62,7 @@ public class Unit {
         Rng.init_xss();
 
         Sensing.sense();
+        Stats.update();
         Symmetry.update();
 
         if (rc.getType() == UnitType.RAT_KING) {

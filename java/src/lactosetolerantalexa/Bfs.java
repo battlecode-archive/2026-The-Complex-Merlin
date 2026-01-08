@@ -3,7 +3,8 @@ package lactosetolerantalexa;
 import battlecode.common.*;
 
 public class Bfs {
-    public static long pass0, pass1, reach0, reach1;
+    public static long pass0, pass1, ally0, ally1, enemy0, enemy1, cat0, cat1, reach0, reach1,
+            dirtless0, dirtless1;
 
     public static long[] compute_mask(StringBuilder locs) {
         MapLocation loc = Unit.rc.getLocation();
@@ -51,10 +52,44 @@ public class Bfs {
         m0 |= (m0 << 1) | (m0 >>> 1);
         m1 |= (m1 << 1) | (m1 >>> 1);
         m0 |= (m0 >>> 10) | (m1 << 54);
-        m1 = (m1 >>> 10 | m1 | m1 << 10 | m0 >>> 54) & reach1;
-        m0 = (m0 << 10 | m0) & reach0;
+        m1 = (m1 >>> 10 | m1 | m1 << 10 | m0 >>> 54);
+        m0 = (m0 << 10 | m0);
 
         return new long[]{m0, m1};
+    }
+    
+    public static void compute_dirtless() {
+        RobotController rc = Unit.rc;
+        StringBuilder[] pass = Unit.pass;
+        MapLocation loc = rc.getLocation();
+        int x = loc.x, y = loc.y;
+        long dirtless0 = Bfs.dirtless0, dirtless1 = Bfs.dirtless1;
+        int a9 = 0b111111111, shift = x + 60 - Unit.W;
+        switch (y) {
+            default:
+                dirtless0 |= (Long.reverse(Long.parseLong(pass[y - 4].toString().replace('2', '1').replace('3', '0'), 2)) >>> shift & a9) << 4;
+            case 3:
+                dirtless0 |= (Long.reverse(Long.parseLong(pass[y - 3].toString().replace('2', '1').replace('3', '0'), 2)) >>> shift & a9) << 14;
+            case 2:
+                dirtless0 |= (Long.reverse(Long.parseLong(pass[y - 2].toString().replace('2', '1').replace('3', '0'), 2)) >>> shift & a9) << 24;
+            case 1:
+                dirtless0 |= (Long.reverse(Long.parseLong(pass[y - 1].toString().replace('2', '1').replace('3', '0'), 2)) >>> shift & a9) << 34;
+            case 0:
+                dirtless0 |= (Long.reverse(Long.parseLong(pass[y].toString().replace('2', '1').replace('3', '0'), 2)) >>> shift & a9) << 44;
+        }
+        switch (Unit.H - y) {
+            default:
+                dirtless1 |= (Long.reverse(Long.parseLong(pass[y + 4].toString().replace('2', '1').replace('3', '0'), 2)) >> shift & a9) << 20;
+            case 4:
+                dirtless1 |= (Long.reverse(Long.parseLong(pass[y + 3].toString().replace('2', '1').replace('3', '0'), 2)) >> shift & a9) << 10;
+            case 3:
+                dirtless1 |= Long.reverse(Long.parseLong(pass[y + 2].toString().replace('2', '1').replace('3', '0'), 2)) >>> shift & a9;
+            case 2:
+                dirtless0 |= (Long.reverse(Long.parseLong(pass[y + 1].toString().replace('2', '1').replace('3', '0'), 2)) >>> shift & a9) << 54;
+            case 1:
+        }
+        Bfs.dirtless0 = dirtless0 & ~ally0 & ~enemy0 & ~cat0;
+        Bfs.dirtless1 = dirtless1 & ~ally1 & ~enemy1 & ~cat1;
     }
 
     /**
@@ -90,8 +125,11 @@ public class Bfs {
                 pass0 |= (Long.reverse(Long.parseLong(pass[y + 1].toString().replace('2', '0').replace('3', '0'), 2)) >>> shift & a9) << 54;
             case 1:
         }
+        Bfs.dirtless0 = pass0;
+        Bfs.dirtless1 = pass1;
 
         RobotInfo[] ally_infos = Unit.ally_infos;
+        long ally0 = 0, ally1 = 0;
         for (int i = 0; i < ally_infos.length; ++i) {
             RobotInfo ally_info = ally_infos[i];
 
@@ -99,11 +137,11 @@ public class Bfs {
             int dx = cur.x - loc.x, dy = cur.y - loc.y;
             if (dy <= 1) {
                 if (dy >= -4 && dx >= -4 && dx <= 4) {
-                    pass0 &= ~(1L << (dx + dy * 10 + 48));
+                    ally0 |= 1L << (dx + dy * 10 + 48);
                 }
             } else {
                 if (dy <= 4 && dx >= -4 && dx <= 4) {
-                    pass1 &= ~(1L << (dx + dy * 10 - 16));
+                    ally1 |= 1L << (dx + dy * 10 - 16);
                 }
             }
 
@@ -111,94 +149,97 @@ public class Bfs {
                 ++dy;
                 if (dy <= 1) {
                     if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        pass0 &= ~(1L << (dx + dy * 10 + 48));
+                        ally0 |= 1L << (dx + dy * 10 + 48);
                     }
                 } else {
                     if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        pass1 &= ~(1L << (dx + dy * 10 - 16));
+                        ally1 |= 1L << (dx + dy * 10 - 16);
                     }
                 }
 
                 ++dx;
                 if (dy <= 1) {
                     if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        pass0 &= ~(1L << (dx + dy * 10 + 48));
+                        ally0 |= 1L << (dx + dy * 10 + 48);
                     }
                 } else {
                     if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        pass1 &= ~(1L << (dx + dy * 10 - 16));
+                        ally1 |= 1L << (dx + dy * 10 - 16);
                     }
                 }
 
                 --dy;
                 if (dy <= 1) {
                     if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        pass0 &= ~(1L << (dx + dy * 10 + 48));
+                        ally0 |= 1L << (dx + dy * 10 + 48);
                     }
                 } else {
                     if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        pass1 &= ~(1L << (dx + dy * 10 - 16));
+                        ally1 |= 1L << (dx + dy * 10 - 16);
                     }
                 }
 
                 --dy;
                 if (dy <= 1) {
                     if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        pass0 &= ~(1L << (dx + dy * 10 + 48));
+                        ally0 |= 1L << (dx + dy * 10 + 48);
                     }
                 } else {
                     if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        pass1 &= ~(1L << (dx + dy * 10 - 16));
+                        ally1 |= 1L << (dx + dy * 10 - 16);
                     }
                 }
 
                 --dx;
                 if (dy <= 1) {
                     if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        pass0 &= ~(1L << (dx + dy * 10 + 48));
+                        ally0 |= 1L << (dx + dy * 10 + 48);
                     }
                 } else {
                     if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        pass1 &= ~(1L << (dx + dy * 10 - 16));
+                        ally1 |= 1L << (dx + dy * 10 - 16);
                     }
                 }
 
                 --dx;
                 if (dy <= 1) {
                     if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        pass0 &= ~(1L << (dx + dy * 10 + 48));
+                        ally0 |= 1L << (dx + dy * 10 + 48);
                     }
                 } else {
                     if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        pass1 &= ~(1L << (dx + dy * 10 - 16));
+                        ally1 |= 1L << (dx + dy * 10 - 16);
                     }
                 }
 
                 ++dy;
                 if (dy <= 1) {
                     if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        pass0 &= ~(1L << (dx + dy * 10 + 48));
+                        ally0 |= 1L << (dx + dy * 10 + 48);
                     }
                 } else {
                     if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        pass1 &= ~(1L << (dx + dy * 10 - 16));
+                        ally1 |= 1L << (dx + dy * 10 - 16);
                     }
                 }
 
                 ++dy;
                 if (dy <= 1) {
                     if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        pass0 &= ~(1L << (dx + dy * 10 + 48));
+                        ally0 |= 1L << (dx + dy * 10 + 48);
                     }
                 } else {
                     if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        pass1 &= ~(1L << (dx + dy * 10 - 16));
+                        ally1 |= 1L << (dx + dy * 10 - 16);
                     }
                 }
             }
         }
+        Bfs.ally0 = ally0;
+        Bfs.ally1 = ally1;
 
         RobotInfo[] enemy_infos = Unit.enemy_infos;
+        long enemy0 = 0, enemy1 = 0;
         for (int i = 0; i < enemy_infos.length; ++i) {
             RobotInfo enemy_info = enemy_infos[i];
 
@@ -206,11 +247,11 @@ public class Bfs {
             int dx = cur.x - loc.x, dy = cur.y - loc.y;
             if (dy <= 1) {
                 if (dy >= -4 && dx >= -4 && dx <= 4) {
-                    pass0 &= ~(1L << (dx + dy * 10 + 48));
+                    enemy0 |= 1L << (dx + dy * 10 + 48);
                 }
             } else {
                 if (dy <= 4 && dx >= -4 && dx <= 4) {
-                    pass1 &= ~(1L << (dx + dy * 10 - 16));
+                    enemy1 |= 1L << (dx + dy * 10 - 16);
                 }
             }
 
@@ -218,94 +259,97 @@ public class Bfs {
                 ++dy;
                 if (dy <= 1) {
                     if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        pass0 &= ~(1L << (dx + dy * 10 + 48));
+                        enemy0 |= 1L << (dx + dy * 10 + 48);
                     }
                 } else {
                     if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        pass1 &= ~(1L << (dx + dy * 10 - 16));
+                        enemy1 |= 1L << (dx + dy * 10 - 16);
                     }
                 }
 
                 ++dx;
                 if (dy <= 1) {
                     if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        pass0 &= ~(1L << (dx + dy * 10 + 48));
+                        enemy0 |= 1L << (dx + dy * 10 + 48);
                     }
                 } else {
                     if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        pass1 &= ~(1L << (dx + dy * 10 - 16));
+                        enemy1 |= 1L << (dx + dy * 10 - 16);
                     }
                 }
 
                 --dy;
                 if (dy <= 1) {
                     if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        pass0 &= ~(1L << (dx + dy * 10 + 48));
+                        enemy0 |= 1L << (dx + dy * 10 + 48);
                     }
                 } else {
                     if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        pass1 &= ~(1L << (dx + dy * 10 - 16));
+                        enemy1 |= 1L << (dx + dy * 10 - 16);
                     }
                 }
 
                 --dy;
                 if (dy <= 1) {
                     if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        pass0 &= ~(1L << (dx + dy * 10 + 48));
+                        enemy0 |= 1L << (dx + dy * 10 + 48);
                     }
                 } else {
                     if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        pass1 &= ~(1L << (dx + dy * 10 - 16));
+                        enemy1 |= 1L << (dx + dy * 10 - 16);
                     }
                 }
 
                 --dx;
                 if (dy <= 1) {
                     if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        pass0 &= ~(1L << (dx + dy * 10 + 48));
+                        enemy0 |= 1L << (dx + dy * 10 + 48);
                     }
                 } else {
                     if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        pass1 &= ~(1L << (dx + dy * 10 - 16));
+                        enemy1 |= 1L << (dx + dy * 10 - 16);
                     }
                 }
 
                 --dx;
                 if (dy <= 1) {
                     if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        pass0 &= ~(1L << (dx + dy * 10 + 48));
+                        enemy0 |= 1L << (dx + dy * 10 + 48);
                     }
                 } else {
                     if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        pass1 &= ~(1L << (dx + dy * 10 - 16));
+                        enemy1 |= 1L << (dx + dy * 10 - 16);
                     }
                 }
 
                 ++dy;
                 if (dy <= 1) {
                     if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        pass0 &= ~(1L << (dx + dy * 10 + 48));
+                        enemy0 |= 1L << (dx + dy * 10 + 48);
                     }
                 } else {
                     if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        pass1 &= ~(1L << (dx + dy * 10 - 16));
+                        enemy1 |= 1L << (dx + dy * 10 - 16);
                     }
                 }
 
                 ++dy;
                 if (dy <= 1) {
                     if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        pass0 &= ~(1L << (dx + dy * 10 + 48));
+                        enemy0 |= 1L << (dx + dy * 10 + 48);
                     }
                 } else {
                     if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        pass1 &= ~(1L << (dx + dy * 10 - 16));
+                        enemy1 |= 1L << (dx + dy * 10 - 16);
                     }
                 }
             }
         }
+        Bfs.enemy0 = enemy0;
+        Bfs.enemy1 = enemy1;
 
         RobotInfo[] cat_infos = Unit.cat_infos;
+        long cat0 = 0, cat1 = 0;
         for (int i = 0; i < cat_infos.length; ++i) {
             RobotInfo cat_info = cat_infos[i];
 
@@ -313,57 +357,58 @@ public class Bfs {
             int dx = cur.x - loc.x, dy = cur.y - loc.y;
             if (dy <= 1) {
                 if (dy >= -4 && dx >= -4 && dx <= 4) {
-                    pass0 &= ~(1L << (dx + dy * 10 + 48));
+                    cat0 |= 1L << (dx + dy * 10 + 48);
                 }
             } else {
                 if (dy <= 4 && dx >= -4 && dx <= 4) {
-                    pass1 &= ~(1L << (dx + dy * 10 - 16));
+                    cat1 |= 1L << (dx + dy * 10 - 16);
                 }
             }
             ++dy;
             if (dy <= 1) {
                 if (dy >= -4 && dx >= -4 && dx <= 4) {
-                    pass0 &= ~(1L << (dx + dy * 10 + 48));
+                    cat0 |= 1L << (dx + dy * 10 + 48);
                 }
             } else {
                 if (dy <= 4 && dx >= -4 && dx <= 4) {
-                    pass1 &= ~(1L << (dx + dy * 10 - 16));
+                    cat1 |= 1L << (dx + dy * 10 - 16);
                 }
             }
 
             ++dx;
             if (dy <= 1) {
                 if (dy >= -4 && dx >= -4 && dx <= 4) {
-                    pass0 &= ~(1L << (dx + dy * 10 + 48));
+                    cat0 |= 1L << (dx + dy * 10 + 48);
                 }
             } else {
                 if (dy <= 4 && dx >= -4 && dx <= 4) {
-                    pass1 &= ~(1L << (dx + dy * 10 - 16));
+                    cat1 |= 1L << (dx + dy * 10 - 16);
                 }
             }
 
             --dy;
             if (dy <= 1) {
                 if (dy >= -4 && dx >= -4 && dx <= 4) {
-                    pass0 &= ~(1L << (dx + dy * 10 + 48));
+                    cat0 |= 1L << (dx + dy * 10 + 48);
                 }
             } else {
                 if (dy <= 4 && dx >= -4 && dx <= 4) {
-                    pass1 &= ~(1L << (dx + dy * 10 - 16));
+                    cat1 |= 1L << (dx + dy * 10 - 16);
                 }
             }
         }
+        Bfs.cat0 = cat0;
+        Bfs.cat1 = cat1;
 
-        Bfs.pass0 = pass0;
-        Bfs.pass1 = pass1;
+        Bfs.pass0 = pass0 & ~ally0 & ~enemy0 & ~cat0;
+        Bfs.pass1 = pass1 & ~ally1 & ~enemy1 & ~cat1;
     }
 
     /**
      * ~800 bytecode
      */
-    public static void calculate_reach() {
+    public static long[] compute_reach(long pass0, long pass1) {
         long reach0 = 1L << 48, reach1 = 0;
-        long pass0 = Bfs.pass0, pass1 = Bfs.pass1;
 
         reach0 |= reach0 << 1 | reach0 >>> 1;
         reach1 |= reach1 << 1 | reach1 >>> 1;
@@ -455,8 +500,7 @@ public class Bfs {
         reach1 = (reach1 >>> 10 | reach1 | reach1 << 10 | reach0 >>> 54) & pass1;
         reach0 = (reach0 << 10 | reach0) & pass0;
 
-        Bfs.reach0 = reach0;
-        Bfs.reach1 = reach1;
+        return new long[]{reach0, reach1};
     }
 
     public static boolean can_reach(MapLocation target) {
