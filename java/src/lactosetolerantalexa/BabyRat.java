@@ -16,7 +16,9 @@ public class BabyRat {
         }
 
         Bfs.compute_pass();
-        Bfs.calculate_reach();
+        long[] r = Bfs.compute_reach(Bfs.pass0, Bfs.pass1);
+        Bfs.reach0 = r[0];
+        Bfs.reach1 = r[1];
 
         Movement.urgent = false;
 
@@ -125,7 +127,18 @@ public class BabyRat {
 
             if (rc.isMovementReady()) {
                 long[] mask = Bfs.compute_adj_mask(cheeses);
-                if (Bfs.move(mask[0], mask[1], false)) {
+                long m0 = mask[0], m1 = mask[1];
+
+                if ((m0 & Bfs.reach0) + (m1 & Bfs.reach1) == 0) {
+                    Bfs.compute_dirtless();
+                    r = Bfs.compute_reach(Bfs.dirtless0, Bfs.dirtless1);
+                    if ((m0 & r[0]) + (m1 & r[1]) > 0) {
+                        System.out.println("grr");
+                        Stats.cortisol = 20;
+                    }
+                }
+
+                if (Bfs.move(m0, m1, false)) {
                     Unit.nav.reset();
                 } else if (Unit.cheese_target != null) {
                     rc.setIndicatorLine(loc, Unit.cheese_target, 255, 255, 0);
