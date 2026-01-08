@@ -44,8 +44,9 @@ public class BabyRat {
         StringBuilder cheeses = Unit.cheeses;
 
         int cheese_limit = 50 + (Unit.W + Unit.H - 60) / 3 + ((int)Math.sqrt(rc.getLocation().distanceSquaredTo(Unit.home))) / 2;
-        cheese_limit -= Math.max(0, (300 - rc.getGlobalCheese()) / 5);
+        cheese_limit -= Math.max(0, (300 - rc.getGlobalCheese()) / 4);
         cheese_limit += cheeses.length() * 3;
+        cheese_limit -= Math.max(0, (int)((100 - rc.getHealth()) * 0.5));
         if (cheese_limit < 5) {
             cheese_limit = 5;
         }
@@ -58,12 +59,7 @@ public class BabyRat {
         } else if (Unit.enemy_target != null) {
             Combat.attack_enemy();
             Unit.explore_last_gain = rc.getRoundNum();
-        } else if (raw_cheese >= Math.max(5, (50 + (Unit.W + Unit.H - 60) / 3 + ((int)Math.sqrt(rc.getLocation().distanceSquaredTo(Unit.home))) / 2
-                - Math.max(0, (300 - rc.getGlobalCheese()) / 4)
-                - Math.max(0, (int)((100 - rc.getHealth()) * 0.6))))
-                || (Unit.cheese_target == null && raw_cheese >= 20 * (100 - rc.getHealth()))) {
-            Unit.debug("home");
-        } else if (raw_cheese >= cheese_limit || (Unit.cheese_target == null && raw_cheese >= 20)) {
+        } else if (raw_cheese >= cheese_limit || (Unit.cheese_target == null && raw_cheese >= 20 * rc.getHealth() / 100)) {
             Movement.urgent = true;
             Unit.nav.move(Unit.home);
             Unit.explore_last_gain = rc.getRoundNum();

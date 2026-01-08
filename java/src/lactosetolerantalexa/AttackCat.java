@@ -315,7 +315,7 @@ public class AttackCat {
         }
     }
 
-    public static void attack_cat(RobotInfo cat_info) throws GameActionException {
+    public static void attack_cat(RobotInfo cat_info) throws Exception {
         RobotController rc = Unit.rc;
         MapLocation cat_location = cat_info.getLocation();
         Direction cat_dir = cat_info.getDirection();
@@ -343,7 +343,7 @@ public class AttackCat {
             place_trap_around(cat_location, cat_dir);
             place_trap_around(cat_location.add(cat_dir), cat_dir);
         }
-        else if(rc.getGlobalCheese() >= 800) {
+        else if(rc.getGlobalCheese() >= 800 || cat_info.getHealth() < 1500) {
             place_trap_around(cat_location, cat_dir);
             place_trap_around(cat_location.add(cat_dir), cat_dir);
 

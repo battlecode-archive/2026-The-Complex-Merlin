@@ -19,7 +19,7 @@ public class Spawning {
 
         if(rc.isCooperation()) {
             if (Unit.ally_infos.length >= 4) {
-                if (rc.getRoundNum() - last_spawn <= 3 && twice_loc.distanceSquaredTo(cat) >= 24) return;
+                if (rc.getRoundNum() - last_spawn <= 2 && twice_loc.distanceSquaredTo(cat) >= 24) return;
                 if (rc.getCurrentRatCost() > 50) return;
             }
         }
