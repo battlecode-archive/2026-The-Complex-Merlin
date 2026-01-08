@@ -105,7 +105,7 @@ public class AttackCat {
     public static void attack_cat(RobotInfo cat_info) throws GameActionException {
         RobotController rc = Unit.rc;
         MapLocation cat_location = cat_info.getLocation();
-        if(rc.getRoundNum() - Unit.born_turn <= 25) {
+        if(rc.getRoundNum() - Unit.born_turn <= 15) {
             Direction dirL = (new MapLocation(Unit.home.x << 1, Unit.home.y << 1)).directionTo(new MapLocation(cat_location.x << 1 | 1, cat_location.y << 1 | 1));
             Direction dirR = dirL;
             for (int i = 0; i < 4; i++) {
@@ -183,7 +183,8 @@ public class AttackCat {
             }
         }
         else {
-            Unit.nav.move(cat_location.subtract(cat_info.getDirection()));
+//            Unit.nav.move(cat_location.subtract(cat_info.getDirection()));
+            Unit.nav.move(rc.getLocation().add(cat_to_me).add(cat_to_me));
         }
         int[] log_num = Unit.log_num;
         for(int i = log_num.length - 1; i >= 0; i--) {
