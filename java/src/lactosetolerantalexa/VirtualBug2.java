@@ -45,7 +45,6 @@ public class VirtualBug2 implements Nav{
         }
 
         StringBuilder[] pass = Unit.pass;
-
         walk: for (int t = 5; --t >= 0;) {
             if (Clock.getBytecodeNum() <= 2000) break;
             loc = locs[len - 1];
@@ -96,25 +95,29 @@ public class VirtualBug2 implements Nav{
                     continue;
                 } else {
                     start[len - 1] = loc;
-                    int cur_len = len;
-                    turn[len - 1] = true;
-                    int left_score = lookahead();
-                    MapLocation left_end = locs[len - 1];
-                    len = cur_len;
-
-                    turn[len - 1] = false;
-                    int right_score = lookahead();
-                    MapLocation right_end = locs[len - 1];
-                    len = cur_len;
-
-                    if (left_score > right_score) {
-                        Unit.debug("Left better");
+                    if (Clock.getBytecodesLeft() >= 3500) {
+                        int cur_len = len;
                         turn[len - 1] = true;
-                    } else if (right_score > left_score) {
-                        Unit.debug("Right better");
+                        int left_score = lookahead();
+                        MapLocation left_end = locs[len - 1];
+                        len = cur_len;
+
                         turn[len - 1] = false;
+                        int right_score = lookahead();
+                        MapLocation right_end = locs[len - 1];
+                        len = cur_len;
+
+                        if (left_score > right_score) {
+                            Unit.debug("Left better");
+                            turn[len - 1] = true;
+                        } else if (right_score > left_score) {
+                            Unit.debug("Right better");
+                            turn[len - 1] = false;
+                        } else {
+                            Unit.debug("Random direction " + left_end + " " + right_end);
+                            turn[len - 1] = Rng.xss() < 0x40000000;
+                        }
                     } else {
-                        Unit.debug("Random direction " + left_end + " " + right_end);
                         turn[len - 1] = Rng.xss() < 0x40000000;
                     }
                     if (turn[len - 1]) {
