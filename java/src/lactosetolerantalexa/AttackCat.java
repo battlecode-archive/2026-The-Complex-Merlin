@@ -54,7 +54,7 @@ public class AttackCat {
         }
     }
 
-    public static void attack_cat() throws Exception {
+    public static void feed_cat() throws Exception {
         RobotController rc = Unit.rc;
 
         MapLocation loc = rc.getLocation();
@@ -105,6 +105,15 @@ public class AttackCat {
     public static void attack_cat(RobotInfo cat_info) throws GameActionException {
         RobotController rc = Unit.rc;
         MapLocation cat_location = cat_info.getLocation();
+
+        boolean seen_by_cat = false;
+        Direction cat_to_me = cat_location.directionTo(rc.getLocation());
+        if(cat_to_me == cat_info.getDirection()) seen_by_cat = true;
+        if(cat_to_me == cat_info.getDirection().rotateLeft()) seen_by_cat = true;
+        if(cat_to_me == cat_info.getDirection().rotateLeft().rotateLeft()) seen_by_cat = true;
+        if(cat_to_me == cat_info.getDirection().rotateRight()) seen_by_cat = true;
+        if(cat_to_me == cat_info.getDirection().rotateRight().rotateRight()) seen_by_cat = true;
+
         if(rc.getRoundNum() - Unit.born_turn <= 15) {
             Direction dirL = (new MapLocation(Unit.home.x << 1, Unit.home.y << 1)).directionTo(new MapLocation(cat_location.x << 1 | 1, cat_location.y << 1 | 1));
             Direction dirR = dirL;
@@ -154,15 +163,9 @@ public class AttackCat {
                 dirL = dirL.rotateLeft();
                 dirR = dirR.rotateRight();
             }
+//            Unit.nav.move(cat_location.subtract(cat_info.getDirection()));
         }
-        boolean seen_by_cat = false;
-        Direction cat_to_me = cat_location.directionTo(rc.getLocation());
-        if(cat_to_me == cat_info.getDirection()) seen_by_cat = true;
-        if(cat_to_me == cat_info.getDirection().rotateLeft()) seen_by_cat = true;
-        if(cat_to_me == cat_info.getDirection().rotateLeft().rotateLeft()) seen_by_cat = true;
-        if(cat_to_me == cat_info.getDirection().rotateRight()) seen_by_cat = true;
-        if(cat_to_me == cat_info.getDirection().rotateRight().rotateRight()) seen_by_cat = true;
-        if(seen_by_cat) {
+        else if(seen_by_cat) {
             Unit.nav.move(rc.getLocation().subtract(rc.getLocation().directionTo(Unit.home)));
 
             Direction dirL = cat_to_me;
@@ -182,14 +185,25 @@ public class AttackCat {
                 dirR = dirR.rotateRight();
             }
         }
+        else if(rc.getGlobalCheese() >= 500) {
+            Unit.nav.move(cat_location.subtract(cat_info.getDirection()));
+        }
         else {
-//            Unit.nav.move(cat_location.subtract(cat_info.getDirection()));
             Unit.nav.move(rc.getLocation().add(cat_to_me).add(cat_to_me));
         }
         int[] log_num = Unit.log_num;
         for(int i = log_num.length - 1; i >= 0; i--) {
             if(rc.getRawCheese() >= log_num[i] && rc.canAttack(cat_location, log_num[i])) {
                 rc.attack(cat_location, log_num[i]);
+            }
+            if(rc.getRawCheese() >= log_num[i] && rc.canAttack(cat_location.add(Direction.NORTH), log_num[i])) {
+                rc.attack(cat_location.add(Direction.NORTH), log_num[i]);
+            }
+            if(rc.getRawCheese() >= log_num[i] && rc.canAttack(cat_location.add(Direction.EAST), log_num[i])) {
+                rc.attack(cat_location.add(Direction.EAST), log_num[i]);
+            }
+            if(rc.getRawCheese() >= log_num[i] && rc.canAttack(cat_location.add(Direction.NORTHEAST), log_num[i])) {
+                rc.attack(cat_location.add(Direction.NORTHEAST), log_num[i]);
             }
         }
     }

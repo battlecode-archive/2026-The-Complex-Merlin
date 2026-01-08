@@ -6,7 +6,6 @@ public class BabyRat {
     public static void run() throws Exception {
         RobotController rc = Unit.rc;
         MapLocation loc = rc.getLocation();
-        int[] log_num = Unit.log_num;
 
         Sensing.update_home();
         Communications.read_array();
@@ -20,7 +19,7 @@ public class BabyRat {
         Bfs.calculate_reach();
 
         if (!rc.isCooperation() && AttackCat.check()) {
-            AttackCat.attack_cat();
+            AttackCat.feed_cat();
             return;
         }
 
@@ -33,152 +32,22 @@ public class BabyRat {
         Economy.detect_cheese();
         int raw_cheese = rc.getRawCheese();
 
-        if(!rc.isCooperation()) {
+        if (!rc.isCooperation()) {
             Combat.detect_enemies();
         }
         Unit.cat_infos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
         RobotInfo cat_info = null;
-        if(Unit.cat_infos.length > 0) cat_info = Unit.cat_infos[0];
+        if (Unit.cat_infos.length > 0) cat_info = Unit.cat_infos[0];
 
-        if(!(!rc.isCooperation() && AttackCat.check()) && cat_info != null) {
-            MapLocation cat_location = cat_info.getLocation();
-            if(rc.getRoundNum() - Unit.born_turn <= 25) {
-                Direction dirL = (new MapLocation(Unit.home.x << 1, Unit.home.y << 1)).directionTo(new MapLocation(cat_location.x << 1 | 1, cat_location.y << 1 | 1));
-                Direction dirR = dirL;
-                for (int i = 0; i < 4; i++) {
-                    MapLocation temp_loc = Unit.home.add(dirL).add(dirL);
-                    if (rc.canPlaceCatTrap(temp_loc)) {
-                        rc.placeCatTrap(temp_loc);
-                        break;
-                    }
-                    temp_loc = Unit.home.add(dirR).add(dirR);
-                    if (rc.canPlaceCatTrap(temp_loc)) {
-                        rc.placeCatTrap(temp_loc);
-                        break;
-                    }
-                    dirL = dirL.rotateLeft();
-                    dirR = dirR.rotateRight();
-                }
-                dirL = (new MapLocation(cat_location.x << 1, cat_location.y << 1)).directionTo(new MapLocation(Unit.home.x << 1 | 1, Unit.home.y << 1 | 1));
-                dirR = dirL;
-                for (int i = 0; i < 3; i++) {
-                    MapLocation temp_loc = cat_location.add(dirL);
-                    if (rc.canPlaceCatTrap(temp_loc)) {
-                        rc.placeCatTrap(temp_loc);
-                        break;
-                    }
-                    temp_loc = cat_location.add(dirR);
-                    if (rc.canPlaceCatTrap(temp_loc)) {
-                        rc.placeCatTrap(temp_loc);
-                        break;
-                    }
-                    dirL = dirL.rotateLeft();
-                    dirR = dirR.rotateRight();
-                }
-                dirL = (new MapLocation(cat_location.x << 1, cat_location.y << 1)).directionTo(new MapLocation(Unit.home.x << 1 | 1, Unit.home.y << 1 | 1));
-                dirR = dirL;
-                for (int i = 0; i < 2; i++) {
-                    MapLocation temp_loc = cat_location.add(dirL).add(dirL);
-                    if (rc.canPlaceCatTrap(temp_loc)) {
-                        rc.placeCatTrap(temp_loc);
-                        break;
-                    }
-                    temp_loc = cat_location.add(dirR).add(dirR);
-                    if (rc.canPlaceCatTrap(temp_loc)) {
-                        rc.placeCatTrap(temp_loc);
-                        break;
-                    }
-                    dirL = dirL.rotateLeft();
-                    dirR = dirR.rotateRight();
-                }
-            }
-            boolean seen_by_cat = false;
-            Direction cat_to_me = cat_location.directionTo(rc.getLocation());
-            if(cat_to_me == cat_info.getDirection()) seen_by_cat = true;
-            if(cat_to_me == cat_info.getDirection().rotateLeft()) seen_by_cat = true;
-            if(cat_to_me == cat_info.getDirection().rotateLeft().rotateLeft()) seen_by_cat = true;
-            if(cat_to_me == cat_info.getDirection().rotateRight()) seen_by_cat = true;
-            if(cat_to_me == cat_info.getDirection().rotateRight().rotateRight()) seen_by_cat = true;
-            if(seen_by_cat) {
-                Unit.nav.move(rc.getLocation().subtract(rc.getLocation().directionTo(Unit.home)));
-
-                Direction dirL = cat_to_me;
-                Direction dirR = cat_to_me;
-                for (int i = 0; i < 4; i++) {
-                    MapLocation temp_loc = cat_location.add(dirL);
-                    if (rc.canPlaceCatTrap(temp_loc)) {
-                        rc.placeCatTrap(temp_loc);
-                        break;
-                    }
-                    temp_loc = cat_location.add(dirR);
-                    if (rc.canPlaceCatTrap(temp_loc)) {
-                        rc.placeCatTrap(temp_loc);
-                        break;
-                    }
-                    dirL = dirL.rotateLeft();
-                    dirR = dirR.rotateRight();
-                }
-            }
-            else {
-                Unit.nav.move(cat_location.subtract(cat_info.getDirection()));
-            }
-            for(int i = log_num.length - 1; i >= 0; i--) {
-                if(rc.getRawCheese() >= log_num[i] && rc.canAttack(cat_location, log_num[i])) {
-                    rc.attack(cat_location, log_num[i]);
-                }
-            }
-        }
-        else if (Unit.danger != null) {
-            for(int i = log_num.length - 1; i >= 0; i--) {
-                if(rc.getRawCheese() >= log_num[i] && rc.canAttack(Unit.danger, log_num[i])) {
-                    rc.attack(Unit.danger, log_num[i]);
-                }
-            }
-            Direction dirL = Unit.danger.directionTo(rc.getLocation());
-            Direction dirR = Unit.danger.directionTo(rc.getLocation());
-            for (int i = 0; i < 4; i++) {
-                MapLocation temp_loc = Unit.danger.add(dirL);
-                if (rc.canPlaceRatTrap(temp_loc)) {
-                    rc.placeRatTrap(temp_loc);
-                    break;
-                }
-                temp_loc = Unit.danger.add(dirR);
-                if (rc.canPlaceRatTrap(temp_loc)) {
-                    rc.placeRatTrap(temp_loc);
-                    break;
-                }
-                dirL = dirL.rotateLeft();
-                dirR = dirR.rotateRight();
-            }
-            Unit.nav.move(rc.getLocation().add(Unit.danger.directionTo(rc.getLocation())));
+        if (!(!rc.isCooperation() && AttackCat.check()) && cat_info != null) {
+            AttackCat.attack_cat(cat_info);
+        } else if (Unit.danger != null) {
+            Combat.attack_danger();
             Unit.explore_last_gain = rc.getRoundNum();
-        }
-        else if (Unit.enemy_target != null) {
-            Unit.nav.move(Unit.enemy_target);
-            Direction dirL = rc.getLocation().directionTo(Unit.enemy_target);
-            Direction dirR = rc.getLocation().directionTo(Unit.enemy_target);
-            for (int i = 0; i < 4; i++) {
-                MapLocation temp_loc = Unit.enemy_target.add(dirL);
-                if (rc.canPlaceRatTrap(temp_loc)) {
-                    rc.placeRatTrap(temp_loc);
-                    break;
-                }
-                temp_loc = Unit.enemy_target.add(dirR);
-                if (rc.canPlaceRatTrap(temp_loc)) {
-                    rc.placeRatTrap(temp_loc);
-                    break;
-                }
-                dirL = dirL.rotateLeft();
-                dirR = dirR.rotateRight();
-            }
-            for(int i = log_num.length - 1; i >= 0; i--) {
-                if(rc.getRawCheese() >= log_num[i] && rc.canAttack(Unit.enemy_target, log_num[i])) {
-                    rc.attack(Unit.enemy_target, log_num[i]);
-                }
-            }
+        } else if (Unit.enemy_target != null) {
+            Combat.attack_enemy();
             Unit.explore_last_gain = rc.getRoundNum();
-        }
-        else if (raw_cheese >= Math.max(5, (50 + (Unit.W + Unit.H - 60) / 3 + ((int)Math.sqrt(rc.getLocation().distanceSquaredTo(Unit.home))) / 2
+        } else if (raw_cheese >= Math.max(5, (50 + (Unit.W + Unit.H - 60) / 3 + ((int)Math.sqrt(rc.getLocation().distanceSquaredTo(Unit.home))) / 2
                 - Math.max(0, (300 - rc.getGlobalCheese()) / 5)))
                 || (Unit.cheese_target == null && raw_cheese >= 20)) {
             Unit.nav.move(Unit.home);
@@ -227,7 +96,7 @@ public class BabyRat {
                         }
                     }
 
-                    if (Unit.explore_target == null && Unit.cost_when_born <= 10 * Unit.mines.length() / 4) {
+                    if (Unit.explore_target == null) {
                         int cnt = 0;
                         for (int i = 0; i < Unit.mines.length(); i++) {
                             if (rc.getRoundNum() - Unit.mines_visit_time[i] >= 30) {
@@ -271,8 +140,11 @@ public class BabyRat {
             }
         }
 
+        loc = rc.getLocation();
         if (rc.canTurn()) {
-            if (Unit.danger != null) {
+            if(cat_info != null) {
+                rc.turn(loc.directionTo(cat_info.getLocation()));
+            } else if (Unit.danger != null) {
                 rc.turn(loc.directionTo(Unit.danger));
             } else if (Unit.enemy_target != null) {
                 rc.turn(loc.directionTo(Unit.enemy_target));
