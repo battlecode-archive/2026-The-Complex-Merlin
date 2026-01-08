@@ -355,6 +355,9 @@ public class AttackCat {
             place_trap_around(cat_location, cat_dir);
             place_trap_around(cat_location.add(cat_dir), cat_dir);
         }
+        else if(loc.distanceSquaredTo(Unit.home) > 150) {
+            Unit.nav.move(Unit.home);
+        }
         else {
             Direction best = null;
             MapLocation home = Unit.home;
