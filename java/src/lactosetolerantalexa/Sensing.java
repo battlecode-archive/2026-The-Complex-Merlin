@@ -29,9 +29,9 @@ public class Sensing {
                             if (Symmetry.rot) {
                                 Unit.explore_target = new MapLocation(W - 1 - x, H - 1 - y);
                             } else if (Symmetry.hor) {
-                                Unit.explore_target = new MapLocation(W - 1 - x, H);
+                                Unit.explore_target = new MapLocation(W - 1 - x, y);
                             } else if (Symmetry.ver) {
-                                Unit.explore_target = new MapLocation(W, H - 1 - y);
+                                Unit.explore_target = new MapLocation(x, H - 1 - y);
                             }
                         }
                     } else {
