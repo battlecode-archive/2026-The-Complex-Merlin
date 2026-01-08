@@ -121,7 +121,7 @@ public class VirtualBug2 implements Nav{
                     } else {
                         cur_dir = dir.rotateRight();
                     }
-                    System.out.println("Hit wall: turn " + turn[len - 1]);
+//                    System.out.println("Hit wall: turn " + turn[len - 1]);
                 }
             } else {
                 if (len > 1 && start[len - 2] != null) {
@@ -266,7 +266,7 @@ public class VirtualBug2 implements Nav{
                         cur_dir = cur_dir.rotateLeft();
                     }
                 } else {
-                    System.out.println("Try turning right");
+//                    System.out.println("Try turning right");
                     for (int i = 0; i < 7; ++i) {
                         next = loc.add(cur_dir);
                         if (rc.onTheMap(next)) {
@@ -483,7 +483,7 @@ public class VirtualBug2 implements Nav{
                         cur_dir = cur_dir.rotateLeft();
                     }
                 } else {
-                    System.out.println("Try turning right");
+//                    System.out.println("Try turning right");
                     for (int i = 0; i < 7; ++i) {
                         next = loc.add(cur_dir);
                         if (rc.onTheMap(next)) {

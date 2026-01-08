@@ -89,6 +89,12 @@ public class BabyRat {
                 }
             }
         } else {
+            if (rc.getRoundNum() == Unit.born_turn) {
+                if (Unit.cost_when_born >= 30) {
+                    Economy.dissatisfaction = 90;
+                }
+            }
+
             if (rc.getRoundNum() - Unit.start_time > 40) {
                 Unit.cheese_target = null;
             }
@@ -157,7 +163,8 @@ public class BabyRat {
                                 }
                             }
                         } else {
-                            Economy.dissatisfaction = 0;
+                            Economy.dissatisfaction -= 30;
+                            if (Economy.dissatisfaction < 0) Economy.dissatisfaction = 0;
                         }
                     }
 
@@ -192,10 +199,13 @@ public class BabyRat {
             } else if(Unit.throw_target != null) {
                 rc.turn(loc.directionTo(Unit.wall_target));
             } else if (Unit.enemy_target != null) {
-                rc.turn(loc.directionTo(Unit.enemy_target));
+                Direction dir = loc.directionTo(Unit.enemy_target);
+                if (dir != Direction.CENTER) {
+                    rc.turn(loc.directionTo(Unit.enemy_target));
+                }
             } else if (!Movement.urgent) {
-//                Unit.debug("Yeah not urgent");
-//                rc.turn(rc.getDirection().rotateLeft().rotateLeft());
+                Unit.debug("Yeah not urgent");
+                rc.turn(rc.getDirection().rotateLeft().rotateLeft());
             }
         }
 

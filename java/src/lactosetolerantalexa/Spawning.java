@@ -457,8 +457,8 @@ public class Spawning {
         int cost = rc.getCurrentRatCost(), cheese = rc.getGlobalCheese();
         if (cheese <= 3500) {
             if (!(cost <= 10 && cheese >= 150)
-                    && !(cost <= 20 && cheese >= 1000)
-                    && !(cost <= 20 && cheese >= 400 && rc.getRoundNum() >= 200)
+                    && !(cost <= 30 && cheese >= 1000)
+                    && !(cost <= 30 && cheese >= 400 && rc.getRoundNum() >= 200)
                     && !(cost <= 80 && cheese >= 2500 && rc.getRoundNum() >= 200)
                     && !(cost <= 120 && cheese >= 3500 && rc.getRoundNum() >= 200)) return;
         }
