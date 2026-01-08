@@ -4,6 +4,7 @@ import battlecode.common.Direction;
 import battlecode.common.GameActionException;
 import battlecode.common.MapLocation;
 import battlecode.common.RobotController;
+import org.hibernate.mapping.IdentifierBag;
 
 /**
  * ~290 bytecode
@@ -14,12 +15,18 @@ public class Bug2 implements Nav {
     MapLocation start;
     Direction prev_dir;
 
+    @Override
+    public void reset() {
+        target = null;
+    }
+
     public void move(MapLocation target) throws GameActionException {
         RobotController rc = Unit.rc;
 
         if (!rc.isMovementReady() || rc.isBeingCarried()) return;
 
         MapLocation loc = rc.getLocation();
+        rc.setIndicatorLine(loc, target, 0, 0, 0);
         if (loc.equals(target)) return;
 
         if (!target.equals(this.target)) {
@@ -35,6 +42,7 @@ public class Bug2 implements Nav {
                 return;
             } else {
                 turn = Rng.xss() < 0x40000000;
+                Unit.debug(turn);
                 if (turn) {
                     cur_dir = dir.rotateLeft();
                 } else {
@@ -50,6 +58,7 @@ public class Bug2 implements Nav {
                 cur_dir = prev_dir.rotateLeft().rotateLeft();
             }
         }
+        Unit.debug(cur_dir);
 
         int x0 = start.x, y0 = start.y;
         int dx = target.x - x0, dy = target.y - y0;

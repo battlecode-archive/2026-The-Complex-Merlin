@@ -181,6 +181,7 @@ public class BabyRat {
         else if (raw_cheese >= Math.max(5, (50 + (Unit.W + Unit.H - 60) / 3 + ((int)Math.sqrt(rc.getLocation().distanceSquaredTo(Unit.home))) / 2
                 - Math.max(0, (300 - rc.getGlobalCheese()) / 5)))
                 || (Unit.cheese_target == null && raw_cheese >= 20)) {
+            Unit.debug("home");
             Unit.nav.move(Unit.home);
             Unit.explore_last_gain = rc.getRoundNum();
         } else {
@@ -216,7 +217,7 @@ public class BabyRat {
             if (rc.isMovementReady()) {
                 long[] mask = Bfs.compute_adj_mask(cheeses);
                 if (Bfs.move(mask[0], mask[1])) {
-                    // Yay
+                    Unit.nav.reset();
                 } else if (Unit.cheese_target != null) {
                     rc.setIndicatorLine(loc, Unit.cheese_target, 255, 255, 0);
                     Unit.nav.move(Unit.cheese_target);
@@ -227,7 +228,7 @@ public class BabyRat {
                         }
                     }
 
-                    if (Unit.explore_target == null && Unit.cost_when_born <= 10 * Unit.mines.length() / 4) {
+                    if (Unit.explore_target == null) {
                         int cnt = 0;
                         for (int i = 0; i < Unit.mines.length(); i++) {
                             if (rc.getRoundNum() - Unit.mines_visit_time[i] >= 30) {
