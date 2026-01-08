@@ -44,7 +44,7 @@ public class BabyRat {
         StringBuilder cheeses = Unit.cheeses;
 
         int cheese_limit = 50 + (Unit.W + Unit.H - 60) / 3 + ((int)Math.sqrt(rc.getLocation().distanceSquaredTo(Unit.home))) / 2;
-        cheese_limit -= (int) Math.max(0, (300 - rc.getGlobalCheese()) * 0.3);
+        cheese_limit -= (int) Math.max(0, (300 - rc.getGlobalCheese()) * 0.25);
         cheese_limit += cheeses.length() * 2;
         cheese_limit -= Math.max(0, (int)((100 - rc.getHealth()) * 0.5));
         if (cheese_limit < 5) {
@@ -115,7 +115,7 @@ public class BabyRat {
                                 }
                             }
                             if (cnt > 0) {
-                                int num = (Rng.lcg() % cnt) + 1;
+                                int num = (Rng.xss() % cnt) + 1;
                                 for (int i = 0; i < Unit.mines.length(); i++) {
                                     if (rc.getRoundNum() - Unit.mines_visit_time[i] >= 30) {
                                         num--;
