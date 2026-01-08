@@ -14,6 +14,7 @@ public class Bug2 implements Nav {
     boolean turn = false;
     MapLocation start;
     Direction prev_dir;
+    StringBuilder path = new StringBuilder();
 
     @Override
     public void reset() {
@@ -28,9 +29,21 @@ public class Bug2 implements Nav {
         MapLocation loc = rc.getLocation();
         if (loc.equals(target)) return;
 
+        if (path.length() >= 8) {
+            int idx = path.length() - 6;
+            if (path.indexOf(path.substring(idx)) < idx) {
+                System.out.println("Cycle!");
+                this.target = null;
+            }
+        }
+
         if (!target.equals(this.target)) {
             this.target = target;
             start = null;
+            path = new StringBuilder();
+            int x = loc.x, y = loc.y;
+            path.append((char) x);
+            path.append((char) y);
         }
 
         Direction dir = loc.directionTo(target), cur_dir;
@@ -38,6 +51,12 @@ public class Bug2 implements Nav {
         if (start == null) {
             if (can_move) {
                 rc.move(dir);
+
+                loc = rc.getLocation();
+                int x = loc.x, y = loc.y;
+                path.append((char) x);
+                path.append((char) y);
+
                 return;
             } else {
                 turn = Rng.xss() < 0x40000000;
@@ -75,6 +94,12 @@ public class Bug2 implements Nav {
                             rc.move(cur_dir);
                             prev_dir = cur_dir;
                         }
+
+                        loc = rc.getLocation();
+                        int x = loc.x, y = loc.y;
+                        path.append((char) x);
+                        path.append((char) y);
+
                         break;
                     }
 
@@ -91,6 +116,12 @@ public class Bug2 implements Nav {
                             rc.move(cur_dir);
                             prev_dir = cur_dir;
                         }
+
+                        loc = rc.getLocation();
+                        int x = loc.x, y = loc.y;
+                        path.append((char) x);
+                        path.append((char) y);
+
                         break;
                     }
 
@@ -103,6 +134,12 @@ public class Bug2 implements Nav {
                     if (rc.canMove(cur_dir)) {
                         rc.move(cur_dir);
                         prev_dir = cur_dir;
+
+                        loc = rc.getLocation();
+                        int x = loc.x, y = loc.y;
+                        path.append((char) x);
+                        path.append((char) y);
+
                         break;
                     }
 
@@ -113,6 +150,12 @@ public class Bug2 implements Nav {
                     if (rc.canMove(cur_dir)) {
                         rc.move(cur_dir);
                         prev_dir = cur_dir;
+
+                        loc = rc.getLocation();
+                        int x = loc.x, y = loc.y;
+                        path.append((char) x);
+                        path.append((char) y);
+
                         break;
                     }
 
