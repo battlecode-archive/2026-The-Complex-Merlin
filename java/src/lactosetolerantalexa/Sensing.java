@@ -50,6 +50,8 @@ public class Sensing {
         Unit.ally_infos = rc.senseNearbyRobots(-1, rc.getTeam());
         Unit.enemy_infos = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
         Unit.cat_infos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
+
+        Exploration.update();
     }
 
     public static void update_home() {

@@ -335,7 +335,10 @@ public class AttackCat {
 
 //            Unit.nav.move(cat_location.subtract(cat_info.getDirection()));
 //            Unit.nav.move(loc.subtract(loc.directionTo(Unit.home)));
-            Unit.nav.move(cat_location.subtract(cat_info.getDirection()));
+            MapLocation target = cat_location.subtract(cat_info.getDirection());
+            if (!Bfs.move(target)) {
+                Unit.nav.move(cat_location.subtract(cat_info.getDirection()));
+            }
 
             place_trap_around(cat_location, cat_dir);
             place_trap_around(cat_location.add(cat_dir), cat_dir);
@@ -344,13 +347,37 @@ public class AttackCat {
             place_trap_around(cat_location, cat_dir);
             place_trap_around(cat_location.add(cat_dir), cat_dir);
 
-            Unit.nav.move(cat_location.subtract(cat_info.getDirection()));
+            MapLocation target = cat_location.subtract(cat_info.getDirection());
+            if (!Bfs.move(target)) {
+                Unit.nav.move(cat_location.subtract(cat_info.getDirection()));
+            }
 
             place_trap_around(cat_location, cat_dir);
             place_trap_around(cat_location.add(cat_dir), cat_dir);
         }
         else {
-            Unit.nav.move(loc.add(cat_to_me).add(cat_to_me));
+            Direction best = null;
+            MapLocation home = Unit.home;
+            long cur_dist = loc.distanceSquaredTo(home), score = 0;
+            Direction[] directions = Unit.directions;
+            for (int i = 8; --i >= 0; ) {
+                Direction dir = directions[i];
+                if (rc.canMove(dir)) {
+                    MapLocation cur = loc.add(dir);
+                    long dist = cur.distanceSquaredTo(home);
+                    if (dist > cur_dist) {
+                        dist = dist << 31 | Rng.xss();
+                        if (dist > score) {
+                            best = dir;
+                            score = dist;
+                        }
+                    }
+                }
+            }
+
+            if (best != null) {
+                Movement.move(best);
+            }
         }
         int[] log_num = Unit.log_num;
         for(int i = log_num.length - 1; i >= 0; i--) {

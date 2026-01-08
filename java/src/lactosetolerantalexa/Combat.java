@@ -88,12 +88,33 @@ public class Combat {
             dirR = dirR.rotateRight();
         }
         int[] log_num = Unit.log_num;
-        for(int i = log_num.length - 1; i >= 0; i--) {
-            if(rc.getRawCheese() >= log_num[i] && rc.canAttack(Unit.danger, log_num[i])) {
-                rc.attack(Unit.danger, log_num[i]);
+        for (int i = log_num.length - 1; i >= 0; i--) {
+            if (rc.getRawCheese() >= log_num[i] && rc.canAttack(danger, log_num[i])) {
+                rc.attack(danger, log_num[i]);
             }
         }
-        Unit.nav.move(loc.add(Unit.danger.directionTo(loc)));
+
+        Direction best = null;
+        long cur_dist = loc.distanceSquaredTo(danger), score = 0;
+        Direction[] directions = Unit.directions;
+        for (int i = 8; --i >= 0; ) {
+            Direction dir = directions[i];
+            if (rc.canMove(dir)) {
+                MapLocation cur = loc.add(dir);
+                long dist = cur.distanceSquaredTo(danger);
+                if (dist > cur_dist) {
+                    dist = dist << 31 | Rng.xss();
+                    if (dist > score) {
+                        best = dir;
+                        score = dist;
+                    }
+                }
+            }
+        }
+
+        if (best != null) {
+            Movement.move(best);
+        }
     }
 
     public static void attack_enemy() throws Exception {
