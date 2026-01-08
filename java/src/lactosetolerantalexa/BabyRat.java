@@ -107,7 +107,7 @@ public class BabyRat {
                     }
 
                     if (Unit.explore_target == null) {
-                        if (Economy.dissatisfaction <= 50) {
+                        if (Economy.dissatisfaction <= 30) {
                             int cnt = 0;
                             for (int i = 0; i < Unit.mines.length(); i++) {
                                 if (rc.getRoundNum() - Unit.mines_visit_time[i] >= 30) {

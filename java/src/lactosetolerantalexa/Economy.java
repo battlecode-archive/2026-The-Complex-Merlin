@@ -32,8 +32,8 @@ public class Economy {
             cheeses.delete(0, cheeses.length() - 20);
         }
 
-        if (cheeses.length() > 5) {
-            dissatisfaction -= 15;
+        if (cheeses.length() >= 10) {
+            dissatisfaction -= 5;
             if (dissatisfaction < 0) dissatisfaction = 0;
         } else {
             dissatisfaction++;
