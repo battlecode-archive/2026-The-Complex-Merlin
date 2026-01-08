@@ -61,7 +61,7 @@ public class Unit {
     void run() throws Exception {
         Rng.init_xss();
 
-        Sensing.sense();
+        Sensing.sense(false);
         Stats.update();
         Symmetry.update();
 
