@@ -25,12 +25,21 @@ public class BabyRat {
             return;
         }
 
-        if (rc.canThrowRat() && rc.getCarrying().getTeam() != rc.getTeam()) {
-            rc.throwRat();
-        }
+        Combat.handle_throwing();
 
 //        if (!rc.isCooperation()) {
-            Combat.detect_enemies();
+        Combat.detect_enemies();
+        if(Unit.throw_target != null && rc.getCarrying() == null) {
+            MapLocation potential_throw = loc.add(loc.directionTo(Unit.wall_target));
+            if(rc.canSenseLocation(potential_throw)) {
+                if (rc.senseRobotAtLocation(potential_throw) != null
+                        && rc.senseRobotAtLocation(potential_throw).getTeam() == rc.getTeam().opponent()) {
+                    Unit.enemy_target = potential_throw;
+                }
+                Unit.throw_target = null;
+                Unit.wall_target = null;
+            }
+        }
 //        }
         Unit.cat_infos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
         RobotInfo cat_info = null;
@@ -43,24 +52,28 @@ public class BabyRat {
 
         StringBuilder cheeses = Unit.cheeses;
 
-        int cheese_limit = 50 + (Unit.W + Unit.H - 60) / 3 + ((int)Math.sqrt(rc.getLocation().distanceSquaredTo(Unit.home))) / 2;
+        int cheese_limit = 50 + (Unit.W + Unit.H - 60) / 3 + ((int) Math.sqrt(rc.getLocation().distanceSquaredTo(Unit.home))) / 2;
         cheese_limit -= (int) Math.max(0, (300 - rc.getGlobalCheese()) * 0.25);
         cheese_limit += Math.min(100, (rc.getGlobalCheese() - 2500) / 20);
         cheese_limit += cheeses.length() * 3;
-        cheese_limit -= Math.max(0, (int)((100 - rc.getHealth()) * 0.5));
+        cheese_limit -= Math.max(0, (int) ((100 - rc.getHealth()) * 0.5));
         if (cheese_limit < 5) {
             cheese_limit = 5;
         }
+        cheese_limit *= 4;
 
         if (!(!rc.isCooperation() && AttackCat.check()) && cat_info != null) {
             AttackCat.attack_cat(cat_info);
         } else if (Unit.danger != null) {
             Combat.attack_danger();
             Unit.explore_last_gain = rc.getRoundNum();
+        } else if (Unit.throw_target != null) {
+            Unit.nav.move(Unit.throw_target);
+            Unit.explore_last_gain = rc.getRoundNum();
         } else if (Unit.enemy_target != null) {
             Combat.attack_enemy();
             Unit.explore_last_gain = rc.getRoundNum();
-        } else if (raw_cheese >= cheese_limit || (Unit.cheese_target == null && raw_cheese >= 20 * rc.getHealth() / 100)) {
+        } else if (raw_cheese >= cheese_limit || (Unit.cheese_target == null && raw_cheese >= 40 * rc.getHealth() / 100)) {
             Unit.debug("go home");
             if (loc.distanceSquaredTo(Unit.home) > 8) {
                 Movement.urgent = true;
@@ -174,6 +187,8 @@ public class BabyRat {
                 }
             } else if (Unit.danger != null) {
                 rc.turn(loc.directionTo(Unit.danger));
+            } else if(Unit.throw_target != null) {
+                rc.turn(loc.directionTo(Unit.wall_target));
             } else if (Unit.enemy_target != null) {
                 rc.turn(loc.directionTo(Unit.enemy_target));
             } else if (!Movement.urgent) {

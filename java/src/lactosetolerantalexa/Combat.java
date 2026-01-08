@@ -3,6 +3,20 @@ package lactosetolerantalexa;
 import battlecode.common.*;
 
 public class Combat {
+    public static void handle_throwing() throws GameActionException {
+        RobotController rc = Unit.rc;
+        MapLocation loc = rc.getLocation();
+        Direction dir = rc.getDirection();
+        MapLocation thrown_loc = loc.add(dir).add(dir);
+        if (rc.canThrowRat() && rc.getCarrying().getTeam() != rc.getTeam()) {
+            if(rc.getRoundNum() - Unit.enemy_pickup_time >= 10
+                || (rc.canSenseLocation(thrown_loc) &&
+                !rc.senseMapInfo(thrown_loc).isPassable())) {
+                rc.throwRat();
+            }
+        }
+    }
+
     public static void detect_enemies() throws GameActionException {
         RobotController rc = Unit.rc;
         MapLocation enemy_target = Unit.enemy_target;
@@ -121,8 +135,23 @@ public class Combat {
         RobotController rc = Unit.rc;
         MapLocation loc = rc.getLocation();
         MapLocation enemy_target = Unit.enemy_target;
+        RobotInfo enemy_info = null;
+        if(rc.canSenseLocation(enemy_target)) {
+            enemy_info = rc.senseRobotAtLocation(enemy_target);
+        }
         Unit.nav.move(enemy_target);
-        if(rc.getRawCheese() >= 30) {
+        if(rc.canCarryRat(enemy_target)) {
+            rc.carryRat(enemy_target);
+            Unit.enemy_pickup_time = rc.getRoundNum();
+            MapLocation wall_target = WallFinder.find_wall();
+            if(wall_target != null) {
+                Direction temp_dir = loc.directionTo(wall_target);
+                Unit.throw_target = wall_target.subtract(temp_dir).subtract(temp_dir);
+            }
+            Unit.wall_target = wall_target;
+        }
+        int num_enemy_cheese = (enemy_info == null ? 0 : enemy_info.getRawCheeseAmount());
+        if(rc.getRawCheese() + num_enemy_cheese >= 30) {
             Direction dirL = loc.directionTo(enemy_target);
             Direction dirR = loc.directionTo(enemy_target);
             for (int i = 0; i < 4; i++) {
@@ -142,7 +171,7 @@ public class Combat {
         }
         int[] log_num = Unit.log_num;
         for(int i = log_num.length - 1; i >= 0; i--) {
-            if(rc.getRawCheese() >= log_num[i] && rc.canAttack(enemy_target, log_num[i])) {
+            if(rc.getRawCheese() + num_enemy_cheese >= log_num[i] && rc.canAttack(enemy_target, log_num[i])) {
                 rc.attack(enemy_target, log_num[i]);
             }
         }

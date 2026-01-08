@@ -10,7 +10,7 @@ public class Unit {
     public static MapInfo[] map_infos;
     public static RobotInfo[] ally_infos, enemy_infos, cat_infos;
     public static RobotInfo enemy_robotinfo;
-    public static MapLocation centre, cheese_target, explore_target, enemy_target, danger;
+    public static MapLocation centre, cheese_target, explore_target, enemy_target, danger, wall_target, throw_target;
     public static int enemy_chase_start_time;
     public static int enemy_pickup_time;
     public static int W, H;

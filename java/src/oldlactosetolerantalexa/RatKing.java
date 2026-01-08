@@ -37,7 +37,7 @@ public class RatKing {
             rc.writeSharedArray(62, hash);
         } else {
             RobotInfo[] ally_infos = rc.senseNearbyRobots(-1, rc.getTeam());
-            if(ally_infos.length > 0) {
+            if(rc.isCooperation() && ally_infos.length > 0) {
                 Unit.nav.move(ally_infos[Rng.xss() % ally_infos.length].getLocation());
                 MapLocation loc = rc.getLocation();
                 int x = loc.x >>> 1;

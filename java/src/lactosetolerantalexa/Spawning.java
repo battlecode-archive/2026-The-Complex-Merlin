@@ -1,6 +1,9 @@
 package lactosetolerantalexa;
 
-import battlecode.common.*;
+import battlecode.common.Direction;
+import battlecode.common.GameActionException;
+import battlecode.common.MapLocation;
+import battlecode.common.RobotController;
 
 public class Spawning {
     public static int last_spawn;
@@ -9,7 +12,7 @@ public class Spawning {
      * ~1500 bytecode
      * @param cat where the cat is
      */
-    public static void defence_spawn(MapLocation cat) throws GameActionException {
+    public static void cat_defence_spawn(MapLocation cat) throws GameActionException {
         RobotController rc = Unit.rc;
         if (!rc.isActionReady()) return;
 
@@ -456,14 +459,14 @@ public class Spawning {
 
         int cost = rc.getCurrentRatCost(), cheese = rc.getGlobalCheese();
         if (!(cost <= 10 && cheese >= 150)
-            && !(cost <= 20 && cheese >= 1000)
-            && !(cost <= 20 && cheese >= 400 && rc.getRoundNum() >= 300)
-            && !(cost <= 80 && cheese >= 2500 && rc.getRoundNum() >= 300)
-            && !(cost <= 100 && cheese >= 4000 && rc.getRoundNum() >= 300)) return;
+                && !(cost <= 20 && cheese >= 1000)
+                && !(cost <= 20 && cheese >= 400 && rc.getRoundNum() >= 300)
+                && !(cost <= 80 && cheese >= 2500 && rc.getRoundNum() >= 300)
+                && !(cost <= 100 && cheese >= 4000 && rc.getRoundNum() >= 300)) return;
 
         int closest = 10000;
         MapLocation best = null, centre = Unit.centre;
-        
+
         MapLocation loc = rc.getLocation().translate(3, 2);
         if (rc.canBuildRat(loc)) {
             int cur = loc.distanceSquaredTo(centre);
@@ -649,6 +652,202 @@ public class Spawning {
                 rc.turn(rc.getLocation().directionTo(best).opposite());
             }
             rc.buildRat(best);
+        }
+    }
+
+    public static void enemy_defence_spawn() throws GameActionException {
+        RobotController rc = Unit.rc;
+
+        if (Unit.ally_infos.length >= 3) {
+            return;
+        }
+
+        int closest = 10000;
+        MapLocation best = null, centre = Unit.centre;
+
+        MapLocation loc = rc.getLocation().translate(3, 2);
+        if (rc.canBuildRat(loc)) {
+            int cur = loc.distanceSquaredTo(centre);
+            if (cur < closest) {
+                best = loc;
+                closest = cur;
+            }
+        }
+
+        loc = loc.add(Direction.SOUTH);
+        if (rc.canBuildRat(loc)) {
+            int cur = loc.distanceSquaredTo(centre);
+            if (cur < closest) {
+                best = loc;
+                closest = cur;
+            }
+        }
+
+        loc = loc.add(Direction.SOUTH);
+        if (rc.canBuildRat(loc)) {
+            int cur = loc.distanceSquaredTo(centre);
+            if (cur < closest) {
+                best = loc;
+                closest = cur;
+            }
+        }
+
+        loc = loc.add(Direction.SOUTH);
+        if (rc.canBuildRat(loc)) {
+            int cur = loc.distanceSquaredTo(centre);
+            if (cur < closest) {
+                best = loc;
+                closest = cur;
+            }
+        }
+
+        loc = loc.add(Direction.SOUTH);
+        if (rc.canBuildRat(loc)) {
+            int cur = loc.distanceSquaredTo(centre);
+            if (cur < closest) {
+                best = loc;
+                closest = cur;
+            }
+        }
+
+        loc = loc.add(Direction.SOUTHWEST);
+        if (rc.canBuildRat(loc)) {
+            int cur = loc.distanceSquaredTo(centre);
+            if (cur < closest) {
+                best = loc;
+                closest = cur;
+            }
+        }
+
+        loc = loc.add(Direction.WEST);
+        if (rc.canBuildRat(loc)) {
+            int cur = loc.distanceSquaredTo(centre);
+            if (cur < closest) {
+                best = loc;
+                closest = cur;
+            }
+        }
+
+        loc = loc.add(Direction.WEST);
+        if (rc.canBuildRat(loc)) {
+            int cur = loc.distanceSquaredTo(centre);
+            if (cur < closest) {
+                best = loc;
+                closest = cur;
+            }
+        }
+
+        loc = loc.add(Direction.WEST);
+        if (rc.canBuildRat(loc)) {
+            int cur = loc.distanceSquaredTo(centre);
+            if (cur < closest) {
+                best = loc;
+                closest = cur;
+            }
+        }
+
+        loc = loc.add(Direction.WEST);
+        if (rc.canBuildRat(loc)) {
+            int cur = loc.distanceSquaredTo(centre);
+            if (cur < closest) {
+                best = loc;
+                closest = cur;
+            }
+        }
+
+        loc = loc.add(Direction.NORTHWEST);
+        if (rc.canBuildRat(loc)) {
+            int cur = loc.distanceSquaredTo(centre);
+            if (cur < closest) {
+                best = loc;
+                closest = cur;
+            }
+        }
+
+        loc = loc.add(Direction.NORTH);
+        if (rc.canBuildRat(loc)) {
+            int cur = loc.distanceSquaredTo(centre);
+            if (cur < closest) {
+                best = loc;
+                closest = cur;
+            }
+        }
+
+        loc = loc.add(Direction.NORTH);
+        if (rc.canBuildRat(loc)) {
+            int cur = loc.distanceSquaredTo(centre);
+            if (cur < closest) {
+                best = loc;
+                closest = cur;
+            }
+        }
+
+        loc = loc.add(Direction.NORTH);
+        if (rc.canBuildRat(loc)) {
+            int cur = loc.distanceSquaredTo(centre);
+            if (cur < closest) {
+                best = loc;
+                closest = cur;
+            }
+        }
+
+        loc = loc.add(Direction.NORTH);
+        if (rc.canBuildRat(loc)) {
+            int cur = loc.distanceSquaredTo(centre);
+            if (cur < closest) {
+                best = loc;
+                closest = cur;
+            }
+        }
+
+        loc = loc.add(Direction.NORTHEAST);
+        if (rc.canBuildRat(loc)) {
+            int cur = loc.distanceSquaredTo(centre);
+            if (cur < closest) {
+                best = loc;
+                closest = cur;
+            }
+        }
+
+        loc = loc.add(Direction.EAST);
+        if (rc.canBuildRat(loc)) {
+            int cur = loc.distanceSquaredTo(centre);
+            if (cur < closest) {
+                best = loc;
+                closest = cur;
+            }
+        }
+
+        loc = loc.add(Direction.EAST);
+        if (rc.canBuildRat(loc)) {
+            int cur = loc.distanceSquaredTo(centre);
+            if (cur < closest) {
+                best = loc;
+                closest = cur;
+            }
+        }
+
+        loc = loc.add(Direction.EAST);
+        if (rc.canBuildRat(loc)) {
+            int cur = loc.distanceSquaredTo(centre);
+            if (cur < closest) {
+                best = loc;
+                closest = cur;
+            }
+        }
+
+        loc = loc.add(Direction.EAST);
+        if (rc.canBuildRat(loc)) {
+            int cur = loc.distanceSquaredTo(centre);
+            if (cur < closest) {
+                best = loc;
+                closest = cur;
+            }
+        }
+
+        if (best != null) {
+            rc.buildRat(best);
+            last_spawn = rc.getRoundNum();
         }
     }
 }
