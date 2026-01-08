@@ -11,7 +11,7 @@ import org.hibernate.mapping.IdentifierBag;
  */
 public class Bug2 implements Nav {
     MapLocation target;
-    boolean turn = false;
+    boolean turn = false, force_turn = false;
     MapLocation start;
     Direction prev_dir;
     StringBuilder path = new StringBuilder();
@@ -59,8 +59,13 @@ public class Bug2 implements Nav {
 
                 return;
             } else {
-                turn = Rng.xss() < 0x40000000;
-                Unit.debug(turn);
+                if (force_turn) {
+                    force_turn = false;
+                } else {
+                    turn = Rng.xss() < 0x40000000;
+                    Unit.debug(turn);
+                }
+
                 if (turn) {
                     cur_dir = dir.rotateLeft();
                 } else {

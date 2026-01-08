@@ -6,7 +6,7 @@ public class Unit {
     public static RobotController rc;
     public static String indicator = "";
     public static Direction[] directions = Direction.allDirections();
-    public static Nav nav = new Bug2();
+    public static Nav nav = new VirtualBug2();
     public static MapInfo[] map_infos;
     public static RobotInfo[] ally_infos, enemy_infos, cat_infos;
     public static RobotInfo enemy_robotinfo;

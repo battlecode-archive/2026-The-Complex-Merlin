@@ -459,24 +459,45 @@ public class Bfs {
         Bfs.reach1 = reach1;
     }
 
-    public static boolean move(MapLocation target) throws Exception {
+    public static boolean can_reach(MapLocation target) {
         MapLocation loc = Unit.rc.getLocation();
         int dx = target.x - loc.x, dy = target.y - loc.y;
 
         if (dy <= 1) {
             if (dy >= -4 && dx >= -4 && dx <= 4) {
-                return move(1L << (dx + dy * 10 + 48), 0);
+                return (reach0 >> (dx + dy * 10 + 48) & 1) > 0;
             }
         } else {
             if (dy <= 4 && dx >= -4 && dx <= 4) {
-                return move(0, 1L << (dx + dy * 10 - 16));
+                return (reach1 >> (dx + dy * 10 - 16) & 1) > 0;
+            }
+        }
+
+        return false;
+    }
+    
+    public static boolean move(MapLocation target) throws Exception {
+        return move(target, false);
+    }
+
+    public static boolean move(MapLocation target, boolean greedy) throws Exception {
+        MapLocation loc = Unit.rc.getLocation();
+        int dx = target.x - loc.x, dy = target.y - loc.y;
+
+        if (dy <= 1) {
+            if (dy >= -4 && dx >= -4 && dx <= 4) {
+                return move(1L << (dx + dy * 10 + 48), 0, greedy);
+            }
+        } else {
+            if (dy <= 4 && dx >= -4 && dx <= 4) {
+                return move(0, 1L << (dx + dy * 10 - 16), greedy);
             }
         }
 
         return false;
     }
 
-    public static boolean move(long r0, long r1) throws Exception {
+    public static boolean move(long r0, long r1, boolean greedy) throws Exception {
         if ((r0 & 0b1000000000000000000000000000000000000000000000000L) > 0) return true;
 
         long reach0 = Bfs.reach0, reach1 = Bfs.reach1;
@@ -486,7 +507,7 @@ public class Bfs {
         final long ADJ = 0b111000000011100000001110000000000000000000000000000000000000L;
 
         if ((r0 & ADJ) > 0) {
-            move_adj(r0);
+            move_adj(r0, greedy);
             return true;
         }
 
@@ -497,7 +518,7 @@ public class Bfs {
         r0 = (r0 << 10 | r0) & reach0;
 
         if ((r0 & ADJ) > 0) {
-            move_adj(r0);
+            move_adj(r0, greedy);
             return true;
         }
 
@@ -508,7 +529,7 @@ public class Bfs {
         r0 = (r0 << 10 | r0) & reach0;
 
         if ((r0 & ADJ) > 0) {
-            move_adj(r0);
+            move_adj(r0, greedy);
             return true;
         }
 
@@ -519,7 +540,7 @@ public class Bfs {
         r0 = (r0 << 10 | r0) & reach0;
 
         if ((r0 & ADJ) > 0) {
-            move_adj(r0);
+            move_adj(r0, greedy);
             return true;
         }
 
@@ -530,7 +551,7 @@ public class Bfs {
         r0 = (r0 << 10 | r0) & reach0;
 
         if ((r0 & ADJ) > 0) {
-            move_adj(r0);
+            move_adj(r0, greedy);
             return true;
         }
 
@@ -541,7 +562,7 @@ public class Bfs {
         r0 = (r0 << 10 | r0) & reach0;
 
         if ((r0 & ADJ) > 0) {
-            move_adj(r0);
+            move_adj(r0, greedy);
             return true;
         }
 
@@ -552,7 +573,7 @@ public class Bfs {
         r0 = (r0 << 10 | r0) & reach0;
 
         if ((r0 & ADJ) > 0) {
-            move_adj(r0);
+            move_adj(r0, greedy);
             return true;
         }
 
@@ -563,7 +584,7 @@ public class Bfs {
         r0 = (r0 << 10 | r0) & reach0;
 
         if ((r0 & ADJ) > 0) {
-            move_adj(r0);
+            move_adj(r0, greedy);
             return true;
         }
 
@@ -574,7 +595,7 @@ public class Bfs {
         r0 = (r0 << 10 | r0) & reach0;
 
         if ((r0 & ADJ) > 0) {
-            move_adj(r0);
+            move_adj(r0, greedy);
             return true;
         }
 
@@ -585,7 +606,7 @@ public class Bfs {
         r0 = (r0 << 10 | r0) & reach0;
 
         if ((r0 & ADJ) > 0) {
-            move_adj(r0);
+            move_adj(r0, greedy);
             return true;
         }
 
@@ -596,7 +617,7 @@ public class Bfs {
         r0 = (r0 << 10 | r0) & reach0;
 
         if ((r0 & ADJ) > 0) {
-            move_adj(r0);
+            move_adj(r0, greedy);
             return true;
         }
 
@@ -607,7 +628,7 @@ public class Bfs {
         r0 = (r0 << 10 | r0) & reach0;
 
         if ((r0 & ADJ) > 0) {
-            move_adj(r0);
+            move_adj(r0, greedy);
             return true;
         }
 
@@ -618,7 +639,7 @@ public class Bfs {
         r0 = (r0 << 10 | r0) & reach0;
 
         if ((r0 & ADJ) > 0) {
-            move_adj(r0);
+            move_adj(r0, greedy);
             return true;
         }
 
@@ -629,7 +650,7 @@ public class Bfs {
         r0 = (r0 << 10 | r0) & reach0;
 
         if ((r0 & ADJ) > 0) {
-            move_adj(r0);
+            move_adj(r0, greedy);
             return true;
         }
 
@@ -640,7 +661,7 @@ public class Bfs {
         r0 = (r0 << 10 | r0) & reach0;
 
         if ((r0 & ADJ) > 0) {
-            move_adj(r0);
+            move_adj(r0, greedy);
             return true;
         }
 
@@ -651,14 +672,14 @@ public class Bfs {
         r0 = (r0 << 10 | r0) & reach0;
 
         if ((r0 & ADJ) > 0) {
-            move_adj(r0);
+            move_adj(r0, greedy);
             return true;
         }
 
         throw new Exception("No shortest path");
     }
 
-    public static void move_adj(long r0) throws Exception {
+    public static void move_adj(long r0, boolean greedy) throws Exception {
         if ((r0 & 0b1000000000000000000000000000000000000000000000000L) > 0) return;
 
         RobotController rc = Unit.rc;
@@ -706,7 +727,7 @@ public class Bfs {
         }
 
         if (best != null) {
-            Unit.rc.move(best);
+            Movement.move(best);
             return;
         }
 
@@ -752,9 +773,87 @@ public class Bfs {
 
         if (best == null) {
             System.out.println("Can't move to adjacent :(");
-//            throw new Exception("Can't move to adjacent");
+            if (greedy && rc.canTurn()) {
+                score = 0;
+
+                if ((r0 & 0b10000000000000000000000000000000000000L) > 0) {
+                    int cur = Rng.mcg();
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.SOUTHWEST;
+                    }
+                }
+
+                if ((r0 & 0b1000000000000000000000000000000000000000L) > 0) {
+                    int cur = Rng.mcg();
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.SOUTHEAST;
+                    }
+                }
+
+                if ((r0 & 0b100000000000000000000000000000000000000000000000000000000000L) > 0) {
+                    int cur = Rng.mcg();
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.NORTHEAST;
+                    }
+                }
+
+                if ((r0 & 0b1000000000000000000000000000000000000000000000000000000000L) > 0) {
+                    int cur = Rng.mcg();
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.NORTHWEST;
+                    }
+                }
+
+                if (best != null) {
+                    rc.turn(best);
+                    return;
+                }
+
+                if ((r0 & 0b100000000000000000000000000000000000000L) > 0) {
+                    int cur = Rng.mcg();
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.SOUTH;
+                    }
+                }
+
+                if ((r0 & 0b100000000000000000000000000000000000000000000000L) > 0) {
+                    int cur = Rng.mcg();
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.WEST;
+                    }
+                }
+
+                if ((r0 & 0b10000000000000000000000000000000000000000000000000L) > 0) {
+                    int cur = Rng.mcg();
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.EAST;
+                    }
+                }
+
+                if ((r0 & 0b10000000000000000000000000000000000000000000000000000000000L) > 0) {
+                    int cur = Rng.mcg();
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.NORTH;
+                    }
+                }
+
+                if (best != null) {
+                    rc.turn(best);
+                }
+            }
         } else {
-            rc.move(best);
+            if (greedy && rc.canTurn() && !rc.getDirection().equals(best)) {
+                rc.turn(best);
+            }
+            Movement.move(best);
         }
     }
 }
