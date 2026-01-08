@@ -26,7 +26,6 @@ public class Bug2 implements Nav {
         if (!rc.isMovementReady() || rc.isBeingCarried()) return;
 
         MapLocation loc = rc.getLocation();
-        rc.setIndicatorLine(loc, target, 0, 0, 0);
         if (loc.equals(target)) return;
 
         if (!target.equals(this.target)) {
