@@ -45,7 +45,8 @@ public class BabyRat {
 
         int cheese_limit = 50 + (Unit.W + Unit.H - 60) / 3 + ((int)Math.sqrt(rc.getLocation().distanceSquaredTo(Unit.home))) / 2;
         cheese_limit -= (int) Math.max(0, (300 - rc.getGlobalCheese()) * 0.25);
-        cheese_limit += cheeses.length() * 2;
+        cheese_limit += Math.min(100, (rc.getGlobalCheese() - 2500) / 20);
+        cheese_limit += cheeses.length() * 3;
         cheese_limit -= Math.max(0, (int)((100 - rc.getHealth()) * 0.5));
         if (cheese_limit < 5) {
             cheese_limit = 5;
@@ -101,7 +102,7 @@ public class BabyRat {
                     Unit.nav.move(Unit.cheese_target);
                 } else {
                     if (Unit.explore_target != null) {
-                        if (loc.distanceSquaredTo(Unit.explore_target) <= 2) {
+                        if (loc.distanceSquaredTo(Unit.explore_target) <= 3) {
                             Unit.explore_target = null;
                         }
                     }
@@ -157,7 +158,9 @@ public class BabyRat {
         loc = rc.getLocation();
         if (rc.canTurn()) {
             if(cat_info != null) {
-                rc.turn(loc.directionTo(cat_info.getLocation()));
+                if(loc.directionTo(cat_info.getLocation()) != Direction.CENTER) {
+                    rc.turn(loc.directionTo(cat_info.getLocation()));
+                }
             } else if (Unit.danger != null) {
                 rc.turn(loc.directionTo(Unit.danger));
             } else if (Unit.enemy_target != null) {

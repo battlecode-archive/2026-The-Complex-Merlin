@@ -34,6 +34,16 @@ public class RatKing {
             hash = x << 5 | y;
             rc.writeSharedArray(62, hash);
         } else {
+            RobotInfo[] ally_infos = rc.senseNearbyRobots(-1, rc.getTeam());
+            if(ally_infos.length > 0) {
+                Unit.nav.move(ally_infos[Rng.xss() % ally_infos.length].getLocation());
+                MapLocation loc = rc.getLocation();
+                int x = loc.x >>> 1;
+                int y = loc.y >>> 1;
+                int hash = x << 5 | y;
+                rc.writeSharedArray(62, hash);
+            }
+
             rc.writeSharedArray(63, 0);
             Spawning.econ_spawn();
         }
