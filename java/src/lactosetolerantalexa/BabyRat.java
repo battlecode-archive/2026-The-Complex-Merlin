@@ -44,7 +44,7 @@ public class BabyRat {
         StringBuilder cheeses = Unit.cheeses;
 
         int cheese_limit = 50 + (Unit.W + Unit.H - 60) / 3 + ((int)Math.sqrt(rc.getLocation().distanceSquaredTo(Unit.home))) / 2;
-        cheese_limit -= Math.max(0, (300 - rc.getGlobalCheese()) / 4);
+        cheese_limit -= (int) Math.max(0, (300 - rc.getGlobalCheese()) * 0.3);
         cheese_limit += cheeses.length() * 2;
         cheese_limit -= Math.max(0, (int)((100 - rc.getHealth()) * 0.5));
         if (cheese_limit < 5) {

@@ -336,9 +336,9 @@ public class AttackCat {
 //            Unit.nav.move(cat_location.subtract(cat_info.getDirection()));
 //            Unit.nav.move(loc.subtract(loc.directionTo(Unit.home)));
             MapLocation target = cat_location.subtract(cat_info.getDirection());
-//            if (!Bfs.move(target)) {
+            if (!Bfs.move(target)) {
                 Unit.nav.move(cat_location.subtract(cat_info.getDirection()));
-//            }
+            }
 
             place_trap_around(cat_location, cat_dir);
             place_trap_around(cat_location.add(cat_dir), cat_dir);
@@ -348,9 +348,9 @@ public class AttackCat {
             place_trap_around(cat_location.add(cat_dir), cat_dir);
 
             MapLocation target = cat_location.subtract(cat_info.getDirection());
-//            if (!Bfs.move(target)) {
+            if (!Bfs.move(target)) {
                 Unit.nav.move(cat_location.subtract(cat_info.getDirection()));
-//            }
+            }
 
             place_trap_around(cat_location, cat_dir);
             place_trap_around(cat_location.add(cat_dir), cat_dir);
