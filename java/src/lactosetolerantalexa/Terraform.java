@@ -11,12 +11,7 @@ public class Terraform {
         MapLocation[] locs = new MapLocation[16];
         int sz = 0;
 
-        MapLocation cur = loc.translate(-2, -2);
-        if (rc.canRemoveDirt(cur)) {
-            locs[sz++] = cur;
-        }
-
-        cur = loc.translate(-2, -1);
+        MapLocation cur = loc.translate(-2, -1);
         if (rc.canRemoveDirt(cur)) {
             locs[sz++] = cur;
         }
@@ -27,11 +22,6 @@ public class Terraform {
         }
 
         cur = loc.translate(-2, 1);
-        if (rc.canRemoveDirt(cur)) {
-            locs[sz++] = cur;
-        }
-
-        cur = loc.translate(-2, 2);
         if (rc.canRemoveDirt(cur)) {
             locs[sz++] = cur;
         }
@@ -66,11 +56,6 @@ public class Terraform {
             locs[sz++] = cur;
         }
 
-        cur = loc.translate(2, -2);
-        if (rc.canRemoveDirt(cur)) {
-            locs[sz++] = cur;
-        }
-
         cur = loc.translate(2, -1);
         if (rc.canRemoveDirt(cur)) {
             locs[sz++] = cur;
@@ -86,14 +71,13 @@ public class Terraform {
             locs[sz++] = cur;
         }
 
-        cur = loc.translate(2, 2);
-        if (rc.canRemoveDirt(cur)) {
-            locs[sz++] = cur;
-        }
-
         if (sz > 0) {
             int cheese = rc.getGlobalCheese();
-            int limit = cheese <= 2000 ? 9 : 9 - (cheese - 2000) / 120;
+            int limit = 12;
+            int x = loc.x, y = loc.y;
+            if (x == 1 || x == Unit.W - 2) limit -= 3;
+            if (y == 1 || y == Unit.H - 2) limit -= 3;
+            if (cheese > 2500) limit -= (cheese - 2500) / 120;
             if (sz >= limit) {
                 cur = locs[Rng.xss() % sz];
                 rc.removeDirt(cur);
