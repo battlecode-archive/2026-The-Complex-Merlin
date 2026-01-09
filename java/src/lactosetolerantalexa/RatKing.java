@@ -74,24 +74,8 @@ public class RatKing {
                 rc.attack(closest_enemy, 5);
             }
         } else {
-            if (rc.isCooperation() && rc.isMovementReady()) {
-                Direction[] dirs = new Direction[ally_infos.length];
-                int sz = 0;
-
-                for (int i = ally_infos.length; --i >= 0;) {
-                    RobotInfo ally_info = ally_infos[i];
-                    if (ally_info.cheeseAmount > 0) {
-                        rc.setIndicatorLine(loc, ally_info.getLocation(), 255, 255, 0);
-                        Direction dir = loc.directionTo(ally_info.getLocation());
-                        if (rc.canMove(dir)) {
-                            dirs[sz++] = dir;
-                        }
-                    }
-                }
-
-                if (sz > 0) {
-                    rc.move(dirs[Rng.xss() % sz]);
-                }
+            if (rc.isCooperation()) {
+                KingMicro.hill_climb();
             }
 
             rc.writeSharedArray(63, 0);

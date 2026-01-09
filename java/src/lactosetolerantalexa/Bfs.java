@@ -4,7 +4,7 @@ import battlecode.common.*;
 
 public class Bfs {
     public static long pass0, pass1, ally0, ally1, enemy0, enemy1, cat0, cat1, reach0, reach1,
-            dirtless0, dirtless1;
+            dirtless0, dirtless1, king_pass0, king_pass1;
 
     public static long[] compute_mask(StringBuilder locs) {
         MapLocation loc = Unit.rc.getLocation();
@@ -181,6 +181,27 @@ public class Bfs {
         }
         Bfs.dirtless0 = pass0;
         Bfs.dirtless1 = pass1;
+
+        if (rc.getType() == UnitType.RAT_KING) {
+            long king_pass0 = ~pass0 & 0x7fdff7fdff7fdff0L, king_pass1 = ~pass1 & 0x1ff7fdffL;
+
+            king_pass0 |= (king_pass0 << 1) | (king_pass0 >>> 1);
+            king_pass1 |= (king_pass1 << 1) | (king_pass1 >>> 1);
+            king_pass0 |= (king_pass0 >>> 10) | (king_pass1 << 54);
+            king_pass1 = (king_pass1 >>> 10 | king_pass1 | king_pass1 << 10 | king_pass0 >>> 54) & 0x1ff7fdffL;
+            king_pass0 = (king_pass0 << 10 | king_pass0) & 0x7fdff7fdff7fdff0L;
+
+            long temp0 = (king_pass0 << 1) | (king_pass0 >>> 1);
+            long temp1 = (king_pass1 << 1) | (king_pass1 >>> 1);
+            king_pass0 |= (king_pass0 >>> 10) | (king_pass1 << 54);
+            king_pass1 = ~(king_pass1 >>> 10 | king_pass1 | king_pass1 << 10 | king_pass0 >>> 54 | temp1) & 0x1ff7fdffL;
+            king_pass0 = ~(king_pass0 << 10 | king_pass0 | temp0) & 0x7fdff7fdff7fdff0L;
+
+            System.out.println(Long.toBinaryString(king_pass0));
+            System.out.println(Long.toBinaryString(king_pass1));
+            Bfs.king_pass0 = king_pass0;
+            Bfs.king_pass1 = king_pass1;
+        }
 
         RobotInfo[] ally_infos = Unit.ally_infos;
         long ally0 = 0, ally1 = 0;

@@ -1,9 +1,6 @@
 package lactosetolerantalexa;
 
-import battlecode.common.Direction;
-import battlecode.common.GameActionException;
-import battlecode.common.MapLocation;
-import battlecode.common.RobotController;
+import battlecode.common.*;
 
 public class KingMicro {
     public static void do_micro() throws GameActionException  {
@@ -30,6 +27,66 @@ public class KingMicro {
 
         if (best != null) {
             rc.move(best);
+        }
+    }
+
+    public static void hill_climb() throws GameActionException {
+        RobotController rc = Unit.rc;
+        if (!rc.isMovementReady()) return;
+
+        boolean[] can_move = new boolean[8];
+        long r0 = Bfs.king_pass0;
+
+        if ((r0 & 0b10000000000000000000000000000000000000L) > 0) {
+            can_move[5] = rc.canMove(Direction.SOUTHWEST);
+        }
+
+        if ((r0 & 0b1000000000000000000000000000000000000000L) > 0) {
+            can_move[3] = rc.canMove(Direction.SOUTHEAST);
+        }
+
+        if ((r0 & 0b100000000000000000000000000000000000000000000000000000000000L) > 0) {
+            can_move[1] = rc.canMove(Direction.NORTHEAST);
+        }
+
+        if ((r0 & 0b1000000000000000000000000000000000000000000000000000000000L) > 0) {
+            can_move[7] = rc.canMove(Direction.NORTHWEST);
+        }
+
+        if ((r0 & 0b100000000000000000000000000000000000000L) > 0) {
+            can_move[4] = rc.canMove(Direction.SOUTH);
+        }
+
+        if ((r0 & 0b100000000000000000000000000000000000000000000000L) > 0) {
+            can_move[6] = rc.canMove(Direction.WEST);
+        }
+
+        if ((r0 & 0b10000000000000000000000000000000000000000000000000L) > 0) {
+            can_move[2] = rc.canMove(Direction.EAST);
+        }
+
+        if ((r0 & 0b10000000000000000000000000000000000000000000000000000000000L) > 0) {
+            can_move[0] = rc.canMove(Direction.NORTH);
+        }
+
+        RobotInfo[] ally_infos = Unit.ally_infos;
+        Direction[] dirs = new Direction[ally_infos.length];
+        int sz = 0;
+
+        MapLocation loc = rc.getLocation();
+        for (int i = ally_infos.length; --i >= 0;) {
+            RobotInfo ally_info = ally_infos[i];
+            if (ally_info.cheeseAmount > 0) {
+                rc.setIndicatorLine(loc, ally_info.getLocation(), 255, 255, 0);
+                Direction dir = loc.directionTo(ally_info.getLocation());
+                if (can_move[dir.ordinal()]) {
+                    dirs[sz++] = dir;
+                }
+            }
+        }
+
+        if (sz > 0) {
+            rc.move(dirs[Rng.xss() % sz]);
         }
     }
 }
