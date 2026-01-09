@@ -5,17 +5,44 @@ import battlecode.common.*;
 public class Combat {
     public static void handle_throwing() throws GameActionException {
         RobotController rc = Unit.rc;
+        RobotInfo carrying = rc.getCarrying();
         MapLocation loc = rc.getLocation();
-        MapLocation wall_target = Unit.wall_target;
-        if(rc.canTurn() && wall_target != null) {
-            Direction temp = loc.directionTo(wall_target);
-            if(temp != Direction.CENTER) {
-                rc.turn(temp);
+        Direction dir = rc.getDirection();
+        if (carrying != null && carrying.getTeam() != rc.getTeam()) {
+            MapLocation wall_target = Unit.wall_target;
+            if (wall_target == null) {
+                Direction should = loc.directionTo(Unit.home).opposite();
+                if (dir != should && rc.canTurn()) {
+                    rc.turn(should);
+                    dir = should;
+                }
+                if (dir == should) {
+                    if (rc.canThrowRat()) {
+                        rc.throwRat();
+                        return;
+                    }
+                }
+            } else {
+                int dist = loc.distanceSquaredTo(wall_target);
+                if (dist == 4 || dist == 8) {
+                    Unit.throw_target = loc;
+                    Direction should = loc.directionTo(wall_target);
+                    if (dir != should && rc.canTurn()) {
+                        rc.turn(should);
+                        dir = should;
+                    }
+                    if (dir == should) {
+                        if (rc.canThrowRat()) {
+                            rc.throwRat();
+                            return;
+                        }
+                    }
+                }
             }
         }
-        Direction dir = rc.getDirection();
-        MapLocation thrown_loc = loc.add(dir).add(dir);
+
         if (rc.canThrowRat() && rc.getCarrying().getTeam() != rc.getTeam()) {
+            MapLocation thrown_loc = loc.add(dir).add(dir);
             if(rc.getRoundNum() - Unit.enemy_pickup_time >= 10
                 || (rc.canSenseLocation(thrown_loc) &&
                 !rc.senseMapInfo(thrown_loc).isPassable())) {
@@ -84,9 +111,34 @@ public class Combat {
             rc.carryRat(enemy_target);
             Unit.enemy_pickup_time = rc.getRoundNum();
             MapLocation wall_target = WallFinder.find_wall();
-            if(wall_target != null) {
-                Direction temp_dir = rc.getLocation().directionTo(wall_target);
-                Unit.throw_target = wall_target.subtract(temp_dir).subtract(temp_dir);
+            if (wall_target != null) {
+                MapLocation loc = rc.getLocation(), home = Unit.home;
+                StringBuilder[] pass = Unit.pass;
+                MapLocation best = null;
+                long score = 1L << 60;
+
+                for (int i = 8; --i >= 0;) {
+                    Direction dir = Unit.directions[i];
+                    MapLocation mid = wall_target.add(dir);
+                    MapLocation cur = mid.add(dir);
+                    if (rc.onTheMap(cur)) {
+                        if (pass[cur.y].charAt(cur.x) == '1' && cur.distanceSquaredTo(home) > 2) {
+                            if (pass[mid.y].charAt(mid.x) == '1' && mid.distanceSquaredTo(home) > 2) {
+                                long cur_score = loc.distanceSquaredTo(cur);
+                                cur_score = cur_score << 31 | Rng.mcg();
+                                if (cur_score < score) {
+                                    best = cur;
+                                    score = cur_score;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Unit.throw_target = best;
+                if (best == null) {
+                    System.out.println(loc + " no good target for " + wall_target);
+                }
             }
             Unit.wall_target = wall_target;
         }

@@ -65,14 +65,20 @@ public class BabyRat {
             cheese_limit = 5;
         }
         cheese_limit *= 2;
+        RobotInfo carrying = rc.getCarrying();
 
         if (!(!rc.isCooperation() && AttackCat.check()) && cat_info != null) {
             AttackCat.attack_cat(cat_info);
         } else if (Unit.danger != null) {
             Combat.attack_danger();
             Unit.explore_last_gain = rc.getRoundNum();
-        } else if (Unit.throw_target != null) {
-            Unit.nav.move(Unit.throw_target);
+        } else if (carrying != null && carrying.team != rc.getTeam()) {
+            Unit.debug("Throw target " + Unit.throw_target);
+            Unit.debug("Wall target " + Unit.wall_target);
+            if (Unit.throw_target != null) {
+                Unit.nav.move(Unit.throw_target);
+            }
+            Combat.handle_throwing();
             Unit.explore_last_gain = rc.getRoundNum();
         } else if (Unit.enemy_target != null) {
             Combat.attack_enemy();
@@ -212,6 +218,8 @@ public class BabyRat {
             } else if (Unit.danger != null) {
                 rc.turn(loc.directionTo(Unit.danger));
             } else if(Unit.throw_target != null) {
+                rc.setIndicatorLine(loc, Unit.wall_target, 0, 0, 0);
+                Unit.debug("Wall " + Unit.wall_target);
                 Direction dir = loc.directionTo(Unit.wall_target);
                 if(dir != Direction.CENTER) {
                     rc.turn(dir);
