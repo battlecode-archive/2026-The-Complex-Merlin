@@ -458,11 +458,16 @@ public class Spawning {
         if (!rc.canTurn()) return;
 
         int cost = rc.getCurrentRatCost(), cheese = rc.getGlobalCheese();
-        if (!(cost <= 10 && cheese >= 150)
-            && !(cost <= 20 && cheese >= 500)
-            && !(cost <= 30 && cheese >= 1500 && rc.getRoundNum() >= 100)
-            && !(cost <= 90 && cheese >= 1750 && rc.getRoundNum() >= 125)
-            && !(cost <= 150 && cheese >= 2000 && rc.getRoundNum() >= 150)) return;
+        boolean good_to_spawn = false;
+        if(cost <= 10 && cheese >= 150) good_to_spawn = true;
+        if(cost <= 20 && cheese >= 500) good_to_spawn = true;
+        for(int i = 0; i <= 12; i++) {
+            if(cost <= 30 + (i * 10) && cheese >= 1500 + (i * 42)
+                    && rc.getRoundNum() >= 100 + (i * 4)) {
+                good_to_spawn = true;
+            }
+        }
+        if(!good_to_spawn) return;
 
         int closest = 10000;
         MapLocation best = null, centre = Unit.centre;
