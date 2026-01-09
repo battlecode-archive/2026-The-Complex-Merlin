@@ -65,17 +65,18 @@ public class BabyRat {
 
         StringBuilder cheeses = Unit.cheeses;
 
-        int cheese_limit = 50 + (Unit.W + Unit.H - 60) / 3 + ((int) Math.sqrt(rc.getLocation().distanceSquaredTo(Unit.home))) / 2;
-        cheese_limit -= (int) Math.max(0, (300 - rc.getGlobalCheese()) * 0.25);
+        int cheese_limit = 60;
         cheese_limit += Math.min(100, (rc.getGlobalCheese() - 2500) / 20);
+        cheese_limit -= Math.max(0, (500 - rc.getGlobalCheese()) / 10);
         cheese_limit += cheeses.length() * 3;
-        cheese_limit -= Math.max(0, (int) ((100 - rc.getHealth()) * 0.5));
-        cheese_limit *= 2;
-        if (cheese_limit < 5) {
-            cheese_limit = 5;
+        if(!rc.isCooperation()) {
+            cheese_limit -= Math.max(0, (int) ((100 - rc.getHealth()) * 0.6));
         }
-        if(cheese_limit > 200) {
-            cheese_limit = 200;
+        if (cheese_limit < 20) {
+            cheese_limit = 20;
+        }
+        if(cheese_limit > 160) {
+            cheese_limit = 160;
         }
         RobotInfo carrying = rc.getCarrying();
 
