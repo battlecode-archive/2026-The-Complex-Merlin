@@ -409,32 +409,46 @@ public class AttackCat {
         Direction cat_dir = cat_info.getDirection();
         MapLocation loc = rc.getLocation();
 
+        int cnt = 0;
+        MapInfo[] map_infos = rc.senseNearbyMapInfos();
+        for(MapInfo map_info : map_infos) {
+            if(map_info.getTrap() == TrapType.CAT_TRAP) {
+                cnt++;
+            }
+        }
+
         boolean urgent = urgent_attack(cat_info);
         if(urgent) {
-            place_trap_around(cat_location, cat_dir);
-            place_trap_around(cat_location.add(cat_dir), cat_dir);
+            if(cnt <= 2) {
+                place_trap_around(cat_location, cat_dir);
+                place_trap_around(cat_location.add(cat_dir), cat_dir);
+            }
 
-//            Unit.nav.move(cat_location.subtract(cat_info.getDirection()));
-//            Unit.nav.move(loc.subtract(loc.directionTo(Unit.home)));
             MapLocation target = cat_location.subtract(cat_info.getDirection());
             if (!Bfs.move(target)) {
                 Unit.nav.move(cat_location.subtract(cat_info.getDirection()));
             }
 
-            place_trap_around(cat_location, cat_dir);
-            place_trap_around(cat_location.add(cat_dir), cat_dir);
+            if(cnt <= 2) {
+                place_trap_around(cat_location, cat_dir);
+                place_trap_around(cat_location.add(cat_dir), cat_dir);
+            }
         }
         else if(rc.getGlobalCheese() >= 800 || cat_info.getHealth() < 1500) {
-            place_trap_around(cat_location, cat_dir);
-            place_trap_around(cat_location.add(cat_dir), cat_dir);
+            if(cnt <= 2) {
+                place_trap_around(cat_location, cat_dir);
+                place_trap_around(cat_location.add(cat_dir), cat_dir);
+            }
 
             MapLocation target = cat_location.subtract(cat_info.getDirection());
             if (!Bfs.move(target)) {
                 Unit.nav.move(cat_location.subtract(cat_info.getDirection()));
             }
 
-            place_trap_around(cat_location, cat_dir);
-            place_trap_around(cat_location.add(cat_dir), cat_dir);
+            if(cnt <= 2) {
+                place_trap_around(cat_location, cat_dir);
+                place_trap_around(cat_location.add(cat_dir), cat_dir);
+            }
         }
         else if(loc.distanceSquaredTo(Unit.home) > 150) {
             Unit.nav.move(Unit.home);
