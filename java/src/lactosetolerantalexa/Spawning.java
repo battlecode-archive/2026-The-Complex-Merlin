@@ -657,7 +657,7 @@ public class Spawning {
     public static void enemy_defence_spawn() throws GameActionException {
         RobotController rc = Unit.rc;
 
-        if (Unit.ally_infos.length >= 3) {
+        if (Unit.ally_infos.length >= Unit.enemy_infos.length + 5) {
             return;
         }
 

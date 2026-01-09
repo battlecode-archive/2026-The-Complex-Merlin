@@ -39,7 +39,7 @@ public class BabyRat {
             }
         }
 
-        if(rc.canAttack(enemy_king.add(enemy_king.directionTo(loc)), 5)) {
+        if(rc.canAttack(enemy_king.add(enemy_king.directionTo(loc)), 5) && rc.getAllCheese() >= 5) {
             rc.attack(enemy_king.add(enemy_king.directionTo(loc)), 5);
         }
 
@@ -74,7 +74,7 @@ public class BabyRat {
         if(rc.canTurn()) {
             rc.turn(loc.directionTo(enemy_king));
         }
-        if(rc.canAttack(enemy_king.add(enemy_king.directionTo(loc)), 2)) {
+        if(rc.canAttack(enemy_king.add(enemy_king.directionTo(loc)), 2) && rc.getGlobalCheese() >= 2) {
             rc.attack(enemy_king.add(enemy_king.directionTo(loc)), 2);
         }
     }

@@ -6,6 +6,13 @@ public class Combat {
     public static void handle_throwing() throws GameActionException {
         RobotController rc = Unit.rc;
         MapLocation loc = rc.getLocation();
+        MapLocation wall_target = Unit.wall_target;
+        if(rc.canTurn() && wall_target != null) {
+            Direction temp = loc.directionTo(wall_target);
+            if(temp != Direction.CENTER) {
+                rc.turn(temp);
+            }
+        }
         Direction dir = rc.getDirection();
         MapLocation thrown_loc = loc.add(dir).add(dir);
         if (rc.canThrowRat() && rc.getCarrying().getTeam() != rc.getTeam()) {

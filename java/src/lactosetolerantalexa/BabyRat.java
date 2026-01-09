@@ -29,7 +29,7 @@ public class BabyRat {
 
         Combat.handle_throwing();
 
-        boolean bully = true;
+        boolean bully = false;
         if (!rc.isCooperation() || bully) {
             Combat.detect_enemies();
             if(Unit.throw_target != null && rc.getCarrying() == null) {
@@ -211,7 +211,10 @@ public class BabyRat {
             } else if (Unit.danger != null) {
                 rc.turn(loc.directionTo(Unit.danger));
             } else if(Unit.throw_target != null) {
-                rc.turn(loc.directionTo(Unit.wall_target));
+                Direction dir = loc.directionTo(Unit.wall_target);
+                if(dir != Direction.CENTER) {
+                    rc.turn(dir);
+                }
             } else if (Unit.enemy_target != null) {
                 Direction dir = loc.directionTo(Unit.enemy_target);
                 if (dir != Direction.CENTER) {
