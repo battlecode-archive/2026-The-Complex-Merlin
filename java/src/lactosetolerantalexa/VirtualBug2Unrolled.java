@@ -23,6 +23,7 @@ public class VirtualBug2Unrolled implements Nav{
     public void move(MapLocation target) throws Exception {
         Movement.urgent = true;
         RobotController rc = Unit.rc;
+        System.out.println(Clock.getBytecodesLeft());
 
         MapLocation my_loc = rc.getLocation();
         if (my_loc.isAdjacentTo(target)) {
@@ -104,13 +105,14 @@ public class VirtualBug2Unrolled implements Nav{
                 } else {
                     start[len - 1] = loc;
                     if (Clock.getBytecodesLeft() >= 3500) {
-                        turn[len - 1] = true;
-                        int left_score = lookahead(len);
+                        System.out.println(Clock.getBytecodesLeft());
+                        int left_score = lookahead_left(len);
                         MapLocation left_end = end;
+                        System.out.println(Clock.getBytecodesLeft());
 
-                        turn[len - 1] = false;
-                        int right_score = lookahead(len);
+                        int right_score = lookahead_right(len);
                         MapLocation right_end = end;
+                        System.out.println(Clock.getBytecodesLeft());
 
                         if (left_score > right_score) {
                             Unit.debug("Left better");
@@ -6787,7 +6789,7 @@ public class VirtualBug2Unrolled implements Nav{
         return false;
     }
 
-    public int lookahead(int len) throws Exception {
+    public int lookahead_right(int len) throws Exception {
         RobotController rc = Unit.rc;
         MapLocation target = this.target;
         StringBuilder[] pass = Unit.pass;
@@ -6814,17 +6816,9 @@ public class VirtualBug2Unrolled implements Nav{
             } else {
                 if (len > 1 && start[len - 2] != null) {
                     cur_dir = locs[len - 2].directionTo(loc);
-                    if (turn[len - 1]) {
-                        cur_dir = cur_dir.rotateRight().rotateRight();
-                    } else {
-                        cur_dir = cur_dir.rotateLeft().rotateLeft();
-                    }
+                    cur_dir = cur_dir.rotateLeft().rotateLeft();
                 } else {
-                    if (turn[len - 1]) {
-                        cur_dir = dir.rotateLeft();
-                    } else {
-                        cur_dir = dir.rotateRight();
-                    }
+                    cur_dir = dir.rotateRight();
                 }
             }
 
@@ -6833,1709 +6827,3451 @@ public class VirtualBug2Unrolled implements Nav{
             int dx = target.x - x0, dy = target.y - y0;
             int prod = dx * (loc.y - y0) - (loc.x - x0) * dy;
 
+            int x = loc.x, y = loc.y;
             if (can_move && loc.distanceSquaredTo(target) < cur_start.distanceSquaredTo(target)) {
-                if (turn[len - 1]) {
-                    for (int i = 0; i < 7; ++i) {
-                        assert cur_dir != null;
-                        next = loc.add(cur_dir);
-                        if (rc.onTheMap(next)) {
-                            int x = next.x, y = next.y;
-                            char c = pass[y].charAt(x);
-                            if (c == '0') {
+                // Generated using codegen7.py
+                dir_switch: switch (cur_dir) {
+                    case Direction.NORTH:
+                        ++y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
                                 break walk;
-                            }
-
-                            if (c == '1') {
+                            case '1':
                                 if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
-                                    // Crossed the m-line!
                                     return t;
-                                } else {
-                                    locs[len] = next;
-                                    start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
                                 }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.NORTH);
                                 ++len;
 
-                                break;
+                                break dir_switch;
+                        }
+
+                        ++x;
+                        if (x >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    ++len;
+
+                                    break dir_switch;
                             }
                         }
 
-                        cur_dir = cur_dir.rotateLeft();
-                    }
-                } else {
-                    for (int i = 0; i < 7; ++i) {
-                        next = loc.add(cur_dir);
-                        if (rc.onTheMap(next)) {
-                            int x = next.x, y = next.y;
-                            char c = pass[y].charAt(x);
-                            if (c == '0') {
-                                break walk;
-                            }
-
-                            if (c == '1') {
-                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
-                                    // Crossed the m-line!
-                                    return t;
-                                } else {
-                                    locs[len] = next;
+                        --y;
+                        if (x >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
-                                }
-                                ++len;
+                                    locs[len] = loc.add(Direction.EAST);
+                                    ++len;
 
-                                break;
+                                    break dir_switch;
                             }
                         }
 
-                        cur_dir = cur_dir.rotateRight();
-                    }
+                        --y;
+                        if (x >= 0 && y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.SOUTHEAST);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        --x;
+                        if (y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.SOUTH);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        --x;
+                        if (y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.SOUTHWEST);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                break walk;
+                            case '1':
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    return t;
+                                }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.WEST);
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        break;
+                    case Direction.NORTHEAST:
+                        ++x;
+                        ++y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                break walk;
+                            case '1':
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    return t;
+                                }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.NORTHEAST);
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        --y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                break walk;
+                            case '1':
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    return t;
+                                }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.EAST);
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        --y;
+                        if (x >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.SOUTHEAST);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        --x;
+                        if (x >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.SOUTH);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        --x;
+                        if (x >= 0 && y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.SOUTHWEST);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++y;
+                        if (y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.WEST);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++y;
+                        if (y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.NORTHWEST);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        break;
+                    case Direction.EAST:
+                        ++x;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                break walk;
+                            case '1':
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    return t;
+                                }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.EAST);
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        --y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                break walk;
+                            case '1':
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    return t;
+                                }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.SOUTHEAST);
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        --x;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                break walk;
+                            case '1':
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    return t;
+                                }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.SOUTH);
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        --x;
+                        if (x >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.SOUTHWEST);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++y;
+                        if (x >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.WEST);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++y;
+                        if (x >= 0 && y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.NORTHWEST);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++x;
+                        if (y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.NORTH);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        break;
+                    case Direction.SOUTHEAST:
+                        ++x;
+                        --y;
+                        if (y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.SOUTHEAST);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        --x;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                break walk;
+                            case '1':
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    return t;
+                                }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.SOUTH);
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        --x;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                break walk;
+                            case '1':
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    return t;
+                                }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.SOUTHWEST);
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        ++y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                break walk;
+                            case '1':
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    return t;
+                                }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.WEST);
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        ++y;
+                        if (x >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.NORTHWEST);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++x;
+                        if (x >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.NORTH);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++x;
+                        if (x >= 0 && y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        break;
+                    case Direction.SOUTH:
+                        --y;
+                        if (y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.SOUTH);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        --x;
+                        if (y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.SOUTHWEST);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                break walk;
+                            case '1':
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    return t;
+                                }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.WEST);
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        ++y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                break walk;
+                            case '1':
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    return t;
+                                }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.NORTHWEST);
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        ++x;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                break walk;
+                            case '1':
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    return t;
+                                }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.NORTH);
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        ++x;
+                        if (x >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        --y;
+                        if (x >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.EAST);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        break;
+                    case Direction.SOUTHWEST:
+                        --x;
+                        --y;
+                        if (x >= 0 && y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.SOUTHWEST);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++y;
+                        if (y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.WEST);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++y;
+                        if (y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.NORTHWEST);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++x;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                break walk;
+                            case '1':
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    return t;
+                                }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.NORTH);
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        ++x;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                break walk;
+                            case '1':
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    return t;
+                                }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.NORTHEAST);
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        --y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                break walk;
+                            case '1':
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    return t;
+                                }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.EAST);
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        --y;
+                        if (x >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.SOUTHEAST);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        break;
+                    case Direction.WEST:
+                        --x;
+                        if (x >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.WEST);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++y;
+                        if (x >= 0 && y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.NORTHWEST);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++x;
+                        if (y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.NORTH);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++x;
+                        if (y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        --y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                break walk;
+                            case '1':
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    return t;
+                                }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.EAST);
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        --y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                break walk;
+                            case '1':
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    return t;
+                                }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.SOUTHEAST);
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        --x;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                break walk;
+                            case '1':
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    return t;
+                                }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.SOUTH);
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        break;
+                    case Direction.NORTHWEST:
+                        --x;
+                        ++y;
+                        if (x >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.NORTHWEST);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++x;
+                        if (x >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.NORTH);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++x;
+                        if (x >= 0 && y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        --y;
+                        if (y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.EAST);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        --y;
+                        if (y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.SOUTHEAST);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        --x;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                break walk;
+                            case '1':
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    return t;
+                                }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.SOUTH);
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        --x;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                break walk;
+                            case '1':
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    return t;
+                                }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.SOUTHWEST);
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        break;
                 }
             } else {
-                int x = loc.x, y = loc.y;
-                if (turn[len - 1]) {
-                    // Generated using codegen2.py
-                    dir_switch: switch (cur_dir) {
-                        case Direction.NORTH:
-                            ++y;
+                // Generated using codegen3.py
+                dir_switch: switch (cur_dir) {
+                    case Direction.NORTH:
+                        ++y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.NORTH);
+                                start[len] = cur_start;
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        ++x;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.NORTHEAST);
+                                start[len] = cur_start;
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        --y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.EAST);
+                                start[len] = cur_start;
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        --y;
+                        if (y >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
                                     return -1;
                                 case '1':
-                                    locs[len] = loc.add(Direction.NORTH);
+                                    locs[len] = loc.add(Direction.SOUTHEAST);
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            --x;
-                            if (x >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.NORTHWEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            --y;
-                            if (x >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.WEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            --y;
-                            if (x >= 0 && y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTHWEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            ++x;
-                            if (y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTH);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            ++x;
-                            if (y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTHEAST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            ++y;
+                        --x;
+                        if (y >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
                                     return -1;
                                 case '1':
-                                    locs[len] = loc.add(Direction.EAST);
+                                    locs[len] = loc.add(Direction.SOUTH);
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            break;
-                        case Direction.NORTHEAST:
-                            ++x;
-                            ++y;
+                        --x;
+                        if (x >= 0 && y >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
                                     return -1;
                                 case '1':
-                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    locs[len] = loc.add(Direction.SOUTHWEST);
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            --x;
+                        ++y;
+                        if (x >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
                                     return -1;
                                 case '1':
-                                    locs[len] = loc.add(Direction.NORTH);
+                                    locs[len] = loc.add(Direction.WEST);
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            --x;
-                            if (x >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.NORTHWEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
+                        break;
+                    case Direction.NORTHEAST:
+                        ++x;
+                        ++y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.NORTHEAST);
+                                start[len] = cur_start;
+                                ++len;
 
-                                        break dir_switch;
-                                }
-                            }
+                                break dir_switch;
+                        }
 
-                            --y;
-                            if (x >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.WEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
+                        --y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.EAST);
+                                start[len] = cur_start;
+                                ++len;
 
-                                        break dir_switch;
-                                }
-                            }
+                                break dir_switch;
+                        }
 
-                            --y;
-                            if (x >= 0 && y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTHWEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            ++x;
-                            if (y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTH);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            ++x;
-                            if (y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTHEAST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            break;
-                        case Direction.EAST:
-                            ++x;
+                        --y;
+                        if (y >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
                                     return -1;
                                 case '1':
-                                    locs[len] = loc.add(Direction.EAST);
+                                    locs[len] = loc.add(Direction.SOUTHEAST);
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            ++y;
+                        --x;
+                        if (y >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
                                     return -1;
                                 case '1':
-                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    locs[len] = loc.add(Direction.SOUTH);
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            --x;
+                        --x;
+                        if (x >= 0 && y >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
                                     return -1;
                                 case '1':
-                                    locs[len] = loc.add(Direction.NORTH);
+                                    locs[len] = loc.add(Direction.SOUTHWEST);
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            --x;
-                            if (x >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.NORTHWEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            --y;
-                            if (x >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.WEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            --y;
-                            if (x >= 0 && y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTHWEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            ++x;
-                            if (y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTH);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            break;
-                        case Direction.SOUTHEAST:
-                            ++x;
-                            --y;
-                            if (y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTHEAST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            ++y;
+                        ++y;
+                        if (x >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
                                     return -1;
                                 case '1':
-                                    locs[len] = loc.add(Direction.EAST);
+                                    locs[len] = loc.add(Direction.WEST);
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            ++y;
+                        ++y;
+                        if (x >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
                                     return -1;
                                 case '1':
-                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    locs[len] = loc.add(Direction.NORTHWEST);
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            --x;
+                        break;
+                    case Direction.EAST:
+                        ++x;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.EAST);
+                                start[len] = cur_start;
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        --y;
+                        if (y >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
                                     return -1;
                                 case '1':
-                                    locs[len] = loc.add(Direction.NORTH);
+                                    locs[len] = loc.add(Direction.SOUTHEAST);
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            --x;
-                            if (x >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.NORTHWEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            --y;
-                            if (x >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.WEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            --y;
-                            if (x >= 0 && y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTHWEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            break;
-                        case Direction.SOUTH:
-                            --y;
-                            if (y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTH);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            ++x;
-                            if (y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTHEAST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            ++y;
+                        --x;
+                        if (y >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
                                     return -1;
                                 case '1':
-                                    locs[len] = loc.add(Direction.EAST);
+                                    locs[len] = loc.add(Direction.SOUTH);
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            ++y;
+                        --x;
+                        if (x >= 0 && y >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
                                     return -1;
                                 case '1':
-                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    locs[len] = loc.add(Direction.SOUTHWEST);
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            --x;
+                        ++y;
+                        if (x >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
                                     return -1;
                                 case '1':
-                                    locs[len] = loc.add(Direction.NORTH);
+                                    locs[len] = loc.add(Direction.WEST);
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            --x;
-                            if (x >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.NORTHWEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            --y;
-                            if (x >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.WEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            break;
-                        case Direction.SOUTHWEST:
-                            --x;
-                            --y;
-                            if (x >= 0 && y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTHWEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            ++x;
-                            if (y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTH);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            ++x;
-                            if (y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTHEAST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            ++y;
+                        ++y;
+                        if (x >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
                                     return -1;
                                 case '1':
-                                    locs[len] = loc.add(Direction.EAST);
+                                    locs[len] = loc.add(Direction.NORTHWEST);
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            ++y;
+                        ++x;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.NORTH);
+                                start[len] = cur_start;
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        break;
+                    case Direction.SOUTHEAST:
+                        ++x;
+                        --y;
+                        if (y >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
                                     return -1;
                                 case '1':
-                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    locs[len] = loc.add(Direction.SOUTHEAST);
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            --x;
+                        --x;
+                        if (y >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
                                     return -1;
                                 case '1':
-                                    locs[len] = loc.add(Direction.NORTH);
+                                    locs[len] = loc.add(Direction.SOUTH);
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            --x;
-                            if (x >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.NORTHWEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            break;
-                        case Direction.WEST:
-                            --x;
-                            if (x >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.WEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            --y;
-                            if (x >= 0 && y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTHWEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            ++x;
-                            if (y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTH);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            ++x;
-                            if (y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTHEAST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            ++y;
+                        --x;
+                        if (x >= 0 && y >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
                                     return -1;
                                 case '1':
-                                    locs[len] = loc.add(Direction.EAST);
+                                    locs[len] = loc.add(Direction.SOUTHWEST);
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            ++y;
+                        ++y;
+                        if (x >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
                                     return -1;
                                 case '1':
-                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    locs[len] = loc.add(Direction.WEST);
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            --x;
+                        ++y;
+                        if (x >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
                                     return -1;
                                 case '1':
-                                    locs[len] = loc.add(Direction.NORTH);
+                                    locs[len] = loc.add(Direction.NORTHWEST);
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            break;
-                        case Direction.NORTHWEST:
-                            --x;
-                            ++y;
-                            if (x >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.NORTHWEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
+                        ++x;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.NORTH);
+                                start[len] = cur_start;
+                                ++len;
 
-                                        break dir_switch;
-                                }
-                            }
+                                break dir_switch;
+                        }
 
-                            --y;
-                            if (x >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.WEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
+                        ++x;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.NORTHEAST);
+                                start[len] = cur_start;
+                                ++len;
 
-                                        break dir_switch;
-                                }
-                            }
+                                break dir_switch;
+                        }
 
-                            --y;
-                            if (x >= 0 && y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTHWEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            ++x;
-                            if (y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTH);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            ++x;
-                            if (y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTHEAST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            ++y;
+                        break;
+                    case Direction.SOUTH:
+                        --y;
+                        if (y >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
                                     return -1;
                                 case '1':
-                                    locs[len] = loc.add(Direction.EAST);
+                                    locs[len] = loc.add(Direction.SOUTH);
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            ++y;
+                        --x;
+                        if (x >= 0 && y >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
                                     return -1;
                                 case '1':
-                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    locs[len] = loc.add(Direction.SOUTHWEST);
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            break;
-                    }
+                        ++y;
+                        if (x >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.WEST);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++y;
+                        if (x >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.NORTHWEST);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++x;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.NORTH);
+                                start[len] = cur_start;
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        ++x;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.NORTHEAST);
+                                start[len] = cur_start;
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        --y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.EAST);
+                                start[len] = cur_start;
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        break;
+                    case Direction.SOUTHWEST:
+                        --x;
+                        --y;
+                        if (x >= 0 && y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.SOUTHWEST);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++y;
+                        if (x >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.WEST);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++y;
+                        if (x >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.NORTHWEST);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++x;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.NORTH);
+                                start[len] = cur_start;
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        ++x;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.NORTHEAST);
+                                start[len] = cur_start;
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        --y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.EAST);
+                                start[len] = cur_start;
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        --y;
+                        if (y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.SOUTHEAST);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        break;
+                    case Direction.WEST:
+                        --x;
+                        if (x >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.WEST);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++y;
+                        if (x >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.NORTHWEST);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++x;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.NORTH);
+                                start[len] = cur_start;
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        ++x;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.NORTHEAST);
+                                start[len] = cur_start;
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        --y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.EAST);
+                                start[len] = cur_start;
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        --y;
+                        if (y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.SOUTHEAST);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        --x;
+                        if (y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.SOUTH);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        break;
+                    case Direction.NORTHWEST:
+                        --x;
+                        ++y;
+                        if (x >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.NORTHWEST);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++x;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.NORTH);
+                                start[len] = cur_start;
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        ++x;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.NORTHEAST);
+                                start[len] = cur_start;
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        --y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.EAST);
+                                start[len] = cur_start;
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        --y;
+                        if (y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.SOUTHEAST);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        --x;
+                        if (y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.SOUTH);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        --x;
+                        if (x >= 0 && y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.SOUTHWEST);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        break;
+                }
+            }
+        }
+
+        return -1;
+    }
+
+    public int lookahead_left(int len) throws Exception {
+        RobotController rc = Unit.rc;
+        MapLocation target = this.target;
+        StringBuilder[] pass = Unit.pass;
+
+        walk: for (int t = 8; --t >= 0;) {
+            MapLocation loc = locs[len - 1];
+            if (loc.isAdjacentTo(target)) {
+                return t;
+            }
+
+            end = loc;
+            Direction dir = loc.directionTo(target);
+            MapLocation next = loc.add(dir);
+            boolean can_move = rc.onTheMap(next);
+            if (can_move) {
+                char c = pass[next.y].charAt(next.x);
+                if (c == '0') break;
+                can_move = c == '1';
+            }
+
+            Direction cur_dir;
+            if (start[len - 1] == null) {
+                throw new Exception("Impossible");
+            } else {
+                if (len > 1 && start[len - 2] != null) {
+                    cur_dir = locs[len - 2].directionTo(loc);
+                    cur_dir = cur_dir.rotateRight().rotateRight();
                 } else {
-                    // Generated using codegen3.py
-                    dir_switch: switch (cur_dir) {
-                        case Direction.NORTH:
-                            ++y;
+                    cur_dir = dir.rotateLeft();
+                }
+            }
+
+            MapLocation cur_start = start[len - 1];
+            int x0 = cur_start.x, y0 = cur_start.y;
+            int dx = target.x - x0, dy = target.y - y0;
+            int prod = dx * (loc.y - y0) - (loc.x - x0) * dy;
+
+            int x = loc.x, y = loc.y;
+            if (can_move && loc.distanceSquaredTo(target) < cur_start.distanceSquaredTo(target)) {
+                // Generated using codegen6.py
+                dir_switch: switch (cur_dir) {
+                    case Direction.NORTH:
+                        ++y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                break walk;
+                            case '1':
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    return t;
+                                }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.NORTH);
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        --x;
+                        if (x >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    return -1;
+                                    break walk;
                                 case '1':
-                                    locs[len] = loc.add(Direction.NORTH);
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
+                                    locs[len] = loc.add(Direction.NORTHWEST);
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            ++x;
+                        --y;
+                        if (x >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    return -1;
+                                    break walk;
                                 case '1':
-                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
+                                    locs[len] = loc.add(Direction.WEST);
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            --y;
+                        --y;
+                        if (x >= 0 && y >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    return -1;
+                                    break walk;
                                 case '1':
-                                    locs[len] = loc.add(Direction.EAST);
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
+                                    locs[len] = loc.add(Direction.SOUTHWEST);
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            --y;
-                            if (y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTHEAST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            --x;
-                            if (y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTH);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            --x;
-                            if (x >= 0 && y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTHWEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            ++y;
-                            if (x >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.WEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            break;
-                        case Direction.NORTHEAST:
-                            ++x;
-                            ++y;
+                        ++x;
+                        if (y >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    return -1;
+                                    break walk;
                                 case '1':
-                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
+                                    locs[len] = loc.add(Direction.SOUTH);
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            --y;
+                        ++x;
+                        if (y >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    return -1;
+                                    break walk;
                                 case '1':
-                                    locs[len] = loc.add(Direction.EAST);
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
+                                    locs[len] = loc.add(Direction.SOUTHEAST);
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            --y;
-                            if (y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTHEAST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
+                        ++y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                break walk;
+                            case '1':
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    return t;
                                 }
-                            }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.EAST);
+                                ++len;
 
-                            --x;
-                            if (y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTH);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
+                                break dir_switch;
+                        }
 
-                                        break dir_switch;
+                        break;
+                    case Direction.NORTHEAST:
+                        ++x;
+                        ++y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                break walk;
+                            case '1':
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    return t;
                                 }
-                            }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.NORTHEAST);
+                                ++len;
 
-                            --x;
-                            if (x >= 0 && y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTHWEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
+                                break dir_switch;
+                        }
 
-                                        break dir_switch;
+                        --x;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                break walk;
+                            case '1':
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    return t;
                                 }
-                            }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.NORTH);
+                                ++len;
 
-                            ++y;
-                            if (x >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.WEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
+                                break dir_switch;
+                        }
 
-                                        break dir_switch;
-                                }
-                            }
-
-                            ++y;
-                            if (x >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.NORTHWEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            break;
-                        case Direction.EAST:
-                            ++x;
+                        --x;
+                        if (x >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    return -1;
+                                    break walk;
                                 case '1':
-                                    locs[len] = loc.add(Direction.EAST);
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
+                                    locs[len] = loc.add(Direction.NORTHWEST);
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            --y;
-                            if (y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTHEAST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            --x;
-                            if (y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTH);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            --x;
-                            if (x >= 0 && y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTHWEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            ++y;
-                            if (x >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.WEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            ++y;
-                            if (x >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.NORTHWEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            ++x;
+                        --y;
+                        if (x >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    return -1;
+                                    break walk;
                                 case '1':
-                                    locs[len] = loc.add(Direction.NORTH);
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
+                                    locs[len] = loc.add(Direction.WEST);
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            break;
-                        case Direction.SOUTHEAST:
-                            ++x;
-                            --y;
-                            if (y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTHEAST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            --x;
-                            if (y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTH);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            --x;
-                            if (x >= 0 && y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTHWEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            ++y;
-                            if (x >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.WEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            ++y;
-                            if (x >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.NORTHWEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            ++x;
+                        --y;
+                        if (x >= 0 && y >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    return -1;
+                                    break walk;
                                 case '1':
-                                    locs[len] = loc.add(Direction.NORTH);
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
+                                    locs[len] = loc.add(Direction.SOUTHWEST);
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            ++x;
+                        ++x;
+                        if (y >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    return -1;
+                                    break walk;
                                 case '1':
-                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
+                                    locs[len] = loc.add(Direction.SOUTH);
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            break;
-                        case Direction.SOUTH:
-                            --y;
-                            if (y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTH);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            --x;
-                            if (x >= 0 && y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTHWEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            ++y;
-                            if (x >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.WEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            ++y;
-                            if (x >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.NORTHWEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            ++x;
+                        ++x;
+                        if (y >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    return -1;
+                                    break walk;
                                 case '1':
-                                    locs[len] = loc.add(Direction.NORTH);
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
+                                    locs[len] = loc.add(Direction.SOUTHEAST);
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            ++x;
+                        break;
+                    case Direction.EAST:
+                        ++x;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                break walk;
+                            case '1':
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    return t;
+                                }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.EAST);
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        ++y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                break walk;
+                            case '1':
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    return t;
+                                }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.NORTHEAST);
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        --x;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                break walk;
+                            case '1':
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    return t;
+                                }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.NORTH);
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        --x;
+                        if (x >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    return -1;
+                                    break walk;
                                 case '1':
-                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
+                                    locs[len] = loc.add(Direction.NORTHWEST);
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            --y;
+                        --y;
+                        if (x >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    return -1;
+                                    break walk;
                                 case '1':
-                                    locs[len] = loc.add(Direction.EAST);
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
+                                    locs[len] = loc.add(Direction.WEST);
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            break;
-                        case Direction.SOUTHWEST:
-                            --x;
-                            --y;
-                            if (x >= 0 && y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTHWEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            ++y;
-                            if (x >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.WEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            ++y;
-                            if (x >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.NORTHWEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            ++x;
+                        --y;
+                        if (x >= 0 && y >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    return -1;
+                                    break walk;
                                 case '1':
-                                    locs[len] = loc.add(Direction.NORTH);
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
+                                    locs[len] = loc.add(Direction.SOUTHWEST);
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            ++x;
+                        ++x;
+                        if (y >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    return -1;
+                                    break walk;
                                 case '1':
-                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
+                                    locs[len] = loc.add(Direction.SOUTH);
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            --y;
+                        break;
+                    case Direction.SOUTHEAST:
+                        ++x;
+                        --y;
+                        if (y >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    return -1;
+                                    break walk;
                                 case '1':
-                                    locs[len] = loc.add(Direction.EAST);
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
+                                    locs[len] = loc.add(Direction.SOUTHEAST);
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            --y;
-                            if (y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTHEAST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
+                        ++y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                break walk;
+                            case '1':
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    return t;
                                 }
-                            }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.EAST);
+                                ++len;
 
-                            break;
-                        case Direction.WEST:
-                            --x;
-                            if (x >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.WEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
+                                break dir_switch;
+                        }
 
-                                        break dir_switch;
+                        ++y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                break walk;
+                            case '1':
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    return t;
                                 }
-                            }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.NORTHEAST);
+                                ++len;
 
-                            ++y;
-                            if (x >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.NORTHWEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
+                                break dir_switch;
+                        }
 
-                                        break dir_switch;
+                        --x;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                break walk;
+                            case '1':
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    return t;
                                 }
-                            }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.NORTH);
+                                ++len;
 
-                            ++x;
+                                break dir_switch;
+                        }
+
+                        --x;
+                        if (x >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    return -1;
+                                    break walk;
                                 case '1':
-                                    locs[len] = loc.add(Direction.NORTH);
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
+                                    locs[len] = loc.add(Direction.NORTHWEST);
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            ++x;
+                        --y;
+                        if (x >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    return -1;
+                                    break walk;
                                 case '1':
-                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
+                                    locs[len] = loc.add(Direction.WEST);
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            --y;
+                        --y;
+                        if (x >= 0 && y >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    return -1;
+                                    break walk;
                                 case '1':
-                                    locs[len] = loc.add(Direction.EAST);
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
+                                    locs[len] = loc.add(Direction.SOUTHWEST);
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            --y;
-                            if (y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTHEAST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            --x;
-                            if (y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTH);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            break;
-                        case Direction.NORTHWEST:
-                            --x;
-                            ++y;
-                            if (x >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.NORTHWEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
-
-                                        break dir_switch;
-                                }
-                            }
-
-                            ++x;
+                        break;
+                    case Direction.SOUTH:
+                        --y;
+                        if (y >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    return -1;
+                                    break walk;
                                 case '1':
-                                    locs[len] = loc.add(Direction.NORTH);
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
+                                    locs[len] = loc.add(Direction.SOUTH);
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            ++x;
+                        ++x;
+                        if (y >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    return -1;
+                                    break walk;
                                 case '1':
-                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
+                                    locs[len] = loc.add(Direction.SOUTHEAST);
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            --y;
+                        ++y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                break walk;
+                            case '1':
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    return t;
+                                }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.EAST);
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        ++y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                break walk;
+                            case '1':
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    return t;
+                                }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.NORTHEAST);
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        --x;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                break walk;
+                            case '1':
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    return t;
+                                }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.NORTH);
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        --x;
+                        if (x >= 0) {
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    return -1;
+                                    break walk;
                                 case '1':
-                                    locs[len] = loc.add(Direction.EAST);
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
+                                    locs[len] = loc.add(Direction.NORTHWEST);
                                     ++len;
 
                                     break dir_switch;
                             }
+                        }
 
-                            --y;
-                            if (y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTHEAST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
+                        --y;
+                        if (x >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.WEST);
+                                    ++len;
 
-                                        break dir_switch;
-                                }
+                                    break dir_switch;
                             }
+                        }
 
-                            --x;
-                            if (y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTH);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
+                        break;
+                    case Direction.SOUTHWEST:
+                        --x;
+                        --y;
+                        if (x >= 0 && y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.SOUTHWEST);
+                                    ++len;
 
-                                        break dir_switch;
-                                }
+                                    break dir_switch;
                             }
+                        }
 
-                            --x;
-                            if (x >= 0 && y >= 0) {
-                                switch (pass[y].charAt(x)) {
-                                    case '0':
-                                        return -1;
-                                    case '1':
-                                        locs[len] = loc.add(Direction.SOUTHWEST);
-                                        start[len] = cur_start;
-                                        turn[len] = turn[len - 1];
-                                        ++len;
+                        ++x;
+                        if (y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.SOUTH);
+                                    ++len;
 
-                                        break dir_switch;
-                                }
+                                    break dir_switch;
                             }
+                        }
 
-                            break;
-                    }
+                        ++x;
+                        if (y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.SOUTHEAST);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                break walk;
+                            case '1':
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    return t;
+                                }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.EAST);
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        ++y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                break walk;
+                            case '1':
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    return t;
+                                }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.NORTHEAST);
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        --x;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                break walk;
+                            case '1':
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    return t;
+                                }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.NORTH);
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        --x;
+                        if (x >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.NORTHWEST);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        break;
+                    case Direction.WEST:
+                        --x;
+                        if (x >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.WEST);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        --y;
+                        if (x >= 0 && y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.SOUTHWEST);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++x;
+                        if (y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.SOUTH);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++x;
+                        if (y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.SOUTHEAST);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                break walk;
+                            case '1':
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    return t;
+                                }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.EAST);
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        ++y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                break walk;
+                            case '1':
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    return t;
+                                }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.NORTHEAST);
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        --x;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                break walk;
+                            case '1':
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    return t;
+                                }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.NORTH);
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        break;
+                    case Direction.NORTHWEST:
+                        --x;
+                        ++y;
+                        if (x >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.NORTHWEST);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        --y;
+                        if (x >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.WEST);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        --y;
+                        if (x >= 0 && y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.SOUTHWEST);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++x;
+                        if (y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.SOUTH);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++x;
+                        if (y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        return t;
+                                    }
+                                    start[len] = cur_start;
+                                    locs[len] = loc.add(Direction.SOUTHEAST);
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                break walk;
+                            case '1':
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    return t;
+                                }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.EAST);
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        ++y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                break walk;
+                            case '1':
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    return t;
+                                }
+                                start[len] = cur_start;
+                                locs[len] = loc.add(Direction.NORTHEAST);
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        break;
+                }
+            } else {
+                // Generated using codegen2.py
+                dir_switch: switch (cur_dir) {
+                    case Direction.NORTH:
+                        ++y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.NORTH);
+                                start[len] = cur_start;
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        --x;
+                        if (x >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.NORTHWEST);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        --y;
+                        if (x >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.WEST);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        --y;
+                        if (x >= 0 && y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.SOUTHWEST);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++x;
+                        if (y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.SOUTH);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++x;
+                        if (y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.SOUTHEAST);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.EAST);
+                                start[len] = cur_start;
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        break;
+                    case Direction.NORTHEAST:
+                        ++x;
+                        ++y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.NORTHEAST);
+                                start[len] = cur_start;
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        --x;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.NORTH);
+                                start[len] = cur_start;
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        --x;
+                        if (x >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.NORTHWEST);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        --y;
+                        if (x >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.WEST);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        --y;
+                        if (x >= 0 && y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.SOUTHWEST);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++x;
+                        if (y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.SOUTH);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++x;
+                        if (y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.SOUTHEAST);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        break;
+                    case Direction.EAST:
+                        ++x;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.EAST);
+                                start[len] = cur_start;
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        ++y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.NORTHEAST);
+                                start[len] = cur_start;
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        --x;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.NORTH);
+                                start[len] = cur_start;
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        --x;
+                        if (x >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.NORTHWEST);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        --y;
+                        if (x >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.WEST);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        --y;
+                        if (x >= 0 && y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.SOUTHWEST);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++x;
+                        if (y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.SOUTH);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        break;
+                    case Direction.SOUTHEAST:
+                        ++x;
+                        --y;
+                        if (y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.SOUTHEAST);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.EAST);
+                                start[len] = cur_start;
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        ++y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.NORTHEAST);
+                                start[len] = cur_start;
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        --x;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.NORTH);
+                                start[len] = cur_start;
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        --x;
+                        if (x >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.NORTHWEST);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        --y;
+                        if (x >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.WEST);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        --y;
+                        if (x >= 0 && y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.SOUTHWEST);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        break;
+                    case Direction.SOUTH:
+                        --y;
+                        if (y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.SOUTH);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++x;
+                        if (y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.SOUTHEAST);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.EAST);
+                                start[len] = cur_start;
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        ++y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.NORTHEAST);
+                                start[len] = cur_start;
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        --x;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.NORTH);
+                                start[len] = cur_start;
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        --x;
+                        if (x >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.NORTHWEST);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        --y;
+                        if (x >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.WEST);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        break;
+                    case Direction.SOUTHWEST:
+                        --x;
+                        --y;
+                        if (x >= 0 && y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.SOUTHWEST);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++x;
+                        if (y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.SOUTH);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++x;
+                        if (y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.SOUTHEAST);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.EAST);
+                                start[len] = cur_start;
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        ++y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.NORTHEAST);
+                                start[len] = cur_start;
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        --x;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.NORTH);
+                                start[len] = cur_start;
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        --x;
+                        if (x >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.NORTHWEST);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        break;
+                    case Direction.WEST:
+                        --x;
+                        if (x >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.WEST);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        --y;
+                        if (x >= 0 && y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.SOUTHWEST);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++x;
+                        if (y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.SOUTH);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++x;
+                        if (y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.SOUTHEAST);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.EAST);
+                                start[len] = cur_start;
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        ++y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.NORTHEAST);
+                                start[len] = cur_start;
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        --x;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.NORTH);
+                                start[len] = cur_start;
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        break;
+                    case Direction.NORTHWEST:
+                        --x;
+                        ++y;
+                        if (x >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.NORTHWEST);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        --y;
+                        if (x >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.WEST);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        --y;
+                        if (x >= 0 && y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.SOUTHWEST);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++x;
+                        if (y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.SOUTH);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++x;
+                        if (y >= 0) {
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.SOUTHEAST);
+                                    start[len] = cur_start;
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+                        }
+
+                        ++y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.EAST);
+                                start[len] = cur_start;
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        ++y;
+                        switch (pass[y].charAt(x)) {
+                            case '0':
+                                return -1;
+                            case '1':
+                                locs[len] = loc.add(Direction.NORTHEAST);
+                                start[len] = cur_start;
+                                ++len;
+
+                                break dir_switch;
+                        }
+
+                        break;
                 }
             }
         }

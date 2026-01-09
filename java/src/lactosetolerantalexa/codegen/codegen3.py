@@ -50,7 +50,6 @@ for i in range(8):
                                 case '1':
                                     locs[len] = loc.add(Direction.{name[(i + j + 8) % 8]});
                                     start[len] = cur_start;
-                                    turn[len] = turn[len - 1];
                                     ++len;
 
                                     break dir_switch;
@@ -64,7 +63,6 @@ for i in range(8):
                             case '1':
                                 locs[len] = loc.add(Direction.{name[(i + j + 8) % 8]});
                                 start[len] = cur_start;
-                                turn[len] = turn[len - 1];
                                 ++len;
 
                                 break dir_switch;
