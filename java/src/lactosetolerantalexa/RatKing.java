@@ -98,7 +98,9 @@ public class RatKing {
             }
         }
 
-        AttackCat.king_place_traps();
+        if(rc.getRoundNum() <= 20) {
+            AttackCat.king_place_traps();
+        }
 
         loc = rc.getLocation();
         int x = loc.x >>> 1;
