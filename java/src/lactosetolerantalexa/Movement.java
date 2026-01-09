@@ -8,11 +8,17 @@ public class Movement {
     public static void update() {
         urgent = false;
     }
+
     public static void move(Direction dir) throws GameActionException {
         RobotController rc = Unit.rc;
+        Unit.debug("Urgent: " + urgent);
         if (urgent) {
-            if (!rc.getDirection().equals(dir) && rc.canTurn()) {
-                rc.turn(dir);
+            if (!rc.getDirection().equals(dir)) {
+                if (rc.canTurn()) {
+                    rc.turn(dir);
+                } else {
+                    Unit.debug("Can't turn " + rc.getTurningCooldownTurns());
+                }
             }
         }
 

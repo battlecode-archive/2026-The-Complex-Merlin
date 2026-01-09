@@ -100,6 +100,10 @@ public class RatKing {
             Terraform.unstuck_king();
         }
 
+        if (!rc.isCooperation()) {
+            AttackCat.king_place_traps();
+        }
+
         loc = rc.getLocation();
         int x = loc.x >>> 1;
         int y = loc.y >>> 1;

@@ -117,6 +117,79 @@ public class AttackCat {
         }
     }
 
+    public static void king_place_traps() throws GameActionException {
+        RobotController rc = Unit.rc;
+        if (!rc.isActionReady()) return;
+        MapLocation loc = rc.getLocation();
+
+        MapLocation[] locs = new MapLocation[16];
+        int sz = 0;
+
+        MapLocation cur = loc.translate(-2, -1);
+        if (rc.canPlaceCatTrap(cur)) {
+            locs[sz++] = cur;
+        }
+
+        cur = loc.translate(-2, 0);
+        if (rc.canPlaceCatTrap(cur)) {
+            locs[sz++] = cur;
+        }
+
+        cur = loc.translate(-2, 1);
+        if (rc.canPlaceCatTrap(cur)) {
+            locs[sz++] = cur;
+        }
+
+        cur = loc.translate(-1, -2);
+        if (rc.canPlaceCatTrap(cur)) {
+            locs[sz++] = cur;
+        }
+
+        cur = loc.translate(-1, 2);
+        if (rc.canPlaceCatTrap(cur)) {
+            locs[sz++] = cur;
+        }
+
+        cur = loc.translate(0, -2);
+        if (rc.canPlaceCatTrap(cur)) {
+            locs[sz++] = cur;
+        }
+
+        cur = loc.translate(0, 2);
+        if (rc.canPlaceCatTrap(cur)) {
+            locs[sz++] = cur;
+        }
+
+        cur = loc.translate(1, -2);
+        if (rc.canPlaceCatTrap(cur)) {
+            locs[sz++] = cur;
+        }
+
+        cur = loc.translate(1, 2);
+        if (rc.canPlaceCatTrap(cur)) {
+            locs[sz++] = cur;
+        }
+
+        cur = loc.translate(2, -1);
+        if (rc.canPlaceCatTrap(cur)) {
+            locs[sz++] = cur;
+        }
+
+        cur = loc.translate(2, 0);
+        if (rc.canPlaceCatTrap(cur)) {
+            locs[sz++] = cur;
+        }
+
+        cur = loc.translate(2, 1);
+        if (rc.canPlaceCatTrap(cur)) {
+            locs[sz++] = cur;
+        }
+
+        if (sz > 0) {
+            rc.placeCatTrap(locs[Rng.xss() % sz]);
+        }
+    }
+
     public static void place_trap_around(MapLocation loc, Direction dir) throws GameActionException {
         RobotController rc = Unit.rc;
         MapLocation temp_loc;
