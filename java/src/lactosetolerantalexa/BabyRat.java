@@ -7,8 +7,8 @@ public class BabyRat {
         RobotController rc = Unit.rc;
         MapLocation loc = rc.getLocation();
 
-        Sensing.update_home();
         Communications.read_array();
+        Sensing.update_home();
         Communications.broadcast_queue();
 
         if (rc.isBeingCarried()) {
@@ -28,7 +28,7 @@ public class BabyRat {
             return;
         }
 
-        boolean bully = true;
+        boolean bully = false;
         if (!rc.isCooperation() || bully) {
             Combat.detect_enemies();
             MapLocation enemy_target = Unit.enemy_target;
@@ -83,6 +83,8 @@ public class BabyRat {
         }
         RobotInfo carrying = rc.getCarrying();
 
+        Endgame.update();
+
         if (!(!rc.isCooperation() && AttackCat.cat_urgency() >= 1) && cat_info != null) {
             AttackCat.attack_cat(cat_info);
         } else if (Unit.danger != null) {
@@ -99,6 +101,25 @@ public class BabyRat {
         } else if (Unit.enemy_target != null) {
             Combat.attack_enemy();
             Unit.explore_last_gain = rc.getRoundNum();
+        } else if (Endgame.is_centre) {
+            Communications.gather();
+            if (rc.canBecomeRatKing()) {
+                rc.becomeRatKing();
+                Unit.born_turn = rc.getRoundNum();
+                rc.writeSharedArray(61, 0);
+                Unit.debug(rc.readSharedArray(61));
+                return;
+            }
+        } else if (Endgame.new_king != null) {
+            if (!Bfs.move(Endgame.new_king)) {
+                Unit.nav.move(Endgame.new_king);
+            }
+        } else if (Endgame.good_loc()) {
+            Communications.gather();
+            Unit.debug(rc.getLocation());
+        } else if (Endgame.active()) {
+            Unit.nav.move(Unit.home);
+            Endgame.did_gather = false;
         } else if (raw_cheese >= cheese_limit || (Unit.cheese_target == null && raw_cheese >= 40 * rc.getHealth() / 100)) {
             Unit.debug("go home");
             if (loc.distanceSquaredTo(Unit.home) > 8) {

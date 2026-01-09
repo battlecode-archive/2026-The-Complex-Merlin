@@ -4,9 +4,17 @@ import battlecode.common.*;
 
 public class RatKing {
     public static void run() throws Exception {
+        if (Unit.born_turn > 1) {
+            KingMicro.retreat_from_king();
+            return;
+        }
+
         RobotController rc = Unit.rc;
 
         Communications.read_squeaks();
+        if (Endgame.new_king != null) {
+            rc.setIndicatorLine(rc.getLocation(), Endgame.new_king, 0, 0, 0);
+        }
 
         if (Unit.cat_infos.length > 0) {
             RobotInfo cat_info = Unit.cat_infos[0];

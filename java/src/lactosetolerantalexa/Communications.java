@@ -33,6 +33,7 @@ public class Communications {
     }
 
     public static void broadcast_queue() {
+        if (Endgame.active()) return;
         StringBuilder mines_queue = Unit.mines_queue;
         if (mines_queue.isEmpty()) return;
 
@@ -45,25 +46,53 @@ public class Communications {
                 ++c;
                 msg = msg << 10 | c;
             }
-            rc.squeak(msg);
+            rc.squeak(msg << 2);
         }
+    }
+
+    public static void gather() {
+        Unit.debug("Home at " + Unit.home);
+        RobotController rc = Unit.rc;
+        rc.squeak(1);
+        Endgame.did_gather = true;
     }
 
     public static void read_squeaks() throws GameActionException {
         RobotController rc = Unit.rc;
         StringBuilder mines = Unit.mines;
         Message[] msgs = rc.readSqueaks(rc.getRoundNum() - 1);
+        StringBuilder DEVS_FIX_THIS_PLS = new StringBuilder();
         for (Message msg : msgs) {
-            for (int info = msg.getBytes(); info > 0; info >>>= 10) {
-                if (mines.length() == 60) return;
-                int hash = info & 1023;
-                char c = (char) hash;
-                --c;
-                int idx = mines.indexOf(String.valueOf(c));
-                if (idx == -1) {
-                    rc.writeSharedArray(mines.length(), hash);
-                    mines.append(c);
-                }
+            char c = (char) msg.getSenderID();
+            if (DEVS_FIX_THIS_PLS.indexOf(String.valueOf(c)) != -1) continue;
+            DEVS_FIX_THIS_PLS.append(c);
+            int info = msg.getBytes();
+            switch (info & 3) {
+                case 0:
+                    for (info >>= 2; info > 0; info >>>= 10) {
+                        if (mines.length() == 60) return;
+                        int hash = info & 1023;
+                        c = (char) hash;
+                        --c;
+                        int idx = mines.indexOf(String.valueOf(c));
+                        if (idx == -1) {
+                            rc.writeSharedArray(mines.length(), hash);
+                            mines.append(c);
+                        }
+                    }
+                    break;
+                case 1:
+                    if (Endgame.new_king == null) {
+                        MapLocation loc = msg.getSource();
+                        Endgame.new_king = loc;
+                        Unit.debug(msg.getSenderID() + " at " + loc);
+                        rc.writeSharedArray(61, ((loc.x >>> 1) << 5 | (loc.y >>> 1)) + 1);
+                    } else {
+                        if (rc.readSharedArray(61) == 0) {
+                            Unit.debug("reset " + msg.getSenderID());
+                            Endgame.new_king = null;
+                        }
+                    }
             }
         }
     }

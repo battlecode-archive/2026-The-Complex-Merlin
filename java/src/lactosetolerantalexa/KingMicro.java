@@ -30,9 +30,34 @@ public class KingMicro {
         }
     }
 
-    public static void hill_climb() throws GameActionException {
+    public static void retreat_from_king() throws GameActionException  {
         RobotController rc = Unit.rc;
         if (!rc.isMovementReady()) return;
+
+        MapLocation loc = rc.getLocation(), home = Unit.home;
+        Direction best = null;
+        int furthest = 0;
+        Direction[] directions = Unit.directions;
+        for (int i = 8; --i >= 0;) {
+            Direction dir = directions[i];
+            if (rc.canMove(dir)) {
+                MapLocation cur = loc.add(dir).add(dir);
+                int dist = cur.distanceSquaredTo(home);
+                if (dist > furthest) {
+                    best = dir;
+                    furthest = dist;
+                }
+            }
+        }
+
+        if (best != null) {
+            rc.move(best);
+        }
+    }
+
+    public static void hill_climb() throws GameActionException {
+        RobotController rc = Unit.rc;
+        if (!rc.isMovementReady() || Endgame.active()) return;
 
         boolean[] can_move = new boolean[8];
         long r0 = Bfs.king_pass0;
@@ -77,7 +102,6 @@ public class KingMicro {
         for (int i = ally_infos.length; --i >= 0;) {
             RobotInfo ally_info = ally_infos[i];
             if (ally_info.cheeseAmount > 0) {
-                rc.setIndicatorLine(loc, ally_info.getLocation(), 255, 255, 0);
                 Direction dir = loc.directionTo(ally_info.getLocation());
                 if (can_move[dir.ordinal()]) {
                     dirs[sz++] = dir;
