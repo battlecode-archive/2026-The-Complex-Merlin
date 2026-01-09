@@ -62,13 +62,15 @@ public class RatKing {
                 Direction dir = directions[i];
                 if (rc.canMove(dir)) {
                     MapLocation cur = loc.add(dir);
-                    long dist = cur.distanceSquaredTo(closest_enemy);
-                    if(cat_loc != null) dist -= cur.distanceSquaredTo(cat_loc);
-                    if (dist > cur_dist) {
-                        dist = dist << 31 | Rng.xss();
-                        if (dist > score) {
-                            best = dir;
-                            score = dist;
+                    if (rc.onTheMap(cur.add(dir).add(dir))) {
+                        long dist = cur.distanceSquaredTo(closest_enemy);
+                        if (cat_loc != null) dist -= cur.distanceSquaredTo(cat_loc);
+                        if (dist > cur_dist) {
+                            dist = dist << 31 | Rng.xss();
+                            if (dist > score) {
+                                best = dir;
+                                score = dist;
+                            }
                         }
                     }
                 }
