@@ -24,17 +24,55 @@ public class RatKing {
         Unit.ally_infos = rc.senseNearbyRobots(-1, rc.getTeam());
         RobotInfo[] ally_infos = Unit.ally_infos;
 
+        MapLocation closest_enemy = null;
+        int bestdist = 100000;
+        for(RobotInfo enemy_info : Unit.enemy_infos) {
+            int curdist = enemy_info.getLocation().distanceSquaredTo(Unit.centre);
+            if(closest_enemy == null || curdist < bestdist) {
+                bestdist = curdist;
+                closest_enemy = enemy_info.getLocation();
+            }
+        }
+
         if (--Stats.adrenaline >= 0) {
             int x = cat_loc.x, y = cat_loc.y;
             ++x;
             ++y;
             int hash = (x >>> 1 << 5) | (y >>> 1);
             rc.writeSharedArray(63, hash);
-            Spawning.cat_defence_spawn(cat_loc);
+
+            if(enemy_infos.length > 0) Spawning.enemy_defence_spawn(closest_enemy);
+            else Spawning.cat_defence_spawn(cat_loc);
 
             KingMicro.do_micro();
-        } else if(enemy_infos.length > 0) {
-            Spawning.enemy_defence_spawn();
+        }
+        else if(enemy_infos.length > 0) {
+//            Direction best = null;
+//            long cur_dist = loc.distanceSquaredTo(closest_enemy), score = 0;
+//            Direction[] directions = Unit.directions;
+//            for (int i = 8; --i >= 0; ) {
+//                Direction dir = directions[i];
+//                if (rc.canMove(dir)) {
+//                    MapLocation cur = loc.add(dir);
+//                    long dist = cur.distanceSquaredTo(closest_enemy);
+//                    if (dist > cur_dist) {
+//                        dist = dist << 31 | Rng.xss();
+//                        if (dist > score) {
+//                            best = dir;
+//                            score = dist;
+//                        }
+//                    }
+//                }
+//            }
+//            if (best != null) {
+//                Movement.move(best);
+//            }
+
+            Spawning.enemy_defence_spawn(closest_enemy);
+
+            if(rc.canAttack(closest_enemy, 5)) {
+                rc.attack(closest_enemy, 5);
+            }
         } else {
             if (rc.isCooperation() && rc.isMovementReady()) {
                 Direction[] dirs = new Direction[ally_infos.length];

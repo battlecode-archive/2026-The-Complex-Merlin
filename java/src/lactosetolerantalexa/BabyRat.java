@@ -19,20 +19,21 @@ public class BabyRat {
         long[] r = Bfs.compute_reach(Bfs.pass0, Bfs.pass1);
         Bfs.reach0 = r[0];
         Bfs.reach1 = r[1];
-
         Movement.urgent = false;
 
-        if (!rc.isCooperation() && AttackCat.check()) {
+        Combat.handle_throwing();
+
+        int cat_urgency = AttackCat.cat_urgency();
+        if (!rc.isCooperation() && cat_urgency >= 2 && loc.distanceSquaredTo(AttackCat.cat_loc) <= 8) {
             AttackCat.feed_cat();
             return;
         }
 
-        Combat.handle_throwing();
-
         boolean bully = false;
         if (!rc.isCooperation() || bully) {
             Combat.detect_enemies();
-            if(Unit.enemy_target != null) Combat.try_pick_up_enemy(Unit.enemy_target);
+            MapLocation enemy_target = Unit.enemy_target;
+            if(enemy_target != null) Combat.try_pick_up_enemy(enemy_target);
             if(Unit.throw_target != null && rc.getCarrying() == null) {
                 MapLocation potential_throw = loc.add(loc.directionTo(Unit.wall_target));
                 if(rc.canSenseLocation(potential_throw)) {
@@ -44,7 +45,19 @@ public class BabyRat {
                     Unit.wall_target = null;
                 }
             }
+
+            if(enemy_target != null && enemy_target.distanceSquaredTo(Unit.home) <= 8) {
+                Combat.attack_enemy();
+                Combat.handle_throwing();
+                return;
+            }
         }
+
+        if (!rc.isCooperation() && AttackCat.cat_urgency() >= 1) {
+            AttackCat.feed_cat();
+            return;
+        }
+
         Unit.cat_infos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
         RobotInfo cat_info = null;
         if (Unit.cat_infos.length > 0) cat_info = Unit.cat_infos[0];
@@ -66,7 +79,7 @@ public class BabyRat {
         }
         cheese_limit *= 2;
 
-        if (!(!rc.isCooperation() && AttackCat.check()) && cat_info != null) {
+        if (!(!rc.isCooperation() && AttackCat.cat_urgency() >= 1) && cat_info != null) {
             AttackCat.attack_cat(cat_info);
         } else if (Unit.danger != null) {
             Combat.attack_danger();

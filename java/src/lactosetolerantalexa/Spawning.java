@@ -446,6 +446,9 @@ public class Spawning {
 
         if (best != null) {
             last_spawn = rc.getRoundNum();
+            if(rc.canTurn()) {
+                rc.turn(best.directionTo(cat));
+            }
             rc.buildRat(best);
         }
     }
@@ -654,24 +657,16 @@ public class Spawning {
         }
     }
 
-    public static void enemy_defence_spawn() throws GameActionException {
+    public static void enemy_defence_spawn(MapLocation closest_enemy) throws GameActionException {
         RobotController rc = Unit.rc;
 
-        MapLocation closest_enemy = null;
-        int bestdist = 100000;
-        for(RobotInfo enemy_info : Unit.enemy_infos) {
-            int curdist = enemy_info.getLocation().distanceSquaredTo(Unit.centre);
-            if(closest_enemy == null || curdist < bestdist) {
-                bestdist = curdist;
-                closest_enemy = enemy_info.getLocation();
-            }
-        }
-        assert closest_enemy != null;
-
-        if(closest_enemy.distanceSquaredTo(Unit.centre) > 8) {
-            if (Unit.ally_infos.length >= Unit.enemy_infos.length + 5) {
-                return;
-            }
+//        if(closest_enemy.distanceSquaredTo(Unit.centre) > 8) {
+//            if (Unit.ally_infos.length >= Unit.enemy_infos.length + 5) {
+//                return;
+//            }
+//        }
+        if(Unit.enemy_infos.length <= 2 && rc.isCooperation() && Unit.ally_infos.length >= 4) {
+            return;
         }
 
         int closest = 10000;

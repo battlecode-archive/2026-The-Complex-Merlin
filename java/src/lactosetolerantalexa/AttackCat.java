@@ -5,27 +5,33 @@ import battlecode.common.*;
 public class AttackCat {
     public static MapLocation cat_loc;
 
-    public static boolean check() throws GameActionException {
+    public static int cat_urgency() throws GameActionException {
+        RobotController rc = Unit.rc;
+        MapLocation loc = rc.getLocation();
         RobotInfo[] cat_infos = Unit.cat_infos;
         if (cat_infos.length > 0) {
             cat_loc = cat_infos[0].getLocation();
-            return true;
+            if (loc.distanceSquaredTo(cat_loc) <= 10) {
+                return 2;
+            } else return 1;
         } else {
-            RobotController rc = Unit.rc;
             int hash = rc.readSharedArray(63);
             if (hash == 0) {
                 cat_loc = null;
-                return false;
+                return 0;
             } else {
                 --hash;
                 int x = hash >>> 5 << 1;
                 int y = (hash & 31) << 1;
                 cat_loc = new MapLocation(x, y);
 
-                if (rc.getLocation().distanceSquaredTo(cat_loc) <= 30) {
-                    return true;
+                if (loc.distanceSquaredTo(cat_loc) <= 10) {
+                    return 2;
+                }
+                else if (loc.distanceSquaredTo(cat_loc) <= 30) {
+                    return 1;
                 } else {
-                    return false;
+                    return 0;
                 }
             }
         }

@@ -7,8 +7,21 @@ public class Combat {
         RobotController rc = Unit.rc;
         MapLocation loc = rc.getLocation();
         MapLocation wall_target = Unit.wall_target;
-        if(rc.canTurn() && wall_target != null) {
-            Direction temp = loc.directionTo(wall_target);
+
+        MapLocation turn_target = wall_target;
+        RobotInfo[] robot_infos = rc.senseNearbyRobots();
+        for(RobotInfo robot_info : robot_infos) {
+            if(robot_info.getTeam() != rc.getTeam()) {
+                int dist = robot_info.getLocation().distanceSquaredTo(loc);
+                if(2 < dist && dist <= 8) {
+                    turn_target = robot_info.getLocation();
+                    break;
+                }
+            }
+        }
+
+        if(rc.canTurn() && turn_target != null) {
+            Direction temp = loc.directionTo(turn_target);
             if(temp != Direction.CENTER) {
                 rc.turn(temp);
             }
@@ -16,10 +29,20 @@ public class Combat {
         Direction dir = rc.getDirection();
         MapLocation thrown_loc = loc.add(dir).add(dir);
         if (rc.canThrowRat() && rc.getCarrying().getTeam() != rc.getTeam()) {
-            if(rc.getRoundNum() - Unit.enemy_pickup_time >= 10
-                || (rc.canSenseLocation(thrown_loc) &&
-                !rc.senseMapInfo(thrown_loc).isPassable())) {
+            if(rc.getRoundNum() - Unit.enemy_pickup_time >= 10) {
                 rc.throwRat();
+                return;
+            }
+            if((rc.canSenseLocation(thrown_loc))) {
+                if(!rc.senseMapInfo(thrown_loc).isPassable()) {
+                    rc.throwRat();
+                    return;
+                }
+                RobotInfo temp = rc.senseRobotAtLocation(thrown_loc);
+                if(temp != null && temp.getTeam() != rc.getTeam()) {
+                    rc.throwRat();
+                    return;
+                }
             }
         }
     }
@@ -113,7 +136,7 @@ public class Combat {
         if(rc.canSenseRobotAtLocation(danger)) danger_info = rc.senseRobotAtLocation(danger);
         int cheese_score = cheese_score(danger_info == null ? 0 : danger_info.getRawCheeseAmount());
 
-        if(cheese_score >= 30) {
+        if(cheese_score + (10 * Unit.enemy_infos.length) >= 30) {
             Direction dirL = danger.directionTo(loc);
             Direction dirR = danger.directionTo(loc);
             for (int i = 0; i < 4; i++) {
