@@ -6,7 +6,7 @@ public class Unit {
     public static RobotController rc;
     public static String indicator = "";
     public static Direction[] directions = Direction.allDirections();
-    public static Nav nav = new VirtualBug2();
+    public static Nav nav = new VirtualBug2Unrolled();
     public static MapInfo[] map_infos;
     public static RobotInfo[] ally_infos, enemy_infos, cat_infos;
     public static RobotInfo enemy_robotinfo;
@@ -36,13 +36,18 @@ public class Unit {
         W = rc.getMapWidth();
         H = rc.getMapHeight();
         centre = new MapLocation(W / 2, H / 2);
-        pass = new StringBuilder[H];
+        pass = new StringBuilder[H + 1];
         seen = new StringBuilder[H];
         String s = "0".repeat(W);
         for (int i = H; --i >= 0;) {
-            pass[i] = new StringBuilder(s);
             seen[i] = new StringBuilder(s);
         }
+        s += '3';
+        for (int i = H; --i >= 0;) {
+            pass[i] = new StringBuilder(s);
+        }
+        s = "3".repeat(W + 1);
+        pass[H] = new StringBuilder(s);
 
         if (rc.getType() == UnitType.RAT_KING) {
             MapLocation loc = rc.getLocation();

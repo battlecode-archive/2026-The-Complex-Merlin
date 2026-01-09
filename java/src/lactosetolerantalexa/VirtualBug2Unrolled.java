@@ -1,0 +1,8434 @@
+package lactosetolerantalexa;
+
+import battlecode.common.*;
+
+public class VirtualBug2Unrolled implements Nav{
+    MapLocation target;
+    MapLocation[] locs = new MapLocation[500];
+    MapLocation[] start = new MapLocation[500];
+    boolean[] turn = new boolean[500];
+    int len, last_reach;
+    StringBuilder path;
+    Bug2 backup = new Bug2();
+    int backup_turns;
+    MapLocation end;
+
+    @Override
+    public void reset() {
+//        System.out.println("Lol reset");
+        target = null;
+    }
+
+    @Override
+    public void move(MapLocation target) throws Exception {
+        Movement.urgent = true;
+        RobotController rc = Unit.rc;
+
+        MapLocation my_loc = rc.getLocation();
+        if (my_loc.isAdjacentTo(target)) {
+            Bfs.move(target, true);
+            return;
+        }
+
+        MapLocation[] locs = this.locs, start = this.start;
+        boolean[] turn = this.turn;
+
+        if (!target.equals(this.target)) {
+            this.target = target;
+            len = 1;
+            locs[0] = my_loc;
+            start[len - 1] = null;
+            last_reach = 0;
+            path = new StringBuilder();
+            backup_turns = 0;
+        }
+
+        int len = this.len;
+        StringBuilder path = this.path;
+
+        if (rc.onTheMap(target)) {
+            rc.setIndicatorLine(my_loc, target, 255, 0, 0);
+        } else {
+//            System.out.println("Target " + target + " not on map??");
+        }
+
+        StringBuilder[] pass = Unit.pass;
+        walk: for (int t = 5; --t >= 0;) {
+            if (Clock.getBytecodeNum() <= 2000) break;
+            MapLocation loc = locs[len - 1];
+            rc.setIndicatorDot(loc, 0, t * 10 + 165, 0);
+            if (loc.isAdjacentTo(target)) break;
+
+            int idx = path.length();
+            if (idx >= 8) {
+                idx -= 6;
+                if (path.indexOf(path.substring(idx)) < idx) {
+                    if (rc.getLocation().equals(loc)) {
+                        reset();
+                        return;
+                    }
+                    break;
+                }
+            }
+
+            Direction dir = loc.directionTo(target);
+            MapLocation next = loc.add(dir);
+            boolean can_move = rc.onTheMap(next);
+            if (can_move) {
+                char c = pass[next.y].charAt(next.x);
+                if (c == '0') {
+                    if (rc.canTurn()) {
+                        Direction face = rc.getLocation().directionTo(next);
+                        if (!rc.getDirection().equals(face)) {
+                            rc.turn(face);
+                            if (Clock.getBytecodesLeft() > 5000) {
+                                Sensing.sense(true);
+                                move(target);
+                            }
+                        }
+                    }
+                    break;
+                }
+                can_move = c == '1';
+            }
+
+            Direction cur_dir;
+            if (start[len - 1] == null) {
+                if (can_move) {
+                    locs[len] = next;
+                    start[len] = null;
+                    ++len;
+                    path.append((char) next.x);
+                    path.append((char) next.y);
+                    continue;
+                } else {
+                    start[len - 1] = loc;
+                    if (Clock.getBytecodesLeft() >= 3500) {
+                        turn[len - 1] = true;
+                        int left_score = lookahead(len);
+                        MapLocation left_end = end;
+
+                        turn[len - 1] = false;
+                        int right_score = lookahead(len);
+                        MapLocation right_end = end;
+
+                        if (left_score > right_score) {
+                            Unit.debug("Left better");
+                            turn[len - 1] = true;
+                        } else if (right_score > left_score) {
+                            Unit.debug("Right better");
+                            turn[len - 1] = false;
+                        } else {
+                            Unit.debug("Random direction " + left_end + " " + right_end);
+                            turn[len - 1] = Rng.xss() < 0x40000000;
+                        }
+                    } else {
+                        turn[len - 1] = Rng.xss() < 0x40000000;
+                    }
+                    if (turn[len - 1]) {
+                        cur_dir = dir.rotateLeft();
+                    } else {
+                        cur_dir = dir.rotateRight();
+                    }
+                }
+            } else {
+                if (len > 1 && start[len - 2] != null) {
+                    cur_dir = locs[len - 2].directionTo(loc);
+                    if (turn[len - 1]) {
+                        cur_dir = cur_dir.rotateRight().rotateRight();
+                    } else {
+                        cur_dir = cur_dir.rotateLeft().rotateLeft();
+                    }
+                } else {
+                    if (turn[len - 1]) {
+                        cur_dir = dir.rotateLeft();
+                    } else {
+                        cur_dir = dir.rotateRight();
+                    }
+                }
+            }
+
+            MapLocation cur_start = start[len - 1];
+            int x0 = cur_start.x, y0 = cur_start.y;
+            int dx = target.x - x0, dy = target.y - y0;
+            int prod = dx * (loc.y - y0) - (loc.x - x0) * dy;
+
+            if (can_move && loc.distanceSquaredTo(target) < cur_start.distanceSquaredTo(target)) {
+                int x = loc.x, y = loc.y;
+                if (turn[len - 1]) {
+                    // Generated using codegen4.py
+                    dir_switch: switch (cur_dir) {
+                        case Direction.NORTH:
+                            ++y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.NORTH);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            --x;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.NORTHWEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --y;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.WEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.WEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --y;
+                            if (x >= 0 && y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTHWEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++x;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTH);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++x;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTHEAST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.EAST));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.EAST);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            break;
+                        case Direction.NORTHEAST:
+                            ++x;
+                            ++y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            --x;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.NORTH);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            --x;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.NORTHWEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --y;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.WEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.WEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --y;
+                            if (x >= 0 && y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTHWEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++x;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTH);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++x;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTHEAST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            break;
+                        case Direction.EAST:
+                            ++x;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.EAST));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.EAST);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            ++y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            --x;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.NORTH);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            --x;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.NORTHWEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --y;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.WEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.WEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --y;
+                            if (x >= 0 && y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTHWEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++x;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTH);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            break;
+                        case Direction.SOUTHEAST:
+                            ++x;
+                            --y;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTHEAST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.EAST));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.EAST);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            ++y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            --x;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.NORTH);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            --x;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.NORTHWEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --y;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.WEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.WEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --y;
+                            if (x >= 0 && y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTHWEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            break;
+                        case Direction.SOUTH:
+                            --y;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTH);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++x;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTHEAST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.EAST));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.EAST);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            ++y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            --x;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.NORTH);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            --x;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.NORTHWEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --y;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.WEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.WEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            break;
+                        case Direction.SOUTHWEST:
+                            --x;
+                            --y;
+                            if (x >= 0 && y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTHWEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++x;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTH);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++x;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTHEAST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.EAST));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.EAST);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            ++y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            --x;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.NORTH);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            --x;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.NORTHWEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            break;
+                        case Direction.WEST:
+                            --x;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.WEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.WEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --y;
+                            if (x >= 0 && y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTHWEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++x;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTH);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++x;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTHEAST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.EAST));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.EAST);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            ++y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            --x;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.NORTH);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            break;
+                        case Direction.NORTHWEST:
+                            --x;
+                            ++y;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.NORTHWEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --y;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.WEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.WEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --y;
+                            if (x >= 0 && y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTHWEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++x;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTH);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++x;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTHEAST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.EAST));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.EAST);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            ++y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            break;
+                    }
+                } else {
+                    // Generated using codegen5.py
+                    dir_switch: switch (cur_dir) {
+                        case Direction.NORTH:
+                            ++y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.NORTH);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            ++x;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            --y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.EAST));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.EAST);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            --y;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTHEAST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --x;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTH);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --x;
+                            if (x >= 0 && y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTHWEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++y;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.WEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.WEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            break;
+                        case Direction.NORTHEAST:
+                            ++x;
+                            ++y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            --y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.EAST));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.EAST);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            --y;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTHEAST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --x;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTH);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --x;
+                            if (x >= 0 && y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTHWEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++y;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.WEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.WEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++y;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.NORTHWEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            break;
+                        case Direction.EAST:
+                            ++x;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.EAST));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.EAST);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            --y;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTHEAST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --x;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTH);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --x;
+                            if (x >= 0 && y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTHWEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++y;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.WEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.WEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++y;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.NORTHWEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++x;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.NORTH);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            break;
+                        case Direction.SOUTHEAST:
+                            ++x;
+                            --y;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTHEAST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --x;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTH);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --x;
+                            if (x >= 0 && y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTHWEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++y;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.WEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.WEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++y;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.NORTHWEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++x;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.NORTH);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            ++x;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            break;
+                        case Direction.SOUTH:
+                            --y;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTH);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --x;
+                            if (x >= 0 && y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTHWEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++y;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.WEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.WEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++y;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.NORTHWEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++x;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.NORTH);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            ++x;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            --y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.EAST));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.EAST);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            break;
+                        case Direction.SOUTHWEST:
+                            --x;
+                            --y;
+                            if (x >= 0 && y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTHWEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++y;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.WEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.WEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++y;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.NORTHWEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++x;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.NORTH);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            ++x;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            --y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.EAST));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.EAST);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            --y;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTHEAST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            break;
+                        case Direction.WEST:
+                            --x;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.WEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.WEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++y;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.NORTHWEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++x;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.NORTH);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            ++x;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            --y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.EAST));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.EAST);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            --y;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTHEAST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --x;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTH);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            break;
+                        case Direction.NORTHWEST:
+                            --x;
+                            ++y;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.NORTHWEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++x;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.NORTH);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            ++x;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            --y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    if (rc.canTurn()) {
+                                        Direction face = my_loc.directionTo(loc.add(Direction.EAST));
+                                        if (!rc.getDirection().equals(face)) {
+                                            rc.turn(face);
+                                            if (Clock.getBytecodesLeft() > 5000) {
+                                                Sensing.sense(true);
+                                                move(target);
+                                            }
+                                        }
+                                    }
+                                    break walk;
+                                case '1':
+                                    if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                        start[len] = null;
+                                    } else {
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                    }
+                                    locs[len] = loc.add(Direction.EAST);
+                                    ++len;
+                                    path.append((char) x);
+                                    path.append((char) y);
+
+                                    break dir_switch;
+                            }
+
+                            --y;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTHEAST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --x;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTH);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --x;
+                            if (x >= 0 && y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        if (rc.canTurn()) {
+                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
+                                            if (!rc.getDirection().equals(face)) {
+                                                rc.turn(face);
+                                                if (Clock.getBytecodesLeft() > 5000) {
+                                                    Sensing.sense(true);
+                                                    move(target);
+                                                }
+                                            }
+                                        }
+                                        break walk;
+                                    case '1':
+                                        if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                            start[len] = null;
+                                        } else {
+                                            start[len] = cur_start;
+                                            turn[len] = turn[len - 1];
+                                        }
+                                        locs[len] = loc.add(Direction.SOUTHWEST);
+                                        ++len;
+                                        path.append((char) x);
+                                        path.append((char) y);
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            break;
+                    }
+                }
+            } else {
+                if (turn[len - 1]) {
+                    this.len = len;
+                    if (trace_left_no_leave(loc, cur_dir)) {
+                        len = this.len;
+                        break;
+                    } else {
+                        len = this.len;
+                    }
+                } else {
+                    this.len = len;
+                    if (trace_right_no_leave(loc, cur_dir)) {
+                        len = this.len;
+                        break;
+                    } else {
+                        len = this.len;
+                    }
+                }
+            }
+        }
+
+        this.len = len;
+
+        if (!rc.isMovementReady() || rc.isBeingCarried()) return;
+
+        if (--backup_turns > 0) {
+            backup.move(backup.target);
+            return;
+        }
+
+        int T = Math.min(10, len);
+        for (int i = 0; i < T; ++i) {
+            MapLocation cur = locs[len - 1 - i];
+            if (cur.equals(my_loc)) {
+                break;
+            }
+
+            if (Bfs.move(cur, true)) {
+                Unit.debug(cur);
+                last_reach = len - 1 - i;
+                return;
+            }
+        }
+
+        while (last_reach + 1 < len) {
+            if (locs[last_reach].equals(my_loc) || Bfs.can_reach(locs[last_reach + 1])) {
+                ++last_reach;
+            } else {
+                break;
+            }
+        }
+
+        for (int t = 10; --t >= 0 && last_reach > 0;) {
+            if (Bfs.can_reach(locs[last_reach])) {
+                break;
+            } else {
+                if (locs[last_reach - 1].equals(my_loc)) {
+                    break;
+                }
+
+                --last_reach;
+            }
+        }
+
+        MapLocation cur = locs[last_reach];
+        rc.setIndicatorDot(cur, 255, 0, 0);
+        if (!Bfs.move(cur)) {
+            // Ggs
+            backup.move(cur);
+            Unit.debug("ggs");
+            backup_turns = 5;
+        }
+    }
+    
+    public boolean trace_right_no_leave(MapLocation loc, Direction cur_dir) throws Exception {
+        RobotController rc = Unit.rc;
+        MapLocation my_loc = rc.getLocation();
+        StringBuilder[] pass = Unit.pass;
+        int x = loc.x, y = loc.y;
+        MapLocation[] start = this.start;
+        int len = this.len;
+        MapLocation cur_start = start[len - 1];
+        // Generated using codegen1.py
+        dir_switch: switch (cur_dir) {
+            case Direction.NORTH:
+                ++y;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.NORTH);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                ++x;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.NORTHEAST);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                --y;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.EAST));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.EAST);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                --y;
+                if (y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTHEAST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                --x;
+                if (y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTH);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                --x;
+                if (x >= 0 && y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTHWEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                ++y;
+                if (x >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.WEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.WEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                break;
+            case Direction.NORTHEAST:
+                ++x;
+                ++y;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.NORTHEAST);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                --y;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.EAST));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.EAST);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                --y;
+                if (y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTHEAST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                --x;
+                if (y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTH);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                --x;
+                if (x >= 0 && y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTHWEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                ++y;
+                if (x >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.WEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.WEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                ++y;
+                if (x >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.NORTHWEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                break;
+            case Direction.EAST:
+                ++x;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.EAST));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.EAST);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                --y;
+                if (y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTHEAST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                --x;
+                if (y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTH);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                --x;
+                if (x >= 0 && y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTHWEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                ++y;
+                if (x >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.WEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.WEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                ++y;
+                if (x >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.NORTHWEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                ++x;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.NORTH);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                break;
+            case Direction.SOUTHEAST:
+                ++x;
+                --y;
+                if (y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTHEAST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                --x;
+                if (y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTH);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                --x;
+                if (x >= 0 && y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTHWEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                ++y;
+                if (x >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.WEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.WEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                ++y;
+                if (x >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.NORTHWEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                ++x;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.NORTH);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                ++x;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.NORTHEAST);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                break;
+            case Direction.SOUTH:
+                --y;
+                if (y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTH);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                --x;
+                if (x >= 0 && y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTHWEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                ++y;
+                if (x >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.WEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.WEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                ++y;
+                if (x >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.NORTHWEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                ++x;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.NORTH);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                ++x;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.NORTHEAST);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                --y;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.EAST));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.EAST);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                break;
+            case Direction.SOUTHWEST:
+                --x;
+                --y;
+                if (x >= 0 && y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTHWEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                ++y;
+                if (x >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.WEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.WEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                ++y;
+                if (x >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.NORTHWEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                ++x;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.NORTH);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                ++x;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.NORTHEAST);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                --y;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.EAST));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.EAST);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                --y;
+                if (y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTHEAST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                break;
+            case Direction.WEST:
+                --x;
+                if (x >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.WEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.WEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                ++y;
+                if (x >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.NORTHWEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                ++x;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.NORTH);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                ++x;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.NORTHEAST);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                --y;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.EAST));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.EAST);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                --y;
+                if (y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTHEAST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                --x;
+                if (y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTH);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                break;
+            case Direction.NORTHWEST:
+                --x;
+                ++y;
+                if (x >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.NORTHWEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                ++x;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.NORTH);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                ++x;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.NORTHEAST);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                --y;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.EAST));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.EAST);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                --y;
+                if (y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTHEAST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                --x;
+                if (y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTH);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                --x;
+                if (x >= 0 && y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTHWEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                break;
+        }
+        
+        return false;
+    }
+
+    public boolean trace_left_no_leave(MapLocation loc, Direction cur_dir) throws Exception {
+        RobotController rc = Unit.rc;
+        MapLocation my_loc = rc.getLocation();
+        StringBuilder[] pass = Unit.pass;
+        int x = loc.x, y = loc.y;
+        MapLocation[] start = this.start;
+        int len = this.len;
+        MapLocation cur_start = start[len - 1];
+        // Generated using codegen0.py
+        dir_switch: switch (cur_dir) {
+            case Direction.NORTH:
+                ++y;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.NORTH);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                --x;
+                if (x >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.NORTHWEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                --y;
+                if (x >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.WEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.WEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                --y;
+                if (x >= 0 && y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTHWEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                ++x;
+                if (y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTH);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                ++x;
+                if (y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTHEAST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                ++y;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.EAST));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.EAST);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                break;
+            case Direction.NORTHEAST:
+                ++x;
+                ++y;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.NORTHEAST);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                --x;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.NORTH);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                --x;
+                if (x >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.NORTHWEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                --y;
+                if (x >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.WEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.WEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                --y;
+                if (x >= 0 && y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTHWEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                ++x;
+                if (y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTH);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                ++x;
+                if (y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTHEAST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                break;
+            case Direction.EAST:
+                ++x;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.EAST));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.EAST);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                ++y;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.NORTHEAST);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                --x;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.NORTH);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                --x;
+                if (x >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.NORTHWEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                --y;
+                if (x >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.WEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.WEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                --y;
+                if (x >= 0 && y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTHWEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                ++x;
+                if (y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTH);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                break;
+            case Direction.SOUTHEAST:
+                ++x;
+                --y;
+                if (y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTHEAST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                ++y;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.EAST));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.EAST);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                ++y;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.NORTHEAST);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                --x;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.NORTH);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                --x;
+                if (x >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.NORTHWEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                --y;
+                if (x >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.WEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.WEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                --y;
+                if (x >= 0 && y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTHWEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                break;
+            case Direction.SOUTH:
+                --y;
+                if (y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTH);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                ++x;
+                if (y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTHEAST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                ++y;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.EAST));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.EAST);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                ++y;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.NORTHEAST);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                --x;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.NORTH);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                --x;
+                if (x >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.NORTHWEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                --y;
+                if (x >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.WEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.WEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                break;
+            case Direction.SOUTHWEST:
+                --x;
+                --y;
+                if (x >= 0 && y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTHWEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                ++x;
+                if (y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTH);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                ++x;
+                if (y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTHEAST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                ++y;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.EAST));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.EAST);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                ++y;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.NORTHEAST);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                --x;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.NORTH);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                --x;
+                if (x >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.NORTHWEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                break;
+            case Direction.WEST:
+                --x;
+                if (x >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.WEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.WEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                --y;
+                if (x >= 0 && y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTHWEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                ++x;
+                if (y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTH);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                ++x;
+                if (y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTHEAST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                ++y;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.EAST));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.EAST);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                ++y;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.NORTHEAST);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                --x;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.NORTH);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                break;
+            case Direction.NORTHWEST:
+                --x;
+                ++y;
+                if (x >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.NORTHWEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                --y;
+                if (x >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.WEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.WEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                --y;
+                if (x >= 0 && y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTHWEST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                ++x;
+                if (y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTH);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                ++x;
+                if (y >= 0) {
+                    switch (pass[y].charAt(x)) {
+                        case '0':
+                            if (rc.canTurn()) {
+                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
+                                if (!rc.getDirection().equals(face)) {
+                                    rc.turn(face);
+                                    if (Clock.getBytecodesLeft() > 5000) {
+                                        Sensing.sense(true);
+                                        move(target);
+                                    }
+                                }
+                            }
+                            return true;
+                        case '1':
+                            locs[len] = loc.add(Direction.SOUTHEAST);
+                            start[len] = cur_start;
+                            turn[len] = turn[len - 1];
+                            ++this.len;
+                            path.append((char) x);
+                            path.append((char) y);
+
+                            break dir_switch;
+                    }
+                }
+
+                ++y;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.EAST));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.EAST);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                ++y;
+                switch (pass[y].charAt(x)) {
+                    case '0':
+                        if (rc.canTurn()) {
+                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
+                            if (!rc.getDirection().equals(face)) {
+                                rc.turn(face);
+                                if (Clock.getBytecodesLeft() > 5000) {
+                                    Sensing.sense(true);
+                                    move(target);
+                                }
+                            }
+                        }
+                        return true;
+                    case '1':
+                        locs[len] = loc.add(Direction.NORTHEAST);
+                        start[len] = cur_start;
+                        turn[len] = turn[len - 1];
+                        ++this.len;
+                        path.append((char) x);
+                        path.append((char) y);
+
+                        break dir_switch;
+                }
+
+                break;
+        }
+
+        return false;
+    }
+
+    public int lookahead(int len) throws Exception {
+        RobotController rc = Unit.rc;
+        MapLocation target = this.target;
+        StringBuilder[] pass = Unit.pass;
+
+        walk: for (int t = 8; --t >= 0;) {
+            MapLocation loc = locs[len - 1];
+            if (loc.isAdjacentTo(target)) {
+                return t;
+            }
+
+            end = loc;
+            Direction dir = loc.directionTo(target);
+            MapLocation next = loc.add(dir);
+            boolean can_move = rc.onTheMap(next);
+            if (can_move) {
+                char c = pass[next.y].charAt(next.x);
+                if (c == '0') break;
+                can_move = c == '1';
+            }
+
+            Direction cur_dir;
+            if (start[len - 1] == null) {
+                throw new Exception("Impossible");
+            } else {
+                if (len > 1 && start[len - 2] != null) {
+                    cur_dir = locs[len - 2].directionTo(loc);
+                    if (turn[len - 1]) {
+                        cur_dir = cur_dir.rotateRight().rotateRight();
+                    } else {
+                        cur_dir = cur_dir.rotateLeft().rotateLeft();
+                    }
+                } else {
+                    if (turn[len - 1]) {
+                        cur_dir = dir.rotateLeft();
+                    } else {
+                        cur_dir = dir.rotateRight();
+                    }
+                }
+            }
+
+            MapLocation cur_start = start[len - 1];
+            int x0 = cur_start.x, y0 = cur_start.y;
+            int dx = target.x - x0, dy = target.y - y0;
+            int prod = dx * (loc.y - y0) - (loc.x - x0) * dy;
+
+            if (can_move && loc.distanceSquaredTo(target) < cur_start.distanceSquaredTo(target)) {
+                if (turn[len - 1]) {
+                    for (int i = 0; i < 7; ++i) {
+                        assert cur_dir != null;
+                        next = loc.add(cur_dir);
+                        if (rc.onTheMap(next)) {
+                            int x = next.x, y = next.y;
+                            char c = pass[y].charAt(x);
+                            if (c == '0') {
+                                break walk;
+                            }
+
+                            if (c == '1') {
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    // Crossed the m-line!
+                                    return t;
+                                } else {
+                                    locs[len] = next;
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                }
+                                ++len;
+
+                                break;
+                            }
+                        }
+
+                        cur_dir = cur_dir.rotateLeft();
+                    }
+                } else {
+                    for (int i = 0; i < 7; ++i) {
+                        next = loc.add(cur_dir);
+                        if (rc.onTheMap(next)) {
+                            int x = next.x, y = next.y;
+                            char c = pass[y].charAt(x);
+                            if (c == '0') {
+                                break walk;
+                            }
+
+                            if (c == '1') {
+                                if (prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
+                                    // Crossed the m-line!
+                                    return t;
+                                } else {
+                                    locs[len] = next;
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                }
+                                ++len;
+
+                                break;
+                            }
+                        }
+
+                        cur_dir = cur_dir.rotateRight();
+                    }
+                }
+            } else {
+                int x = loc.x, y = loc.y;
+                if (turn[len - 1]) {
+                    // Generated using codegen2.py
+                    dir_switch: switch (cur_dir) {
+                        case Direction.NORTH:
+                            ++y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.NORTH);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            --x;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.NORTHWEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --y;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.WEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --y;
+                            if (x >= 0 && y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTHWEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++x;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTH);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++x;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTHEAST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.EAST);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            break;
+                        case Direction.NORTHEAST:
+                            ++x;
+                            ++y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            --x;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.NORTH);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            --x;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.NORTHWEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --y;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.WEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --y;
+                            if (x >= 0 && y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTHWEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++x;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTH);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++x;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTHEAST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            break;
+                        case Direction.EAST:
+                            ++x;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.EAST);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            ++y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            --x;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.NORTH);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            --x;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.NORTHWEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --y;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.WEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --y;
+                            if (x >= 0 && y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTHWEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++x;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTH);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            break;
+                        case Direction.SOUTHEAST:
+                            ++x;
+                            --y;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTHEAST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.EAST);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            ++y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            --x;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.NORTH);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            --x;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.NORTHWEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --y;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.WEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --y;
+                            if (x >= 0 && y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTHWEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            break;
+                        case Direction.SOUTH:
+                            --y;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTH);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++x;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTHEAST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.EAST);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            ++y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            --x;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.NORTH);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            --x;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.NORTHWEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --y;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.WEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            break;
+                        case Direction.SOUTHWEST:
+                            --x;
+                            --y;
+                            if (x >= 0 && y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTHWEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++x;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTH);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++x;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTHEAST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.EAST);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            ++y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            --x;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.NORTH);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            --x;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.NORTHWEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            break;
+                        case Direction.WEST:
+                            --x;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.WEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --y;
+                            if (x >= 0 && y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTHWEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++x;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTH);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++x;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTHEAST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.EAST);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            ++y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            --x;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.NORTH);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            break;
+                        case Direction.NORTHWEST:
+                            --x;
+                            ++y;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.NORTHWEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --y;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.WEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --y;
+                            if (x >= 0 && y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTHWEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++x;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTH);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++x;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTHEAST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.EAST);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            ++y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            break;
+                    }
+                } else {
+                    // Generated using codegen3.py
+                    dir_switch: switch (cur_dir) {
+                        case Direction.NORTH:
+                            ++y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.NORTH);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            ++x;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            --y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.EAST);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            --y;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTHEAST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --x;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTH);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --x;
+                            if (x >= 0 && y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTHWEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++y;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.WEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            break;
+                        case Direction.NORTHEAST:
+                            ++x;
+                            ++y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            --y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.EAST);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            --y;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTHEAST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --x;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTH);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --x;
+                            if (x >= 0 && y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTHWEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++y;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.WEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++y;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.NORTHWEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            break;
+                        case Direction.EAST:
+                            ++x;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.EAST);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            --y;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTHEAST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --x;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTH);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --x;
+                            if (x >= 0 && y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTHWEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++y;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.WEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++y;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.NORTHWEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++x;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.NORTH);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            break;
+                        case Direction.SOUTHEAST:
+                            ++x;
+                            --y;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTHEAST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --x;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTH);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --x;
+                            if (x >= 0 && y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTHWEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++y;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.WEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++y;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.NORTHWEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++x;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.NORTH);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            ++x;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            break;
+                        case Direction.SOUTH:
+                            --y;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTH);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --x;
+                            if (x >= 0 && y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTHWEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++y;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.WEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++y;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.NORTHWEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++x;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.NORTH);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            ++x;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            --y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.EAST);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            break;
+                        case Direction.SOUTHWEST:
+                            --x;
+                            --y;
+                            if (x >= 0 && y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTHWEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++y;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.WEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++y;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.NORTHWEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++x;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.NORTH);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            ++x;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            --y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.EAST);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            --y;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTHEAST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            break;
+                        case Direction.WEST:
+                            --x;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.WEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++y;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.NORTHWEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++x;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.NORTH);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            ++x;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            --y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.EAST);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            --y;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTHEAST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --x;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTH);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            break;
+                        case Direction.NORTHWEST:
+                            --x;
+                            ++y;
+                            if (x >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.NORTHWEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            ++x;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.NORTH);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            ++x;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.NORTHEAST);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            --y;
+                            switch (pass[y].charAt(x)) {
+                                case '0':
+                                    return -1;
+                                case '1':
+                                    locs[len] = loc.add(Direction.EAST);
+                                    start[len] = cur_start;
+                                    turn[len] = turn[len - 1];
+                                    ++len;
+
+                                    break dir_switch;
+                            }
+
+                            --y;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTHEAST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --x;
+                            if (y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTH);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            --x;
+                            if (x >= 0 && y >= 0) {
+                                switch (pass[y].charAt(x)) {
+                                    case '0':
+                                        return -1;
+                                    case '1':
+                                        locs[len] = loc.add(Direction.SOUTHWEST);
+                                        start[len] = cur_start;
+                                        turn[len] = turn[len - 1];
+                                        ++len;
+
+                                        break dir_switch;
+                                }
+                            }
+
+                            break;
+                    }
+                }
+            }
+        }
+
+        return -1;
+    }
+}

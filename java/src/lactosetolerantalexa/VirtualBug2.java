@@ -11,6 +11,7 @@ public class VirtualBug2 implements Nav{
     StringBuilder path;
     Bug2 backup = new Bug2();
     int backup_turns;
+    MapLocation end;
 
     @Override
     public void reset() {
@@ -99,12 +100,12 @@ public class VirtualBug2 implements Nav{
                         int cur_len = len;
                         turn[len - 1] = true;
                         int left_score = lookahead();
-                        MapLocation left_end = locs[len - 1];
+                        MapLocation left_end = end;
                         len = cur_len;
 
                         turn[len - 1] = false;
                         int right_score = lookahead();
-                        MapLocation right_end = locs[len - 1];
+                        MapLocation right_end = end;
                         len = cur_len;
 
                         if (left_score > right_score) {
@@ -372,6 +373,7 @@ public class VirtualBug2 implements Nav{
                 return t;
             }
 
+            end = loc;
             Direction dir = loc.directionTo(target);
             MapLocation next = loc.add(dir);
             boolean can_move = rc.onTheMap(next);

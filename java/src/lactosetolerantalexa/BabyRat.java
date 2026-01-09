@@ -133,7 +133,7 @@ public class BabyRat {
                     Bfs.compute_dirtless();
                     r = Bfs.compute_reach(Bfs.dirtless0, Bfs.dirtless1);
                     if ((m0 & r[0]) + (m1 & r[1]) > 0) {
-                        System.out.println("grr");
+//                        System.out.println("grr");
                         Stats.cortisol = 20;
                     }
                 }
