@@ -19,12 +19,11 @@ public class Sensing {
                 int x = loc.x, y = loc.y;
                 if (map_info.isPassable()) {
                     if (map_info.hasCheeseMine()) {
-                        int hash = (loc.x >>> 1) << 5 | loc.y >>> 1;
-                        char c = (char) hash;
-                        String val = String.valueOf(c);
-                        int idx = mines.indexOf(val);
+                        char c = (char) (loc.x << 6 | loc.y);
+                        int idx = mines.indexOf(String.valueOf(c));
                         if (idx == -1) {
-                            idx = mines_queue.indexOf(val);
+                            c = (char) ((loc.x >>> 1) << 5 | (loc.y >>> 1));
+                            idx = mines_queue.indexOf(String.valueOf(c));
                             if (idx == -1) {
                                 mines_queue.append(c);
 

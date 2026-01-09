@@ -235,7 +235,7 @@ public class BabyRat {
             } else if (Unit.danger != null) {
                 rc.turn(loc.directionTo(Unit.danger));
             } else if(Unit.throw_target != null) {
-                rc.setIndicatorLine(loc, Unit.wall_target, 0, 0, 0);
+//                rc.setIndicatorLine(loc, Unit.wall_target, 0, 0, 0);
                 Unit.debug("Wall " + Unit.wall_target);
                 Direction dir = loc.directionTo(Unit.wall_target);
                 if(dir != Direction.CENTER) {
