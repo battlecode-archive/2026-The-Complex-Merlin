@@ -35,8 +35,8 @@ for i in range(8):
             print("\t\t\t\t\t\t\t++y;")
         elif dy < 0:
             print("\t\t\t\t\t\t\t--y;")
-        check_x = d[(i - j + 8) % 8][0] < 0
-        check_y = d[(i - j + 8) % 8][1] < 0
+        check_x = d[(i + j + 8) % 8][0] < 0
+        check_y = d[(i + j + 8) % 8][1] < 0
         if check_x or check_y:
             if check_x and check_y:
                 print("\t\t\t\t\t\t\tif (x >= 0 && y >= 0) {")
