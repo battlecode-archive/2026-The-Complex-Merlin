@@ -74,9 +74,7 @@ public class RatKing {
                 rc.attack(closest_enemy, 5);
             }
         } else {
-            if (rc.isCooperation()) {
-                KingMicro.hill_climb();
-            }
+            KingMicro.hill_climb();
 
             rc.writeSharedArray(63, 0);
             Spawning.econ_spawn();
