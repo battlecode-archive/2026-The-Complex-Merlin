@@ -47,26 +47,26 @@ public class RatKing {
             KingMicro.do_micro();
         }
         else if(enemy_infos.length > 0) {
-//            Direction best = null;
-//            long cur_dist = loc.distanceSquaredTo(closest_enemy), score = 0;
-//            Direction[] directions = Unit.directions;
-//            for (int i = 8; --i >= 0; ) {
-//                Direction dir = directions[i];
-//                if (rc.canMove(dir)) {
-//                    MapLocation cur = loc.add(dir);
-//                    long dist = cur.distanceSquaredTo(closest_enemy);
-//                    if (dist > cur_dist) {
-//                        dist = dist << 31 | Rng.xss();
-//                        if (dist > score) {
-//                            best = dir;
-//                            score = dist;
-//                        }
-//                    }
-//                }
-//            }
-//            if (best != null) {
-//                Movement.move(best);
-//            }
+            Direction best = null;
+            long cur_dist = loc.distanceSquaredTo(closest_enemy), score = 0;
+            Direction[] directions = Unit.directions;
+            for (int i = 8; --i >= 0; ) {
+                Direction dir = directions[i];
+                if (rc.canMove(dir)) {
+                    MapLocation cur = loc.add(dir);
+                    long dist = cur.distanceSquaredTo(closest_enemy);
+                    if (dist > cur_dist) {
+                        dist = dist << 31 | Rng.xss();
+                        if (dist > score) {
+                            best = dir;
+                            score = dist;
+                        }
+                    }
+                }
+            }
+            if (best != null) {
+                Movement.move(best);
+            }
 
             Spawning.enemy_defence_spawn(closest_enemy);
 
