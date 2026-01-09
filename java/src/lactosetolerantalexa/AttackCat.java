@@ -130,9 +130,24 @@ public class AttackCat {
             locs[sz++] = cur;
         }
 
-        cur = loc.translate(-2, 0);
+        cur = loc.translate(-1, 2);
         if (rc.canPlaceCatTrap(cur)) {
             locs[sz++] = cur;
+        }
+
+        cur = loc.translate(1, -2);
+        if (rc.canPlaceCatTrap(cur)) {
+            locs[sz++] = cur;
+        }
+
+        cur = loc.translate(2, 1);
+        if (rc.canPlaceCatTrap(cur)) {
+            locs[sz++] = cur;
+        }
+
+        if (sz > 0) {
+            rc.placeCatTrap(locs[Rng.xss() % sz]);
+            return;
         }
 
         cur = loc.translate(-2, 1);
@@ -145,42 +160,12 @@ public class AttackCat {
             locs[sz++] = cur;
         }
 
-        cur = loc.translate(-1, 2);
-        if (rc.canPlaceCatTrap(cur)) {
-            locs[sz++] = cur;
-        }
-
-        cur = loc.translate(0, -2);
-        if (rc.canPlaceCatTrap(cur)) {
-            locs[sz++] = cur;
-        }
-
-        cur = loc.translate(0, 2);
-        if (rc.canPlaceCatTrap(cur)) {
-            locs[sz++] = cur;
-        }
-
-        cur = loc.translate(1, -2);
-        if (rc.canPlaceCatTrap(cur)) {
-            locs[sz++] = cur;
-        }
-
-        cur = loc.translate(1, 2);
-        if (rc.canPlaceCatTrap(cur)) {
-            locs[sz++] = cur;
-        }
-
         cur = loc.translate(2, -1);
         if (rc.canPlaceCatTrap(cur)) {
             locs[sz++] = cur;
         }
 
-        cur = loc.translate(2, 0);
-        if (rc.canPlaceCatTrap(cur)) {
-            locs[sz++] = cur;
-        }
-
-        cur = loc.translate(2, 1);
+        cur = loc.translate(1, 2);
         if (rc.canPlaceCatTrap(cur)) {
             locs[sz++] = cur;
         }
