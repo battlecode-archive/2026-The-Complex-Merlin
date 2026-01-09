@@ -58,10 +58,6 @@ public class BabyRat {
             return;
         }
 
-        Unit.cat_infos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
-        RobotInfo cat_info = null;
-        if (Unit.cat_infos.length > 0) cat_info = Unit.cat_infos[0];
-
         CheeseTransfer.pick_or_give_cheese();
 
         Economy.process_cheese();
@@ -77,13 +73,17 @@ public class BabyRat {
         if (cheese_limit < 5) {
             cheese_limit = 5;
         }
-        cheese_limit *= 2;
         if(cheese_limit > 200) {
             cheese_limit = 200;
         }
         RobotInfo carrying = rc.getCarrying();
 
-        if (!(!rc.isCooperation() && AttackCat.cat_urgency() >= 1) && cat_info != null) {
+        Unit.cat_infos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
+        RobotInfo cat_info = null;
+        if (Unit.cat_infos.length > 0) cat_info = Unit.cat_infos[0];
+
+        if (cat_info != null &&
+            (rc.getGlobalCheese() >= 3000 - rc.getRoundNum() * 2 || AttackCat.urgent_attack(cat_info))) {
             AttackCat.attack_cat(cat_info);
         } else if (Unit.danger != null) {
             Combat.attack_danger();
@@ -96,7 +96,7 @@ public class BabyRat {
             }
             Combat.handle_throwing();
             Unit.explore_last_gain = rc.getRoundNum();
-        } else if (Unit.enemy_target != null) {
+        } else if (Unit.enemy_target != null && rc.getGlobalCheese() >= 1000) {
             Combat.attack_enemy();
             Unit.explore_last_gain = rc.getRoundNum();
         } else if (raw_cheese >= cheese_limit || (Unit.cheese_target == null && raw_cheese >= 40 * rc.getHealth() / 100)) {
@@ -235,7 +235,7 @@ public class BabyRat {
             } else if (Unit.danger != null) {
                 rc.turn(loc.directionTo(Unit.danger));
             } else if(Unit.throw_target != null) {
-                rc.setIndicatorLine(loc, Unit.wall_target, 0, 0, 0);
+                // rc.setIndicatorLine(loc, Unit.wall_target, 0, 0, 0);
                 Unit.debug("Wall " + Unit.wall_target);
                 Direction dir = loc.directionTo(Unit.wall_target);
                 if(dir != Direction.CENTER) {
