@@ -21,6 +21,9 @@ public class RatKing {
         RobotInfo[] enemy_infos = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
         MapLocation loc = rc.getLocation();
 
+        Unit.ally_infos = rc.senseNearbyRobots(-1, rc.getTeam());
+        RobotInfo[] ally_infos = Unit.ally_infos;
+
         if (--Stats.adrenaline >= 0) {
             int x = cat_loc.x, y = cat_loc.y;
             ++x;
@@ -31,14 +34,9 @@ public class RatKing {
 
             KingMicro.do_micro();
         } else if(enemy_infos.length > 0) {
-            rc.setIndicatorDot(enemy_infos[0].getLocation(), 255, 0, 255);
-            if(rc.canTurn()) {
-                rc.turn(rc.getLocation().directionTo(enemy_infos[0].getLocation()));
-            }
             Spawning.enemy_defence_spawn();
         } else {
             if (rc.isCooperation() && rc.isMovementReady()) {
-                RobotInfo[] ally_infos = Unit.ally_infos;
                 Direction[] dirs = new Direction[ally_infos.length];
                 int sz = 0;
 

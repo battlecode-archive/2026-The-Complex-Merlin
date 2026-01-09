@@ -66,6 +66,12 @@ public class Combat {
                 enemy_chase_start_time = rc.getRoundNum();
                 break;
             }
+            if(enemy_info.getLocation().distanceSquaredTo(Unit.home) <= 8) {
+                enemy_target = enemy_info.getLocation();
+                enemy_robotinfo = enemy_info;
+                enemy_chase_start_time = rc.getRoundNum();
+                break;
+            }
             if (enemy_info.getHealth() <= rc.getHealth()) {
                 enemy_target = enemy_info.getLocation();
                 enemy_robotinfo = enemy_info;
