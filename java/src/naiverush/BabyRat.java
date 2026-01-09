@@ -79,5 +79,8 @@ public class BabyRat {
                 rc.attack(enemy_king.add(enemy_king.directionTo(loc)), 2);
             }
         }
+        if (rc.canAttack(enemy_king.add(enemy_king.directionTo(loc)))) {
+            rc.attack(enemy_king.add(enemy_king.directionTo(loc)));
+        }
     }
 }

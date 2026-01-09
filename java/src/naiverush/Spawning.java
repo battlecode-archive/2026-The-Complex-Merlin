@@ -457,7 +457,7 @@ public class Spawning {
         RobotController rc = Unit.rc;
 
         int cost = rc.getCurrentRatCost(), cheese = rc.getGlobalCheese();
-        if (!(cost <= 50)) return;
+        if (!(cost <= 40)) return;
 
         int closest = 10000;
         MapLocation best = null, centre = Unit.centre;

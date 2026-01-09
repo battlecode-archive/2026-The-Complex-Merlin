@@ -59,7 +59,7 @@ public class Unit {
             if (cost_when_born <= 10) explore_target = new MapLocation(W / 2, H / 2);
         }
 
-        born_turn = rc.getRoundNum();
+        Unit.born_turn = rc.getRoundNum();
     }
 
 

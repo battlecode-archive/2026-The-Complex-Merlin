@@ -7,7 +7,6 @@ public class AttackCat {
 
     public static int cat_urgency() throws GameActionException {
         RobotController rc = Unit.rc;
-        MapLocation loc = rc.getLocation();
         MapLocation home = Unit.home;
         RobotInfo[] cat_infos = Unit.cat_infos;
         if (cat_infos.length > 0) {
@@ -389,21 +388,29 @@ public class AttackCat {
         }
     }
 
+    public static boolean urgent_attack(RobotInfo cat_info) {
+        RobotController rc = Unit.rc;
+        MapLocation cat_location = cat_info.getLocation();
+        Direction cat_dir = cat_info.getDirection();
+        MapLocation loc = rc.getLocation();
+        boolean seen_by_cat = false;
+        Direction cat_to_me = cat_location.directionTo(loc);
+        if(cat_to_me == cat_dir) seen_by_cat = true;
+        if(cat_to_me == cat_dir.rotateLeft()) seen_by_cat = true;
+        if(cat_to_me == cat_dir.rotateRight()) seen_by_cat = true;
+        if(cat_to_me == cat_dir.rotateLeft().rotateLeft()) seen_by_cat = true;
+        if(cat_to_me == cat_dir.rotateRight().rotateRight()) seen_by_cat = true;
+        return rc.getRoundNum() - Unit.born_turn <= 15 || seen_by_cat;
+    }
+
     public static void attack_cat(RobotInfo cat_info) throws Exception {
         RobotController rc = Unit.rc;
         MapLocation cat_location = cat_info.getLocation();
         Direction cat_dir = cat_info.getDirection();
         MapLocation loc = rc.getLocation();
 
-        boolean seen_by_cat = false;
-        Direction cat_to_me = cat_location.directionTo(loc);
-        if(cat_to_me == cat_dir) seen_by_cat = true;
-        if(cat_to_me == cat_dir.rotateLeft()) seen_by_cat = true;
-        if(cat_to_me == cat_dir.rotateLeft().rotateLeft()) seen_by_cat = true;
-//        if(cat_to_me == cat_dir.rotateRight()) seen_by_cat = true;
-//        if(cat_to_me == cat_dir.rotateRight().rotateRight()) seen_by_cat = true;
-
-        if(rc.getRoundNum() - Unit.born_turn <= 15 || seen_by_cat) {
+        boolean urgent = urgent_attack(cat_info);
+        if(urgent) {
             place_trap_around(cat_location, cat_dir);
             place_trap_around(cat_location.add(cat_dir), cat_dir);
 
@@ -458,7 +465,7 @@ public class AttackCat {
         }
         int[] log_num = Unit.log_num;
         int start = log_num.length - 1;
-        if(!seen_by_cat) start = 2;
+        if(!urgent) start = 2;
         for(int i = start; i >= 0; i--) {
             if(rc.getRawCheese() >= log_num[i] && rc.canAttack(cat_location, log_num[i])) {
                 rc.attack(cat_location, log_num[i]);

@@ -63,6 +63,7 @@ public class RatKing {
                 if (rc.canMove(dir)) {
                     MapLocation cur = loc.add(dir);
                     long dist = cur.distanceSquaredTo(closest_enemy);
+                    if(cat_loc != null) dist -= cur.distanceSquaredTo(cat_loc);
                     if (dist > cur_dist) {
                         dist = dist << 31 | Rng.xss();
                         if (dist > score) {
@@ -78,8 +79,8 @@ public class RatKing {
 
             Spawning.enemy_defence_spawn(closest_enemy);
 
-            if(rc.canAttack(closest_enemy, 5)) {
-                rc.attack(closest_enemy, 5);
+            if(rc.canAttack(closest_enemy, 2)) {
+                rc.attack(closest_enemy, 2);
             }
         } else {
             KingMicro.hill_climb();
