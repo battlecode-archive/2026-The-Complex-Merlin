@@ -663,9 +663,12 @@ public class Spawning {
     public static void enemy_defence_spawn(MapLocation closest_enemy) throws GameActionException {
         RobotController rc = Unit.rc;
 
-//        if(Unit.enemy_infos.length <= 2 && rc.isCooperation() && Unit.ally_infos.length >= 4) {
-//            return;
-//        }
+        if(Unit.enemy_infos.length <= 2 && rc.isCooperation() && Unit.ally_infos.length >= 4) {
+            return;
+        }
+        if(Unit.ally_infos.length >= Unit.enemy_infos.length + 6) {
+            return;
+        }
 
         int closest = 10000;
         MapLocation best = null;
