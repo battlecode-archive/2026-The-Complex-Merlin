@@ -15,7 +15,6 @@ public class BabyRat {
             return;
         }
 
-        Bfs.compute_pass();
         long[] r = Bfs.compute_reach(Bfs.pass0, Bfs.pass1);
         Bfs.reach0 = r[0];
         Bfs.reach1 = r[1];
