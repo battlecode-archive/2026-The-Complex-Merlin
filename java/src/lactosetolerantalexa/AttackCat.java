@@ -122,39 +122,57 @@ public class AttackCat {
         if (!rc.isActionReady()) return;
         MapLocation loc = rc.getLocation();
 
-        MapLocation cur = loc.add(Direction.NORTH).add(Direction.NORTHWEST);
+        MapLocation[] locs = new MapLocation[16];
+        int sz = 0;
+
+        MapLocation cur = loc.translate(-2, -1);
         if (rc.canPlaceCatTrap(cur)) {
-            rc.placeCatTrap(cur);
-        }
-        cur = loc.add(Direction.WEST).add(Direction.SOUTHWEST);
-        if (rc.canPlaceCatTrap(cur)) {
-            rc.placeCatTrap(cur);
-        }
-        cur = loc.add(Direction.SOUTH).add(Direction.SOUTHEAST);
-        if (rc.canPlaceCatTrap(cur)) {
-            rc.placeCatTrap(cur);
-        }
-        cur = loc.add(Direction.EAST).add(Direction.NORTHEAST);
-        if (rc.canPlaceCatTrap(cur)) {
-            rc.placeCatTrap(cur);
-        }
-        cur = loc.add(Direction.NORTH).add(Direction.NORTHEAST);
-        if (rc.canPlaceCatTrap(cur)) {
-            rc.placeCatTrap(cur);
-        }
-        cur = loc.add(Direction.WEST).add(Direction.NORTHWEST);
-        if (rc.canPlaceCatTrap(cur)) {
-            rc.placeCatTrap(cur);
-        }
-        cur = loc.add(Direction.SOUTH).add(Direction.SOUTHWEST);
-        if (rc.canPlaceCatTrap(cur)) {
-            rc.placeCatTrap(cur);
-        }
-        cur = loc.add(Direction.EAST).add(Direction.SOUTHEAST);
-        if (rc.canPlaceCatTrap(cur)) {
-            rc.placeCatTrap(cur);
+            locs[sz++] = cur;
         }
 
+        cur = loc.translate(-1, 2);
+        if (rc.canPlaceCatTrap(cur)) {
+            locs[sz++] = cur;
+        }
+
+        cur = loc.translate(1, -2);
+        if (rc.canPlaceCatTrap(cur)) {
+            locs[sz++] = cur;
+        }
+
+        cur = loc.translate(2, 1);
+        if (rc.canPlaceCatTrap(cur)) {
+            locs[sz++] = cur;
+        }
+
+        if (sz > 0) {
+            rc.placeCatTrap(locs[Rng.xss() % sz]);
+            return;
+        }
+
+        cur = loc.translate(-2, 1);
+        if (rc.canPlaceCatTrap(cur)) {
+            locs[sz++] = cur;
+        }
+
+        cur = loc.translate(-1, -2);
+        if (rc.canPlaceCatTrap(cur)) {
+            locs[sz++] = cur;
+        }
+
+        cur = loc.translate(2, -1);
+        if (rc.canPlaceCatTrap(cur)) {
+            locs[sz++] = cur;
+        }
+
+        cur = loc.translate(1, 2);
+        if (rc.canPlaceCatTrap(cur)) {
+            locs[sz++] = cur;
+        }
+
+        if (sz > 0) {
+            rc.placeCatTrap(locs[Rng.xss() % sz]);
+        }
     }
 
     public static void place_trap_around(MapLocation loc, Direction dir) throws GameActionException {
