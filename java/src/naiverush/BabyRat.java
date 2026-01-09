@@ -71,7 +71,7 @@ public class BabyRat {
             }
         }
 
-        if(rc.canTurn()) {
+        if(rc.canTurn() && loc.directionTo(enemy_king) != Direction.CENTER) {
             rc.turn(loc.directionTo(enemy_king));
         }
         if (rc.getAllCheese() >= 2) {

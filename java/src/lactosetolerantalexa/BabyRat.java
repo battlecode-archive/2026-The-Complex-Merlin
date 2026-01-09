@@ -24,7 +24,7 @@ public class BabyRat {
         Combat.handle_throwing();
 
         int cat_urgency = AttackCat.cat_urgency();
-        if (!rc.isCooperation() && cat_urgency >= 2 && loc.distanceSquaredTo(AttackCat.cat_loc) <= 8) {
+        if (!rc.isCooperation() && cat_urgency >= 2 && loc.distanceSquaredTo(AttackCat.cat_loc) <= 10) {
             AttackCat.feed_cat();
             return;
         }
@@ -46,7 +46,8 @@ public class BabyRat {
                 }
             }
 
-            if(enemy_target != null && enemy_target.distanceSquaredTo(Unit.home) <= 8) {
+            if(enemy_target != null && enemy_target.distanceSquaredTo(Unit.home) <= 8
+                && loc.distanceSquaredTo(enemy_target) <= 10) {
                 Combat.attack_enemy();
                 Combat.handle_throwing();
                 return;
