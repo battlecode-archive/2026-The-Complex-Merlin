@@ -70,6 +70,7 @@ public class BabyRat {
         cheese_limit += Math.min(100, (rc.getGlobalCheese() - 2500) / 20);
         cheese_limit += cheeses.length() * 3;
         cheese_limit -= Math.max(0, (int) ((100 - rc.getHealth()) * 0.5));
+        cheese_limit *= 2;
         if (cheese_limit < 5) {
             cheese_limit = 5;
         }
