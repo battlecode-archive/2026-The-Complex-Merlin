@@ -32,6 +32,7 @@ public class BabyRat {
         boolean bully = false;
         if (!rc.isCooperation() || bully) {
             Combat.detect_enemies();
+            if(Unit.enemy_target != null) Combat.try_pick_up_enemy(Unit.enemy_target);
             if(Unit.throw_target != null && rc.getCarrying() == null) {
                 MapLocation potential_throw = loc.add(loc.directionTo(Unit.wall_target));
                 if(rc.canSenseLocation(potential_throw)) {

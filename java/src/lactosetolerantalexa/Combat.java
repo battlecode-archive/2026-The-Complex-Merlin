@@ -71,19 +71,25 @@ public class Combat {
         }
         if (enemy_target != null) enemy_robotinfo = rc.senseRobotAtLocation(enemy_target);
 
-        if (enemy_target != null) {
-            if (rc.canCarryRat(enemy_target)) {
-                rc.carryRat(enemy_target);
-                enemy_target = null;
-                Unit.enemy_pickup_time = rc.getRoundNum();
-            }
-        }
-
         Unit.enemy_infos = enemy_infos;
         Unit.enemy_target = enemy_target;
         Unit.danger = danger;
         Unit.enemy_robotinfo = enemy_robotinfo;
         Unit.enemy_chase_start_time = enemy_chase_start_time;
+    }
+
+    public static void try_pick_up_enemy(MapLocation enemy_target) throws GameActionException {
+        RobotController rc = Unit.rc;
+        if(rc.canCarryRat(enemy_target)) {
+            rc.carryRat(enemy_target);
+            Unit.enemy_pickup_time = rc.getRoundNum();
+            MapLocation wall_target = WallFinder.find_wall();
+            if(wall_target != null) {
+                Direction temp_dir = rc.getLocation().directionTo(wall_target);
+                Unit.throw_target = wall_target.subtract(temp_dir).subtract(temp_dir);
+            }
+            Unit.wall_target = wall_target;
+        }
     }
 
     public static int cheese_score(int num_enemy_cheese) {
@@ -161,16 +167,7 @@ public class Combat {
         if (!Bfs.move(enemy_target)) {
             Unit.nav.move(enemy_target);
         }
-        if(rc.canCarryRat(enemy_target)) {
-            rc.carryRat(enemy_target);
-            Unit.enemy_pickup_time = rc.getRoundNum();
-            MapLocation wall_target = WallFinder.find_wall();
-            if(wall_target != null) {
-                Direction temp_dir = loc.directionTo(wall_target);
-                Unit.throw_target = wall_target.subtract(temp_dir).subtract(temp_dir);
-            }
-            Unit.wall_target = wall_target;
-        }
+        try_pick_up_enemy(enemy_target);
         int cheese_score = cheese_score(enemy_info == null ? 0 : enemy_info.getRawCheeseAmount());
         if(cheese_score >= 30) {
             Direction dirL = loc.directionTo(enemy_target);
