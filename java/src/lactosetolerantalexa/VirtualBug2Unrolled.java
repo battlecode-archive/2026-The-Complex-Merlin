@@ -15,7 +15,7 @@ public class VirtualBug2Unrolled implements Nav{
 
     @Override
     public void reset() {
-//        System.out.println("Lol reset");
+        System.out.println("Lol reset");
         target = null;
     }
 
@@ -56,7 +56,7 @@ public class VirtualBug2Unrolled implements Nav{
         walk: for (int t = 5; --t >= 0;) {
             if (Clock.getBytecodeNum() <= 2000) break;
             MapLocation loc = locs[len - 1];
-            rc.setIndicatorDot(loc, 0, t * 10 + 165, 0);
+            rc.setIndicatorDot(loc, 0, t * 50, 0);
             if (loc.isAdjacentTo(target)) break;
 
             int idx = path.length();
@@ -77,13 +77,13 @@ public class VirtualBug2Unrolled implements Nav{
             if (can_move) {
                 char c = pass[next.y].charAt(next.x);
                 if (c == '0') {
-                    if (rc.canTurn()) {
-                        Direction face = rc.getLocation().directionTo(next);
-                        if (!rc.getDirection().equals(face)) {
-                            rc.turn(face);
+                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                        if (rc.canTurn()) {
+                            rc.turn(my_loc.directionTo(next));
                             if (Clock.getBytecodesLeft() > 5000) {
                                 Sensing.sense(true);
                                 move(target);
+                                return;
                             }
                         }
                     }
@@ -162,13 +162,14 @@ public class VirtualBug2Unrolled implements Nav{
                             ++y;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.NORTH);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -192,13 +193,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.NORTHWEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -223,13 +225,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.WEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.WEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -254,13 +257,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0 && y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTHWEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -285,13 +289,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTH);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -316,13 +321,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTHEAST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -346,13 +352,14 @@ public class VirtualBug2Unrolled implements Nav{
                             ++y;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.EAST));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.EAST);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -378,13 +385,14 @@ public class VirtualBug2Unrolled implements Nav{
                             ++y;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.NORTHEAST);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -407,13 +415,14 @@ public class VirtualBug2Unrolled implements Nav{
                             --x;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.NORTH);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -437,13 +446,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.NORTHWEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -468,13 +478,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.WEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.WEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -499,13 +510,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0 && y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTHWEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -530,13 +542,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTH);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -561,13 +574,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTHEAST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -593,13 +607,14 @@ public class VirtualBug2Unrolled implements Nav{
                             ++x;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.EAST));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.EAST);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -622,13 +637,14 @@ public class VirtualBug2Unrolled implements Nav{
                             ++y;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.NORTHEAST);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -651,13 +667,14 @@ public class VirtualBug2Unrolled implements Nav{
                             --x;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.NORTH);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -681,13 +698,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.NORTHWEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -712,13 +730,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.WEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.WEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -743,13 +762,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0 && y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTHWEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -774,13 +794,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTH);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -808,13 +829,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTHEAST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -838,13 +860,14 @@ public class VirtualBug2Unrolled implements Nav{
                             ++y;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.EAST));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.EAST);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -867,13 +890,14 @@ public class VirtualBug2Unrolled implements Nav{
                             ++y;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.NORTHEAST);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -896,13 +920,14 @@ public class VirtualBug2Unrolled implements Nav{
                             --x;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.NORTH);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -926,13 +951,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.NORTHWEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -957,13 +983,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.WEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.WEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -988,13 +1015,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0 && y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTHWEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -1021,13 +1049,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTH);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -1052,13 +1081,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTHEAST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -1082,13 +1112,14 @@ public class VirtualBug2Unrolled implements Nav{
                             ++y;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.EAST));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.EAST);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -1111,13 +1142,14 @@ public class VirtualBug2Unrolled implements Nav{
                             ++y;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.NORTHEAST);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -1140,13 +1172,14 @@ public class VirtualBug2Unrolled implements Nav{
                             --x;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.NORTH);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -1170,13 +1203,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.NORTHWEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -1201,13 +1235,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.WEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.WEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -1235,13 +1270,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0 && y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTHWEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -1266,13 +1302,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTH);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -1297,13 +1334,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTHEAST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -1327,13 +1365,14 @@ public class VirtualBug2Unrolled implements Nav{
                             ++y;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.EAST));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.EAST);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -1356,13 +1395,14 @@ public class VirtualBug2Unrolled implements Nav{
                             ++y;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.NORTHEAST);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -1385,13 +1425,14 @@ public class VirtualBug2Unrolled implements Nav{
                             --x;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.NORTH);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -1415,13 +1456,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.NORTHWEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -1448,13 +1490,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.WEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.WEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -1479,13 +1522,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0 && y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTHWEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -1510,13 +1554,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTH);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -1541,13 +1586,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTHEAST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -1571,13 +1617,14 @@ public class VirtualBug2Unrolled implements Nav{
                             ++y;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.EAST));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.EAST);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -1600,13 +1647,14 @@ public class VirtualBug2Unrolled implements Nav{
                             ++y;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.NORTHEAST);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -1629,13 +1677,14 @@ public class VirtualBug2Unrolled implements Nav{
                             --x;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.NORTH);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -1662,13 +1711,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.NORTHWEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -1693,13 +1743,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.WEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.WEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -1724,13 +1775,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0 && y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTHWEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -1755,13 +1807,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTH);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -1786,13 +1839,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTHEAST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -1816,13 +1870,14 @@ public class VirtualBug2Unrolled implements Nav{
                             ++y;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.EAST));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.EAST);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -1845,13 +1900,14 @@ public class VirtualBug2Unrolled implements Nav{
                             ++y;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.NORTHEAST);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -1880,13 +1936,14 @@ public class VirtualBug2Unrolled implements Nav{
                             ++y;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.NORTH);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -1909,13 +1966,14 @@ public class VirtualBug2Unrolled implements Nav{
                             ++x;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.NORTHEAST);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -1938,13 +1996,14 @@ public class VirtualBug2Unrolled implements Nav{
                             --y;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.EAST));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.EAST);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -1968,13 +2027,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTHEAST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -1999,13 +2059,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTH);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -2030,13 +2091,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0 && y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTHWEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -2061,13 +2123,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.WEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.WEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -2094,13 +2157,14 @@ public class VirtualBug2Unrolled implements Nav{
                             ++y;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.NORTHEAST);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -2123,13 +2187,14 @@ public class VirtualBug2Unrolled implements Nav{
                             --y;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.EAST));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.EAST);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -2153,13 +2218,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTHEAST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -2184,13 +2250,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTH);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -2215,13 +2282,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0 && y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTHWEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -2246,13 +2314,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.WEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.WEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -2277,13 +2346,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.NORTHWEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -2309,13 +2379,14 @@ public class VirtualBug2Unrolled implements Nav{
                             ++x;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.EAST));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.EAST);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -2339,13 +2410,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTHEAST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -2370,13 +2442,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTH);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -2401,13 +2474,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0 && y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTHWEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -2432,13 +2506,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.WEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.WEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -2463,13 +2538,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.NORTHWEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -2493,13 +2569,14 @@ public class VirtualBug2Unrolled implements Nav{
                             ++x;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.NORTH);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -2526,13 +2603,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTHEAST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -2557,13 +2635,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTH);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -2588,13 +2667,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0 && y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTHWEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -2619,13 +2699,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.WEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.WEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -2650,13 +2731,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.NORTHWEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -2680,13 +2762,14 @@ public class VirtualBug2Unrolled implements Nav{
                             ++x;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.NORTH);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -2709,13 +2792,14 @@ public class VirtualBug2Unrolled implements Nav{
                             ++x;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.NORTHEAST);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -2741,13 +2825,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTH);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -2772,13 +2857,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0 && y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTHWEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -2803,13 +2889,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.WEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.WEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -2834,13 +2921,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.NORTHWEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -2864,13 +2952,14 @@ public class VirtualBug2Unrolled implements Nav{
                             ++x;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.NORTH);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -2893,13 +2982,14 @@ public class VirtualBug2Unrolled implements Nav{
                             ++x;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.NORTHEAST);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -2922,13 +3012,14 @@ public class VirtualBug2Unrolled implements Nav{
                             --y;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.EAST));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.EAST);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -2955,13 +3046,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0 && y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTHWEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -2986,13 +3078,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.WEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.WEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -3017,13 +3110,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.NORTHWEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -3047,13 +3141,14 @@ public class VirtualBug2Unrolled implements Nav{
                             ++x;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.NORTH);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -3076,13 +3171,14 @@ public class VirtualBug2Unrolled implements Nav{
                             ++x;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.NORTHEAST);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -3105,13 +3201,14 @@ public class VirtualBug2Unrolled implements Nav{
                             --y;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.EAST));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.EAST);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -3135,13 +3232,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTHEAST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -3168,13 +3266,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.WEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.WEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -3199,13 +3298,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.NORTHWEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -3229,13 +3329,14 @@ public class VirtualBug2Unrolled implements Nav{
                             ++x;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.NORTH);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -3258,13 +3359,14 @@ public class VirtualBug2Unrolled implements Nav{
                             ++x;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.NORTHEAST);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -3287,13 +3389,14 @@ public class VirtualBug2Unrolled implements Nav{
                             --y;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.EAST));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.EAST);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -3317,13 +3420,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTHEAST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -3348,13 +3452,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTH);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -3382,13 +3487,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.NORTHWEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -3412,13 +3518,14 @@ public class VirtualBug2Unrolled implements Nav{
                             ++x;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.NORTH);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -3441,13 +3548,14 @@ public class VirtualBug2Unrolled implements Nav{
                             ++x;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.NORTHEAST);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -3470,13 +3578,14 @@ public class VirtualBug2Unrolled implements Nav{
                             --y;
                             switch (pass[y].charAt(x)) {
                                 case '0':
-                                    if (rc.canTurn()) {
-                                        Direction face = my_loc.directionTo(loc.add(Direction.EAST));
-                                        if (!rc.getDirection().equals(face)) {
-                                            rc.turn(face);
+                                    next = loc.add(Direction.EAST);
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {
+                                        if (rc.canTurn()) {
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {
                                                 Sensing.sense(true);
                                                 move(target);
+                                                return;
                                             }
                                         }
                                     }
@@ -3500,13 +3609,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTHEAST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -3531,13 +3641,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTH);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -3562,13 +3673,14 @@ public class VirtualBug2Unrolled implements Nav{
                             if (x >= 0 && y >= 0) {
                                 switch (pass[y].charAt(x)) {
                                     case '0':
-                                        if (rc.canTurn()) {
-                                            Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
-                                            if (!rc.getDirection().equals(face)) {
-                                                rc.turn(face);
+                                        next = loc.add(Direction.SOUTHWEST);
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                                            if (rc.canTurn()) {
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {
                                                     Sensing.sense(true);
                                                     move(target);
+                                                    return;
                                                 }
                                             }
                                         }
@@ -3594,16 +3706,14 @@ public class VirtualBug2Unrolled implements Nav{
                 }
             } else {
                 if (turn[len - 1]) {
-                    this.len = len;
-                    if (trace_left_no_leave(loc, cur_dir)) {
+                    if (trace_left_no_leave(loc, cur_dir, len)) {
                         len = this.len;
                         break;
                     } else {
                         len = this.len;
                     }
                 } else {
-                    this.len = len;
-                    if (trace_right_no_leave(loc, cur_dir)) {
+                    if (trace_right_no_leave(loc, cur_dir, len)) {
                         len = this.len;
                         break;
                     } else {
@@ -3616,6 +3726,10 @@ public class VirtualBug2Unrolled implements Nav{
         this.len = len;
 
         if (!rc.isMovementReady() || rc.isBeingCarried()) return;
+
+        if (my_loc.equals(backup.target)) {
+            backup_turns = 0;
+        }
 
         if (--backup_turns > 0) {
             backup.move(backup.target);
@@ -3630,7 +3744,6 @@ public class VirtualBug2Unrolled implements Nav{
             }
 
             if (Bfs.move(cur, true)) {
-                Unit.debug(cur);
                 last_reach = len - 1 - i;
                 return;
             }
@@ -3661,29 +3774,28 @@ public class VirtualBug2Unrolled implements Nav{
         if (!Bfs.move(cur)) {
             // Ggs
             backup.move(cur);
-            Unit.debug("ggs");
+            Unit.debug("ggs" + rc.getDirection());
             backup_turns = 5;
         }
     }
     
-    public boolean trace_right_no_leave(MapLocation loc, Direction cur_dir) throws Exception {
+    public boolean trace_right_no_leave(MapLocation loc, Direction cur_dir, int len) throws Exception {
         RobotController rc = Unit.rc;
         MapLocation my_loc = rc.getLocation();
         StringBuilder[] pass = Unit.pass;
         int x = loc.x, y = loc.y;
         MapLocation[] start = this.start;
-        int len = this.len;
-        MapLocation cur_start = start[len - 1];
+        MapLocation cur_start = start[len - 1], next;
         // Generated using codegen1.py
         dir_switch: switch (cur_dir) {
             case Direction.NORTH:
                 ++y;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.NORTH);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);
@@ -3705,10 +3817,10 @@ public class VirtualBug2Unrolled implements Nav{
                 ++x;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.NORTHEAST);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);
@@ -3730,10 +3842,10 @@ public class VirtualBug2Unrolled implements Nav{
                 --y;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.EAST));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.EAST);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);
@@ -3756,10 +3868,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTHEAST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -3783,10 +3895,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTH);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -3810,10 +3922,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0 && y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTHWEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -3837,10 +3949,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.WEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.WEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -3866,10 +3978,10 @@ public class VirtualBug2Unrolled implements Nav{
                 ++y;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.NORTHEAST);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);
@@ -3891,10 +4003,10 @@ public class VirtualBug2Unrolled implements Nav{
                 --y;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.EAST));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.EAST);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);
@@ -3917,10 +4029,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTHEAST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -3944,10 +4056,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTH);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -3971,10 +4083,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0 && y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTHWEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -3998,10 +4110,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.WEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.WEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -4025,10 +4137,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.NORTHWEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -4053,10 +4165,10 @@ public class VirtualBug2Unrolled implements Nav{
                 ++x;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.EAST));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.EAST);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);
@@ -4079,10 +4191,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTHEAST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -4106,10 +4218,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTH);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -4133,10 +4245,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0 && y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTHWEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -4160,10 +4272,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.WEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.WEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -4187,10 +4299,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.NORTHWEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -4213,10 +4325,10 @@ public class VirtualBug2Unrolled implements Nav{
                 ++x;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.NORTH);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);
@@ -4242,10 +4354,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTHEAST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -4269,10 +4381,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTH);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -4296,10 +4408,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0 && y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTHWEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -4323,10 +4435,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.WEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.WEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -4350,10 +4462,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.NORTHWEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -4376,10 +4488,10 @@ public class VirtualBug2Unrolled implements Nav{
                 ++x;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.NORTH);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);
@@ -4401,10 +4513,10 @@ public class VirtualBug2Unrolled implements Nav{
                 ++x;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.NORTHEAST);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);
@@ -4429,10 +4541,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTH);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -4456,10 +4568,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0 && y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTHWEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -4483,10 +4595,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.WEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.WEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -4510,10 +4622,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.NORTHWEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -4536,10 +4648,10 @@ public class VirtualBug2Unrolled implements Nav{
                 ++x;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.NORTH);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);
@@ -4561,10 +4673,10 @@ public class VirtualBug2Unrolled implements Nav{
                 ++x;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.NORTHEAST);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);
@@ -4586,10 +4698,10 @@ public class VirtualBug2Unrolled implements Nav{
                 --y;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.EAST));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.EAST);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);
@@ -4615,10 +4727,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0 && y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTHWEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -4642,10 +4754,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.WEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.WEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -4669,10 +4781,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.NORTHWEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -4695,10 +4807,10 @@ public class VirtualBug2Unrolled implements Nav{
                 ++x;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.NORTH);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);
@@ -4720,10 +4832,10 @@ public class VirtualBug2Unrolled implements Nav{
                 ++x;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.NORTHEAST);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);
@@ -4745,10 +4857,10 @@ public class VirtualBug2Unrolled implements Nav{
                 --y;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.EAST));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.EAST);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);
@@ -4771,10 +4883,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTHEAST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -4800,10 +4912,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.WEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.WEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -4827,10 +4939,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.NORTHWEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -4853,10 +4965,10 @@ public class VirtualBug2Unrolled implements Nav{
                 ++x;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.NORTH);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);
@@ -4878,10 +4990,10 @@ public class VirtualBug2Unrolled implements Nav{
                 ++x;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.NORTHEAST);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);
@@ -4903,10 +5015,10 @@ public class VirtualBug2Unrolled implements Nav{
                 --y;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.EAST));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.EAST);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);
@@ -4929,10 +5041,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTHEAST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -4956,10 +5068,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTH);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -4986,10 +5098,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.NORTHWEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -5012,10 +5124,10 @@ public class VirtualBug2Unrolled implements Nav{
                 ++x;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.NORTH);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);
@@ -5037,10 +5149,10 @@ public class VirtualBug2Unrolled implements Nav{
                 ++x;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.NORTHEAST);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);
@@ -5062,10 +5174,10 @@ public class VirtualBug2Unrolled implements Nav{
                 --y;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.EAST));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.EAST);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);
@@ -5088,10 +5200,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTHEAST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -5115,10 +5227,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTH);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -5142,10 +5254,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0 && y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTHWEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -5171,24 +5283,23 @@ public class VirtualBug2Unrolled implements Nav{
         return false;
     }
 
-    public boolean trace_left_no_leave(MapLocation loc, Direction cur_dir) throws Exception {
+    public boolean trace_left_no_leave(MapLocation loc, Direction cur_dir, int len) throws Exception {
         RobotController rc = Unit.rc;
         MapLocation my_loc = rc.getLocation();
         StringBuilder[] pass = Unit.pass;
         int x = loc.x, y = loc.y;
         MapLocation[] start = this.start;
-        int len = this.len;
-        MapLocation cur_start = start[len - 1];
+        MapLocation cur_start = start[len - 1], next;
         // Generated using codegen0.py
         dir_switch: switch (cur_dir) {
             case Direction.NORTH:
                 ++y;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.NORTH);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);
@@ -5211,10 +5322,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.NORTHWEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -5238,10 +5349,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.WEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.WEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -5265,10 +5376,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0 && y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTHWEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -5292,10 +5403,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTH);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -5319,10 +5430,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTHEAST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -5345,10 +5456,10 @@ public class VirtualBug2Unrolled implements Nav{
                 ++y;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.EAST));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.EAST);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);
@@ -5373,10 +5484,10 @@ public class VirtualBug2Unrolled implements Nav{
                 ++y;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.NORTHEAST);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);
@@ -5398,10 +5509,10 @@ public class VirtualBug2Unrolled implements Nav{
                 --x;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.NORTH);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);
@@ -5424,10 +5535,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.NORTHWEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -5451,10 +5562,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.WEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.WEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -5478,10 +5589,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0 && y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTHWEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -5505,10 +5616,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTH);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -5532,10 +5643,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTHEAST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -5560,10 +5671,10 @@ public class VirtualBug2Unrolled implements Nav{
                 ++x;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.EAST));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.EAST);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);
@@ -5585,10 +5696,10 @@ public class VirtualBug2Unrolled implements Nav{
                 ++y;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.NORTHEAST);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);
@@ -5610,10 +5721,10 @@ public class VirtualBug2Unrolled implements Nav{
                 --x;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.NORTH);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);
@@ -5636,10 +5747,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.NORTHWEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -5663,10 +5774,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.WEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.WEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -5690,10 +5801,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0 && y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTHWEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -5717,10 +5828,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTH);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -5747,10 +5858,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTHEAST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -5773,10 +5884,10 @@ public class VirtualBug2Unrolled implements Nav{
                 ++y;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.EAST));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.EAST);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);
@@ -5798,10 +5909,10 @@ public class VirtualBug2Unrolled implements Nav{
                 ++y;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.NORTHEAST);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);
@@ -5823,10 +5934,10 @@ public class VirtualBug2Unrolled implements Nav{
                 --x;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.NORTH);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);
@@ -5849,10 +5960,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.NORTHWEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -5876,10 +5987,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.WEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.WEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -5903,10 +6014,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0 && y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTHWEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -5932,10 +6043,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTH);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -5959,10 +6070,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTHEAST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -5985,10 +6096,10 @@ public class VirtualBug2Unrolled implements Nav{
                 ++y;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.EAST));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.EAST);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);
@@ -6010,10 +6121,10 @@ public class VirtualBug2Unrolled implements Nav{
                 ++y;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.NORTHEAST);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);
@@ -6035,10 +6146,10 @@ public class VirtualBug2Unrolled implements Nav{
                 --x;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.NORTH);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);
@@ -6061,10 +6172,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.NORTHWEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -6088,10 +6199,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.WEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.WEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -6118,10 +6229,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0 && y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTHWEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -6145,10 +6256,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTH);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -6172,10 +6283,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTHEAST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -6198,10 +6309,10 @@ public class VirtualBug2Unrolled implements Nav{
                 ++y;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.EAST));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.EAST);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);
@@ -6223,10 +6334,10 @@ public class VirtualBug2Unrolled implements Nav{
                 ++y;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.NORTHEAST);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);
@@ -6248,10 +6359,10 @@ public class VirtualBug2Unrolled implements Nav{
                 --x;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.NORTH);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);
@@ -6274,10 +6385,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.NORTHWEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -6303,10 +6414,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.WEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.WEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -6330,10 +6441,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0 && y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTHWEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -6357,10 +6468,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTH);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -6384,10 +6495,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTHEAST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -6410,10 +6521,10 @@ public class VirtualBug2Unrolled implements Nav{
                 ++y;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.EAST));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.EAST);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);
@@ -6435,10 +6546,10 @@ public class VirtualBug2Unrolled implements Nav{
                 ++y;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.NORTHEAST);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);
@@ -6460,10 +6571,10 @@ public class VirtualBug2Unrolled implements Nav{
                 --x;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.NORTH));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.NORTH);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);
@@ -6489,10 +6600,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.NORTHWEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.NORTHWEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -6516,10 +6627,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.WEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.WEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -6543,10 +6654,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (x >= 0 && y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHWEST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTHWEST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -6570,10 +6681,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTH));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTH);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -6597,10 +6708,10 @@ public class VirtualBug2Unrolled implements Nav{
                 if (y >= 0) {
                     switch (pass[y].charAt(x)) {
                         case '0':
-                            if (rc.canTurn()) {
-                                Direction face = my_loc.directionTo(loc.add(Direction.SOUTHEAST));
-                                if (!rc.getDirection().equals(face)) {
-                                    rc.turn(face);
+                            next = loc.add(Direction.SOUTHEAST);
+                            if (my_loc.distanceSquaredTo(next) <= 20) {
+                                if (rc.canTurn()) {
+                                    rc.turn(my_loc.directionTo(next));
                                     if (Clock.getBytecodesLeft() > 5000) {
                                         Sensing.sense(true);
                                         move(target);
@@ -6623,10 +6734,10 @@ public class VirtualBug2Unrolled implements Nav{
                 ++y;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.EAST));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.EAST);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);
@@ -6648,10 +6759,10 @@ public class VirtualBug2Unrolled implements Nav{
                 ++y;
                 switch (pass[y].charAt(x)) {
                     case '0':
-                        if (rc.canTurn()) {
-                            Direction face = my_loc.directionTo(loc.add(Direction.NORTHEAST));
-                            if (!rc.getDirection().equals(face)) {
-                                rc.turn(face);
+                        next = loc.add(Direction.NORTHEAST);
+                        if (my_loc.distanceSquaredTo(next) <= 20) {
+                            if (rc.canTurn()) {
+                                rc.turn(my_loc.directionTo(next));
                                 if (Clock.getBytecodesLeft() > 5000) {
                                     Sensing.sense(true);
                                     move(target);

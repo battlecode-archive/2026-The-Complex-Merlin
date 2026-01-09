@@ -107,40 +107,9 @@ public class RatKing {
             }
         }
 
-        MapLocation cur = loc.add(Direction.NORTH).add(Direction.NORTHWEST);
-        if (rc.canPlaceCatTrap(cur)) {
-            rc.placeCatTrap(cur);
+        if (!rc.isCooperation()) {
+            AttackCat.king_place_traps();
         }
-        cur = loc.add(Direction.WEST).add(Direction.SOUTHWEST);
-        if (rc.canPlaceCatTrap(cur)) {
-            rc.placeCatTrap(cur);
-        }
-        cur = loc.add(Direction.SOUTH).add(Direction.SOUTHEAST);
-        if (rc.canPlaceCatTrap(cur)) {
-            rc.placeCatTrap(cur);
-        }
-        cur = loc.add(Direction.EAST).add(Direction.NORTHEAST);
-        if (rc.canPlaceCatTrap(cur)) {
-            rc.placeCatTrap(cur);
-        }
-        cur = loc.add(Direction.NORTH).add(Direction.NORTHEAST);
-        if (rc.canPlaceCatTrap(cur)) {
-            rc.placeCatTrap(cur);
-        }
-        cur = loc.add(Direction.WEST).add(Direction.NORTHWEST);
-        if (rc.canPlaceCatTrap(cur)) {
-            rc.placeCatTrap(cur);
-        }
-        cur = loc.add(Direction.SOUTH).add(Direction.SOUTHWEST);
-        if (rc.canPlaceCatTrap(cur)) {
-            rc.placeCatTrap(cur);
-        }
-        cur = loc.add(Direction.EAST).add(Direction.SOUTHEAST);
-        if (rc.canPlaceCatTrap(cur)) {
-            rc.placeCatTrap(cur);
-        }
-
-
 
         loc = rc.getLocation();
         int x = loc.x >>> 1;

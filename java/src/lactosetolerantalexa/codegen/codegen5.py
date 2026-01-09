@@ -46,10 +46,10 @@ for i in range(8):
                 print("\t\t\t\t\t\t\tif (y >= 0) {")
             print(f"""                                switch (pass[y].charAt(x)) {{
                                     case '0':
-                                        if (rc.canTurn()) {{
-                                            Direction face = my_loc.directionTo(loc.add(Direction.{name[(i + j + 8) % 8]}));
-                                            if (!rc.getDirection().equals(face)) {{
-                                                rc.turn(face);
+                                        next = loc.add(Direction.{name[(i + j + 8) % 8]});
+                                        if (my_loc.distanceSquaredTo(next) <= 20) {{
+                                            if (rc.canTurn()) {{
+                                                rc.turn(my_loc.directionTo(next));
                                                 if (Clock.getBytecodesLeft() > 5000) {{
                                                     Sensing.sense(true);
                                                     move(target);
@@ -76,10 +76,10 @@ for i in range(8):
         else:
             print(f"""                            switch (pass[y].charAt(x)) {{
                                 case '0':
-                                    if (rc.canTurn()) {{
-                                        Direction face = my_loc.directionTo(loc.add(Direction.{name[(i + j + 8) % 8]}));
-                                        if (!rc.getDirection().equals(face)) {{
-                                            rc.turn(face);
+                                    next = loc.add(Direction.{name[(i + j + 8) % 8]});
+                                    if (my_loc.distanceSquaredTo(next) <= 20) {{
+                                        if (rc.canTurn()) {{
+                                            rc.turn(my_loc.directionTo(next));
                                             if (Clock.getBytecodesLeft() > 5000) {{
                                                 Sensing.sense(true);
                                                 move(target);
