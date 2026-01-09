@@ -459,10 +459,10 @@ public class Spawning {
 
         int cost = rc.getCurrentRatCost(), cheese = rc.getGlobalCheese();
         if (!(cost <= 10 && cheese >= 150)
-                && !(cost <= 20 && cheese >= 1000)
-                && !(cost <= 30 && cheese >= 1500 && rc.getRoundNum() >= 100)
-                && !(cost <= 90 && cheese >= 1750 && rc.getRoundNum() >= 125)
-                && !(cost <= 150 && cheese >= 2000 && rc.getRoundNum() >= 150)) return;
+            && !(cost <= 20 && cheese >= 500)
+            && !(cost <= 30 && cheese >= 1500 && rc.getRoundNum() >= 100)
+            && !(cost <= 90 && cheese >= 1750 && rc.getRoundNum() >= 125)
+            && !(cost <= 150 && cheese >= 2000 && rc.getRoundNum() >= 150)) return;
 
         int closest = 10000;
         MapLocation best = null, centre = Unit.centre;
