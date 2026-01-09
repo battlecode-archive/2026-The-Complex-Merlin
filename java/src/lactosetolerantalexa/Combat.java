@@ -82,7 +82,7 @@ public class Combat {
     public static int cheese_score(int num_enemy_cheese) {
         RobotController rc = Unit.rc;
         int raw_cheese = rc.getRawCheese(), global_cheese = rc.getGlobalCheese();
-        return Math.min(2 * (raw_cheese + num_enemy_cheese), global_cheese / 10);
+        return Math.min(2 * (raw_cheese + num_enemy_cheese + Math.min(40, Unit.cost_when_born)), global_cheese / 10);
     }
 
     public static void attack_danger() throws GameActionException {
