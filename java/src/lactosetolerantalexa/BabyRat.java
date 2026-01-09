@@ -29,7 +29,7 @@ public class BabyRat {
             return;
         }
 
-        boolean bully = false;
+        boolean bully = true;
         if (!rc.isCooperation() || bully) {
             Combat.detect_enemies();
             MapLocation enemy_target = Unit.enemy_target;
@@ -173,7 +173,8 @@ public class BabyRat {
                     }
 
                     if (Unit.explore_target == null) {
-                        if (Economy.dissatisfaction <= 30) {
+                        if (Economy.dissatisfaction <= 30 &&
+                            !(rc.getRoundNum() <= 150 && rc.getGlobalCheese() >= 1500)) {
                             int cnt = 0;
                             for (int i = 0; i < Unit.mines.length(); i++) {
                                 if (rc.getRoundNum() - Unit.mines_visit_time[i] >= 30) {

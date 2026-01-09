@@ -458,13 +458,11 @@ public class Spawning {
         if (!rc.canTurn()) return;
 
         int cost = rc.getCurrentRatCost(), cheese = rc.getGlobalCheese();
-        if (cheese <= 3500) {
-            if (!(cost <= 10 && cheese >= 150)
-                    && !(cost <= 20 && cheese >= 1000)
-                    && !(cost <= 30 && cheese >= 400 && rc.getRoundNum() >= 200)
-                    && !(cost <= 80 && cheese >= 2500 && rc.getRoundNum() >= 200)
-                    && !(cost <= 120 && cheese >= 3500 && rc.getRoundNum() >= 200)) return;
-        }
+        if (!(cost <= 10 && cheese >= 150)
+                && !(cost <= 20 && cheese >= 1000)
+                && !(cost <= 30 && cheese >= 1500 && rc.getRoundNum() >= 100)
+                && !(cost <= 90 && cheese >= 1750 && rc.getRoundNum() >= 125)
+                && !(cost <= 150 && cheese >= 2000 && rc.getRoundNum() >= 150)) return;
 
         int closest = 10000;
         MapLocation best = null, centre = Unit.centre;
@@ -660,14 +658,9 @@ public class Spawning {
     public static void enemy_defence_spawn(MapLocation closest_enemy) throws GameActionException {
         RobotController rc = Unit.rc;
 
-//        if(closest_enemy.distanceSquaredTo(Unit.centre) > 8) {
-//            if (Unit.ally_infos.length >= Unit.enemy_infos.length + 5) {
-//                return;
-//            }
+//        if(Unit.enemy_infos.length <= 2 && rc.isCooperation() && Unit.ally_infos.length >= 4) {
+//            return;
 //        }
-        if(Unit.enemy_infos.length <= 2 && rc.isCooperation() && Unit.ally_infos.length >= 4) {
-            return;
-        }
 
         int closest = 10000;
         MapLocation best = null;
