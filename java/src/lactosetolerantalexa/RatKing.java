@@ -84,6 +84,46 @@ public class RatKing {
             Terraform.unstuck_king();
         }
 
+        for (int i = 9; --i >= 0;) {
+            MapLocation cur = loc.add(Unit.directions[i]);
+            if (rc.canPickUpCheese(cur)) {
+                rc.pickUpCheese(cur);
+            }
+        }
+
+        MapLocation cur = loc.add(Direction.NORTH).add(Direction.NORTHWEST);
+        if (rc.canPlaceCatTrap(cur)) {
+            rc.placeCatTrap(cur);
+        }
+        cur = loc.add(Direction.WEST).add(Direction.SOUTHWEST);
+        if (rc.canPlaceCatTrap(cur)) {
+            rc.placeCatTrap(cur);
+        }
+        cur = loc.add(Direction.SOUTH).add(Direction.SOUTHEAST);
+        if (rc.canPlaceCatTrap(cur)) {
+            rc.placeCatTrap(cur);
+        }
+        cur = loc.add(Direction.EAST).add(Direction.NORTHEAST);
+        if (rc.canPlaceCatTrap(cur)) {
+            rc.placeCatTrap(cur);
+        }
+        cur = loc.add(Direction.NORTH).add(Direction.NORTHEAST);
+        if (rc.canPlaceCatTrap(cur)) {
+            rc.placeCatTrap(cur);
+        }
+        cur = loc.add(Direction.WEST).add(Direction.NORTHWEST);
+        if (rc.canPlaceCatTrap(cur)) {
+            rc.placeCatTrap(cur);
+        }
+        cur = loc.add(Direction.SOUTH).add(Direction.SOUTHWEST);
+        if (rc.canPlaceCatTrap(cur)) {
+            rc.placeCatTrap(cur);
+        }
+        cur = loc.add(Direction.EAST).add(Direction.SOUTHEAST);
+        if (rc.canPlaceCatTrap(cur)) {
+            rc.placeCatTrap(cur);
+        }
+
         if (!rc.isCooperation()) {
             AttackCat.king_place_traps();
         }

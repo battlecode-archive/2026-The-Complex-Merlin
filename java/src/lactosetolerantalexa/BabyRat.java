@@ -23,12 +23,12 @@ public class BabyRat {
         Combat.handle_throwing();
 
         int cat_urgency = AttackCat.cat_urgency();
-        if (!rc.isCooperation() && cat_urgency >= 2 && loc.distanceSquaredTo(AttackCat.cat_loc) <= 8) {
+        if (!rc.isCooperation() && cat_urgency >= 2 && loc.distanceSquaredTo(AttackCat.cat_loc) <= 10) {
             AttackCat.feed_cat();
             return;
         }
 
-        boolean bully = false;
+        boolean bully = true;
         if (!rc.isCooperation() || bully) {
             Combat.detect_enemies();
             MapLocation enemy_target = Unit.enemy_target;
@@ -45,7 +45,8 @@ public class BabyRat {
                 }
             }
 
-            if(enemy_target != null && enemy_target.distanceSquaredTo(Unit.home) <= 8) {
+            if(enemy_target != null && enemy_target.distanceSquaredTo(Unit.home) <= 8
+                && loc.distanceSquaredTo(enemy_target) <= 10) {
                 Combat.attack_enemy();
                 Combat.handle_throwing();
                 return;
@@ -171,7 +172,8 @@ public class BabyRat {
                     }
 
                     if (Unit.explore_target == null) {
-                        if (Economy.dissatisfaction <= 30) {
+                        if (Economy.dissatisfaction <= 30 &&
+                            !(rc.getRoundNum() <= 150 && rc.getGlobalCheese() >= 1500)) {
                             int cnt = 0;
                             for (int i = 0; i < Unit.mines.length(); i++) {
                                 if (rc.getRoundNum() - Unit.mines_visit_time[i] >= 30) {
