@@ -78,6 +78,9 @@ public class BabyRat {
             cheese_limit = 5;
         }
         cheese_limit *= 2;
+        if(cheese_limit > 200) {
+            cheese_limit = 200;
+        }
         RobotInfo carrying = rc.getCarrying();
 
         if (!(!rc.isCooperation() && AttackCat.cat_urgency() >= 1) && cat_info != null) {

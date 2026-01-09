@@ -8,10 +8,11 @@ public class AttackCat {
     public static int cat_urgency() throws GameActionException {
         RobotController rc = Unit.rc;
         MapLocation loc = rc.getLocation();
+        MapLocation home = Unit.home;
         RobotInfo[] cat_infos = Unit.cat_infos;
         if (cat_infos.length > 0) {
             cat_loc = cat_infos[0].getLocation();
-            if (loc.distanceSquaredTo(cat_loc) <= 10) {
+            if (home.distanceSquaredTo(cat_loc) <= 10) {
                 return 2;
             } else return 1;
         } else {
@@ -25,10 +26,10 @@ public class AttackCat {
                 int y = (hash & 31) << 1;
                 cat_loc = new MapLocation(x, y);
 
-                if (loc.distanceSquaredTo(cat_loc) <= 10) {
+                if (home.distanceSquaredTo(cat_loc) <= 10) {
                     return 2;
                 }
-                else if (loc.distanceSquaredTo(cat_loc) <= 30) {
+                else if (home.distanceSquaredTo(cat_loc) <= 30) {
                     return 1;
                 } else {
                     return 0;
