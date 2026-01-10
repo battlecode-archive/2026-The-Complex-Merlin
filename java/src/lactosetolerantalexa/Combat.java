@@ -59,6 +59,7 @@ public class Combat {
         MapLocation danger = Unit.danger;
 
         RobotInfo[] enemy_infos = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
+        int mindist = 10000;
         for (RobotInfo enemy_info : enemy_infos) {
             if (enemy_info.getType() == UnitType.RAT_KING) {
                 enemy_target = enemy_info.getLocation();
@@ -72,11 +73,16 @@ public class Combat {
                 enemy_chase_start_time = rc.getRoundNum();
                 break;
             }
-            if (enemy_info.getHealth() <= rc.getHealth()) {
+            int dist = enemy_info.getLocation().distanceSquaredTo(rc.getLocation());
+            if (enemy_info.getHealth() <= rc.getHealth() && dist < mindist) {
+                mindist = dist;
                 enemy_target = enemy_info.getLocation();
                 enemy_robotinfo = enemy_info;
                 enemy_chase_start_time = rc.getRoundNum();
-            } else {
+            }
+        }
+        for (RobotInfo enemy_info : enemy_infos) {
+            if (enemy_info.getHealth() > rc.getHealth()) {
                 danger = enemy_info.getLocation();
             }
         }
