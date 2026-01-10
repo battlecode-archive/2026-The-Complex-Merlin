@@ -37,7 +37,7 @@ public class RatKing {
 
         MapLocation closest_enemy = null;
         int bestdist = 10000;
-        for(RobotInfo enemy_info : Unit.enemy_infos) {
+        for(RobotInfo enemy_info : enemy_infos) {
             int curdist = enemy_info.getLocation().distanceSquaredTo(Unit.centre);
             if(closest_enemy == null || curdist < bestdist) {
                 bestdist = curdist;
