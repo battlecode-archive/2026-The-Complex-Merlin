@@ -663,7 +663,10 @@ public class Spawning {
     public static void enemy_defence_spawn(MapLocation closest_enemy) throws GameActionException {
         RobotController rc = Unit.rc;
 
-        if(rc.isCooperation() && Unit.ally_infos.length >= Unit.enemy_infos.length + 1) {
+        if(rc.isCooperation() && Unit.ally_infos.length >= Unit.enemy_infos.length + 2) {
+            return;
+        }
+        if(rc.isCooperation() && rc.getGlobalCheese() - rc.getCurrentRatCost() < 500) {
             return;
         }
         if(Unit.ally_infos.length >= Unit.enemy_infos.length + 6) {
