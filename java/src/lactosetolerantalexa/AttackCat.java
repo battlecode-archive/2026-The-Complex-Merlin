@@ -7,7 +7,7 @@ public class AttackCat {
 
     public static int cat_urgency() throws GameActionException {
         RobotController rc = Unit.rc;
-        MapLocation home = Unit.home;
+        MapLocation home = Unit.closest_king;
         RobotInfo[] cat_infos = Unit.cat_infos;
         if (cat_infos.length > 0) {
             cat_loc = cat_infos[0].getLocation();
@@ -404,6 +404,7 @@ public class AttackCat {
     }
 
     public static void attack_cat(RobotInfo cat_info) throws Exception {
+        MapLocation home = Unit.closest_king;
         RobotController rc = Unit.rc;
         MapLocation cat_location = cat_info.getLocation();
         Direction cat_dir = cat_info.getDirection();
@@ -450,12 +451,11 @@ public class AttackCat {
                 place_trap_around(cat_location.add(cat_dir), cat_dir);
             }
         }
-        else if(loc.distanceSquaredTo(Unit.home) > 150) {
-            Unit.nav.move(Unit.home);
+        else if(loc.distanceSquaredTo(home) > 150) {
+            Unit.nav.move(home);
         }
         else {
             Direction best = null;
-            MapLocation home = Unit.home;
             long cur_dist = loc.distanceSquaredTo(home), score = 0;
             Direction[] directions = Unit.directions;
             for (int i = 8; --i >= 0; ) {

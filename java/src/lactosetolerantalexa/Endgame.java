@@ -10,21 +10,21 @@ public class Endgame {
         return Unit.rc.getRoundNum() >= 1850;
     }
 
-    public static boolean good_loc() throws GameActionException {
-        if (active()) {
-            RobotController rc = Unit.rc;
-            MapLocation home = Unit.home;
-            if (rc.canSenseLocation(home)) {
-                home = rc.senseRobotAtLocation(home).getLocation();
-                int dist = rc.getLocation().distanceSquaredTo(home);
-                if (dist >= 9 && dist <= 16) {
-                    return Bfs.clear;
-                }
-            }
-        }
-
-        return false;
-    }
+//    public static boolean good_loc() throws GameActionException {
+//        if (active()) {
+//            RobotController rc = Unit.rc;
+//            MapLocation home = Unit.home;
+//            if (rc.canSenseLocation(home)) {
+//                home = rc.senseRobotAtLocation(home).getLocation();
+//                int dist = rc.getLocation().distanceSquaredTo(home);
+//                if (dist >= 9 && dist <= 16) {
+//                    return Bfs.clear;
+//                }
+//            }
+//        }
+//
+//        return false;
+//    }
 
     public static void update() throws GameActionException {
         RobotController rc = Unit.rc;

@@ -4,17 +4,20 @@ import battlecode.common.*;
 
 public class RatKing {
     public static void run() throws Exception {
-        if (Unit.born_turn > 1) {
-            KingMicro.retreat_from_king();
-            return;
-        }
-
         RobotController rc = Unit.rc;
 
-        Communications.read_squeaks();
-        if (Endgame.new_king != null) {
-            rc.setIndicatorLine(rc.getLocation(), Endgame.new_king, 0, 0, 0);
+        if(rc.getRoundNum() == Unit.born_turn) {
+            MapLocation loc = rc.getLocation();
+            int x = loc.x >>> 1;
+            int y = loc.y >>> 1;
+            int hash = x << 5 | y;
+            Unit.king_index = Unit.num_kings;
+            Unit.num_kings++;
+            rc.writeSharedArray(55 + Unit.king_index, hash + 1);
         }
+
+        Communications.read_array();
+        Communications.read_squeaks();
 
         if (Unit.cat_infos.length > 0) {
             RobotInfo cat_info = Unit.cat_infos[0];
@@ -85,6 +88,19 @@ public class RatKing {
                 rc.attack(closest_enemy, 2);
             }
         } else {
+            if(MoreKings.right_time()) {
+                MapLocation temp = MoreKings.furthest_mine();
+                if(Unit.new_king_location != null) temp = Unit.new_king_location;
+                rc.setIndicatorLine(loc, temp, 0, 0, 255);
+                if(temp != null) {
+                    int x = temp.x >>> 1;
+                    int y = temp.y >>> 1;
+                    int hash = x << 5 | y;
+                    rc.writeSharedArray(60, hash + 1);
+                }
+            } else {
+                rc.writeSharedArray(60, 0);
+            }
             KingMicro.hill_climb();
 
             rc.writeSharedArray(63, 0);
@@ -108,6 +124,6 @@ public class RatKing {
         int x = loc.x >>> 1;
         int y = loc.y >>> 1;
         int hash = x << 5 | y;
-        rc.writeSharedArray(62, hash);
+        rc.writeSharedArray(55 + Unit.king_index, hash + 1);
     }
 }

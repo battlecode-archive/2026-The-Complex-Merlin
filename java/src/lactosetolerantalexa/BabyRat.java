@@ -8,8 +8,22 @@ public class BabyRat {
         MapLocation loc = rc.getLocation();
 
         Communications.read_array();
-        Sensing.update_home();
+        if(Unit.num_kings > 0) {
+            Sensing.update_home();
+        }
         Communications.broadcast_queue();
+
+        if(Unit.new_king_location != null) {
+            rc.setIndicatorLine(loc, Unit.new_king_location, 0, 0, 255);
+        }
+
+        Unit.closest_king = Unit.kings[0];
+        for(int i = 1; i < Unit.num_kings; i++) {
+            if(loc.distanceSquaredTo(Unit.kings[i]) < loc.distanceSquaredTo(Unit.closest_king)) {
+                Unit.closest_king = Unit.kings[i];
+            }
+        }
+        MapLocation closest_king = Unit.closest_king;
 
         if (rc.isBeingCarried()) {
             return;
@@ -45,7 +59,7 @@ public class BabyRat {
                 }
             }
 
-            if(enemy_target != null && enemy_target.distanceSquaredTo(Unit.home) <= 8
+            if(enemy_target != null && enemy_target.distanceSquaredTo(closest_king) <= 8
                 && loc.distanceSquaredTo(enemy_target) <= 10) {
                 Combat.attack_enemy();
                 Combat.handle_throwing();
@@ -80,7 +94,9 @@ public class BabyRat {
         }
         RobotInfo carrying = rc.getCarrying();
 
-        Endgame.update();
+        int turns_trying = (rc.getRoundNum() - Unit.make_king_start_time);
+        float scale = (Unit.W * Unit.H) / (30 * 30);
+        int new_king_radius = (int)(scale * (float)(16 + turns_trying * turns_trying / 4));
 
         Unit.cat_infos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
         RobotInfo cat_info = null;
@@ -103,40 +119,28 @@ public class BabyRat {
         } else if (Unit.enemy_target != null && rc.getGlobalCheese() >= 1000) {
             Combat.attack_enemy();
             Unit.explore_last_gain = rc.getRoundNum();
-        } else if (Endgame.is_centre) {
-            Communications.gather();
-            if (rc.canBecomeRatKing()) {
-                rc.becomeRatKing();
-                Unit.born_turn = rc.getRoundNum();
-                rc.writeSharedArray(61, 0);
-                Unit.debug(rc.readSharedArray(61));
-                return;
-            }
-        } else if (Endgame.new_king != null) {
-            if (!Bfs.move(Endgame.new_king)) {
-                Unit.nav.move(Endgame.new_king);
-            }
-        } else if (Endgame.good_loc()) {
-            Communications.gather();
-            Unit.debug(rc.getLocation());
-        } else if (Endgame.active()) {
-            Unit.nav.move(Unit.home);
-            Endgame.did_gather = false;
-        } else if (raw_cheese >= cheese_limit || (Unit.cheese_target == null && raw_cheese >= 40 * rc.getHealth() / 100)) {
+        }
+        else if(Unit.new_king_location != null
+                && loc.distanceSquaredTo(Unit.new_king_location) <= new_king_radius) {
+            Unit.nav.move(Unit.new_king_location);
+        }
+        else if (raw_cheese >= cheese_limit || (Unit.cheese_target == null && raw_cheese >= 40)) {
             Unit.debug("go home");
-            if (loc.distanceSquaredTo(Unit.home) > 8) {
+
+            if (loc.distanceSquaredTo(closest_king) > 8) {
                 Movement.urgent = true;
-                Unit.nav.move(Unit.home);
-                Unit.explore_last_gain = rc.getRoundNum();
+                Unit.nav.move(closest_king);
             }
 
             loc = rc.getLocation();
-            if (loc.distanceSquaredTo(Unit.home) <= 20) {
-                Direction dir = loc.directionTo(Unit.home);
+            if (loc.distanceSquaredTo(closest_king) <= 20) {
+                Direction dir = loc.directionTo(closest_king);
                 if (rc.canTurn() && rc.getDirection() != dir) {
                     rc.turn(dir);
                 }
             }
+
+            Unit.explore_last_gain = rc.getRoundNum();
         } else {
             if (rc.getRoundNum() == Unit.born_turn) {
                 if (Unit.cost_when_born >= 30) {
@@ -245,6 +249,22 @@ public class BabyRat {
                     }
                 }
             }
+        }
+
+        if(MoreKings.right_time()) {
+            if(rc.canBecomeRatKing()) {
+                rc.becomeRatKing();
+                int x = loc.x >>> 1;
+                int y = loc.y >>> 1;
+                int hash = x << 5 | y;
+                Unit.king_index = Unit.num_kings;
+                Unit.num_kings++;
+                rc.writeSharedArray(55 + Unit.king_index, hash + 1);
+                rc.writeSharedArray(60, 0);
+            }
+        }
+        else {
+            Unit.new_king_location = null;
         }
 
         Terraform.clear_surroundings();

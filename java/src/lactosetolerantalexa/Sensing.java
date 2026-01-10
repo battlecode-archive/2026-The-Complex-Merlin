@@ -113,7 +113,14 @@ public class Sensing {
         for (int i = ally_infos.length; --i >= 0;) {
             RobotInfo ally_info = ally_infos[i];
             if (ally_info.getType() == UnitType.RAT_KING && ally_info.getID() < 10000) {
-                Unit.home = ally_info.getLocation();
+                MapLocation temp = ally_info.getLocation();
+                int idx = 0;
+                for(int j = 0; j < Unit.num_kings; j++) {
+                    if(temp.distanceSquaredTo(Unit.kings[j]) < temp.distanceSquaredTo(Unit.kings[idx])) {
+                        idx = j;
+                    }
+                }
+                Unit.kings[idx] = temp;
                 break;
             }
         }

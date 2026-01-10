@@ -11,7 +11,7 @@ public class Combat {
         if (carrying != null && carrying.getTeam() != rc.getTeam()) {
             MapLocation wall_target = Unit.wall_target;
             if (wall_target == null) {
-                Direction should = loc.directionTo(Unit.home).opposite();
+                Direction should = loc.directionTo(Unit.closest_king).opposite();
                 if (dir != should && rc.canTurn()) {
                     rc.turn(should);
                     dir = should;
@@ -66,7 +66,7 @@ public class Combat {
                 enemy_chase_start_time = rc.getRoundNum();
                 break;
             }
-            if(enemy_info.getLocation().distanceSquaredTo(Unit.home) <= 8) {
+            if(enemy_info.getLocation().distanceSquaredTo(Unit.closest_king) <= 8) {
                 enemy_target = enemy_info.getLocation();
                 enemy_robotinfo = enemy_info;
                 enemy_chase_start_time = rc.getRoundNum();
@@ -118,7 +118,7 @@ public class Combat {
             Unit.enemy_pickup_time = rc.getRoundNum();
             MapLocation wall_target = WallFinder.find_wall();
             if (wall_target != null) {
-                MapLocation loc = rc.getLocation(), home = Unit.home;
+                MapLocation loc = rc.getLocation(), home = Unit.closest_king;
                 StringBuilder[] pass = Unit.pass;
                 MapLocation best = null;
                 long score = 1L << 60;

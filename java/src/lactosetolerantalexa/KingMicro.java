@@ -1,10 +1,15 @@
 package lactosetolerantalexa;
 
 import battlecode.common.*;
+import lactosetolerantalexa.AttackCat;
+import lactosetolerantalexa.Bfs;
+import lactosetolerantalexa.Endgame;
+import lactosetolerantalexa.Rng;
+import lactosetolerantalexa.Unit;
 
 public class KingMicro {
     public static void do_micro() throws GameActionException  {
-        RobotController rc = Unit.rc;
+        RobotController rc = lactosetolerantalexa.Unit.rc;
         if (!rc.isMovementReady()) return;
 
         MapLocation loc = rc.getLocation(), cat_loc = AttackCat.cat_loc;
@@ -12,7 +17,7 @@ public class KingMicro {
         cat_loc = new MapLocation(cat_loc.x << 1 | 1, cat_loc.y << 1 | 1);
         Direction best = null;
         int furthest = 0;
-        Direction[] directions = Unit.directions;
+        Direction[] directions = lactosetolerantalexa.Unit.directions;
         for (int i = 8; --i >= 0;) {
             Direction dir = directions[i];
             if (rc.canMove(dir)) {
@@ -31,18 +36,23 @@ public class KingMicro {
     }
 
     public static void retreat_from_king() throws GameActionException  {
-        RobotController rc = Unit.rc;
+        RobotController rc = lactosetolerantalexa.Unit.rc;
+        MapLocation loc = rc.getLocation();
         if (!rc.isMovementReady()) return;
-
-        MapLocation loc = rc.getLocation(), home = Unit.home;
+        MapLocation closest_king = Unit.kings[0];
+        for(int i = 1; i < Unit.num_kings; i++) {
+            if(loc.distanceSquaredTo(Unit.kings[i]) < loc.distanceSquaredTo(closest_king)) {
+                closest_king = Unit.kings[i];
+            }
+        }
         Direction best = null;
         int furthest = 0;
-        Direction[] directions = Unit.directions;
+        Direction[] directions = lactosetolerantalexa.Unit.directions;
         for (int i = 8; --i >= 0;) {
             Direction dir = directions[i];
             if (rc.canMove(dir)) {
                 MapLocation cur = loc.add(dir).add(dir);
-                int dist = cur.distanceSquaredTo(home);
+                int dist = cur.distanceSquaredTo(closest_king);
                 if (dist > furthest) {
                     best = dir;
                     furthest = dist;
@@ -56,7 +66,7 @@ public class KingMicro {
     }
 
     public static void hill_climb() throws GameActionException {
-        RobotController rc = Unit.rc;
+        RobotController rc = lactosetolerantalexa.Unit.rc;
         if (!rc.isMovementReady() || Endgame.active()) return;
 
         boolean[] can_move = new boolean[8];
