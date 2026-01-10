@@ -57,12 +57,7 @@ public class Unit {
         s = "3".repeat(W + 1);
         pass[H] = new StringBuilder(s);
 
-        if (rc.getType() == UnitType.RAT_KING) {
-            MapLocation loc = rc.getLocation();
-            int x = loc.x >> 1, y = loc.y >> 1;
-            int hash = x << 5 | y;
-            rc.writeSharedArray(62, hash);
-        } else {
+        if (rc.getType() == UnitType.BABY_RAT) {
             cost_when_born = rc.getCurrentRatCost();
             if (cost_when_born <= 10) explore_target = new MapLocation(W / 2, H / 2);
         }

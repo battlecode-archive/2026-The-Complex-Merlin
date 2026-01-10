@@ -6,14 +6,9 @@ public class RatKing {
     public static void run() throws Exception {
         RobotController rc = Unit.rc;
 
-        if(rc.getRoundNum() == Unit.born_turn) {
-            MapLocation loc = rc.getLocation();
-            int x = loc.x >>> 1;
-            int y = loc.y >>> 1;
-            int hash = x << 5 | y;
-            Unit.king_index = Unit.num_kings;
-            Unit.num_kings++;
-            rc.writeSharedArray(55 + Unit.king_index, hash + 1);
+        if (rc.getRoundNum() == 1) {
+            Unit.king_index = 0;
+            Unit.num_kings = 1;
         }
 
         Communications.read_array();
@@ -120,10 +115,6 @@ public class RatKing {
             AttackCat.king_place_traps();
         }
 
-        loc = rc.getLocation();
-        int x = loc.x >>> 1;
-        int y = loc.y >>> 1;
-        int hash = x << 5 | y;
-        rc.writeSharedArray(55 + Unit.king_index, hash + 1);
+        Communications.write_loc();
     }
 }

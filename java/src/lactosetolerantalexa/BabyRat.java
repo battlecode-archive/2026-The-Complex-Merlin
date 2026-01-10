@@ -254,12 +254,9 @@ public class BabyRat {
         if(MoreKings.right_time()) {
             if(rc.canBecomeRatKing()) {
                 rc.becomeRatKing();
-                int x = loc.x >>> 1;
-                int y = loc.y >>> 1;
-                int hash = x << 5 | y;
                 Unit.king_index = Unit.num_kings;
                 Unit.num_kings++;
-                rc.writeSharedArray(55 + Unit.king_index, hash + 1);
+                Communications.write_loc();
                 rc.writeSharedArray(60, 0);
             }
         }

@@ -27,13 +27,15 @@ public class Communications {
         }
 
         for(int i = 55; i < 60; i++) {
-            int hash = rc.readSharedArray(i) - 1;
-            if(hash < 0) {
+            int hash = rc.readSharedArray(i);
+            if(hash == 0) {
                 Unit.num_kings = i - 55;
                 break;
             }
-            int x = hash >>> 5 << 1, y = (hash & 31) << 1;
+            --hash;
+            int x = hash / 20 * 3, y = hash % 20 * 3;
             Unit.kings[i - 55] = new MapLocation(x, y);
+            System.out.println(Unit.kings[i - 55]);
             rc.setIndicatorLine(rc.getLocation(), Unit.kings[i - 55], 0, 255, 0);
         }
 
@@ -92,5 +94,17 @@ public class Communications {
                 }
             }
         }
+    }
+
+    public static void write_loc() throws GameActionException {
+        RobotController rc = Unit.rc;
+        MapLocation loc = rc.getLocation();
+        int x = loc.x;
+        ++x;
+        int y = loc.y;
+        ++y;
+        int hash = x / 3 * 20 + y / 3;
+        ++hash;
+        rc.writeSharedArray(55 + Unit.king_index, hash);
     }
 }
