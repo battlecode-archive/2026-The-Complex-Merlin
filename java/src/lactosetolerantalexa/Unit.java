@@ -63,6 +63,7 @@ public class Unit {
         }
 
         Unit.born_turn = rc.getRoundNum();
+        Symmetry.init();
     }
 
 

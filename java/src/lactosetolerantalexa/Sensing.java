@@ -10,6 +10,7 @@ public class Sensing {
         StringBuilder[] pass = Unit.pass, seen = Unit.seen;
         StringBuilder mines = Unit.mines, mines_queue = Unit.mines_queue, cheeses = Unit.cheeses;
         int[] mines_visit_time = Unit.mines_visit_time;
+        StringBuilder[] has_mine = Symmetry.has_mine;
         int W = Unit.W, H = Unit.H;
 
         if (basic) {
@@ -19,11 +20,11 @@ public class Sensing {
                 int x = loc.x, y = loc.y;
                 if (map_info.isPassable()) {
                     if (map_info.hasCheeseMine()) {
-                        char c = (char) (loc.x << 6 | loc.y);
-                        int idx = mines.indexOf(String.valueOf(c));
+                        char c = (char) ((loc.x >>> 1) << 5 | (loc.y >>> 1));
+                        String s = String.valueOf(c);
+                        int idx = mines.indexOf(s);
                         if (idx == -1) {
-                            c = (char) ((loc.x >>> 1) << 5 | (loc.y >>> 1));
-                            idx = mines_queue.indexOf(String.valueOf(c));
+                            idx = mines_queue.indexOf(s);
                             if (idx == -1) {
                                 mines_queue.append(c);
 
@@ -38,12 +39,17 @@ public class Sensing {
                         } else {
                             mines_visit_time[idx] = rc.getRoundNum();
                         }
+                        has_mine[y].setCharAt(x, '1');
+                    } else {
+                        has_mine[y].setCharAt(x, '2');
                     }
                     pass[y].setCharAt(x, '1');
                 } else if (map_info.isDirt()) {
                     pass[y].setCharAt(x, '2');
+                    has_mine[y].setCharAt(x, '2');
                 } else {
                     pass[y].setCharAt(x, '3');
+                    has_mine[y].setCharAt(x, '2');
                 }
                 seen[y].setCharAt(x, '1');
             }
@@ -83,6 +89,9 @@ public class Sensing {
                         } else {
                             mines_visit_time[idx] = rc.getRoundNum();
                         }
+                        has_mine[y].setCharAt(x, '1');
+                    } else {
+                        has_mine[y].setCharAt(x, '2');
                     }
                     pass[y].setCharAt(x, '1');
 
@@ -95,8 +104,10 @@ public class Sensing {
                     }
                 } else if (map_info.isDirt()) {
                     pass[y].setCharAt(x, '2');
+                    has_mine[y].setCharAt(x, '2');
                 } else {
                     pass[y].setCharAt(x, '3');
+                    has_mine[y].setCharAt(x, '2');
                 }
                 seen[y].setCharAt(x, '1');
             }

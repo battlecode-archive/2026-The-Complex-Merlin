@@ -12,6 +12,7 @@ public class BabyRat {
             Sensing.update_home();
         }
         Communications.broadcast_queue();
+        Symmetry.update_mines();
 
         if(Unit.new_king_location != null) {
             rc.setIndicatorLine(loc, Unit.new_king_location, 0, 0, 255);

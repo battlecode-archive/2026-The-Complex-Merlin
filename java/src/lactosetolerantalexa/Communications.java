@@ -24,6 +24,7 @@ public class Communications {
     public static void read_array() throws GameActionException {
         RobotController rc = Unit.rc;
         StringBuilder mines = Unit.mines, mines_queue = Unit.mines_queue;
+        StringBuilder[] has_mine = Symmetry.has_mine;
         while (mines.length() < 55) {
             int hash = rc.readSharedArray(mines.length());
             if (hash == 0) break;
@@ -34,6 +35,9 @@ public class Communications {
             if (idx != -1) {
                 mines_queue.deleteCharAt(idx);
             }
+
+            int x = hash >>> 5 << 1, y = (hash & 31) << 1;
+            has_mine[y].setCharAt(x, '1');
         }
         for (int i = mines.length(); --i >= 0;) {
             int hash = mines.charAt(i);
@@ -55,7 +59,6 @@ public class Communications {
                     --hash;
                     int x = hash / 20 * 3, y = hash % 20 * 3;
                     kings[i] = new MapLocation(x, y);
-                    System.out.println(kings[i]);
                     rc.setIndicatorLine(rc.getLocation(), kings[i], 0, 255, 0);
                     ++Unit.num_kings;
                     continue;
