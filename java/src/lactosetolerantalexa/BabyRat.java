@@ -8,26 +8,24 @@ public class BabyRat {
         MapLocation loc = rc.getLocation();
 
         Communications.read_array();
-        if(Unit.num_kings > 0) {
-            Sensing.update_home();
-        }
-        Communications.broadcast_queue();
 
-        if(Unit.new_king_location != null) {
+        if(MoreKings.right_time() && Unit.new_king_location != null) {
             rc.setIndicatorLine(loc, Unit.new_king_location, 0, 0, 255);
-        }
-
-        if(MoreKings.right_time()) {
             if(rc.canBecomeRatKing()) {
                 rc.becomeRatKing();
                 Unit.king_index = Unit.num_kings;
                 Unit.num_kings++;
                 Communications.write_loc();
                 rc.writeSharedArray(60, 0);
+                RatKing.run();
+                return;
             }
-        }
-        else {
+        } else {
             Unit.new_king_location = null;
+        }
+
+        if(Unit.num_kings > 0) {
+            Sensing.update_home();
         }
 
         MapLocation[] kings = Unit.kings;
@@ -41,6 +39,9 @@ public class BabyRat {
             }
         }
         Unit.closest_king = closest_king;
+
+        Communications.broadcast_queue();
+        Symmetry.update_mines();
 
         if (rc.isBeingCarried()) {
             return;
@@ -268,16 +269,18 @@ public class BabyRat {
             }
         }
 
-        if(MoreKings.right_time()) {
+        if(MoreKings.right_time() && Unit.new_king_location != null) {
+            rc.setIndicatorLine(loc, Unit.new_king_location, 0, 0, 255);
             if(rc.canBecomeRatKing()) {
                 rc.becomeRatKing();
                 Unit.king_index = Unit.num_kings;
                 Unit.num_kings++;
                 Communications.write_loc();
                 rc.writeSharedArray(60, 0);
+                RatKing.run();
+                return;
             }
-        }
-        else {
+        } else {
             Unit.new_king_location = null;
         }
 

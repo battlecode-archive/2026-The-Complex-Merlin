@@ -15,10 +15,6 @@ public class RatKing {
         Communications.read_array();
         Communications.read_squeaks();
 
-        if(!MoreKings.right_time()) {
-            rc.writeSharedArray(60, 0);
-        }
-
         if (Unit.cat_infos.length > 0) {
             RobotInfo cat_info = Unit.cat_infos[0];
             AttackCat.cat_loc = cat_info.getLocation();
@@ -29,6 +25,10 @@ public class RatKing {
         }
         MapLocation cat_loc = AttackCat.cat_loc;
 
+        if(!MoreKings.right_time()) {
+            rc.writeSharedArray(60, 0);
+        }
+
         RobotInfo[] enemy_infos = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
         MapLocation loc = rc.getLocation();
 
@@ -36,8 +36,8 @@ public class RatKing {
         RobotInfo[] ally_infos = Unit.ally_infos;
 
         MapLocation closest_enemy = null;
-        int bestdist = 100000;
-        for(RobotInfo enemy_info : Unit.enemy_infos) {
+        int bestdist = 10000;
+        for(RobotInfo enemy_info : enemy_infos) {
             int curdist = enemy_info.getLocation().distanceSquaredTo(Unit.centre);
             if(closest_enemy == null || curdist < bestdist) {
                 bestdist = curdist;
