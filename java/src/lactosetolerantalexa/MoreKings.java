@@ -10,7 +10,7 @@ public class MoreKings {
         int turns_left = (2000 - rc.getRoundNum());
         if(turns_left <= 50) return true;
         int approximate_cheese_per_round = Math.min(rc.getCurrentRatCost() / 10, Unit.mines.length());
-        return (rc.getGlobalCheese() - (turns_left + 500)) + turns_left * approximate_cheese_per_round
+        return (rc.getGlobalCheese() - (turns_left + 1000)) + turns_left * approximate_cheese_per_round
                 >= (turns_left - 50) * (2 * (Unit.num_kings + 1));
     }
 
