@@ -86,11 +86,7 @@ public class Communications {
         if (mines_queue.isEmpty()) return;
 
         RobotController rc = Unit.rc;
-        int mindist = 10000;
-        for(int i = 0; i < Unit.num_kings; i++) {
-            mindist = Math.min(mindist, rc.getLocation().distanceSquaredTo(Unit.kings[i]));
-        }
-        if (mindist <= 16) {
+        if (rc.getLocation().distanceSquaredTo(Unit.closest_king) <= 16) {
             int msg = 0;
             for (int i = Math.min(3, mines_queue.length()); --i >= 0;) {
                 char c = mines_queue.charAt(0);
