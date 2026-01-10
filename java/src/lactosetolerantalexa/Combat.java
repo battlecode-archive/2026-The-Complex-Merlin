@@ -162,40 +162,68 @@ public class Combat {
         return Math.min(2 * (raw_cheese + num_enemy_cheese + Math.min(40, Unit.cost_when_born)), global_cheese / 10);
     }
 
+    public static void attack(MapLocation target) throws GameActionException {
+        RobotController rc = Unit.rc;
+        MapLocation loc = rc.getLocation();
+
+        try_pick_up_enemy(target);
+
+        RobotInfo[] enemy_infos = Unit.enemy_infos;
+        MapLocation best = null;
+        double bestscore = 0;
+        for(MapInfo map_info : Unit.map_infos) {
+            MapLocation temp = map_info.getMapLocation();
+            if(rc.canPlaceRatTrap(temp)) {
+                double score = 0;
+                for(RobotInfo enemy_info : enemy_infos) {
+                    MapLocation e_loc = enemy_info.getLocation();
+                    Direction e_dir = enemy_info.getDirection();
+                    int val = enemy_info.getRawCheeseAmount();
+                    if(temp == e_loc.add(e_dir)) score += 1 * (val + 10);
+                    if(temp == e_loc.add(e_dir.rotateLeft())) score += 0.9 * (val + 10);
+                    if(temp == e_loc.add(e_dir.rotateLeft().rotateLeft())) score += 0.9 * (val + 10);
+                    if(temp == e_loc.add(e_dir.rotateLeft().rotateLeft().rotateLeft())) score += 0.6 * (val + 10);
+                    if(temp == e_loc.add(e_dir.rotateRight())) score += 0.6 * (val + 10);
+                    if(temp == e_loc.add(e_dir.rotateRight().rotateRight())) score += 0.2 * (val + 10);
+                    if(temp == e_loc.add(e_dir.rotateRight().rotateRight().rotateRight())) score += 0.2 * (val + 10);
+
+                    if(temp == e_loc.add(e_dir).add(e_dir)) score += 0.6 * (val + 10);
+                    if(temp == e_loc.add(e_dir).add(e_dir.rotateLeft())) score += 0.4 * (val + 10);
+                    if(temp == e_loc.add(e_dir).add(e_dir.rotateRight())) score += 0.4 * (val + 10);
+                }
+                if(score > bestscore) {
+                    bestscore = score;
+                    best = temp;
+                }
+            }
+        }
+        if(bestscore + rc.getRawCheese() >= 32 && best != null) {
+            rc.placeRatTrap(best);
+        }
+
+        RobotInfo enemy_info = null;
+        if(rc.canSenseLocation(target)) {
+            enemy_info = rc.senseRobotAtLocation(target);
+        }
+        int cheese_score = cheese_score(enemy_info == null ? 0 : enemy_info.getRawCheeseAmount());
+        if (rc.canAttack(target)) {
+            int[] log_num = Unit.log_num;
+            for (int i = log_num.length - 1; i >= 0; i--) {
+                if (cheese_score >= log_num[i]
+                        && rc.getRawCheese() + rc.getGlobalCheese() >= log_num[i]) {
+                    rc.attack(target, log_num[i]);
+                    break;
+                }
+            }
+        }
+    }
+
     public static void attack_danger() throws GameActionException {
         RobotController rc = Unit.rc;
         MapLocation danger = Unit.danger;
         MapLocation loc = rc.getLocation();
 
-        RobotInfo danger_info = null;
-        if(rc.canSenseRobotAtLocation(danger)) danger_info = rc.senseRobotAtLocation(danger);
-        int cheese_score = cheese_score(danger_info == null ? 0 : danger_info.getRawCheeseAmount());
-
-        if(cheese_score + (10 * Unit.enemy_infos.length) >= 30) {
-            Direction dirL = danger.directionTo(loc);
-            Direction dirR = danger.directionTo(loc);
-            for (int i = 0; i < 4; i++) {
-                MapLocation temp_loc = danger.add(dirL);
-                if (rc.canPlaceRatTrap(temp_loc)) {
-                    rc.placeRatTrap(temp_loc);
-                    break;
-                }
-                temp_loc = danger.add(dirR);
-                if (rc.canPlaceRatTrap(temp_loc)) {
-                    rc.placeRatTrap(temp_loc);
-                    break;
-                }
-                dirL = dirL.rotateLeft();
-                dirR = dirR.rotateRight();
-            }
-        }
-
-        int[] log_num = Unit.log_num;
-        for (int i = log_num.length - 1; i >= 0; i--) {
-            if (cheese_score >= log_num[i] && rc.canAttack(danger, log_num[i])) {
-                rc.attack(danger, log_num[i]);
-            }
-        }
+        attack(danger);
 
         Direction best = null;
         long cur_dist = loc.distanceSquaredTo(danger), score = 0;
@@ -222,45 +250,12 @@ public class Combat {
 
     public static void attack_enemy() throws Exception {
         RobotController rc = Unit.rc;
-        MapLocation loc = rc.getLocation();
         MapLocation enemy_target = Unit.enemy_target;
-        RobotInfo enemy_info = null;
-        if(rc.canSenseLocation(enemy_target)) {
-            enemy_info = rc.senseRobotAtLocation(enemy_target);
-        }
+
         if (!Bfs.move(enemy_target)) {
             Unit.nav.move(enemy_target);
         }
-        try_pick_up_enemy(enemy_target);
-        int cheese_score = cheese_score(enemy_info == null ? 0 : enemy_info.getRawCheeseAmount());
-        if(cheese_score >= 30) {
-            Direction dirL = loc.directionTo(enemy_target);
-            Direction dirR = loc.directionTo(enemy_target);
-            for (int i = 0; i < 4; i++) {
-                MapLocation temp_loc = enemy_target.add(dirL);
-                if (rc.canPlaceRatTrap(temp_loc)) {
-                    rc.placeRatTrap(temp_loc);
-                    break;
-                }
-                temp_loc = enemy_target.add(dirR);
-                if (rc.canPlaceRatTrap(temp_loc)) {
-                    rc.placeRatTrap(temp_loc);
-                    break;
-                }
-                dirL = dirL.rotateLeft();
-                dirR = dirR.rotateRight();
-            }
-        }
 
-        if (rc.canAttack(enemy_target)) {
-            int[] log_num = Unit.log_num;
-            for (int i = log_num.length - 1; i >= 0; i--) {
-                if (cheese_score >= log_num[i]
-                        && rc.getRawCheese() + rc.getGlobalCheese() >= log_num[i]) {
-                    rc.attack(enemy_target, log_num[i]);
-                    break;
-                }
-            }
-        }
+        attack(enemy_target);
     }
 }
