@@ -11,6 +11,7 @@ public class RatKing {
             Unit.num_kings = 1;
         }
 
+        Communications.check_dead_kings();
         Communications.read_array();
         Communications.read_squeaks();
 

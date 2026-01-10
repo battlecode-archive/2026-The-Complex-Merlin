@@ -17,13 +17,17 @@ public class BabyRat {
             rc.setIndicatorLine(loc, Unit.new_king_location, 0, 0, 255);
         }
 
-        Unit.closest_king = Unit.kings[0];
-        for(int i = 1; i < Unit.num_kings; i++) {
-            if(loc.distanceSquaredTo(Unit.kings[i]) < loc.distanceSquaredTo(Unit.closest_king)) {
-                Unit.closest_king = Unit.kings[i];
+        MapLocation[] kings = Unit.kings;
+        MapLocation closest_king = kings[0];
+        for(int i = 1; i < 5; i++) {
+            MapLocation cur = kings[i];
+            if (cur != null) {
+                if (closest_king == null || loc.distanceSquaredTo(kings[i]) < loc.distanceSquaredTo(closest_king)) {
+                    closest_king = kings[i];
+                }
             }
         }
-        MapLocation closest_king = Unit.closest_king;
+        Unit.closest_king = closest_king;
 
         if (rc.isBeingCarried()) {
             return;
