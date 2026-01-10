@@ -110,18 +110,17 @@ public class Sensing {
 
     public static void update_home() {
         RobotInfo[] ally_infos = Unit.ally_infos;
-        for (int i = ally_infos.length; --i >= 0;) {
+        MapLocation[] kings = Unit.kings;
+        ally_loop: for (int i = ally_infos.length; --i >= 0;) {
             RobotInfo ally_info = ally_infos[i];
-            if (ally_info.getType() == UnitType.RAT_KING && ally_info.getID() < 10000) {
-                MapLocation temp = ally_info.getLocation();
-                int idx = 0;
-                for(int j = 0; j < Unit.num_kings; j++) {
-                    if(temp.distanceSquaredTo(Unit.kings[j]) < temp.distanceSquaredTo(Unit.kings[idx])) {
-                        idx = j;
+            if (ally_info.getType() == UnitType.RAT_KING) {
+                MapLocation cur = ally_info.getLocation();
+                for (int j = 5; --j >= 0;) {
+                    if (kings[i] != null && kings[i].isAdjacentTo(cur)) {
+                        kings[i] = cur;
+                        continue ally_loop;
                     }
                 }
-                Unit.kings[idx] = temp;
-                break;
             }
         }
     }
