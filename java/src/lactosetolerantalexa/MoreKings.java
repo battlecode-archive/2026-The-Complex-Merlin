@@ -7,10 +7,10 @@ public class MoreKings {
         RobotController rc = Unit.rc;
         if(Unit.num_kings == 5) return false;
         int turns_left = (2000 - rc.getRoundNum());
-        if(turns_left <= 50) return true;
+        if(turns_left < 20) return true;
         int approximate_cheese_per_round = Math.min(rc.getCurrentRatCost() / 10, Unit.mines.length());
-        return (rc.getGlobalCheese() - (turns_left + 1000)) + turns_left * approximate_cheese_per_round
-                >= (turns_left - 50) * (2 * (Unit.num_kings + 1));
+        return (rc.getGlobalCheese() - (turns_left + 1000)) + (turns_left - 50) * approximate_cheese_per_round
+                >= (turns_left - 175) * (2 * (Unit.num_kings + 1));
     }
 
     public static MapLocation furthest_mine() {

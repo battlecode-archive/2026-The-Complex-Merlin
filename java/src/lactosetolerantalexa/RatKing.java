@@ -59,7 +59,8 @@ public class RatKing {
         }
         else if(enemy_infos.length > 0) {
             Direction best = null;
-            long cur_dist = loc.distanceSquaredTo(closest_enemy), score = 0;
+            int bestscore = 0;
+
             Direction[] directions = Unit.directions;
             for (int i = 8; --i >= 0; ) {
                 Direction dir = directions[i];
@@ -68,13 +69,7 @@ public class RatKing {
                     if (rc.onTheMap(cur.add(dir).add(dir))) {
                         long dist = cur.distanceSquaredTo(closest_enemy);
                         if (cat_loc != null) dist -= cur.distanceSquaredTo(cat_loc);
-                        if (dist > cur_dist) {
-                            dist = dist << 31 | Rng.xss();
-                            if (dist > score) {
-                                best = dir;
-                                score = dist;
-                            }
-                        }
+
                     }
                 }
             }

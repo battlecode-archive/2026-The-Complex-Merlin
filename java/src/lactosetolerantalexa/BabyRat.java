@@ -3,14 +3,13 @@ package lactosetolerantalexa;
 import battlecode.common.*;
 
 public class BabyRat {
-    public static void run() throws Exception {
+    public static void build_king_if_good() throws Exception {
         RobotController rc = Unit.rc;
-        MapLocation loc = rc.getLocation();
-
-        Communications.read_array();
-
-        if(MoreKings.right_time() && Unit.new_king_location != null) {
-            rc.setIndicatorLine(loc, Unit.new_king_location, 0, 0, 255);
+        if(rc.getRoundNum() > 1990
+                || (MoreKings.right_time() && Unit.new_king_location != null)) {
+            if(Unit.new_king_location != null) {
+                rc.setIndicatorLine(rc.getLocation(), Unit.new_king_location, 0, 0, 255);
+            }
             if(rc.canBecomeRatKing()) {
                 rc.becomeRatKing();
                 Unit.king_index = Unit.num_kings;
@@ -18,11 +17,20 @@ public class BabyRat {
                 Communications.write_loc();
                 rc.writeSharedArray(60, 0);
                 RatKing.run();
-                return;
             }
         } else {
             Unit.new_king_location = null;
         }
+    }
+
+    public static void run() throws Exception {
+        RobotController rc = Unit.rc;
+        MapLocation loc = rc.getLocation();
+
+        Communications.read_array();
+
+        build_king_if_good();
+        if(rc.getType() == UnitType.RAT_KING) return;
 
         if(Unit.num_kings > 0) {
             Sensing.update_home();
@@ -269,20 +277,8 @@ public class BabyRat {
             }
         }
 
-        if(MoreKings.right_time() && Unit.new_king_location != null) {
-            rc.setIndicatorLine(loc, Unit.new_king_location, 0, 0, 255);
-            if(rc.canBecomeRatKing()) {
-                rc.becomeRatKing();
-                Unit.king_index = Unit.num_kings;
-                Unit.num_kings++;
-                Communications.write_loc();
-                rc.writeSharedArray(60, 0);
-                RatKing.run();
-                return;
-            }
-        } else {
-            Unit.new_king_location = null;
-        }
+        build_king_if_good();
+        if(rc.getType() == UnitType.RAT_KING) return;
 
         Terraform.clear_surroundings();
 
