@@ -5,6 +5,7 @@ import battlecode.common.*;
 public class Symmetry {
     public static boolean hor = true, ver = true, rot = true;
     public static StringBuilder[] has_mine;
+    public static int symmetry = 0;
 
     public static void init() {
         int H = Unit.H;
@@ -60,6 +61,8 @@ public class Symmetry {
     }
 
     public static void update() {
+        update_mines();
+
         RobotController rc = Unit.rc;
         StringBuilder[] pass = Unit.pass, seen = Unit.seen;
         MapLocation loc = rc.getLocation();
@@ -328,5 +331,12 @@ public class Symmetry {
             }
         }
         Unit.debug(ver + " " + hor + " " + rot);
+        if (ver && !hor && !rot) {
+            symmetry = 1;
+        } else if (!ver && hor && !rot) {
+            symmetry = 2;
+        } else if (!ver && !hor && rot) {
+            symmetry = 3;
+        }
     }
 }
