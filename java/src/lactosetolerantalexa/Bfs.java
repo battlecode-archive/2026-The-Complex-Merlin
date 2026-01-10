@@ -6,6 +6,16 @@ public class Bfs {
     public static long pass0, pass1, ally0, ally1, enemy0, enemy1, cat0, cat1, reach0, reach1,
             dirtless0, dirtless1, king_pass0, king_pass1;
     public static boolean clear;
+    public static long[] direction = {
+            0b10000000000000000000000000000000000000000000000000000000000L,
+            0b100000000000000000000000000000000000000000000000000000000000L,
+            0b10000000000000000000000000000000000000000000000000L,
+            0b1000000000000000000000000000000000000000L,
+            0b100000000000000000000000000000000000000L,
+            0b10000000000000000000000000000000000000L,
+            0b100000000000000000000000000000000000000000000000L,
+            0b1000000000000000000000000000000000000000000000000000000000L
+    };
 
     public static long[] compute_mask(StringBuilder locs) {
         MapLocation loc = Unit.rc.getLocation();
@@ -201,8 +211,6 @@ public class Bfs {
             king_pass1 = ~(king_pass1 >>> 10 | king_pass1 | king_pass1 << 10 | king_pass0 >>> 54 | temp1) & 0x1ff7fdffL;
             king_pass0 = ~(king_pass0 << 10 | king_pass0 | temp0) & 0x7fdff7fdff7fdff0L;
 
-            System.out.println(Long.toBinaryString(king_pass0));
-            System.out.println(Long.toBinaryString(king_pass1));
             Bfs.king_pass0 = king_pass0;
             Bfs.king_pass1 = king_pass1;
         }
@@ -478,6 +486,40 @@ public class Bfs {
         }
         Bfs.cat0 = cat0;
         Bfs.cat1 = cat1;
+
+        if (rc.isMovementReady()) {
+            if (!rc.canMove(Direction.SOUTHWEST)) {
+                pass0 &= ~0b10000000000000000000000000000000000000L;
+            }
+
+            if (!rc.canMove(Direction.SOUTHEAST)) {
+                pass0 &= ~0b1000000000000000000000000000000000000000L;
+            }
+
+            if (!rc.canMove(Direction.NORTHEAST)) {
+                pass0 &= ~0b100000000000000000000000000000000000000000000000000000000000L;
+            }
+
+            if (!rc.canMove(Direction.NORTHWEST)) {
+                pass0 &= ~0b1000000000000000000000000000000000000000000000000000000000L;
+            }
+
+            if (!rc.canMove(Direction.SOUTH)) {
+                pass0 &= ~0b100000000000000000000000000000000000000L;
+            }
+
+            if (!rc.canMove(Direction.WEST)) {
+                pass0 &= ~0b100000000000000000000000000000000000000000000000L;
+            }
+
+            if (!rc.canMove(Direction.EAST)) {
+                pass0 &= ~0b10000000000000000000000000000000000000000000000000L;
+            }
+
+            if (!rc.canMove(Direction.NORTH)) {
+                pass0 &= ~0b10000000000000000000000000000000000000000000000000000000000L;
+            }
+        }
 
         Bfs.pass0 = pass0 & ~ally0 & ~enemy0 & ~cat0;
         Bfs.pass1 = pass1 & ~ally1 & ~enemy1 & ~cat1;
@@ -806,6 +848,12 @@ public class Bfs {
         if ((r0 & 0b1000000000000000000000000000000000000000000000000L) > 0) return;
 
         RobotController rc = Unit.rc;
+        Direction face = rc.getDirection();
+        if (rc.canMove(face) && (r0 & direction[face.ordinal()]) > 0) {
+            rc.move(face);
+            return;
+        }
+
         int score = 0;
         Direction best = null;
 

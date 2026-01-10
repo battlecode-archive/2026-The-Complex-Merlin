@@ -115,7 +115,8 @@ public class Unit {
         }
     }
 
-    public static void debug(Object o) {
-        indicator += "\n" + o;
+    public static void debug(Object... o) {
+        indicator += "\n";
+        for (Object oi : o) indicator += oi + " ";
     }
 }
