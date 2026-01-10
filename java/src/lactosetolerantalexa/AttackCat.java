@@ -400,7 +400,8 @@ public class AttackCat {
         if(cat_to_me == cat_dir.rotateRight()) seen_by_cat = true;
         if(cat_to_me == cat_dir.rotateLeft().rotateLeft()) seen_by_cat = true;
         if(cat_to_me == cat_dir.rotateRight().rotateRight()) seen_by_cat = true;
-        return rc.getRoundNum() - Unit.born_turn <= 15 || seen_by_cat;
+        return rc.getRoundNum() - Unit.born_turn <= 15 || seen_by_cat
+                || cat_location.distanceSquaredTo(Unit.closest_king) <= 30;
     }
 
     public static void attack_cat(RobotInfo cat_info) throws Exception {

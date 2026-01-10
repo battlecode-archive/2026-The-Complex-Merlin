@@ -15,19 +15,15 @@ public class BabyRat {
 
         if(Unit.new_king_location != null) {
             rc.setIndicatorLine(loc, Unit.new_king_location, 0, 0, 255);
-        }
-
-        if(MoreKings.right_time()) {
             if(rc.canBecomeRatKing()) {
                 rc.becomeRatKing();
                 Unit.king_index = Unit.num_kings;
                 Unit.num_kings++;
                 Communications.write_loc();
                 rc.writeSharedArray(60, 0);
+                RatKing.run();
+                return;
             }
-        }
-        else {
-            Unit.new_king_location = null;
         }
 
         MapLocation[] kings = Unit.kings;
@@ -59,8 +55,8 @@ public class BabyRat {
             return;
         }
 
-        boolean bully = false;
-        if (!rc.isCooperation() || bully) {
+//        boolean bully = false;
+        if (!rc.isCooperation()) {
             Combat.detect_enemies();
             MapLocation enemy_target = Unit.enemy_target;
             if(enemy_target != null) Combat.try_pick_up_enemy(enemy_target);
@@ -268,7 +264,7 @@ public class BabyRat {
             }
         }
 
-        if(MoreKings.right_time()) {
+        if(Unit.new_king_location != null) {
             if(rc.canBecomeRatKing()) {
                 rc.becomeRatKing();
                 Unit.king_index = Unit.num_kings;
@@ -276,9 +272,6 @@ public class BabyRat {
                 Communications.write_loc();
                 rc.writeSharedArray(60, 0);
             }
-        }
-        else {
-            Unit.new_king_location = null;
         }
 
         Terraform.clear_surroundings();
