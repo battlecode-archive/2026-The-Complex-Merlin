@@ -488,41 +488,17 @@ public class Bfs {
         Bfs.cat1 = cat1;
 
         if (rc.isMovementReady()) {
-            if (!rc.canMove(Direction.SOUTHWEST)) {
-                pass0 &= ~0b10000000000000000000000000000000000000L;
-            }
-
-            if (!rc.canMove(Direction.SOUTHEAST)) {
-                pass0 &= ~0b1000000000000000000000000000000000000000L;
-            }
-
-            if (!rc.canMove(Direction.NORTHEAST)) {
-                pass0 &= ~0b100000000000000000000000000000000000000000000000000000000000L;
-            }
-
-            if (!rc.canMove(Direction.NORTHWEST)) {
-                pass0 &= ~0b1000000000000000000000000000000000000000000000000000000000L;
-            }
-
-            if (!rc.canMove(Direction.SOUTH)) {
-                pass0 &= ~0b100000000000000000000000000000000000000L;
-            }
-
-            if (!rc.canMove(Direction.WEST)) {
-                pass0 &= ~0b100000000000000000000000000000000000000000000000L;
-            }
-
-            if (!rc.canMove(Direction.EAST)) {
-                pass0 &= ~0b10000000000000000000000000000000000000000000000000L;
-            }
-
-            if (!rc.canMove(Direction.NORTH)) {
-                pass0 &= ~0b10000000000000000000000000000000000000000000000000000000000L;
+            Direction[] directions = Unit.directions;
+            for (int i = 8; --i >= 0;) {
+                if (!rc.canMove(directions[i])) {
+                    pass0 &= ~Bfs.direction[i];
+                }
             }
         }
 
         Bfs.pass0 = pass0 & ~ally0 & ~enemy0 & ~cat0;
         Bfs.pass1 = pass1 & ~ally1 & ~enemy1 & ~cat1;
+
     }
 
     /**

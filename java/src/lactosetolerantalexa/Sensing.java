@@ -116,8 +116,8 @@ public class Sensing {
             if (ally_info.getType() == UnitType.RAT_KING) {
                 MapLocation cur = ally_info.getLocation();
                 for (int j = 5; --j >= 0;) {
-                    if (kings[i] != null && kings[i].isAdjacentTo(cur)) {
-                        kings[i] = cur;
+                    if (kings[j] != null && kings[j].isAdjacentTo(cur)) {
+                        kings[j] = cur;
                         continue ally_loop;
                     }
                 }

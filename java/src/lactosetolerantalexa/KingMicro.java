@@ -69,7 +69,7 @@ public class KingMicro {
         RobotController rc = lactosetolerantalexa.Unit.rc;
         if (!rc.isMovementReady() || Endgame.active()) return;
 
-        boolean[] can_move = new boolean[8];
+        boolean[] can_move = new boolean[9];
         long r0 = Bfs.king_pass0;
 
         if ((r0 & 0b10000000000000000000000000000000000000L) > 0) {
@@ -104,6 +104,8 @@ public class KingMicro {
             can_move[0] = rc.canMove(Direction.NORTH);
         }
 
+        can_move[8] = (r0 & 0b1000000000000000000000000000000000000000000000000L) > 0;
+
         RobotInfo[] ally_infos = Unit.ally_infos;
         Direction[] dirs = new Direction[ally_infos.length];
         int sz = 0;
@@ -121,6 +123,17 @@ public class KingMicro {
 
         if (sz > 0) {
             rc.move(dirs[Rng.xss() % sz]);
+        } else if (!can_move[8]) {
+            dirs = new Direction[8];
+            Direction[] directions = Unit.directions;
+            for (int i = 8; --i >= 0;) {
+                if (can_move[i]) {
+                    dirs[sz++] = directions[i];
+                }
+            }
+            if (sz > 0) {
+                rc.move(dirs[Rng.xss() % sz]);
+            }
         }
     }
 }
