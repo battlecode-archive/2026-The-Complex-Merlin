@@ -11,12 +11,15 @@ public class Communications {
     public static void check_dead_kings() throws GameActionException {
         RobotController rc = Unit.rc;
         for (int i = 5; --i >= 0;) {
-            int bit = rc.readSharedArray(i + 55) & 1;
-            if (bit == king_parity[i]) {
-                // King died
-                rc.writeSharedArray(i + 55, 0);
-            } else {
-                king_parity[i] = bit;
+            int hash = rc.readSharedArray(i + 55);
+            if (hash > 0) {
+                int bit = hash & 1;
+                if (bit == king_parity[i]) {
+                    // King died
+                    rc.writeSharedArray(i + 55, 0);
+                } else {
+                    king_parity[i] = bit;
+                }
             }
         }
     }
@@ -48,11 +51,8 @@ public class Communications {
             int hash = rc.readSharedArray(i + 55);
             if(hash > 0) {
                 int bit = hash & 1;
-                if (bit == king_parity[i]) {
-                    // King died
-                    king_parity[i] = -1;
-                    kings[i] = null;
-                } else {
+                if (bit != king_parity[i]) {
+                    Unit.debug(hash);
                     king_parity[i] = bit;
                     hash >>= 1;
                     --hash;
@@ -61,8 +61,12 @@ public class Communications {
                     System.out.println(kings[i]);
                     rc.setIndicatorLine(rc.getLocation(), kings[i], 0, 255, 0);
                     ++Unit.num_kings;
+                    continue;
                 }
             }
+
+            king_parity[i] = -1;
+            kings[i] = null;
         }
 
         int hash = rc.readSharedArray(60) - 1;
