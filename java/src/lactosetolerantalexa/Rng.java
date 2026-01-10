@@ -1,7 +1,6 @@
 package lactosetolerantalexa;
 
-import battlecode.common.MapLocation;
-import battlecode.common.RobotController;
+import battlecode.common.*;
 
 public class Rng {
     static int s0, s1, s2, s3;

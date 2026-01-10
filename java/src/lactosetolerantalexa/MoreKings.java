@@ -1,7 +1,6 @@
 package lactosetolerantalexa;
 
-import battlecode.common.MapLocation;
-import battlecode.common.RobotController;
+import battlecode.common.*;
 
 public class MoreKings {
     public static boolean right_time() {

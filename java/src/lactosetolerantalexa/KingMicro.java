@@ -1,11 +1,6 @@
 package lactosetolerantalexa;
 
 import battlecode.common.*;
-import lactosetolerantalexa.AttackCat;
-import lactosetolerantalexa.Bfs;
-import lactosetolerantalexa.Endgame;
-import lactosetolerantalexa.Rng;
-import lactosetolerantalexa.Unit;
 
 public class KingMicro {
     public static void do_micro() throws GameActionException  {
