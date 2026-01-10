@@ -15,6 +15,10 @@ public class RatKing {
         Communications.read_array();
         Communications.read_squeaks();
 
+        if(!MoreKings.right_time()) {
+            rc.writeSharedArray(60, 0);
+        }
+
         if (Unit.cat_infos.length > 0) {
             RobotInfo cat_info = Unit.cat_infos[0];
             AttackCat.cat_loc = cat_info.getLocation();

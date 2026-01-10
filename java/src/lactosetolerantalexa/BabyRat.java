@@ -17,6 +17,19 @@ public class BabyRat {
             rc.setIndicatorLine(loc, Unit.new_king_location, 0, 0, 255);
         }
 
+        if(MoreKings.right_time()) {
+            if(rc.canBecomeRatKing()) {
+                rc.becomeRatKing();
+                Unit.king_index = Unit.num_kings;
+                Unit.num_kings++;
+                Communications.write_loc();
+                rc.writeSharedArray(60, 0);
+            }
+        }
+        else {
+            Unit.new_king_location = null;
+        }
+
         MapLocation[] kings = Unit.kings;
         MapLocation closest_king = kings[0];
         for(int i = 1; i < 5; i++) {
@@ -100,7 +113,7 @@ public class BabyRat {
 
         int turns_trying = (rc.getRoundNum() - Unit.make_king_start_time);
         float scale = (Unit.W * Unit.H) / (30 * 30);
-        int new_king_radius = (int)(scale * (float)(16 + turns_trying * turns_trying / 4));
+        int new_king_radius = (int)(scale * (float)(16 + turns_trying * turns_trying));
 
         Unit.cat_infos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
         RobotInfo cat_info = null;
