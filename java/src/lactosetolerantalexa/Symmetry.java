@@ -4,6 +4,60 @@ import battlecode.common.*;
 
 public class Symmetry {
     public static boolean hor = true, ver = true, rot = true;
+    public static StringBuilder[] has_mine;
+
+    public static void init() {
+        int H = Unit.H;
+        has_mine = new StringBuilder[H];
+        String s = "0".repeat(Unit.W);
+        for (int i = H; --i >= 0;) {
+            has_mine[i] = new StringBuilder(s);
+        }
+    }
+
+    public static void update_mines() {
+        StringBuilder mines = Unit.mines;
+        StringBuilder[] has_mine = Symmetry.has_mine;
+        int W = Unit.W, H = Unit.H, mod = Unit.rc.getRoundNum() % 8, len = mines.length();
+        for (int i = mod; i < len; i += 8) {
+            int hash = mines.charAt(i);
+            int x = hash >>> 5 << 1, y = (hash & 31) << 1;
+            int oppx = W - 1 - x, oppy = H - 1 - y;
+            if (ver) {
+                if (has_mine[oppy].charAt(x) == '2') {
+                    if (has_mine[oppy].charAt(x + 1) == '2') {
+                        if (has_mine[oppy - 1].charAt(x) == '2') {
+                            if (has_mine[oppy - 1].charAt(x + 1) == '2') {
+                                ver = false;
+                            }
+                        }
+                    }
+                }
+            }
+            if (hor) {
+                if (has_mine[y].charAt(oppx) == '2') {
+                    if (has_mine[y].charAt(oppx - 1) == '2') {
+                        if (has_mine[y + 1].charAt(oppx) == '2') {
+                            if (has_mine[y + 1].charAt(oppx - 1) == '2') {
+                                hor = false;
+                            }
+                        }
+                    }
+                }
+            }
+            if (rot) {
+                if (has_mine[oppy].charAt(oppx) == '2') {
+                    if (has_mine[oppy].charAt(oppx - 1) == '2') {
+                        if (has_mine[oppy - 1].charAt(oppx) == '2') {
+                            if (has_mine[oppy - 1].charAt(oppx - 1) == '2') {
+                                rot = false;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     public static void update() {
         RobotController rc = Unit.rc;

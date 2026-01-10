@@ -41,6 +41,7 @@ public class BabyRat {
         Unit.closest_king = closest_king;
 
         Communications.broadcast_queue();
+        Symmetry.update_mines();
 
         if (rc.isBeingCarried()) {
             return;
@@ -59,7 +60,7 @@ public class BabyRat {
             return;
         }
 
-        boolean bully = true;
+        boolean bully = false;
         if (!rc.isCooperation() || bully) {
             Combat.detect_enemies();
             MapLocation enemy_target = Unit.enemy_target;
