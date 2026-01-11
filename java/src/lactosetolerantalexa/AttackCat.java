@@ -9,6 +9,8 @@ public class AttackCat {
     public static void detect_cats() throws GameActionException {
         RobotController rc = Unit.rc;
         RobotInfo[] cat_infos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
+        cat_loc = null;
+        cat_info = null;
         int mindist = 10000;
         for(RobotInfo cat : cat_infos) {
             MapLocation cur = cat.getLocation();
@@ -35,15 +37,16 @@ public class AttackCat {
         rc.squeak(1);
 
         Direction best = null;
-        int bestscore = 0;
+        int bestscore = -10000;
+//        int curdistfromcat = loc.distanceSquaredTo(cat_loc);
         Direction[] directions = Unit.directions;
         for (int i = 8; --i >= 0; ) {
             Direction dir = directions[i];
             if (rc.canMove(dir)) {
                 MapLocation cur = loc.add(dir);
-                int score = cur.distanceSquaredTo(Unit.closest_king);
-                if(cur.distanceSquaredTo(cat_loc) >= 20) score = 0;
-                if(cur.distanceSquaredTo(cat_loc) <= 15) score = 0;
+                int score = cur.distanceSquaredTo(Unit.closest_king) - cur.distanceSquaredTo(cat_loc);
+//                if(cur.distanceSquaredTo(cat_loc) >= 20) score = 0;
+//                if(cur.distanceSquaredTo(cat_loc) < curdistfromcat) score = 0;
                 if (score > bestscore) {
                     bestscore = score;
                     best = dir;

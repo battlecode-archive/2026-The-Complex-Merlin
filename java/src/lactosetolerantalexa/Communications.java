@@ -172,8 +172,9 @@ public class Communications {
         }
     }
 
-    public static void write_loc(MapLocation loc, int index) throws GameActionException {
+    public static void write_king_loc() throws GameActionException {
         RobotController rc = Unit.rc;
+        MapLocation loc = rc.getLocation();
         int x = loc.x;
         ++x;
         int y = loc.y;
@@ -182,6 +183,14 @@ public class Communications {
         ++hash;
         hash <<= 1;
         hash |= rc.getRoundNum() & 1;
-        rc.writeSharedArray(index, hash);
+        rc.writeSharedArray(55 + Unit.king_index, hash);
+    }
+
+    public static void write_loc(MapLocation loc, int index) throws GameActionException {
+        RobotController rc = Unit.rc;
+        int x = loc.x >>> 1;
+        int y = loc.y >>> 1;
+        int hash = x << 5 | y;
+        rc.writeSharedArray(index, hash + 1);
     }
 }
