@@ -40,6 +40,7 @@ public class BabyRat {
         Bfs.reach1 = r[1];
         Movement.urgent = false;
 
+        Combat.compute_throw_locs();
         Combat.handle_throwing();
 
         int cat_urgency = AttackCat.cat_urgency();
@@ -114,13 +115,13 @@ public class BabyRat {
         if (cat_info != null &&
             (rc.getGlobalCheese() >= 3000 - rc.getRoundNum() * 2 || AttackCat.urgent_attack(cat_info))) {
             AttackCat.attack_cat(cat_info);
-        } else if (Unit.danger != null) {
-            Combat.attack_danger();
-            Unit.explore_last_gain = rc.getRoundNum();
         } else if (carrying != null && carrying.team != rc.getTeam()) {
             Combat.handle_throwing();
             Unit.explore_last_gain = rc.getRoundNum();
-        } else if (Unit.enemy_target != null && rc.getGlobalCheese() >= 1000) {
+        } else if (Unit.danger != null) {
+            Combat.attack_danger();
+            Unit.explore_last_gain = rc.getRoundNum();
+        } else if (Unit.enemy_target != null) {
             Combat.attack_enemy();
             Unit.explore_last_gain = rc.getRoundNum();
         }

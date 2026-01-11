@@ -3,119 +3,179 @@ package lactosetolerantalexa;
 import battlecode.common.*;
 
 public class Combat {
-    public static void handle_throwing() throws Exception {
-        RobotController rc = Unit.rc;
-        RobotInfo carrying = rc.getCarrying();
-        MapLocation loc = rc.getLocation();
-        Direction dir = rc.getDirection();
-        Unit.debug("Throw target " + Unit.throw_target);
-        Unit.debug("Wall target " + Unit.wall_target);
+    public static boolean[][] good_dir_dir;
+    public static boolean[] good_dir;
 
-        if (carrying != null && carrying.getTeam() != rc.getTeam()) {
-            Team team = rc.getTeam();
-            StringBuilder[] pass = Unit.pass;
-            MapLocation best = null;
-            long score = 1L << 31;
-            for (Direction cur: Unit.directions) {
-                MapLocation mid = loc.add(cur);
-                if (rc.onTheMap(mid)) {
-                    if (pass[mid.y].charAt(mid.x) == '1') {
-                        MapLocation wall = mid.add(cur);
-                        if (!rc.onTheMap(wall) || pass[wall.y].charAt(wall.x) >= '2') {
-                            long cur_score = 0;
-                            RobotInfo occupant;
-                            switch (cur.ordinal() - dir.ordinal()) {
-                                case 0:
-                                    occupant = rc.senseRobotAtLocation(mid);
-                                    if (occupant == null) {
-                                        cur_score = 7L << 31;
-                                    } else if (occupant.getCarryingRobot() == null || occupant.getTeam() != team) {
-                                        cur_score = 5L << 31;
-                                    }
-                                    break;
-                                case 2:
-                                case -2:
-                                case 6:
-                                case -6:
-                                    cur_score = 4L << 31;
-                                    break;
-                                case 1:
-                                case -1:
-                                case 7:
-                                case -7:
-                                    occupant = rc.senseRobotAtLocation(mid);
-                                    if (occupant == null) {
-                                        cur_score = 6L << 31;
-                                    } else if (occupant.getCarryingRobot() == null || occupant.getTeam() != team) {
-                                        cur_score = 3L << 31;
-                                    }
-                                    break;
-                                case 3:
-                                case -3:
-                                case 5:
-                                case -5:
-                                    cur_score = 2L << 31;
-                                    break;
-                                case 4:
-                                case -4:
-                                    cur_score = 1L << 31;
-                            }
-                            cur_score |= Rng.mcg();
-                            if (cur_score >= score) {
-                                best = wall;
-                                score = cur_score;
+    public static void compute_throw_locs() {
+        RobotController rc = Unit.rc;
+        MapLocation loc = rc.getLocation();
+        boolean[][] good_dir_dir = new boolean[9][8];
+        boolean[] good_dir = new boolean[9];
+        StringBuilder[] pass = Unit.pass;
+        if (rc.isMovementReady()) {
+            Direction[] directions = Unit.directions;
+            for (int i = 9; --i >= 0; ) {
+                Direction dir = directions[i];
+                if (rc.canMove(dir)) {
+                    MapLocation cur = loc.add(dir);
+                    for (int j = 8; --j >= 0; ) {
+                        Direction dir2 = directions[j];
+                        MapLocation mid = cur.add(dir2);
+                        if (rc.onTheMap(mid) && pass[mid.y].charAt(mid.x) == '1') {
+                            MapLocation wall = mid.add(dir2);
+                            if (!rc.onTheMap(wall) || pass[wall.y].charAt(wall.x) >= '2') {
+                                good_dir_dir[i][j] = true;
+                                good_dir[i] = true;
                             }
                         }
                     }
                 }
             }
+        }
+        Combat.good_dir_dir = good_dir_dir;
+        Combat.good_dir = good_dir;
+    }
 
-            if (best != null) {
-                Unit.throw_target = loc;
-                Unit.wall_target = best;
-                Unit.debug("Reconsidered " + best);
-            }
+    public static void handle_throwing() throws Exception {
+        RobotController rc = Unit.rc;
+        RobotInfo carrying = rc.getCarrying();
+        if (carrying == null || carrying.getTeam() == rc.getTeam()) return;
 
-            MapLocation wall_target = Unit.wall_target;
-            if (wall_target == null) {
-                Direction should = loc.directionTo(Unit.closest_king).opposite();
-                if (dir != should && rc.canTurn()) {
-                    rc.turn(should);
-                    dir = should;
-                }
-                if (dir == should) {
-                    if (rc.canThrowRat()) {
-                        rc.throwRat();
-                        Unit.debug("Throw away from king");
-                        return;
-                    }
-                }
-            } else {
-                if (Unit.throw_target != null) {
-                    Unit.nav.move(Unit.throw_target);
-                }
+        MapLocation loc = rc.getLocation();
+        Direction my_dir = rc.getDirection();
+        Unit.debug("Throw target " + Unit.throw_target);
+        Unit.debug("Wall target " + Unit.wall_target);
 
-                int dist = loc.distanceSquaredTo(wall_target);
-                if (dist == 4 || dist == 8) {
-                    Unit.throw_target = loc;
-                    Direction should = loc.directionTo(wall_target);
-                    if (dir != should && rc.canTurn()) {
-                        rc.turn(should);
-                        dir = should;
-                    }
-                    if (dir == should) {
-                        if (rc.canThrowRat()) {
-                            rc.throwRat();
-                            Unit.debug("Correct dir for " + Unit.throw_target);
-                            return;
+        Team team = rc.getTeam();
+        StringBuilder[] pass = Unit.pass;
+        MapLocation best = null;
+        long score = 1L << 31;
+        for (Direction cur: Unit.directions) {
+            MapLocation mid = loc.add(cur);
+            if (rc.onTheMap(mid)) {
+                if (pass[mid.y].charAt(mid.x) == '1') {
+                    MapLocation wall = mid.add(cur);
+                    if (!rc.onTheMap(wall) || pass[wall.y].charAt(wall.x) >= '2') {
+                        long cur_score = 0;
+                        RobotInfo occupant;
+                        switch (cur.ordinal() - my_dir.ordinal()) {
+                            case 0:
+                                occupant = rc.senseRobotAtLocation(mid);
+                                if (occupant == null) {
+                                    cur_score = 7L << 31;
+                                } else if (occupant.getCarryingRobot() == null || occupant.getTeam() != team) {
+                                    cur_score = 5L << 31;
+                                }
+                                break;
+                            case 2:
+                            case -2:
+                            case 6:
+                            case -6:
+                                cur_score = 4L << 31;
+                                break;
+                            case 1:
+                            case -1:
+                            case 7:
+                            case -7:
+                                occupant = rc.senseRobotAtLocation(mid);
+                                if (occupant == null) {
+                                    cur_score = 6L << 31;
+                                } else if (occupant.getCarryingRobot() == null || occupant.getTeam() != team) {
+                                    cur_score = 3L << 31;
+                                }
+                                break;
+                            case 3:
+                            case -3:
+                            case 5:
+                            case -5:
+                                cur_score = 2L << 31;
+                                break;
+                            case 4:
+                            case -4:
+                                cur_score = 1L << 31;
+                        }
+                        cur_score |= Rng.mcg();
+                        if (cur_score >= score) {
+                            best = wall;
+                            score = cur_score;
                         }
                     }
                 }
             }
         }
 
-        if (rc.canThrowRat() && rc.getCarrying().getTeam() != rc.getTeam()) {
-            MapLocation thrown_loc = loc.add(dir).add(dir);
+        if (best != null) {
+            Unit.throw_target = loc;
+            Unit.wall_target = best;
+            Unit.debug("Reconsidered " + best);
+        }
+
+        MapLocation throw_target = Unit.throw_target, wall_target = Unit.wall_target;
+        if (wall_target == null) {
+            Direction should = loc.directionTo(Unit.closest_king).opposite();
+            if (my_dir != should && rc.canTurn()) {
+                rc.turn(should);
+                my_dir = should;
+            }
+            if (my_dir == should) {
+                if (rc.canThrowRat()) {
+                    rc.throwRat();
+                    Unit.debug("Throw away from king");
+                    return;
+                }
+            }
+        } else {
+            Unit.debug("Nav to throw");
+            if (!loc.equals(throw_target)) {
+                int i = my_dir.ordinal();
+                if (good_dir[i]) {
+                    if (rc.canMove(my_dir)) {
+                        rc.move(my_dir);
+                    }
+                } else if (rc.canTurn()) {
+                    if (throw_target != null) {
+                        if (loc.isAdjacentTo(throw_target)) {
+                            Direction dir = loc.directionTo(throw_target);
+                            int j = dir.ordinal();
+                            if (good_dir_dir[j][j]) {
+                                rc.turn(dir);
+                                if (rc.canMove(dir)) {
+                                    rc.move(dir);
+                                }
+                            } else if (good_dir[j]) {
+                                if (rc.canMove(dir)) {
+                                    rc.move(dir);
+                                }
+                            }
+                        } else {
+                            if (!Bfs.move(throw_target)) {
+                                Unit.nav.move(throw_target);
+                            }
+                        }
+                    }
+                }
+            }
+
+            int dist = loc.distanceSquaredTo(wall_target);
+            if (dist == 4 || dist == 8) {
+                Unit.throw_target = loc;
+                Direction should = loc.directionTo(wall_target);
+                if (my_dir != should && rc.canTurn()) {
+                    rc.turn(should);
+                    my_dir = should;
+                }
+                if (my_dir == should) {
+                    if (rc.canThrowRat()) {
+                        rc.throwRat();
+                        Unit.debug("Correct dir for " + loc);
+                        return;
+                    }
+                }
+            }
+        }
+
+        if (rc.canThrowRat()) {
+            MapLocation thrown_loc = loc.add(my_dir).add(my_dir);
             if (rc.getRoundNum() - Unit.enemy_pickup_time >= 10) {
                 rc.throwRat();
                 Unit.debug("Waited too long");
@@ -194,16 +254,102 @@ public class Combat {
 
     public static boolean try_pick_up_enemy(MapLocation enemy_target, boolean try_hide) throws Exception {
         RobotController rc = Unit.rc;
+        if (rc.getCarrying() != null) return false;
         if (!try_hide && !rc.isActionReady()) return false;
         if (!rc.canSenseLocation(enemy_target)) return false;
         RobotInfo enemy_info = rc.senseRobotAtLocation(enemy_target);
         if (enemy_info == null) return false;
 
-        if (!rc.canCarryRat(enemy_target)) {
+        if (!rc.canCarryRat(enemy_target)) movement: {
             if (rc.isMovementReady()) {
-                Unit.debug("Try manoeuvre around");
                 MapLocation my_loc = rc.getLocation();
                 Direction my_dir = rc.getDirection();
+
+                if (rc.isActionReady() && enemy_info.getHealth() < rc.getHealth()) {
+                    Unit.debug("Try going straight");
+                    boolean[] good_dir = Combat.good_dir;
+                    if (good_dir[my_dir.ordinal()]) {
+                        MapLocation next = my_loc.add(my_dir);
+                        if (next.isAdjacentTo(enemy_target)) {
+                            switch (my_dir.ordinal() - next.directionTo(enemy_target).ordinal()) {
+                                case 0:
+                                case 1:
+                                case -1:
+                                    rc.move(my_dir);
+                                    break movement;
+                            }
+                        }
+                    }
+
+                    if (!rc.canTurn()) break movement;
+
+                    Direction[] directions = Unit.directions;
+                    boolean[][] good_dir_dir = Combat.good_dir_dir;
+                    Direction best = null;
+                    long score = 1L << 31;
+                    for (int i = 8; --i >= 0;) {
+                        Direction dir = directions[i];
+                        MapLocation next = my_loc.add(dir);
+                        if (!next.isAdjacentTo(enemy_target)) continue;
+
+                        Direction dir2 = next.directionTo(enemy_target);
+                        boolean[] cur_good_dir = good_dir_dir[i];
+                        int j = dir2.ordinal();
+                        long cur_score = 0;
+                        switch (i - j) {
+                            case 0:
+                            case 1:
+                            case -1:
+                                if (cur_good_dir[i]) {
+                                    // Turn, move, pick up, throw
+                                    cur_score = 5L << 31;
+                                } else if (good_dir[i]) {
+                                    // Turn, move, pick up, turn, throw
+                                    cur_score = 3L << 31;
+                                }
+                                break;
+                            default:
+                                if (cur_good_dir[j] || cur_good_dir[(j + 1) % 8] || cur_good_dir[(j + 7) % 8]) {
+                                    // Move, turn, pick up, throw
+                                    cur_score = 4L << 31;
+                                } else if (good_dir[i]) {
+                                    // Move, turn, pick up, turn, throw
+                                    cur_score = 2L << 31;
+                                }
+                        }
+                        cur_score |= Rng.mcg();
+                        if (cur_score >= score) {
+                            best = dir;
+                            score = cur_score;
+                        }
+                    }
+
+                    switch ((int) (score >> 31)) {
+                        case 5:
+                        case 3:
+                            rc.turn(best);
+                            rc.move(best);
+                            break movement;
+                        case 4:
+                        case 2:
+                            rc.move(best);
+                            Direction dir = rc.getLocation().directionTo(enemy_target);
+                            int i = dir.ordinal();
+                            boolean[] cur_good_dir = good_dir_dir[best.ordinal()];
+                            if (cur_good_dir[i]) {
+                                rc.turn(dir);
+                            } else if (cur_good_dir[(i + 1) % 8]) {
+                                rc.turn(dir.rotateRight());
+                            } else if (cur_good_dir[(i + 7) % 8]) {
+                                rc.turn(dir.rotateLeft());
+                            } else {
+                                rc.turn(dir);
+                            }
+                            break movement;
+                    }
+                }
+
+                Unit.debug("Try manoeuvre around");
                 long[] good = new long[8];
                 good[my_dir.ordinal()] = 1;
                 good[my_dir.rotateLeft().ordinal()] = 1;
@@ -343,6 +489,7 @@ public class Combat {
         RobotInfo[] enemy_infos = Unit.enemy_infos;
         MapLocation best = null;
         double bestscore = 0;
+        Unit.debug("Try trap " + target);
         for(MapInfo map_info : Unit.map_infos) {
             MapLocation temp = map_info.getMapLocation();
             if(rc.canPlaceRatTrap(temp)) {
@@ -350,7 +497,7 @@ public class Combat {
                 for(RobotInfo enemy_info : enemy_infos) {
                     MapLocation e_loc = enemy_info.getLocation();
                     Direction e_dir = enemy_info.getDirection();
-                    int val = enemy_info.getRawCheeseAmount() + 10;
+                    int val = enemy_info.getRawCheeseAmount() + 15;
                     if (temp.isAdjacentTo(e_loc)) {
                         int diff = e_dir.ordinal() - e_loc.directionTo(temp).ordinal();
                         switch (diff) {
@@ -514,7 +661,7 @@ public class Combat {
         }
 
         if (best != null) {
-            Movement.urgent = true;
+            Movement.urgent = cur_dist > 2;
             Movement.move(best);
         }
     }

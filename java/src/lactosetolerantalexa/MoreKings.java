@@ -74,7 +74,7 @@ public class MoreKings {
             MapLocation mine = new MapLocation(x, y);
             int closest_dist = 10000;
             for(int j = 0; j < 5; j++) {
-                if(Unit.kings[i] == null) continue;
+                if(Unit.kings[j] == null) continue;
                 closest_dist = Math.min(closest_dist, Unit.kings[j].distanceSquaredTo(mine));
             }
             if(closest_dist > bestdist) {
