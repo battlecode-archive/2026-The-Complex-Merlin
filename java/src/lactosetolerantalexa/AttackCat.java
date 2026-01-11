@@ -38,6 +38,7 @@ public class AttackCat {
 
         Direction best = null;
         int bestscore = 0;
+        int curdistfromcat = loc.distanceSquaredTo(cat_loc);
         Direction[] directions = Unit.directions;
         for (int i = 8; --i >= 0; ) {
             Direction dir = directions[i];
@@ -45,7 +46,7 @@ public class AttackCat {
                 MapLocation cur = loc.add(dir);
                 int score = cur.distanceSquaredTo(Unit.closest_king);
                 if(cur.distanceSquaredTo(cat_loc) >= 20) score = 0;
-                if(cur.distanceSquaredTo(cat_loc) <= 15) score = 0;
+                if(cur.distanceSquaredTo(cat_loc) < curdistfromcat) score = 0;
                 if (score > bestscore) {
                     bestscore = score;
                     best = dir;
