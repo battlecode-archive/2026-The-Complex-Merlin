@@ -17,7 +17,7 @@ public class Exploration {
         while (!queue.isEmpty()) {
             int i = 0;
             int hash = queue.charAt(i);
-//            queue.deleteCharAt(i);
+            queue.deleteCharAt(i);
             int x = hash >>> 5 << 1, y = (hash & 31) << 1;
             return new MapLocation(x, y);
         }
