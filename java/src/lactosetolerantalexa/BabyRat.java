@@ -89,6 +89,10 @@ public class BabyRat {
         if(!rc.isCooperation()) {
             cheese_limit -= Math.max(0, (int) ((100 - rc.getHealth()) * 0.6));
         }
+        if (!Unit.mines_queue.isEmpty()) {
+            cheese_limit = 20;
+            Unit.debug("Must go back to squeak queue");
+        }
         if (cheese_limit < 20) {
             cheese_limit = 20;
         }
