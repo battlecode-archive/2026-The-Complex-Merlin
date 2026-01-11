@@ -3,7 +3,7 @@ package lactosetolerantalexa;
 import battlecode.common.*;
 
 public class MoreKings {
-    public static int predicted_end_cheese() {
+    public static int predicted_cheese_difference() {
         RobotController rc = Unit.rc;
         int cur_turn = rc.getRoundNum();
         int turns_left = (2000 - rc.getRoundNum());
@@ -11,13 +11,7 @@ public class MoreKings {
         int approximate_cheese_per_round = Math.min(rc.getCurrentRatCost() / 10, Unit.mines.length());
         int x = rc.getRoundNum() / 400;
         approximate_cheese_per_round = ((5 - x) * approximate_cheese_per_round + x * (cheese / cur_turn)) / 5;
-        return cheese + turns_left * approximate_cheese_per_round;
-    }
-
-    public static int required_end_cheese() {
-        RobotController rc = Unit.rc;
-        int turns_left = (2000 - rc.getRoundNum());
-        return 2 * turns_left + (turns_left * 2) * 5 + 50 * (5 - Unit.num_kings);
+        return cheese + turns_left * (approximate_cheese_per_round - 12) - 50 * (5 - Unit.num_kings);
     }
 
     public static boolean right_time() {
@@ -27,7 +21,7 @@ public class MoreKings {
         if(num_kings == 5) return false;
         if(turns_left < 22 + 2 * (5 - num_kings)) return true;
         if(num_kings >= Unit.mines.length() && turns_left > 100) return false;
-        return predicted_end_cheese() >= required_end_cheese();
+        return predicted_cheese_difference() >= 0;
     }
 
     public static void build_king_if_good() throws Exception {
@@ -39,14 +33,15 @@ public class MoreKings {
                 rc.setIndicatorLine(rc.getLocation(), Unit.new_king_location, 0, 0, 255);
             }
             Direction[] directions = Unit.directions;
-            for (int i = 9; --i >= 0;) {
+            int buffer = predicted_cheese_difference();
+            for (int i = 8; --i >= 0;) {
                 MapLocation cur = loc.add(directions[i]);
-                if(predicted_end_cheese() - 10 >= required_end_cheese()) {
-                    if (rc.canRemoveDirt(cur)) {
+                if (rc.canRemoveDirt(cur)) {
+                    if (buffer >= 10) {
                         rc.removeDirt(cur);
-                    }
+                        buffer -= 10;
+                    } else break;
                 }
-                else break;
             }
             if(rc.canBecomeRatKing()) {
                 rc.becomeRatKing();

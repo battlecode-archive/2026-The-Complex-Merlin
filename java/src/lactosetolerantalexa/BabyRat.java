@@ -9,11 +9,6 @@ public class BabyRat {
 
         Communications.read_array();
 
-        MoreKings.build_king_if_good();
-        if(rc.getType() == UnitType.RAT_KING) {
-            return;
-        }
-
         if(Unit.num_kings > 0) {
             Sensing.update_home();
         }
