@@ -32,7 +32,7 @@ public class AttackCat {
         RobotController rc = Unit.rc;
         MapLocation loc = rc.getLocation();
 
-        rc.squeak(75317538); // "bestiest" if you read it upside down on a calculator
+        rc.squeak(1);
 
         Direction best = null;
         int bestscore = 0;
