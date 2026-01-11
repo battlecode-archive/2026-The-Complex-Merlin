@@ -37,16 +37,16 @@ public class AttackCat {
         rc.squeak(1);
 
         Direction best = null;
-        int bestscore = 0;
-        int curdistfromcat = loc.distanceSquaredTo(cat_loc);
+        int bestscore = -10000;
+//        int curdistfromcat = loc.distanceSquaredTo(cat_loc);
         Direction[] directions = Unit.directions;
         for (int i = 8; --i >= 0; ) {
             Direction dir = directions[i];
             if (rc.canMove(dir)) {
                 MapLocation cur = loc.add(dir);
-                int score = cur.distanceSquaredTo(Unit.closest_king);
-                if(cur.distanceSquaredTo(cat_loc) >= 20) score = 0;
-                if(cur.distanceSquaredTo(cat_loc) < curdistfromcat) score = 0;
+                int score = cur.distanceSquaredTo(Unit.closest_king) - cur.distanceSquaredTo(cat_loc);
+//                if(cur.distanceSquaredTo(cat_loc) >= 20) score = 0;
+//                if(cur.distanceSquaredTo(cat_loc) < curdistfromcat) score = 0;
                 if (score > bestscore) {
                     bestscore = score;
                     best = dir;

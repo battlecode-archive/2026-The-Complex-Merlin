@@ -85,9 +85,11 @@ public class RatKing {
             int hash = (x >>> 1 << 5) | (y >>> 1);
             rc.writeSharedArray(63, hash);
 
-            if(rc.getRoundNum() < 300) Communications.write_loc(loc, 61);
-            else if(enemy_infos.length > 0) Spawning.enemy_defence_spawn(closest_enemy);
-            else Spawning.cat_defence_spawn(cat_loc);
+            if(Unit.ally_infos.length < 6) {
+                if (rc.getRoundNum() < 300) Communications.write_loc(loc, 61);
+                else if (enemy_infos.length > 0) Spawning.enemy_defence_spawn(closest_enemy);
+                else Spawning.cat_defence_spawn(cat_loc);
+            }
 
             Communications.write_loc(cat_loc, 62);
 
