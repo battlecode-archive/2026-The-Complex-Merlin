@@ -3,39 +3,6 @@ package lactosetolerantalexa;
 import battlecode.common.*;
 
 public class Combat {
-    public static boolean[][] good_dir_dir;
-    public static boolean[] good_dir;
-
-    public static void compute_throw_locs() {
-        RobotController rc = Unit.rc;
-        MapLocation loc = rc.getLocation();
-        boolean[][] good_dir_dir = new boolean[9][8];
-        boolean[] good_dir = new boolean[9];
-        StringBuilder[] pass = Unit.pass;
-        if (rc.isMovementReady()) {
-            Direction[] directions = Unit.directions;
-            for (int i = 9; --i >= 0; ) {
-                Direction dir = directions[i];
-                if (rc.canMove(dir)) {
-                    MapLocation cur = loc.add(dir);
-                    for (int j = 8; --j >= 0; ) {
-                        Direction dir2 = directions[j];
-                        MapLocation mid = cur.add(dir2);
-                        if (rc.onTheMap(mid) && pass[mid.y].charAt(mid.x) == '1') {
-                            MapLocation wall = mid.add(dir2);
-                            if (!rc.onTheMap(wall) || pass[wall.y].charAt(wall.x) >= '2') {
-                                good_dir_dir[i][j] = true;
-                                good_dir[i] = true;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        Combat.good_dir_dir = good_dir_dir;
-        Combat.good_dir = good_dir;
-    }
-
     public static void handle_throwing() throws Exception {
         RobotController rc = Unit.rc;
         RobotInfo carrying = rc.getCarrying();
@@ -127,6 +94,7 @@ public class Combat {
         } else {
             Unit.debug("Nav to throw");
             if (!loc.equals(throw_target)) {
+                boolean[] good_dir = Throwing.good_dir;
                 int i = my_dir.ordinal();
                 if (good_dir[i]) {
                     if (rc.canMove(my_dir)) {
@@ -134,6 +102,7 @@ public class Combat {
                     }
                 } else if (rc.canTurn()) {
                     if (throw_target != null) {
+                    boolean[][] good_dir_dir = Throwing.good_dir_dir;
                         if (loc.isAdjacentTo(throw_target)) {
                             Direction dir = loc.directionTo(throw_target);
                             int j = dir.ordinal();
@@ -267,7 +236,7 @@ public class Combat {
 
                 if (rc.isActionReady() && enemy_info.getHealth() < rc.getHealth()) {
                     Unit.debug("Try going straight");
-                    boolean[] good_dir = Combat.good_dir;
+                    boolean[] good_dir = Throwing.good_dir;
                     if (good_dir[my_dir.ordinal()]) {
                         MapLocation next = my_loc.add(my_dir);
                         if (next.isAdjacentTo(enemy_target)) {
@@ -284,7 +253,7 @@ public class Combat {
                     if (!rc.canTurn()) break movement;
 
                     Direction[] directions = Unit.directions;
-                    boolean[][] good_dir_dir = Combat.good_dir_dir;
+                    boolean[][] good_dir_dir = Throwing.good_dir_dir;
                     Direction best = null;
                     long score = 1L << 31;
                     for (int i = 8; --i >= 0;) {

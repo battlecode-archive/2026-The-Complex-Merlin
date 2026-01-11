@@ -40,7 +40,7 @@ public class BabyRat {
         Bfs.reach1 = r[1];
         Movement.urgent = false;
 
-        Combat.compute_throw_locs();
+        Throwing.compute_throw_locs();
         Combat.handle_throwing();
 
         int cat_urgency = AttackCat.cat_urgency();
@@ -49,7 +49,7 @@ public class BabyRat {
             return;
         }
 
-        boolean bully = true;
+        boolean bully = false;
         if (!rc.isCooperation() || bully) {
             Combat.detect_enemies();
             MapLocation enemy_target = Unit.enemy_target;
