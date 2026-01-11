@@ -55,10 +55,10 @@ public class Rng {
     static void seed() {
         RobotController rc = Unit.rc;
         MapLocation loc = rc.getLocation();
-        s0 = rc.getID() * 0x41C64E6D + 12345;
-        s1 = rc.getRoundNum() * 0x515E1229 + 12345;
-        s2 = loc.x * 0x5BCE2D95 + 12345;
-        s3 = loc.y * 0x79797977 + 12345;
+        s0 = rc.getID() * 0x41C64E6D;
+        s1 = rc.getRoundNum() * 0x515E1229;
+        s2 = loc.x * 0x5BCE2D95;
+        s3 = loc.y * 0x79797977;
     }
 
     /**

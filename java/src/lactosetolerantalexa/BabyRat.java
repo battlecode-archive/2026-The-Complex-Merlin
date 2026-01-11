@@ -10,7 +10,9 @@ public class BabyRat {
         Communications.read_array();
 
         MoreKings.build_king_if_good();
-        if(rc.getType() == UnitType.RAT_KING) return;
+        if(rc.getType() == UnitType.RAT_KING) {
+            return;
+        }
 
         if(Unit.num_kings > 0) {
             Sensing.update_home();
@@ -27,6 +29,7 @@ public class BabyRat {
             }
         }
         Unit.closest_king = closest_king;
+        if(closest_king == null) return;
 
         Communications.broadcast_queue();
         Symmetry.update_mines();
@@ -113,7 +116,8 @@ public class BabyRat {
         if (Unit.cat_infos.length > 0) cat_info = Unit.cat_infos[0];
 
         if (cat_info != null &&
-            (rc.getGlobalCheese() >= 3000 - rc.getRoundNum() * 2 || AttackCat.urgent_attack(cat_info))) {
+            (rc.getGlobalCheese() >= 3000 - rc.getRoundNum() * 2
+            || AttackCat.urgent_attack(cat_info))) {
             AttackCat.attack_cat(cat_info);
         } else if (carrying != null && carrying.team != rc.getTeam()) {
             Combat.handle_throwing();

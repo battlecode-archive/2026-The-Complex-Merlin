@@ -11,8 +11,7 @@ public class MoreKings {
         int approximate_cheese_per_round = Math.min(rc.getCurrentRatCost() / 10, Unit.mines.length());
         int x = rc.getRoundNum() / 400;
         approximate_cheese_per_round = ((5 - x) * approximate_cheese_per_round + x * (cheese / cur_turn)) / 5;
-        return cheese + Math.max(0, turns_left - 100) * approximate_cheese_per_round;
-//        return rc.getGlobalCheese();
+        return cheese + turns_left * approximate_cheese_per_round;
     }
 
     public static int required_end_cheese() {
@@ -24,21 +23,24 @@ public class MoreKings {
     public static boolean right_time() {
         RobotController rc = Unit.rc;
         int turns_left = (2000 - rc.getRoundNum());
-        if(Unit.num_kings == 5) return false;
-        if(turns_left < 22 + 2 * (5 - Unit.num_kings)) return true;
-        if(Unit.num_kings >= Unit.mines.length() && turns_left > 100) return false;
+        int num_kings = Unit.num_kings;
+        if(num_kings == 5) return false;
+        if(turns_left < 22 + 2 * (5 - num_kings)) return true;
+        if(num_kings >= Unit.mines.length() && turns_left > 100) return false;
         return predicted_end_cheese() >= required_end_cheese();
     }
 
     public static void build_king_if_good() throws Exception {
         RobotController rc = Unit.rc;
-        if(rc.getRoundNum() > 1975
+        MapLocation loc = rc.getLocation();
+        if((rc.getRoundNum() > 1975 && Unit.num_kings < 5)
                 || (MoreKings.right_time() && Unit.new_king_location != null)) {
             if(Unit.new_king_location != null) {
                 rc.setIndicatorLine(rc.getLocation(), Unit.new_king_location, 0, 0, 255);
             }
+            Direction[] directions = Unit.directions;
             for (int i = 9; --i >= 0;) {
-                MapLocation cur = rc.getLocation().add(Unit.directions[i]);
+                MapLocation cur = loc.add(directions[i]);
                 if(predicted_end_cheese() - 10 >= required_end_cheese()) {
                     if (rc.canRemoveDirt(cur)) {
                         rc.removeDirt(cur);
@@ -52,7 +54,6 @@ public class MoreKings {
                 Unit.num_kings++;
                 Communications.write_loc();
                 rc.writeSharedArray(60, 0);
-                RatKing.run();
             }
         } else {
             Unit.new_king_location = null;

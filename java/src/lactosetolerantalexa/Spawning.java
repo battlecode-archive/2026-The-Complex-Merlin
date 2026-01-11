@@ -17,12 +17,17 @@ public class Spawning {
         MapLocation twice_loc = new MapLocation(loc.x << 1, loc.y << 1);
         cat = new MapLocation(cat.x << 1 | 1, cat.y << 1 | 1);
 
+        if (Unit.ally_infos.length >= 12) return;
         if(rc.isCooperation()) {
-            if (Unit.ally_infos.length >= 3) {
-                if (rc.getRoundNum() - last_spawn <= 3 && twice_loc.distanceSquaredTo(cat) >= 24) return;
-                if (rc.getCurrentRatCost() > 60) return;
-            }
+            if (Unit.ally_infos.length >= 3
+                    && rc.getRoundNum() - last_spawn <= 3 && twice_loc.distanceSquaredTo(cat) >= 24) return;
+            if(rc.getCurrentRatCost() > 60) return;
         }
+        else {
+            if (Unit.ally_infos.length >= 6
+                    && rc.getRoundNum() - last_spawn <= 2 && twice_loc.distanceSquaredTo(cat) >= 24) return;
+        }
+
 
         int bad_range = 18;
         MapLocation best = null, cur;
@@ -459,8 +464,8 @@ public class Spawning {
 
         int cost = rc.getCurrentRatCost(), cheese = rc.getGlobalCheese();
         boolean good_to_spawn = false;
-        if(cost <= 10 && cheese >= 100) good_to_spawn = true;
-        if(cost <= 20 && cheese >= 300) good_to_spawn = true;
+        if(cost <= 10 && cheese >= 20) good_to_spawn = true;
+        if(cost <= 20 && cheese >= 150) good_to_spawn = true;
         int num_rounds = rc.getRoundNum();
         for(int i = 0; i < 4; i++) {
             if(cost <= 30 + (i * 10) && cheese >= (1875 - (num_rounds)) + (i * 42)
