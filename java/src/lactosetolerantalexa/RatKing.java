@@ -100,7 +100,7 @@ public class RatKing {
                 for(int i = 0; i < 5; i++) {
                     MapLocation king = Unit.kings[i];
                     if(king == null) continue;
-                    if(king.distanceSquaredTo(temp) <= 8) {
+                    if(king.distanceSquaredTo(temp) <= 20) {
                         fails = true;
                         break;
                     }
