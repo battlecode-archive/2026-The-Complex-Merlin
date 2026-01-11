@@ -49,7 +49,7 @@ public class MoreKings {
                 rc.becomeRatKing();
                 Unit.king_index = Unit.num_kings;
                 Unit.num_kings++;
-                Communications.write_loc();
+                Communications.write_loc(loc, 55 + Unit.king_index);
                 rc.writeSharedArray(60, 0);
             }
         } else {

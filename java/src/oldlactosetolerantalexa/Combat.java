@@ -527,6 +527,11 @@ public class Combat {
         RobotInfo enemy_info = null;
         if(rc.canSenseLocation(target)) {
             enemy_info = rc.senseRobotAtLocation(target);
+            if (enemy_info != null) {
+                if (enemy_info.type == UnitType.RAT_KING) {
+                    target = enemy_info.getLocation().subtract(loc.directionTo(target));
+                }
+            }
         }
         int cheese_score = cheese_score(enemy_info == null ? 0 : enemy_info.getRawCheeseAmount());
         if (rc.canAttack(target)) {
