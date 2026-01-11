@@ -123,7 +123,6 @@ public class WallFinder {
             case 0:
                 row = pass[y].toString().replace('3', '2');
                 idx = row.indexOf('2', x);
-                System.out.println(idx);
                 switch (idx) {
                     default:
                         cur = new MapLocation(idx, y);

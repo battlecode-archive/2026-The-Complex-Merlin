@@ -16,17 +16,17 @@ public class Stats {
 
         MapLocation cur = loc.add(dir);
         if (rc.canSenseLocation(cur) && rc.senseMapInfo(cur).isDirt()) {
-            cortisol += 3;
+            cortisol += 2;
         }
 
         cur = loc.add(dir.rotateLeft());
         if (rc.canSenseLocation(cur) && rc.senseMapInfo(cur).isDirt()) {
-            cortisol += 1.2;
+            cortisol += 0.5;
         }
 
         cur = loc.add(dir.rotateRight());
         if (rc.canSenseLocation(cur) && rc.senseMapInfo(cur).isDirt()) {
-            cortisol += 1.2;
+            cortisol += 0.5;
         }
 
         --cortisol;

@@ -91,7 +91,7 @@ public class Terraform {
     public static void clear_surroundings() throws GameActionException {
         RobotController rc = Unit.rc;
         if (!rc.isActionReady()) return;
-        if (Stats.cortisol <= 20) {
+        if (Stats.cortisol <= 30) {
             if (rc.getGlobalCheese() <= 3300) return;
         }
 
