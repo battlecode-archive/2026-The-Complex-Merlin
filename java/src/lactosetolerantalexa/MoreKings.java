@@ -19,7 +19,7 @@ public class MoreKings {
         int turns_left = (2000 - rc.getRoundNum());
         int num_kings = Unit.num_kings;
         if(num_kings == 5) return false;
-        if(turns_left < 22 + 2 * (5 - num_kings)) return true;
+        if(turns_left < 22 + 2 * (5 - num_kings) && rc.getGlobalCheese() >= 50) return true;
         if(num_kings >= Unit.mines.length() && turns_left > 100) return false;
         return predicted_cheese_difference() >= 0;
     }

@@ -33,6 +33,8 @@ public class BabyRat {
             return;
         }
 
+        MoreKings.build_king_if_good();
+
         long[] r = Bfs.compute_reach(Bfs.pass0, Bfs.pass1);
         Bfs.reach0 = r[0];
         Bfs.reach1 = r[1];
