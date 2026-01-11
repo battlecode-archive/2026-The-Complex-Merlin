@@ -28,7 +28,7 @@ public class AttackCat {
                 if (home.distanceSquaredTo(cat_loc) <= 10) {
                     return 2;
                 }
-                else if (home.distanceSquaredTo(cat_loc) <= 30) {
+                else if (home.distanceSquaredTo(cat_loc) <= 20) {
                     return 1;
                 } else {
                     return 0;
@@ -400,8 +400,11 @@ public class AttackCat {
         if(cat_to_me == cat_dir.rotateRight()) seen_by_cat = true;
         if(cat_to_me == cat_dir.rotateLeft().rotateLeft()) seen_by_cat = true;
         if(cat_to_me == cat_dir.rotateRight().rotateRight()) seen_by_cat = true;
-        return rc.getRoundNum() - Unit.born_turn <= 15 || seen_by_cat
-                || cat_location.distanceSquaredTo(Unit.closest_king) <= 30;
+        if(seen_by_cat) Unit.seen_by_cat_counter++;
+        else Unit.seen_by_cat_counter = 0;
+        if(Unit.seen_by_cat_counter > 5) seen_by_cat = false;
+        return rc.getRoundNum() - Unit.born_turn <= 15 || (seen_by_cat && rc.getGlobalCheese() > 100)
+                || cat_location.distanceSquaredTo(Unit.closest_king) <= 25;
     }
 
     public static void attack_cat(RobotInfo cat_info) throws Exception {

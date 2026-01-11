@@ -15,6 +15,7 @@ public class RatKing {
         Communications.read_array();
         Communications.read_squeaks();
 
+        Unit.cat_infos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
         if (Unit.cat_infos.length > 0) {
             RobotInfo cat_info = Unit.cat_infos[0];
             AttackCat.cat_loc = cat_info.getLocation();
@@ -117,6 +118,39 @@ public class RatKing {
                 rc.attack(closest_enemy, 2);
             }
         } else {
+            if(rc.getGlobalCheese() <= 80) {
+                MapInfo[] map_infos = rc.senseNearbyMapInfos();
+                MapLocation closest_cheese = null;
+                int closest_dist = 10000;
+                for(MapInfo map_info : map_infos) {
+                    if(map_info.getCheeseAmount() > 0) {
+                        MapLocation cur = map_info.getMapLocation();
+                        int dist = cur.distanceSquaredTo(loc);
+                        if(dist < closest_dist) {
+                            closest_dist = dist;
+                            closest_cheese = cur;
+                        }
+                    }
+                }
+                if(closest_cheese == null) {
+                    for (int i = 0; i < Unit.mines.length(); i++) {
+                        int hash = Unit.mines.charAt(i);
+                        int x = hash >>> 5 << 1;
+                        int y = (hash & 31) << 1;
+                        MapLocation cur = new MapLocation(x, y);
+                        int dist = cur.distanceSquaredTo(loc);
+                        if(dist < closest_dist) {
+                            closest_dist = dist;
+                            closest_cheese = cur;
+                        }
+                    }
+                }
+                int turns_left_to_live = rc.getGlobalCheese() / 2;
+                if(closest_cheese != null && Math.sqrt(closest_cheese.distanceSquaredTo(loc) * 4) < turns_left_to_live) {
+                    Unit.nav.move(closest_cheese);
+                }
+            }
+
             if(MoreKings.right_time()) {
                 MapLocation temp = MoreKings.furthest_mine();
                 if(Unit.new_king_location != null) temp = Unit.new_king_location;
