@@ -4,7 +4,18 @@ import battlecode.common.*;
 
 public class Bfs {
     public static long pass0, pass1, ally0, ally1, enemy0, enemy1, cat0, cat1, reach0, reach1,
-            dirtless0, dirtless1;
+            dirtless0, dirtless1, king_pass0, king_pass1;
+    public static boolean clear;
+    public static long[] direction = {
+            0b10000000000000000000000000000000000000000000000000000000000L,
+            0b100000000000000000000000000000000000000000000000000000000000L,
+            0b10000000000000000000000000000000000000000000000000L,
+            0b1000000000000000000000000000000000000000L,
+            0b100000000000000000000000000000000000000L,
+            0b10000000000000000000000000000000000000L,
+            0b100000000000000000000000000000000000000000000000L,
+            0b1000000000000000000000000000000000000000000000000000000000L
+    };
 
     public static long[] compute_mask(StringBuilder locs) {
         MapLocation loc = Unit.rc.getLocation();
@@ -64,29 +75,56 @@ public class Bfs {
         MapLocation loc = rc.getLocation();
         int x = loc.x, y = loc.y;
         long dirtless0 = Bfs.dirtless0, dirtless1 = Bfs.dirtless1;
-        int a9 = 0b111111111, shift = x + 60 - Unit.W;
-        switch (y) {
-            default:
-                dirtless0 |= (Long.reverse(Long.parseLong(pass[y - 4].toString().replace('2', '1').replace('3', '0'), 2)) >>> shift & a9) << 4;
-            case 3:
-                dirtless0 |= (Long.reverse(Long.parseLong(pass[y - 3].toString().replace('2', '1').replace('3', '0'), 2)) >>> shift & a9) << 14;
-            case 2:
-                dirtless0 |= (Long.reverse(Long.parseLong(pass[y - 2].toString().replace('2', '1').replace('3', '0'), 2)) >>> shift & a9) << 24;
-            case 1:
-                dirtless0 |= (Long.reverse(Long.parseLong(pass[y - 1].toString().replace('2', '1').replace('3', '0'), 2)) >>> shift & a9) << 34;
-            case 0:
-                dirtless0 |= (Long.reverse(Long.parseLong(pass[y].toString().replace('2', '1').replace('3', '0'), 2)) >>> shift & a9) << 44;
-        }
-        switch (Unit.H - y) {
-            default:
-                dirtless1 |= (Long.reverse(Long.parseLong(pass[y + 4].toString().replace('2', '1').replace('3', '0'), 2)) >> shift & a9) << 20;
-            case 4:
-                dirtless1 |= (Long.reverse(Long.parseLong(pass[y + 3].toString().replace('2', '1').replace('3', '0'), 2)) >> shift & a9) << 10;
-            case 3:
-                dirtless1 |= Long.reverse(Long.parseLong(pass[y + 2].toString().replace('2', '1').replace('3', '0'), 2)) >>> shift & a9;
-            case 2:
-                dirtless0 |= (Long.reverse(Long.parseLong(pass[y + 1].toString().replace('2', '1').replace('3', '0'), 2)) >>> shift & a9) << 54;
-            case 1:
+        int a9 = 0b111111111, shift = x + 59 - Unit.W;
+        if (shift >= 0) {
+            switch (y) {
+                default:
+                    dirtless0 |= (Long.reverse(Long.parseLong(pass[y - 4].toString().replace('2', '1').replace('3', '0'), 2)) >>> shift & a9) << 4;
+                case 3:
+                    dirtless0 |= (Long.reverse(Long.parseLong(pass[y - 3].toString().replace('2', '1').replace('3', '0'), 2)) >>> shift & a9) << 14;
+                case 2:
+                    dirtless0 |= (Long.reverse(Long.parseLong(pass[y - 2].toString().replace('2', '1').replace('3', '0'), 2)) >>> shift & a9) << 24;
+                case 1:
+                    dirtless0 |= (Long.reverse(Long.parseLong(pass[y - 1].toString().replace('2', '1').replace('3', '0'), 2)) >>> shift & a9) << 34;
+                case 0:
+                    dirtless0 |= (Long.reverse(Long.parseLong(pass[y].toString().replace('2', '1').replace('3', '0'), 2)) >>> shift & a9) << 44;
+            }
+            switch (Unit.H - y) {
+                default:
+                    dirtless1 |= (Long.reverse(Long.parseLong(pass[y + 4].toString().replace('2', '1').replace('3', '0'), 2)) >> shift & a9) << 20;
+                case 4:
+                    dirtless1 |= (Long.reverse(Long.parseLong(pass[y + 3].toString().replace('2', '1').replace('3', '0'), 2)) >> shift & a9) << 10;
+                case 3:
+                    dirtless1 |= Long.reverse(Long.parseLong(pass[y + 2].toString().replace('2', '1').replace('3', '0'), 2)) >>> shift & a9;
+                case 2:
+                    dirtless0 |= (Long.reverse(Long.parseLong(pass[y + 1].toString().replace('2', '1').replace('3', '0'), 2)) >>> shift & a9) << 54;
+                case 1:
+            }
+        } else {
+            shift *= -1;
+            switch (y) {
+                default:
+                    dirtless0 |= (Long.reverse(Long.parseLong(pass[y - 4].toString().replace('2', '1').replace('3', '0'), 2)) << shift & a9) << 4;
+                case 3:
+                    dirtless0 |= (Long.reverse(Long.parseLong(pass[y - 3].toString().replace('2', '1').replace('3', '0'), 2)) << shift & a9) << 14;
+                case 2:
+                    dirtless0 |= (Long.reverse(Long.parseLong(pass[y - 2].toString().replace('2', '1').replace('3', '0'), 2)) << shift & a9) << 24;
+                case 1:
+                    dirtless0 |= (Long.reverse(Long.parseLong(pass[y - 1].toString().replace('2', '1').replace('3', '0'), 2)) << shift & a9) << 34;
+                case 0:
+                    dirtless0 |= (Long.reverse(Long.parseLong(pass[y].toString().replace('2', '1').replace('3', '0'), 2)) << shift & a9) << 44;
+            }
+            switch (Unit.H - y) {
+                default:
+                    dirtless1 |= (Long.reverse(Long.parseLong(pass[y + 4].toString().replace('2', '1').replace('3', '0'), 2)) >> shift & a9) << 20;
+                case 4:
+                    dirtless1 |= (Long.reverse(Long.parseLong(pass[y + 3].toString().replace('2', '1').replace('3', '0'), 2)) >> shift & a9) << 10;
+                case 3:
+                    dirtless1 |= Long.reverse(Long.parseLong(pass[y + 2].toString().replace('2', '1').replace('3', '0'), 2)) << shift & a9;
+                case 2:
+                    dirtless0 |= (Long.reverse(Long.parseLong(pass[y + 1].toString().replace('2', '1').replace('3', '0'), 2)) << shift & a9) << 54;
+                case 1:
+            }
         }
         Bfs.dirtless0 = dirtless0 & ~ally0 & ~enemy0 & ~cat0;
         Bfs.dirtless1 = dirtless1 & ~ally1 & ~enemy1 & ~cat1;
@@ -101,32 +139,81 @@ public class Bfs {
         MapLocation loc = rc.getLocation();
         int x = loc.x, y = loc.y;
         long pass0 = 0, pass1 = 0;
-        int a9 = 0b111111111, shift = x + 60 - Unit.W;
-        switch (y) {
-            default:
-                pass0 |= (Long.reverse(Long.parseLong(pass[y - 4].toString().replace('2', '0').replace('3', '0'), 2)) >>> shift & a9) << 4;
-            case 3:
-                pass0 |= (Long.reverse(Long.parseLong(pass[y - 3].toString().replace('2', '0').replace('3', '0'), 2)) >>> shift & a9) << 14;
-            case 2:
-                pass0 |= (Long.reverse(Long.parseLong(pass[y - 2].toString().replace('2', '0').replace('3', '0'), 2)) >>> shift & a9) << 24;
-            case 1:
-                pass0 |= (Long.reverse(Long.parseLong(pass[y - 1].toString().replace('2', '0').replace('3', '0'), 2)) >>> shift & a9) << 34;
-            case 0:
-                pass0 |= (Long.reverse(Long.parseLong(pass[y].toString().replace('2', '0').replace('3', '0'), 2)) >>> shift & a9) << 44;
-        }
-        switch (Unit.H - y) {
-            default:
-                pass1 |= (Long.reverse(Long.parseLong(pass[y + 4].toString().replace('2', '0').replace('3', '0'), 2)) >> shift & a9) << 20;
-            case 4:
-                pass1 |= (Long.reverse(Long.parseLong(pass[y + 3].toString().replace('2', '0').replace('3', '0'), 2)) >> shift & a9) << 10;
-            case 3:
-                pass1 |= Long.reverse(Long.parseLong(pass[y + 2].toString().replace('2', '0').replace('3', '0'), 2)) >>> shift & a9;
-            case 2:
-                pass0 |= (Long.reverse(Long.parseLong(pass[y + 1].toString().replace('2', '0').replace('3', '0'), 2)) >>> shift & a9) << 54;
-            case 1:
+        int a9 = 0b111111111, shift = x + 59 - Unit.W;
+        if (shift >= 0) {
+            switch (y) {
+                default:
+                    pass0 |= (Long.reverse(Long.parseLong(pass[y - 4].toString().replace('2', '0').replace('3', '0'), 2)) >>> shift & a9) << 4;
+                case 3:
+                    pass0 |= (Long.reverse(Long.parseLong(pass[y - 3].toString().replace('2', '0').replace('3', '0'), 2)) >>> shift & a9) << 14;
+                case 2:
+                    pass0 |= (Long.reverse(Long.parseLong(pass[y - 2].toString().replace('2', '0').replace('3', '0'), 2)) >>> shift & a9) << 24;
+                case 1:
+                    pass0 |= (Long.reverse(Long.parseLong(pass[y - 1].toString().replace('2', '0').replace('3', '0'), 2)) >>> shift & a9) << 34;
+                case 0:
+                    pass0 |= (Long.reverse(Long.parseLong(pass[y].toString().replace('2', '0').replace('3', '0'), 2)) >>> shift & a9) << 44;
+            }
+            switch (Unit.H - y) {
+                default:
+                    pass1 |= (Long.reverse(Long.parseLong(pass[y + 4].toString().replace('2', '0').replace('3', '0'), 2)) >> shift & a9) << 20;
+                case 4:
+                    pass1 |= (Long.reverse(Long.parseLong(pass[y + 3].toString().replace('2', '0').replace('3', '0'), 2)) >> shift & a9) << 10;
+                case 3:
+                    pass1 |= Long.reverse(Long.parseLong(pass[y + 2].toString().replace('2', '0').replace('3', '0'), 2)) >>> shift & a9;
+                case 2:
+                    pass0 |= (Long.reverse(Long.parseLong(pass[y + 1].toString().replace('2', '0').replace('3', '0'), 2)) >>> shift & a9) << 54;
+                case 1:
+            }
+        } else {
+            shift *= -1;
+            switch (y) {
+                default:
+                    pass0 |= (Long.reverse(Long.parseLong(pass[y - 4].toString().replace('2', '0').replace('3', '0'), 2)) << shift & a9) << 4;
+                case 3:
+                    pass0 |= (Long.reverse(Long.parseLong(pass[y - 3].toString().replace('2', '0').replace('3', '0'), 2)) << shift & a9) << 14;
+                case 2:
+                    pass0 |= (Long.reverse(Long.parseLong(pass[y - 2].toString().replace('2', '0').replace('3', '0'), 2)) << shift & a9) << 24;
+                case 1:
+                    pass0 |= (Long.reverse(Long.parseLong(pass[y - 1].toString().replace('2', '0').replace('3', '0'), 2)) << shift & a9) << 34;
+                case 0:
+                    pass0 |= (Long.reverse(Long.parseLong(pass[y].toString().replace('2', '0').replace('3', '0'), 2)) << shift & a9) << 44;
+            }
+            switch (Unit.H - y) {
+                default:
+                    pass1 |= (Long.reverse(Long.parseLong(pass[y + 4].toString().replace('2', '0').replace('3', '0'), 2)) >> shift & a9) << 20;
+                case 4:
+                    pass1 |= (Long.reverse(Long.parseLong(pass[y + 3].toString().replace('2', '0').replace('3', '0'), 2)) >> shift & a9) << 10;
+                case 3:
+                    pass1 |= Long.reverse(Long.parseLong(pass[y + 2].toString().replace('2', '0').replace('3', '0'), 2)) << shift & a9;
+                case 2:
+                    pass0 |= (Long.reverse(Long.parseLong(pass[y + 1].toString().replace('2', '0').replace('3', '0'), 2)) << shift & a9) << 54;
+                case 1:
+            }
         }
         Bfs.dirtless0 = pass0;
         Bfs.dirtless1 = pass1;
+
+        final long ADJ = 0b111000000011100000001110000000000000000000000000000000000000L;
+        clear = (pass0 & ADJ) == ADJ;
+
+        if (rc.getType() == UnitType.RAT_KING) {
+            long king_pass0 = ~pass0 & 0x7fdff7fdff7fdff0L, king_pass1 = ~pass1 & 0x1ff7fdffL;
+
+            king_pass0 |= (king_pass0 << 1) | (king_pass0 >>> 1);
+            king_pass1 |= (king_pass1 << 1) | (king_pass1 >>> 1);
+            king_pass0 |= (king_pass0 >>> 10) | (king_pass1 << 54);
+            king_pass1 = (king_pass1 >>> 10 | king_pass1 | king_pass1 << 10 | king_pass0 >>> 54) & 0x1ff7fdffL;
+            king_pass0 = (king_pass0 << 10 | king_pass0) & 0x7fdff7fdff7fdff0L;
+
+            long temp0 = (king_pass0 << 1) | (king_pass0 >>> 1);
+            long temp1 = (king_pass1 << 1) | (king_pass1 >>> 1);
+            king_pass0 |= (king_pass0 >>> 10) | (king_pass1 << 54);
+            king_pass1 = ~(king_pass1 >>> 10 | king_pass1 | king_pass1 << 10 | king_pass0 >>> 54 | temp1) & 0x1ff7fdffL;
+            king_pass0 = ~(king_pass0 << 10 | king_pass0 | temp0) & 0x7fdff7fdff7fdff0L;
+
+            Bfs.king_pass0 = king_pass0;
+            Bfs.king_pass1 = king_pass1;
+        }
 
         RobotInfo[] ally_infos = Unit.ally_infos;
         long ally0 = 0, ally1 = 0;
@@ -400,8 +487,18 @@ public class Bfs {
         Bfs.cat0 = cat0;
         Bfs.cat1 = cat1;
 
+        if (rc.isMovementReady()) {
+            Direction[] directions = Unit.directions;
+            for (int i = 8; --i >= 0;) {
+                if (!rc.canMove(directions[i])) {
+                    pass0 &= ~Bfs.direction[i];
+                }
+            }
+        }
+
         Bfs.pass0 = pass0 & ~ally0 & ~enemy0 & ~cat0;
         Bfs.pass1 = pass1 & ~ally1 & ~enemy1 & ~cat1;
+
     }
 
     /**
@@ -727,6 +824,12 @@ public class Bfs {
         if ((r0 & 0b1000000000000000000000000000000000000000000000000L) > 0) return;
 
         RobotController rc = Unit.rc;
+        Direction face = rc.getDirection();
+        if (rc.canMove(face) && (r0 & direction[face.ordinal()]) > 0) {
+            rc.move(face);
+            return;
+        }
+
         int score = 0;
         Direction best = null;
 
@@ -816,7 +919,7 @@ public class Bfs {
         }
 
         if (best == null) {
-            System.out.println("Can't move to adjacent :(");
+//            System.out.println("Can't move to adjacent :(");
             if (greedy && rc.canTurn()) {
                 score = 0;
 

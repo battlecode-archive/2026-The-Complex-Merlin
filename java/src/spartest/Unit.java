@@ -6,7 +6,7 @@ public class Unit {
     public static RobotController rc;
     public static String indicator = "";
     public static Direction[] directions = Direction.allDirections();
-    public static Nav nav = new VirtualBug2();
+    public static Nav nav = new VirtualBug2Unrolled();
     public static MapInfo[] map_infos;
     public static RobotInfo[] ally_infos, enemy_infos, cat_infos;
     public static RobotInfo enemy_robotinfo;
@@ -15,7 +15,12 @@ public class Unit {
     public static int enemy_pickup_time;
     public static int W, H;
     public static StringBuilder[] pass, seen;
-    public static MapLocation home;
+
+    public static int num_kings = 0;
+    public static MapLocation[] kings = new MapLocation[5];
+    public static MapLocation closest_king;
+    public static int king_index;
+
     public static int start_time;
     public static StringBuilder cheeses = new StringBuilder();
 
@@ -28,6 +33,9 @@ public class Unit {
     public static int bestdist;
     public static int explore_last_gain;
 
+    public static int make_king_start_time;
+    public static MapLocation new_king_location;
+
     public static int[] log_num = {0, 1, 2, 5, 10, 17, 26, 37, 50, 65, 101};
 
     Unit(RobotController rc) throws Exception {
@@ -36,34 +44,36 @@ public class Unit {
         W = rc.getMapWidth();
         H = rc.getMapHeight();
         centre = new MapLocation(W / 2, H / 2);
-        pass = new StringBuilder[H];
+        pass = new StringBuilder[H + 1];
         seen = new StringBuilder[H];
         String s = "0".repeat(W);
         for (int i = H; --i >= 0;) {
-            pass[i] = new StringBuilder(s);
             seen[i] = new StringBuilder(s);
         }
+        s += '3';
+        for (int i = H; --i >= 0;) {
+            pass[i] = new StringBuilder(s);
+        }
+        s = "3".repeat(W + 1);
+        pass[H] = new StringBuilder(s);
 
-        if (rc.getType() == UnitType.RAT_KING) {
-            MapLocation loc = rc.getLocation();
-            int x = loc.x >> 1, y = loc.y >> 1;
-            int hash = x << 5 | y;
-            rc.writeSharedArray(62, hash);
-        } else {
+        if (rc.getType() == UnitType.BABY_RAT) {
             cost_when_born = rc.getCurrentRatCost();
             if (cost_when_born <= 10) explore_target = new MapLocation(W / 2, H / 2);
         }
 
-        born_turn = rc.getRoundNum();
+        Unit.born_turn = rc.getRoundNum();
+        Symmetry.init();
     }
 
 
     void run() throws Exception {
         Rng.init_xss();
 
-        Sensing.sense();
+        Sensing.sense(false);
         Stats.update();
         Symmetry.update();
+        Bfs.compute_pass();
 
         if (rc.getType() == UnitType.RAT_KING) {
             RatKing.run();
@@ -101,7 +111,8 @@ public class Unit {
         }
     }
 
-    public static void debug(Object o) {
-        indicator += "\n" + o;
+    public static void debug(Object... o) {
+        indicator += "\n";
+        for (Object oi : o) indicator += oi + " ";
     }
 }

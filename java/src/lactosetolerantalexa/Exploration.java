@@ -4,6 +4,7 @@ import battlecode.common.*;
 
 public class Exploration {
     public static boolean[][] seen = new boolean[15][15];
+    public static StringBuilder queue = new StringBuilder();
 
     public static void update() {
         MapLocation loc = Unit.rc.getLocation();
@@ -11,6 +12,22 @@ public class Exploration {
     }
 
     public static MapLocation random_target() {
+        if (Rng.xss() < 0x40000000) {
+            StringBuilder queue = Exploration.queue;
+            while (!queue.isEmpty()) {
+                int i = Rng.xss() % queue.length();
+                int hash = queue.charAt(i);
+                queue.deleteCharAt(i);
+                int x = hash >>> 5 << 1, y = (hash & 31) << 1;
+                System.out.println("Dequeue " + x + " " + y);
+                if (Unit.seen[y].charAt(x) == '0') {
+                    return new MapLocation(x, y);
+                }
+            }
+        }
+
+        System.out.println("Queue empty");
+
         RobotController rc = Unit.rc;
         MapLocation loc = rc.getLocation();
         int x = loc.x - 6, y = loc.y - 6;

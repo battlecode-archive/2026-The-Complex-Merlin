@@ -11,7 +11,7 @@ public class WallFinder {
         MapLocation loc = Unit.rc.getLocation(), cur;
         StringBuilder[] pass = Unit.pass;
         int W = Unit.W, H = Unit.H, x = loc.x, y = loc.y;
-        int opp = W - 1 - x;
+        int opp = W - x;
 
         int dist = 10000;
         MapLocation best = null;
@@ -37,7 +37,7 @@ public class WallFinder {
                 idx = sb.indexOf("2", opp);
                 switch (idx) {
                     default:
-                        cur = new MapLocation(W - 1 - idx, y - 4);
+                        cur = new MapLocation(W - idx, y - 4);
                         int cur_dist = loc.distanceSquaredTo(cur);
                         if (cur_dist < dist) {
                             best = cur;
@@ -62,7 +62,7 @@ public class WallFinder {
                 idx = sb.indexOf("2", opp);
                 switch (idx) {
                     default:
-                        cur = new MapLocation(W - 1 - idx, y - 3);
+                        cur = new MapLocation(W - idx, y - 3);
                         int cur_dist = loc.distanceSquaredTo(cur);
                         if (cur_dist < dist) {
                             best = cur;
@@ -87,7 +87,7 @@ public class WallFinder {
                 idx = sb.indexOf("2", opp);
                 switch (idx) {
                     default:
-                        cur = new MapLocation(W - 1 - idx, y - 2);
+                        cur = new MapLocation(W - idx, y - 2);
                         int cur_dist = loc.distanceSquaredTo(cur);
                         if (cur_dist < dist) {
                             best = cur;
@@ -112,7 +112,7 @@ public class WallFinder {
                 idx = sb.indexOf("2", opp);
                 switch (idx) {
                     default:
-                        cur = new MapLocation(W - 1 - idx, y - 1);
+                        cur = new MapLocation(W - idx, y - 1);
                         int cur_dist = loc.distanceSquaredTo(cur);
                         if (cur_dist < dist) {
                             best = cur;
@@ -123,6 +123,7 @@ public class WallFinder {
             case 0:
                 row = pass[y].toString().replace('3', '2');
                 idx = row.indexOf('2', x);
+                System.out.println(idx);
                 switch (idx) {
                     default:
                         cur = new MapLocation(idx, y);
@@ -137,7 +138,7 @@ public class WallFinder {
                 idx = sb.indexOf("2", opp);
                 switch (idx) {
                     default:
-                        cur = new MapLocation(W - 1 - idx, y);
+                        cur = new MapLocation(W - idx, y);
                         int cur_dist = loc.distanceSquaredTo(cur);
                         if (cur_dist < dist) {
                             best = cur;
@@ -165,7 +166,7 @@ public class WallFinder {
                 idx = sb.indexOf("2", opp);
                 switch (idx) {
                     default:
-                        cur = new MapLocation(W - 1 - idx, y + 4);
+                        cur = new MapLocation(W - idx, y + 4);
                         int cur_dist = loc.distanceSquaredTo(cur);
                         if (cur_dist < dist) {
                             best = cur;
@@ -190,7 +191,7 @@ public class WallFinder {
                 idx = sb.indexOf("2", opp);
                 switch (idx) {
                     default:
-                        cur = new MapLocation(W - 1 - idx, y + 3);
+                        cur = new MapLocation(W - idx, y + 3);
                         int cur_dist = loc.distanceSquaredTo(cur);
                         if (cur_dist < dist) {
                             best = cur;
@@ -215,7 +216,7 @@ public class WallFinder {
                 idx = sb.indexOf("2", opp);
                 switch (idx) {
                     default:
-                        cur = new MapLocation(W - 1 - idx, y + 2);
+                        cur = new MapLocation(W - idx, y + 2);
                         int cur_dist = loc.distanceSquaredTo(cur);
                         if (cur_dist < dist) {
                             best = cur;
@@ -240,7 +241,7 @@ public class WallFinder {
                 idx = sb.indexOf("2", opp);
                 switch (idx) {
                     default:
-                        cur = new MapLocation(W - 1 - idx, y + 1);
+                        cur = new MapLocation(W - idx, y + 1);
                         int cur_dist = loc.distanceSquaredTo(cur);
                         if (cur_dist < dist) {
                             best = cur;

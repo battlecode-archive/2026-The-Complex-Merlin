@@ -19,6 +19,7 @@ public class Combat {
                 if (dir == should) {
                     if (rc.canThrowRat()) {
                         rc.throwRat();
+                        Unit.debug("Throw away from king");
                         return;
                     }
                 }
@@ -34,6 +35,7 @@ public class Combat {
                     if (dir == should) {
                         if (rc.canThrowRat()) {
                             rc.throwRat();
+                            Unit.debug("Correct dir for " + Unit.throw_target);
                             return;
                         }
                     }
@@ -43,10 +45,12 @@ public class Combat {
 
         if (rc.canThrowRat() && rc.getCarrying().getTeam() != rc.getTeam()) {
             MapLocation thrown_loc = loc.add(dir).add(dir);
-            if(rc.getRoundNum() - Unit.enemy_pickup_time >= 10
-                || (rc.canSenseLocation(thrown_loc) &&
-                !rc.senseMapInfo(thrown_loc).isPassable())) {
+            if (rc.getRoundNum() - Unit.enemy_pickup_time >= 10) {
                 rc.throwRat();
+                Unit.debug("Waited too long");
+            } else if ((rc.canSenseLocation(thrown_loc) && !rc.senseMapInfo(thrown_loc).isPassable())) {
+                rc.throwRat();
+                Unit.debug("Wall " + thrown_loc);
             }
         }
     }
@@ -117,13 +121,16 @@ public class Combat {
         Unit.enemy_chase_start_time = enemy_chase_start_time;
     }
 
-    public static void try_pick_up_enemy(MapLocation enemy_target) throws GameActionException {
+    public static void try_pick_up_enemy(MapLocation enemy_target) throws Exception {
         RobotController rc = Unit.rc;
         if(rc.canCarryRat(enemy_target)) {
             rc.carryRat(enemy_target);
+            Unit.debug("Picked!");
             Unit.enemy_pickup_time = rc.getRoundNum();
             MapLocation wall_target = WallFinder.find_wall();
+            Unit.wall_target = wall_target;
             if (wall_target != null) {
+                Unit.debug("Found wall " + wall_target);
                 MapLocation loc = rc.getLocation(), home = Unit.closest_king;
                 StringBuilder[] pass = Unit.pass;
                 MapLocation best = null;
@@ -149,10 +156,20 @@ public class Combat {
 
                 Unit.throw_target = best;
                 if (best == null) {
-                    System.out.println(loc + " no good target for " + wall_target);
+                    Unit.debug(loc + " no good target for " + wall_target);
+                } else {
+                    Unit.debug("selected " + Unit.throw_target);
                 }
+
+                if (Unit.throw_target != null) {
+                    if (!Bfs.move(Unit.throw_target)) {
+                        Unit.nav.move(Unit.throw_target);
+                    }
+                }
+                Combat.handle_throwing();
+            } else {
+                Unit.debug("No wall target");
             }
-            Unit.wall_target = wall_target;
         }
     }
 
@@ -162,7 +179,7 @@ public class Combat {
         return Math.min(2 * (raw_cheese + num_enemy_cheese + Math.min(40, Unit.cost_when_born)), global_cheese / 10);
     }
 
-    public static void attack(MapLocation target) throws GameActionException {
+    public static void attack(MapLocation target) throws Exception {
         RobotController rc = Unit.rc;
         MapLocation loc = rc.getLocation();
 
@@ -179,17 +196,17 @@ public class Combat {
                     MapLocation e_loc = enemy_info.getLocation();
                     Direction e_dir = enemy_info.getDirection();
                     int val = enemy_info.getRawCheeseAmount();
-                    if(temp == e_loc.add(e_dir)) score += 1 * (val + 10);
-                    if(temp == e_loc.add(e_dir.rotateLeft())) score += 0.9 * (val + 10);
-                    if(temp == e_loc.add(e_dir.rotateLeft().rotateLeft())) score += 0.9 * (val + 10);
-                    if(temp == e_loc.add(e_dir.rotateLeft().rotateLeft().rotateLeft())) score += 0.6 * (val + 10);
-                    if(temp == e_loc.add(e_dir.rotateRight())) score += 0.6 * (val + 10);
-                    if(temp == e_loc.add(e_dir.rotateRight().rotateRight())) score += 0.2 * (val + 10);
-                    if(temp == e_loc.add(e_dir.rotateRight().rotateRight().rotateRight())) score += 0.2 * (val + 10);
+                    if(temp.equals(e_loc.add(e_dir))) score += 1 * (val + 10);
+                    if(temp.equals(e_loc.add(e_dir.rotateLeft()))) score += 0.9 * (val + 10);
+                    if(temp.equals(e_loc.add(e_dir.rotateLeft().rotateLeft()))) score += 0.9 * (val + 10);
+                    if(temp.equals(e_loc.add(e_dir.rotateLeft().rotateLeft().rotateLeft()))) score += 0.6 * (val + 10);
+                    if(temp.equals(e_loc.add(e_dir.rotateRight()))) score += 0.6 * (val + 10);
+                    if(temp.equals(e_loc.add(e_dir.rotateRight().rotateRight()))) score += 0.2 * (val + 10);
+                    if(temp.equals(e_loc.add(e_dir.rotateRight().rotateRight().rotateRight()))) score += 0.2 * (val + 10);
 
-                    if(temp == e_loc.add(e_dir).add(e_dir)) score += 0.6 * (val + 10);
-                    if(temp == e_loc.add(e_dir).add(e_dir.rotateLeft())) score += 0.4 * (val + 10);
-                    if(temp == e_loc.add(e_dir).add(e_dir.rotateRight())) score += 0.4 * (val + 10);
+                    if(temp.equals(e_loc.add(e_dir).add(e_dir))) score += 0.6 * (val + 10);
+                    if(temp.equals(e_loc.add(e_dir).add(e_dir.rotateLeft()))) score += 0.4 * (val + 10);
+                    if(temp.equals(e_loc.add(e_dir).add(e_dir.rotateRight()))) score += 0.4 * (val + 10);
                 }
                 if(score > bestscore) {
                     bestscore = score;
@@ -218,7 +235,7 @@ public class Combat {
         }
     }
 
-    public static void attack_danger() throws GameActionException {
+    public static void attack_danger() throws Exception {
         RobotController rc = Unit.rc;
         MapLocation danger = Unit.danger;
         MapLocation loc = rc.getLocation();

@@ -31,7 +31,7 @@ public class Bug2 implements Nav {
         if (path.length() >= 8) {
             int idx = path.length() - 6;
             if (path.indexOf(path.substring(idx)) < idx) {
-                System.out.println("Cycle!");
+//                System.out.println("Cycle!");
                 this.target = null;
             }
         }

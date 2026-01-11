@@ -9,7 +9,7 @@ public class CheeseTransfer {
     public static void pick_or_give_cheese() throws GameActionException {
         RobotController rc = Unit.rc;
         int raw_cheese = rc.getRawCheese();
-        MapLocation home = Unit.home;
+        MapLocation home = Unit.closest_king;
         if (rc.canTransferCheese(home, raw_cheese)) {
             rc.transferCheese(home, raw_cheese);
         }
@@ -37,8 +37,10 @@ public class CheeseTransfer {
             if (rc.canPickUpCheese(cur)) {
                 rc.pickUpCheese(cur);
             }
-            if(rc.canRemoveCatTrap(cur) && aged && Unit.cat_infos.length == 0) {
-                rc.removeCatTrap(cur);
+            if(rc.isCooperation()) {
+                if(rc.canRemoveCatTrap(cur) && aged && Unit.cat_infos.length == 0 && cur.distanceSquaredTo(Unit.closest_king) > 8) {
+                    rc.removeCatTrap(cur);
+                }
             }
         }
     }

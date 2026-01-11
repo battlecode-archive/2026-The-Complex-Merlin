@@ -23,7 +23,7 @@ public class Spawning {
         if(rc.isCooperation()) {
             if (Unit.ally_infos.length >= 3) {
                 if (rc.getRoundNum() - last_spawn <= 3 && twice_loc.distanceSquaredTo(cat) >= 24) return;
-                if (rc.getCurrentRatCost() > 50) return;
+                if (rc.getCurrentRatCost() > 60) return;
             }
         }
 
@@ -449,6 +449,9 @@ public class Spawning {
 
         if (best != null) {
             last_spawn = rc.getRoundNum();
+            if(rc.canTurn()) {
+                rc.turn(best.directionTo(cat));
+            }
             rc.buildRat(best);
         }
     }
@@ -458,13 +461,17 @@ public class Spawning {
         if (!rc.canTurn()) return;
 
         int cost = rc.getCurrentRatCost(), cheese = rc.getGlobalCheese();
-        if (cheese <= 3500) {
-            if (!(cost <= 10 && cheese >= 150)
-                    && !(cost <= 30 && cheese >= 1000)
-                    && !(cost <= 30 && cheese >= 400 && rc.getRoundNum() >= 200)
-                    && !(cost <= 80 && cheese >= 2500 && rc.getRoundNum() >= 200)
-                    && !(cost <= 120 && cheese >= 3500 && rc.getRoundNum() >= 200)) return;
+        boolean good_to_spawn = false;
+        if(cost <= 10 && cheese >= 100) good_to_spawn = true;
+        if(cost <= 20 && cheese >= 300) good_to_spawn = true;
+        int num_rounds = rc.getRoundNum();
+        for(int i = 0; i <= 12; i++) {
+            if(cost <= 30 + (i * 10) && cheese >= (1875 - (num_rounds)) + (i * 42)
+                    && num_rounds >= 125 + (i * 4)) {
+                good_to_spawn = true;
+            }
         }
+        if(!good_to_spawn) return;
 
         int closest = 10000;
         MapLocation best = null, centre = Unit.centre;
@@ -657,19 +664,30 @@ public class Spawning {
         }
     }
 
-    public static void enemy_defence_spawn() throws GameActionException {
+    public static void enemy_defence_spawn(MapLocation closest_enemy) throws GameActionException {
         RobotController rc = Unit.rc;
 
-        if (Unit.ally_infos.length >= 3) {
+        if(rc.isCooperation()) {
+            if(Unit.ally_infos.length >= Unit.enemy_infos.length + 2) {
+                return;
+            }
+            if(rc.getGlobalCheese() - rc.getCurrentRatCost() < 800) {
+                return;
+            }
+            if(rc.getCurrentRatCost() > 150) {
+                return;
+            }
+        }
+        if(Unit.ally_infos.length >= Unit.enemy_infos.length + 6) {
             return;
         }
 
         int closest = 10000;
-        MapLocation best = null, centre = Unit.centre;
+        MapLocation best = null;
 
         MapLocation loc = rc.getLocation().translate(3, 2);
         if (rc.canBuildRat(loc)) {
-            int cur = loc.distanceSquaredTo(centre);
+            int cur = loc.distanceSquaredTo(closest_enemy);
             if (cur < closest) {
                 best = loc;
                 closest = cur;
@@ -678,7 +696,7 @@ public class Spawning {
 
         loc = loc.add(Direction.SOUTH);
         if (rc.canBuildRat(loc)) {
-            int cur = loc.distanceSquaredTo(centre);
+            int cur = loc.distanceSquaredTo(closest_enemy);
             if (cur < closest) {
                 best = loc;
                 closest = cur;
@@ -687,7 +705,7 @@ public class Spawning {
 
         loc = loc.add(Direction.SOUTH);
         if (rc.canBuildRat(loc)) {
-            int cur = loc.distanceSquaredTo(centre);
+            int cur = loc.distanceSquaredTo(closest_enemy);
             if (cur < closest) {
                 best = loc;
                 closest = cur;
@@ -696,7 +714,7 @@ public class Spawning {
 
         loc = loc.add(Direction.SOUTH);
         if (rc.canBuildRat(loc)) {
-            int cur = loc.distanceSquaredTo(centre);
+            int cur = loc.distanceSquaredTo(closest_enemy);
             if (cur < closest) {
                 best = loc;
                 closest = cur;
@@ -705,7 +723,7 @@ public class Spawning {
 
         loc = loc.add(Direction.SOUTH);
         if (rc.canBuildRat(loc)) {
-            int cur = loc.distanceSquaredTo(centre);
+            int cur = loc.distanceSquaredTo(closest_enemy);
             if (cur < closest) {
                 best = loc;
                 closest = cur;
@@ -714,7 +732,7 @@ public class Spawning {
 
         loc = loc.add(Direction.SOUTHWEST);
         if (rc.canBuildRat(loc)) {
-            int cur = loc.distanceSquaredTo(centre);
+            int cur = loc.distanceSquaredTo(closest_enemy);
             if (cur < closest) {
                 best = loc;
                 closest = cur;
@@ -723,7 +741,7 @@ public class Spawning {
 
         loc = loc.add(Direction.WEST);
         if (rc.canBuildRat(loc)) {
-            int cur = loc.distanceSquaredTo(centre);
+            int cur = loc.distanceSquaredTo(closest_enemy);
             if (cur < closest) {
                 best = loc;
                 closest = cur;
@@ -732,7 +750,7 @@ public class Spawning {
 
         loc = loc.add(Direction.WEST);
         if (rc.canBuildRat(loc)) {
-            int cur = loc.distanceSquaredTo(centre);
+            int cur = loc.distanceSquaredTo(closest_enemy);
             if (cur < closest) {
                 best = loc;
                 closest = cur;
@@ -741,7 +759,7 @@ public class Spawning {
 
         loc = loc.add(Direction.WEST);
         if (rc.canBuildRat(loc)) {
-            int cur = loc.distanceSquaredTo(centre);
+            int cur = loc.distanceSquaredTo(closest_enemy);
             if (cur < closest) {
                 best = loc;
                 closest = cur;
@@ -750,7 +768,7 @@ public class Spawning {
 
         loc = loc.add(Direction.WEST);
         if (rc.canBuildRat(loc)) {
-            int cur = loc.distanceSquaredTo(centre);
+            int cur = loc.distanceSquaredTo(closest_enemy);
             if (cur < closest) {
                 best = loc;
                 closest = cur;
@@ -759,7 +777,7 @@ public class Spawning {
 
         loc = loc.add(Direction.NORTHWEST);
         if (rc.canBuildRat(loc)) {
-            int cur = loc.distanceSquaredTo(centre);
+            int cur = loc.distanceSquaredTo(closest_enemy);
             if (cur < closest) {
                 best = loc;
                 closest = cur;
@@ -768,7 +786,7 @@ public class Spawning {
 
         loc = loc.add(Direction.NORTH);
         if (rc.canBuildRat(loc)) {
-            int cur = loc.distanceSquaredTo(centre);
+            int cur = loc.distanceSquaredTo(closest_enemy);
             if (cur < closest) {
                 best = loc;
                 closest = cur;
@@ -777,7 +795,7 @@ public class Spawning {
 
         loc = loc.add(Direction.NORTH);
         if (rc.canBuildRat(loc)) {
-            int cur = loc.distanceSquaredTo(centre);
+            int cur = loc.distanceSquaredTo(closest_enemy);
             if (cur < closest) {
                 best = loc;
                 closest = cur;
@@ -786,7 +804,7 @@ public class Spawning {
 
         loc = loc.add(Direction.NORTH);
         if (rc.canBuildRat(loc)) {
-            int cur = loc.distanceSquaredTo(centre);
+            int cur = loc.distanceSquaredTo(closest_enemy);
             if (cur < closest) {
                 best = loc;
                 closest = cur;
@@ -795,7 +813,7 @@ public class Spawning {
 
         loc = loc.add(Direction.NORTH);
         if (rc.canBuildRat(loc)) {
-            int cur = loc.distanceSquaredTo(centre);
+            int cur = loc.distanceSquaredTo(closest_enemy);
             if (cur < closest) {
                 best = loc;
                 closest = cur;
@@ -804,7 +822,7 @@ public class Spawning {
 
         loc = loc.add(Direction.NORTHEAST);
         if (rc.canBuildRat(loc)) {
-            int cur = loc.distanceSquaredTo(centre);
+            int cur = loc.distanceSquaredTo(closest_enemy);
             if (cur < closest) {
                 best = loc;
                 closest = cur;
@@ -813,7 +831,7 @@ public class Spawning {
 
         loc = loc.add(Direction.EAST);
         if (rc.canBuildRat(loc)) {
-            int cur = loc.distanceSquaredTo(centre);
+            int cur = loc.distanceSquaredTo(closest_enemy);
             if (cur < closest) {
                 best = loc;
                 closest = cur;
@@ -822,7 +840,7 @@ public class Spawning {
 
         loc = loc.add(Direction.EAST);
         if (rc.canBuildRat(loc)) {
-            int cur = loc.distanceSquaredTo(centre);
+            int cur = loc.distanceSquaredTo(closest_enemy);
             if (cur < closest) {
                 best = loc;
                 closest = cur;
@@ -831,7 +849,7 @@ public class Spawning {
 
         loc = loc.add(Direction.EAST);
         if (rc.canBuildRat(loc)) {
-            int cur = loc.distanceSquaredTo(centre);
+            int cur = loc.distanceSquaredTo(closest_enemy);
             if (cur < closest) {
                 best = loc;
                 closest = cur;
@@ -840,7 +858,7 @@ public class Spawning {
 
         loc = loc.add(Direction.EAST);
         if (rc.canBuildRat(loc)) {
-            int cur = loc.distanceSquaredTo(centre);
+            int cur = loc.distanceSquaredTo(closest_enemy);
             if (cur < closest) {
                 best = loc;
                 closest = cur;
@@ -848,6 +866,9 @@ public class Spawning {
         }
 
         if (best != null) {
+            if(rc.canTurn()) {
+                rc.turn(best.directionTo(closest_enemy));
+            }
             rc.buildRat(best);
             last_spawn = rc.getRoundNum();
         }
