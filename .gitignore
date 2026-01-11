@@ -4,8 +4,6 @@
 
 **/matches
 **/client
-/java/gradle.properties
-/java/run.py
 
 .idea
 .gradle
