@@ -25,7 +25,7 @@ public class Spawning {
         }
         else {
             if (Unit.ally_infos.length >= 6
-                    && rc.getRoundNum() - last_spawn <= 2 && twice_loc.distanceSquaredTo(cat) >= 24) return;
+                    && rc.getRoundNum() - last_spawn <= 3 && twice_loc.distanceSquaredTo(cat) >= 24) return;
         }
 
 
