@@ -9,6 +9,8 @@ public class AttackCat {
     public static void detect_cats() throws GameActionException {
         RobotController rc = Unit.rc;
         RobotInfo[] cat_infos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
+        cat_loc = null;
+        cat_info = null;
         int mindist = 10000;
         for(RobotInfo cat : cat_infos) {
             MapLocation cur = cat.getLocation();
