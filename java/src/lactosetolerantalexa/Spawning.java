@@ -462,9 +462,16 @@ public class Spawning {
         if(cost <= 10 && cheese >= 100) good_to_spawn = true;
         if(cost <= 20 && cheese >= 300) good_to_spawn = true;
         int num_rounds = rc.getRoundNum();
-        for(int i = 0; i <= 12; i++) {
+        for(int i = 0; i < 4; i++) {
             if(cost <= 30 + (i * 10) && cheese >= (1875 - (num_rounds)) + (i * 42)
                     && num_rounds >= 125 + (i * 4)) {
+                good_to_spawn = true;
+            }
+        }
+        for(int i = 4; i <= 12; i++) {
+            if(cost <= 30 + (i * 10) && cheese >= (1875 - (num_rounds)) + (i * 42)
+                    && num_rounds >= 125 + (i * 4)
+                    && Unit.mines.length() > 2 + (i / 2)) {
                 good_to_spawn = true;
             }
         }
@@ -665,13 +672,27 @@ public class Spawning {
         RobotController rc = Unit.rc;
 
         if(rc.isCooperation()) {
-            if(Unit.ally_infos.length >= Unit.enemy_infos.length + 2) {
+            int num_allies = Unit.ally_infos.length;
+            int num_enemies = Unit.enemy_infos.length;
+            if(num_allies >= 1 && num_enemies <= 2) return;
+            if(num_allies >= num_enemies - 1 && rc.getRoundNum() > 1507) {
                 return;
             }
-            if(rc.getGlobalCheese() - rc.getCurrentRatCost() < 800) {
+            if(num_allies >= num_enemies && rc.getRoundNum() > 1007) {
                 return;
             }
-            if(rc.getCurrentRatCost() > 150) {
+            if(num_allies >= num_enemies + 1 && rc.getRoundNum() > 507) {
+                return;
+            }
+            if(num_allies >= num_enemies + 2) {
+                return;
+            }
+            int curcost = rc.getCurrentRatCost();
+            int cheese = rc.getGlobalCheese();
+            if(cheese - curcost < 800) {
+                return;
+            }
+            if(curcost > Math.max(20, Math.min(150, 2 * Math.sqrt(cheese)))) {
                 return;
             }
         }

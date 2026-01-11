@@ -59,21 +59,25 @@ public class RatKing {
         }
         else if(enemy_infos.length > 0) {
             Direction best = null;
-            long cur_dist = loc.distanceSquaredTo(closest_enemy), score = 0;
+            int bestscore = 0;
+
             Direction[] directions = Unit.directions;
             for (int i = 8; --i >= 0; ) {
                 Direction dir = directions[i];
                 if (rc.canMove(dir)) {
                     MapLocation cur = loc.add(dir);
                     if (rc.onTheMap(cur.add(dir).add(dir))) {
-                        long dist = cur.distanceSquaredTo(closest_enemy);
-                        if (cat_loc != null) dist -= cur.distanceSquaredTo(cat_loc);
-                        if (dist > cur_dist) {
-                            dist = dist << 31 | Rng.xss();
-                            if (dist > score) {
-                                best = dir;
-                                score = dist;
-                            }
+                        int score = 0;
+                        for(RobotInfo ally_info : ally_infos) {
+                            score += (30 - ally_info.getLocation().distanceSquaredTo(loc));
+                        }
+                        for(RobotInfo enemy_info : enemy_infos) {
+                            score += enemy_info.getLocation().distanceSquaredTo(loc);
+                        }
+                        if (cat_loc != null) score += 2 * cur.distanceSquaredTo(cat_loc);
+                        if(score > bestscore) {
+                            bestscore = score;
+                            best = dir;
                         }
                     }
                 }
@@ -91,7 +95,6 @@ public class RatKing {
             if(MoreKings.right_time()) {
                 MapLocation temp = MoreKings.furthest_mine();
                 if(Unit.new_king_location != null) temp = Unit.new_king_location;
-                rc.setIndicatorLine(loc, temp, 0, 0, 255);
                 if(temp != null) {
                     int x = temp.x >>> 1;
                     int y = temp.y >>> 1;
