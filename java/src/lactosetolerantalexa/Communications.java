@@ -7,7 +7,7 @@ public class Communications {
 
     public static void check_dead_kings() throws GameActionException {
         RobotController rc = Unit.rc;
-        for (int i = 5; --i >= 0;) {
+        for (int i = 5; --i >= 0; ) {
             int hash = rc.readSharedArray(i + 55);
             if (hash > 0) {
                 int bit = hash & 1;
@@ -82,7 +82,7 @@ public class Communications {
             }
         }
 
-        for (int i = mines.length(); --i >= 0;) {
+        for (int i = mines.length(); --i >= 0; ) {
             int hash = mines.charAt(i);
             int x = hash >>> 5 << 1, y = (hash & 31) << 1;
             rc.setIndicatorLine(rc.getLocation(), new MapLocation(x, y), 200, 200, 0);
@@ -91,9 +91,9 @@ public class Communications {
         Unit.num_kings = 0;
         MapLocation[] kings = Unit.kings;
         int[] king_parity = Communications.king_parity;
-        for(int i = 0; i < 5; ++i) {
+        for (int i = 0; i < 5; ++i) {
             int hash = rc.readSharedArray(i + 55);
-            if(hash > 0) {
+            if (hash > 0) {
                 int bit = hash & 1;
                 if (bit != king_parity[i]) {
                     king_parity[i] = bit;
@@ -112,14 +112,22 @@ public class Communications {
         }
 
         int hash = rc.readSharedArray(60) - 1;
-        if(hash < 0) {
+        if (hash < 0) {
             Unit.new_king_location = null;
         } else {
             int x = hash >>> 5 << 1, y = (hash & 31) << 1;
-            if(Unit.new_king_location == null) {
+            if (Unit.new_king_location == null) {
                 Unit.make_king_start_time = rc.getRoundNum();
             }
             Unit.new_king_location = new MapLocation(x, y);
+        }
+
+        hash = rc.readSharedArray(61) - 1;
+        if (hash < 0) {
+            Unit.summon_location = null;
+        } else {
+            int x = hash >>> 5 << 1, y = (hash & 31) << 1;
+            Unit.summon_location = new MapLocation(x, y);
         }
     }
 
@@ -130,7 +138,7 @@ public class Communications {
         RobotController rc = Unit.rc;
         if (rc.getLocation().distanceSquaredTo(Unit.closest_king) <= 16) {
             int msg = 0;
-            for (int i = Math.min(3, mines_queue.length()); --i >= 0;) {
+            for (int i = Math.min(3, mines_queue.length()); --i >= 0; ) {
                 char c = mines_queue.charAt(0);
                 mines_queue.deleteCharAt(0);
                 ++c;
@@ -164,9 +172,8 @@ public class Communications {
         }
     }
 
-    public static void write_loc() throws GameActionException {
+    public static void write_loc(MapLocation loc, int index) throws GameActionException {
         RobotController rc = Unit.rc;
-        MapLocation loc = rc.getLocation();
         int x = loc.x;
         ++x;
         int y = loc.y;
@@ -175,6 +182,6 @@ public class Communications {
         ++hash;
         hash <<= 1;
         hash |= rc.getRoundNum() & 1;
-        rc.writeSharedArray(55 + Unit.king_index, hash);
+        rc.writeSharedArray(index, hash);
     }
 }

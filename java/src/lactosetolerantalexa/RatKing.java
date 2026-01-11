@@ -5,6 +5,8 @@ import battlecode.common.*;
 public class RatKing {
     public static void run() throws Exception {
         RobotController rc = Unit.rc;
+        MapLocation loc = rc.getLocation();
+
         Unit.debug("Cheese: " + rc.getGlobalCheese());
 
         if (rc.getRoundNum() == 1) {
@@ -16,6 +18,8 @@ public class RatKing {
         Communications.read_array();
         Communications.read_squeaks();
 
+        rc.writeSharedArray(61, 0);
+
         Unit.cat_infos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
         if (Unit.cat_infos.length > 0) {
             RobotInfo cat_info = Unit.cat_infos[0];
@@ -26,13 +30,13 @@ public class RatKing {
             }
         }
         MapLocation cat_loc = AttackCat.cat_loc;
+        if(cat_loc != null) Communications.write_loc(cat_loc, 62);
 
         if(!MoreKings.right_time()) {
             rc.writeSharedArray(60, 0);
         }
 
         RobotInfo[] enemy_infos = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
-        MapLocation loc = rc.getLocation();
 
         Unit.ally_infos = rc.senseNearbyRobots(-1, rc.getTeam());
         RobotInfo[] ally_infos = Unit.ally_infos;
@@ -80,8 +84,11 @@ public class RatKing {
             int hash = (x >>> 1 << 5) | (y >>> 1);
             rc.writeSharedArray(63, hash);
 
-            if(enemy_infos.length > 0) Spawning.enemy_defence_spawn(closest_enemy);
+            if(rc.getRoundNum() < 300) Communications.write_loc(loc, 61);
+            else if(enemy_infos.length > 0) Spawning.enemy_defence_spawn(closest_enemy);
             else Spawning.cat_defence_spawn(cat_loc);
+
+            Communications.write_loc(cat_loc, 62);
 
             KingMicro.do_micro();
         }
@@ -113,7 +120,12 @@ public class RatKing {
                 Movement.move(best);
             }
 
-            Spawning.enemy_defence_spawn(closest_enemy);
+            if(rc.getRoundNum() < 300) {
+                Communications.write_loc(loc, 61);
+            }
+            else {
+                Spawning.enemy_defence_spawn(closest_enemy);
+            }
 
             if(rc.canAttack(closest_enemy, 2)) {
                 rc.attack(closest_enemy, 2);
@@ -250,6 +262,6 @@ public class RatKing {
             AttackCat.king_place_traps();
         }
 
-        Communications.write_loc();
+        Communications.write_loc(loc, 55 + Unit.king_index);
     }
 }

@@ -43,12 +43,6 @@ public class BabyRat {
         Throwing.compute_throw_locs();
         Combat.handle_throwing();
 
-        int cat_urgency = AttackCat.cat_urgency();
-        if (!rc.isCooperation() && cat_urgency >= 2 && loc.distanceSquaredTo(AttackCat.cat_loc) <= 10) {
-            AttackCat.feed_cat();
-            return;
-        }
-
         boolean bully = true;
         if (!rc.isCooperation() || bully) {
             Combat.detect_enemies();
@@ -103,17 +97,29 @@ public class BabyRat {
         if(rc.getRoundNum() > 1900) new_king_radius = (int)(scale * (float)(64 + 4 * turns_trying * turns_trying));
         if(rc.getRoundNum() > 1950) new_king_radius = 10000;
 
-        Unit.cat_infos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
-        RobotInfo cat_info = null;
-        if (Unit.cat_infos.length > 0) cat_info = Unit.cat_infos[0];
+        AttackCat.detect_cats();
 
         if (carrying != null && carrying.team != rc.getTeam()) {
             Combat.handle_throwing();
             Unit.explore_last_gain = rc.getRoundNum();
-        } else if (Unit.danger != null) {
+        }
+        else if (Unit.danger != null) {
             Combat.attack_danger();
             Unit.explore_last_gain = rc.getRoundNum();
-        } else if (Unit.enemy_target != null) {
+        }
+        else if(Unit.summon_location != null) {
+            Movement.urgent = true;
+            Unit.nav.move(Unit.summon_location);
+        }
+        else if(AttackCat.cat_loc != null) {
+            if(rc.isCooperation()) {
+                AttackCat.attack_cat();
+            }
+            else {
+                AttackCat.flee_cat();
+            }
+        }
+        else if (Unit.enemy_target != null) {
             Combat.attack_enemy();
             Unit.explore_last_gain = rc.getRoundNum();
         }
@@ -255,11 +261,7 @@ public class BabyRat {
 
         loc = rc.getLocation();
         if (rc.canTurn()) {
-            if(cat_info != null) {
-                if(loc.directionTo(cat_info.getLocation()) != Direction.CENTER) {
-                    rc.turn(loc.directionTo(cat_info.getLocation()));
-                }
-            } else if (Unit.danger != null) {
+            if (Unit.danger != null) {
                 rc.turn(loc.directionTo(Unit.danger));
             } else if(Unit.throw_target != null) {
 //                rc.setIndicatorLine(loc, Unit.wall_target, 0, 0, 0);
