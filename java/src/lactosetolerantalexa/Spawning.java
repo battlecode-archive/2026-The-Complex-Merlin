@@ -672,21 +672,6 @@ public class Spawning {
         RobotController rc = Unit.rc;
 
         if(rc.isCooperation()) {
-            int num_allies = Unit.ally_infos.length;
-            int num_enemies = Unit.enemy_infos.length;
-            if(num_allies >= 1 && num_enemies <= 2) return;
-            if(num_allies >= num_enemies - 1 && rc.getRoundNum() > 1507) {
-                return;
-            }
-            if(num_allies >= num_enemies && rc.getRoundNum() > 1007) {
-                return;
-            }
-            if(num_allies >= num_enemies + 1 && rc.getRoundNum() > 507) {
-                return;
-            }
-            if(num_allies >= num_enemies + 2) {
-                return;
-            }
             int curcost = rc.getCurrentRatCost();
             int cheese = rc.getGlobalCheese();
             if(cheese - curcost < 800) {
@@ -695,9 +680,6 @@ public class Spawning {
             if(curcost > Math.max(20, Math.min(150, 2 * Math.sqrt(cheese)))) {
                 return;
             }
-        }
-        if(Unit.ally_infos.length >= Unit.enemy_infos.length + 6) {
-            return;
         }
 
         int closest = 10000;

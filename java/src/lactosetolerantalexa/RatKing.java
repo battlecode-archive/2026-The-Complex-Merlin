@@ -47,6 +47,30 @@ public class RatKing {
             }
         }
 
+        boolean urgent_enemy_danger = false;
+        if(Unit.enemy_infos.length > 0) urgent_enemy_danger = true;
+        if(rc.isCooperation()) {
+            int num_allies = Unit.ally_infos.length;
+            int num_enemies = Unit.enemy_infos.length;
+            if(num_allies >= 1 && num_enemies <= 2) urgent_enemy_danger = false;
+            if(num_allies >= num_enemies - 1 && rc.getRoundNum() > 1507) {
+                urgent_enemy_danger = false;
+            }
+            if(num_allies >= num_enemies && rc.getRoundNum() > 1007) {
+                urgent_enemy_danger = false;
+            }
+            if(num_allies >= num_enemies + 1 && rc.getRoundNum() > 507) {
+                urgent_enemy_danger = false;
+            }
+            if(num_allies >= num_enemies + 2) {
+                urgent_enemy_danger = false;
+            }
+
+        }
+        if(Unit.ally_infos.length >= Unit.enemy_infos.length + 6) {
+            urgent_enemy_danger = false;
+        }
+
         if (--Stats.adrenaline >= 0) {
             int x = cat_loc.x, y = cat_loc.y;
             ++x;
@@ -59,7 +83,7 @@ public class RatKing {
 
             KingMicro.do_micro();
         }
-        else if(enemy_infos.length > 0) {
+        else if(urgent_enemy_danger) {
             Direction best = null;
             int bestscore = 0;
 
@@ -100,7 +124,7 @@ public class RatKing {
                 for(int i = 0; i < 5; i++) {
                     MapLocation king = Unit.kings[i];
                     if(king == null) continue;
-                    if(king.distanceSquaredTo(temp) <= 8) {
+                    if(king.distanceSquaredTo(temp) <= 20) {
                         fails = true;
                         break;
                     }
@@ -151,6 +175,8 @@ public class RatKing {
                 }
 
                 if(closest_mine != null) {
+                    rc.setIndicatorDot(closest_mine, 255, 0, 0);
+
                     Direction best = null;
                     int bestscore = 0;
                     for (int i = 8; --i >= 0; ) {
