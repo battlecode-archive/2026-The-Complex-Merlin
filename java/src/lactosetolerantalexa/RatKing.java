@@ -35,6 +35,8 @@ public class RatKing {
         Unit.ally_infos = rc.senseNearbyRobots(-1, rc.getTeam());
         RobotInfo[] ally_infos = Unit.ally_infos;
 
+        Direction[] directions = Unit.directions;
+
         MapLocation closest_enemy = null;
         int bestdist = 10000;
         for(RobotInfo enemy_info : enemy_infos) {
@@ -61,7 +63,6 @@ public class RatKing {
             Direction best = null;
             int bestscore = 0;
 
-            Direction[] directions = Unit.directions;
             for (int i = 8; --i >= 0; ) {
                 Direction dir = directions[i];
                 if (rc.canMove(dir)) {
@@ -95,6 +96,35 @@ public class RatKing {
             if(MoreKings.right_time()) {
                 MapLocation temp = MoreKings.furthest_mine();
                 if(Unit.new_king_location != null) temp = Unit.new_king_location;
+                boolean fails = false;
+                for(int i = 0; i < 5; i++) {
+                    MapLocation king = Unit.kings[i];
+                    if(king == null) continue;
+                    if(king.distanceSquaredTo(temp) <= 8) {
+                        fails = true;
+                        break;
+                    }
+                }
+                if(fails) {
+                    for (int i = 0; i < 8; i += 2) {
+                        Direction big_dir = directions[i];
+                        MapLocation cur = loc.add(big_dir).add(big_dir).add(big_dir);
+                        boolean blocked = false;
+                        for (int j = 9; --j >= 0; ) {
+                            Direction dir = directions[j];
+                            MapInfo cur_info = rc.senseMapInfo(cur.add(dir));
+                            RobotInfo cur_robot = rc.senseRobotAtLocation(cur.add(dir));
+                            if (!cur_info.isPassable() || cur_robot.getType() == UnitType.RAT_KING) {
+                                blocked = true;
+                                break;
+                            }
+                        }
+                        if (!blocked) {
+                            temp = cur;
+                            break;
+                        }
+                    }
+                }
                 if(temp != null) {
                     int x = temp.x >>> 1;
                     int y = temp.y >>> 1;
@@ -104,6 +134,42 @@ public class RatKing {
             } else {
                 rc.writeSharedArray(60, 0);
             }
+
+            if(rc.getRoundNum() > 1900) {
+                MapLocation closest_mine = null;
+                int mindist = 10000;
+                for (int i = 0; i < Unit.mines.length(); i++) {
+                    int hash = Unit.mines.charAt(i);
+                    int x = hash >>> 5 << 1;
+                    int y = (hash & 31) << 1;
+                    MapLocation mine = new MapLocation(x, y);
+                    int dist = mine.distanceSquaredTo(loc);
+                    if(dist < mindist) {
+                        mindist = dist;
+                        closest_mine = mine;
+                    }
+                }
+
+                if(closest_mine != null) {
+                    Direction best = null;
+                    int bestscore = 0;
+                    for (int i = 8; --i >= 0; ) {
+                        Direction dir = directions[i];
+                        if (rc.canMove(dir)) {
+                            MapLocation cur = loc.add(dir);
+                            int score = cur.distanceSquaredTo(closest_mine);
+                            if (score > bestscore) {
+                                bestscore = score;
+                                best = dir;
+                            }
+                        }
+                    }
+                    if (best != null) {
+                        Movement.move(best);
+                    }
+                }
+            }
+
             KingMicro.hill_climb();
 
             rc.writeSharedArray(63, 0);
