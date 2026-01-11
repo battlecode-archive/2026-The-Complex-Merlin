@@ -3,33 +3,13 @@ package lactosetolerantalexa;
 import battlecode.common.*;
 
 public class BabyRat {
-    public static void build_king_if_good() throws Exception {
-        RobotController rc = Unit.rc;
-        if(rc.getRoundNum() > 1990
-                || (MoreKings.right_time() && Unit.new_king_location != null)) {
-            if(Unit.new_king_location != null) {
-                rc.setIndicatorLine(rc.getLocation(), Unit.new_king_location, 0, 0, 255);
-            }
-            if(rc.canBecomeRatKing()) {
-                rc.becomeRatKing();
-                Unit.king_index = Unit.num_kings;
-                Unit.num_kings++;
-                Communications.write_loc();
-                rc.writeSharedArray(60, 0);
-                RatKing.run();
-            }
-        } else {
-            Unit.new_king_location = null;
-        }
-    }
-
     public static void run() throws Exception {
         RobotController rc = Unit.rc;
         MapLocation loc = rc.getLocation();
 
         Communications.read_array();
 
-        build_king_if_good();
+        MoreKings.build_king_if_good();
         if(rc.getType() == UnitType.RAT_KING) return;
 
         if(Unit.num_kings > 0) {
@@ -68,7 +48,7 @@ public class BabyRat {
             return;
         }
 
-        boolean bully = true;
+        boolean bully = false;
         if (!rc.isCooperation() || bully) {
             Combat.detect_enemies();
             MapLocation enemy_target = Unit.enemy_target;
@@ -123,6 +103,8 @@ public class BabyRat {
         int turns_trying = (rc.getRoundNum() - Unit.make_king_start_time);
         float scale = (Unit.W * Unit.H) / (30 * 30);
         int new_king_radius = (int)(scale * (float)(16 + turns_trying * turns_trying));
+        if(rc.getRoundNum() > 1900) new_king_radius = (int)(scale * (float)(64 + 2 * turns_trying * turns_trying));
+        if(rc.getRoundNum() > 1975) new_king_radius = 10000;
 
         Unit.cat_infos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
         RobotInfo cat_info = null;
@@ -277,7 +259,7 @@ public class BabyRat {
             }
         }
 
-        build_king_if_good();
+        MoreKings.build_king_if_good();
         if(rc.getType() == UnitType.RAT_KING) return;
 
         Terraform.clear_surroundings();
