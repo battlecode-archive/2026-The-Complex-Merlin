@@ -30,14 +30,14 @@ public class MoreKings {
         RobotController rc = Unit.rc;
         int turns_left = (2000 - rc.getRoundNum());
         if(Unit.num_kings == 5) return false;
-        if(turns_left < 25) return true;
+        if(turns_left < 15 + 10 * (5 - Unit.num_kings)) return true;
         if(Unit.num_kings >= Unit.mines.length() && turns_left > 100) return false;
         return predicted_end_cheese() >= required_end_cheese();
     }
 
     public static void build_king_if_good() throws Exception {
         RobotController rc = Unit.rc;
-        if(rc.getRoundNum() > 1990
+        if(rc.getRoundNum() > 1980
                 || (MoreKings.right_time() && Unit.new_king_location != null)) {
             if(Unit.new_king_location != null) {
                 rc.setIndicatorLine(rc.getLocation(), Unit.new_king_location, 0, 0, 255);
@@ -73,7 +73,8 @@ public class MoreKings {
             int y = (hash & 31) << 1;
             MapLocation mine = new MapLocation(x, y);
             int closest_dist = 10000;
-            for(int j = 0; j < Unit.num_kings; j++) {
+            for(int j = 0; j < 5; j++) {
+                if(Unit.kings[i] == null) continue;
                 closest_dist = Math.min(closest_dist, Unit.kings[j].distanceSquaredTo(mine));
             }
             if(closest_dist > bestdist) {
