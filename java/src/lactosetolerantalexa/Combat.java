@@ -126,7 +126,7 @@ public class Combat {
         }
     }
 
-    public static void detect_enemies() throws GameActionException {
+    public static void detect_enemies() throws Exception {
         RobotController rc = Unit.rc;
         MapLocation enemy_target = Unit.enemy_target;
         RobotInfo enemy_robotinfo = Unit.enemy_robotinfo;
@@ -192,12 +192,16 @@ public class Combat {
         Unit.enemy_chase_start_time = enemy_chase_start_time;
     }
 
-    public static void try_pick_up_enemy(MapLocation enemy_target) throws Exception {
+    public static boolean try_pick_up_enemy(MapLocation enemy_target, boolean try_hide) throws Exception {
         RobotController rc = Unit.rc;
-        if (!rc.isActionReady()) return;
+        if (!try_hide && !rc.isActionReady()) return false;
+        if (!rc.canSenseLocation(enemy_target)) return false;
+        RobotInfo enemy_info = rc.senseRobotAtLocation(enemy_target);
+        if (enemy_info == null) return false;
 
-        if (!rc.canCarryRat(enemy_target) && rc.canSenseLocation(enemy_target)) {
+        if (!rc.canCarryRat(enemy_target)) {
             if (rc.isMovementReady()) {
+                Unit.debug("Try manoeuvre around");
                 MapLocation my_loc = rc.getLocation();
                 Direction my_dir = rc.getDirection();
                 long[] good = new long[8];
@@ -205,6 +209,7 @@ public class Combat {
                 good[my_dir.rotateLeft().ordinal()] = 1;
                 good[my_dir.rotateRight().ordinal()] = 1;
 
+                System.out.println(enemy_target);
                 Direction best = null, face = rc.senseRobotAtLocation(enemy_target).getDirection();
                 long score = 0;
 
@@ -316,7 +321,11 @@ public class Combat {
             } else {
                 Unit.debug("No wall target");
             }
+
+            return true;
         }
+
+        return false;
     }
 
     public static int cheese_score(int num_enemy_cheese) {
@@ -329,7 +338,7 @@ public class Combat {
         RobotController rc = Unit.rc;
         MapLocation loc = rc.getLocation();
 
-        try_pick_up_enemy(target);
+        try_pick_up_enemy(target, false);
 
         RobotInfo[] enemy_infos = Unit.enemy_infos;
         MapLocation best = null;
@@ -419,9 +428,72 @@ public class Combat {
     public static void attack_danger() throws Exception {
         RobotController rc = Unit.rc;
         MapLocation danger = Unit.danger;
+        Unit.debug("Attack danger at " + danger);
         MapLocation loc = rc.getLocation();
 
-        attack(danger);
+        if (rc.canSenseLocation(danger)) {
+            if (try_pick_up_enemy(danger, true)) return;
+
+            if (rc.isMovementReady() && rc.isActionReady()) try_move: {
+                RobotInfo danger_info = rc.senseRobotAtLocation(danger);
+                if (danger_info.getHealth() - 10 <= rc.getHealth()) {
+                    Direction dir = loc.directionTo(danger), my_dir = rc.getDirection();
+                    if (loc.add(dir).add(dir).equals(danger)) {
+                        if ((dir.ordinal() & 1) > 0) {
+                            if (my_dir.equals(dir)) {
+                                rc.move(dir);
+                                break try_move;
+                            } else {
+                                if (rc.canTurn()) {
+                                    rc.turn(dir);
+                                    rc.move(dir);
+                                    break try_move;
+                                }
+                            }
+                        }
+                    }
+
+                    if (loc.isAdjacentTo(danger)) {
+                        dir = loc.directionTo(danger);
+                        if ((dir.ordinal() & 1) > 0) {
+                            if (my_dir.equals(dir)) {
+                                attack(danger);
+                                return;
+                            } else if (rc.canTurn()) {
+                                rc.turn(dir);
+                                attack(danger);
+                                return;
+                            }
+                        }
+                    }
+
+                    if (rc.canTurn()) {
+                        Direction[] directions = Unit.directions, candidates = new Direction[8];
+                        int sz = 0;
+
+                        for (int i = 8; --i >= 0; ) {
+                            dir = directions[i];
+                            if (rc.canMove(dir)) {
+                                MapLocation next = loc.add(dir);
+                                if (next.isAdjacentTo(danger)) {
+                                    if ((next.directionTo(danger).ordinal() & 1) > 0) {
+                                        candidates[sz++] = dir;
+                                    }
+                                }
+                            }
+                        }
+
+                        if (sz > 0) {
+                            rc.move(candidates[Rng.xss() % sz]);
+                            loc = rc.getLocation();
+                            rc.turn(loc.directionTo(danger));
+                        }
+                    }
+                }
+            }
+
+            attack(danger);
+        }
 
         Direction best = null;
         long cur_dist = loc.distanceSquaredTo(danger), score = 0;
@@ -442,6 +514,7 @@ public class Combat {
         }
 
         if (best != null) {
+            Movement.urgent = true;
             Movement.move(best);
         }
     }

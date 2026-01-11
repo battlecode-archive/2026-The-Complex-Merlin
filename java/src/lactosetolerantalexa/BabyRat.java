@@ -48,17 +48,18 @@ public class BabyRat {
             return;
         }
 
-        boolean bully = false;
+        boolean bully = true;
         if (!rc.isCooperation() || bully) {
             Combat.detect_enemies();
             MapLocation enemy_target = Unit.enemy_target;
-            if(enemy_target != null) Combat.try_pick_up_enemy(enemy_target);
+            if(enemy_target != null) Combat.try_pick_up_enemy(enemy_target, false);
             if(Unit.throw_target != null && rc.getCarrying() == null) {
                 MapLocation potential_throw = loc.add(loc.directionTo(Unit.wall_target));
                 if(rc.canSenseLocation(potential_throw)) {
                     if (rc.senseRobotAtLocation(potential_throw) != null
                             && rc.senseRobotAtLocation(potential_throw).getTeam() == rc.getTeam().opponent()) {
                         Unit.enemy_target = potential_throw;
+                        if (rc.canSenseLocation(Unit.enemy_target) && rc.senseRobotAtLocation(Unit.enemy_target) == null) throw new Exception("Bad");
                     }
                     Unit.throw_target = null;
                     Unit.wall_target = null;
