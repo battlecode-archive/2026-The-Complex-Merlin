@@ -587,14 +587,16 @@ public class Combat {
                     Direction dir = loc.directionTo(danger), my_dir = rc.getDirection();
                     if (loc.add(dir).add(dir).equals(danger)) {
                         if ((dir.ordinal() & 1) > 0) {
-                            if (my_dir.equals(dir)) {
-                                rc.move(dir);
-                                break try_move;
-                            } else {
-                                if (rc.canTurn()) {
-                                    rc.turn(dir);
+                            if (rc.canMove(dir)) {
+                                if (my_dir.equals(dir)) {
                                     rc.move(dir);
                                     break try_move;
+                                } else {
+                                    if (rc.canTurn()) {
+                                        rc.turn(dir);
+                                        rc.move(dir);
+                                        break try_move;
+                                    }
                                 }
                             }
                         }
