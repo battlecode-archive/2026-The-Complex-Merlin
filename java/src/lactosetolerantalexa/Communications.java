@@ -96,7 +96,6 @@ public class Communications {
             if(hash > 0) {
                 int bit = hash & 1;
                 if (bit != king_parity[i]) {
-                    Unit.debug(hash);
                     king_parity[i] = bit;
                     hash >>= 1;
                     --hash;

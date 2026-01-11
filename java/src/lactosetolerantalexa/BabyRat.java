@@ -127,11 +127,6 @@ public class BabyRat {
             Combat.attack_danger();
             Unit.explore_last_gain = rc.getRoundNum();
         } else if (carrying != null && carrying.team != rc.getTeam()) {
-            Unit.debug("Throw target " + Unit.throw_target);
-            Unit.debug("Wall target " + Unit.wall_target);
-            if (Unit.throw_target != null) {
-                Unit.nav.move(Unit.throw_target);
-            }
             Combat.handle_throwing();
             Unit.explore_last_gain = rc.getRoundNum();
         } else if (Unit.enemy_target != null && rc.getGlobalCheese() >= 1000) {

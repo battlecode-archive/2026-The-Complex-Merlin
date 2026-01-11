@@ -3,12 +3,79 @@ package lactosetolerantalexa;
 import battlecode.common.*;
 
 public class Combat {
-    public static void handle_throwing() throws GameActionException {
+    public static void handle_throwing() throws Exception {
         RobotController rc = Unit.rc;
         RobotInfo carrying = rc.getCarrying();
         MapLocation loc = rc.getLocation();
         Direction dir = rc.getDirection();
+        Unit.debug("Throw target " + Unit.throw_target);
+        Unit.debug("Wall target " + Unit.wall_target);
+
         if (carrying != null && carrying.getTeam() != rc.getTeam()) {
+            Team team = rc.getTeam();
+            StringBuilder[] pass = Unit.pass;
+            MapLocation best = null;
+            long score = 1L << 31;
+            for (Direction cur: Unit.directions) {
+                MapLocation mid = loc.add(cur);
+                if (rc.onTheMap(mid)) {
+                    if (pass[mid.y].charAt(mid.x) == '1') {
+                        MapLocation wall = mid.add(cur);
+                        if (!rc.onTheMap(wall) || pass[wall.y].charAt(wall.x) >= '2') {
+                            long cur_score = 0;
+                            RobotInfo occupant;
+                            switch (cur.ordinal() - dir.ordinal()) {
+                                case 0:
+                                    occupant = rc.senseRobotAtLocation(mid);
+                                    if (occupant == null) {
+                                        cur_score = 7L << 31;
+                                    } else if (occupant.getCarryingRobot() == null || occupant.getTeam() != team) {
+                                        cur_score = 5L << 31;
+                                    }
+                                    break;
+                                case 2:
+                                case -2:
+                                case 6:
+                                case -6:
+                                    cur_score = 4L << 31;
+                                    break;
+                                case 1:
+                                case -1:
+                                case 7:
+                                case -7:
+                                    occupant = rc.senseRobotAtLocation(mid);
+                                    if (occupant == null) {
+                                        cur_score = 6L << 31;
+                                    } else if (occupant.getCarryingRobot() == null || occupant.getTeam() != team) {
+                                        cur_score = 3L << 31;
+                                    }
+                                    break;
+                                case 3:
+                                case -3:
+                                case 5:
+                                case -5:
+                                    cur_score = 2L << 31;
+                                    break;
+                                case 4:
+                                case -4:
+                                    cur_score = 1L << 31;
+                            }
+                            cur_score |= Rng.mcg();
+                            if (cur_score >= score) {
+                                best = wall;
+                                score = cur_score;
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (best != null) {
+                Unit.throw_target = loc;
+                Unit.wall_target = best;
+                Unit.debug("Reconsidered " + best);
+            }
+
             MapLocation wall_target = Unit.wall_target;
             if (wall_target == null) {
                 Direction should = loc.directionTo(Unit.closest_king).opposite();
@@ -24,6 +91,10 @@ public class Combat {
                     }
                 }
             } else {
+                if (Unit.throw_target != null) {
+                    Unit.nav.move(Unit.throw_target);
+                }
+
                 int dist = loc.distanceSquaredTo(wall_target);
                 if (dist == 4 || dist == 8) {
                     Unit.throw_target = loc;
@@ -123,7 +194,82 @@ public class Combat {
 
     public static void try_pick_up_enemy(MapLocation enemy_target) throws Exception {
         RobotController rc = Unit.rc;
-        if(rc.canCarryRat(enemy_target)) {
+        if (!rc.isActionReady()) return;
+
+        if (!rc.canCarryRat(enemy_target) && rc.canSenseLocation(enemy_target)) {
+            if (rc.isMovementReady()) {
+                MapLocation my_loc = rc.getLocation();
+                Direction my_dir = rc.getDirection();
+                long[] good = new long[8];
+                good[my_dir.ordinal()] = 1;
+                good[my_dir.rotateLeft().ordinal()] = 1;
+                good[my_dir.rotateRight().ordinal()] = 1;
+
+                Direction best = null, face = rc.senseRobotAtLocation(enemy_target).getDirection();
+                long score = 0;
+
+                Direction dir0 = face.rotateLeft().rotateLeft();
+                MapLocation cur = enemy_target.add(dir0);
+                if (my_loc.isAdjacentTo(cur)) {
+                    Direction dir1 = my_loc.directionTo(cur);
+                    if (rc.canMove(dir1)) {
+                        long cur_score = good[dir0.opposite().ordinal()] << 31 | Rng.mcg();
+                        if (cur_score >= score) {
+                            best = dir1;
+                            score = cur_score;
+                        }
+                    }
+                }
+
+                dir0 = dir0.rotateLeft();
+                cur = enemy_target.add(dir0);
+                if (my_loc.isAdjacentTo(cur)) {
+                    Direction dir1 = my_loc.directionTo(cur);
+                    if (rc.canMove(dir1)) {
+                        long cur_score = good[dir0.opposite().ordinal()] << 31 | Rng.mcg();
+                        if (cur_score >= score) {
+                            best = dir1;
+                            score = cur_score;
+                        }
+                    }
+                }
+
+                dir0 = face.rotateRight().rotateRight();
+                cur = enemy_target.add(dir0);
+                if (my_loc.isAdjacentTo(cur)) {
+                    Direction dir1 = my_loc.directionTo(cur);
+                    if (rc.canMove(dir1)) {
+                        long cur_score = good[dir0.opposite().ordinal()] << 31 | Rng.mcg();
+                        if (cur_score >= score) {
+                            best = dir1;
+                            score = cur_score;
+                        }
+                    }
+                }
+
+                dir0 = dir0.rotateRight();
+                cur = enemy_target.add(dir0);
+                if (my_loc.isAdjacentTo(cur)) {
+                    Direction dir1 = my_loc.directionTo(cur);
+                    if (rc.canMove(dir1)) {
+                        long cur_score = good[dir0.opposite().ordinal()] << 31 | Rng.mcg();
+                        if (cur_score >= score) {
+                            best = dir1;
+                            score = cur_score;
+                        }
+                    }
+                }
+
+                if ((score >>> 31) > 0) {
+                    rc.move(best);
+                } else if (best != null && rc.canTurn()) {
+                    rc.move(best);
+                    rc.turn(rc.getLocation().directionTo(enemy_target));
+                }
+            }
+        }
+
+        if (rc.canCarryRat(enemy_target)) {
             rc.carryRat(enemy_target);
             Unit.debug("Picked!");
             Unit.enemy_pickup_time = rc.getRoundNum();
@@ -195,18 +341,53 @@ public class Combat {
                 for(RobotInfo enemy_info : enemy_infos) {
                     MapLocation e_loc = enemy_info.getLocation();
                     Direction e_dir = enemy_info.getDirection();
-                    int val = enemy_info.getRawCheeseAmount();
-                    if(temp.equals(e_loc.add(e_dir))) score += 1 * (val + 10);
-                    if(temp.equals(e_loc.add(e_dir.rotateLeft()))) score += 0.9 * (val + 10);
-                    if(temp.equals(e_loc.add(e_dir.rotateLeft().rotateLeft()))) score += 0.9 * (val + 10);
-                    if(temp.equals(e_loc.add(e_dir.rotateLeft().rotateLeft().rotateLeft()))) score += 0.6 * (val + 10);
-                    if(temp.equals(e_loc.add(e_dir.rotateRight()))) score += 0.6 * (val + 10);
-                    if(temp.equals(e_loc.add(e_dir.rotateRight().rotateRight()))) score += 0.2 * (val + 10);
-                    if(temp.equals(e_loc.add(e_dir.rotateRight().rotateRight().rotateRight()))) score += 0.2 * (val + 10);
-
-                    if(temp.equals(e_loc.add(e_dir).add(e_dir))) score += 0.6 * (val + 10);
-                    if(temp.equals(e_loc.add(e_dir).add(e_dir.rotateLeft()))) score += 0.4 * (val + 10);
-                    if(temp.equals(e_loc.add(e_dir).add(e_dir.rotateRight()))) score += 0.4 * (val + 10);
+                    int val = enemy_info.getRawCheeseAmount() + 10;
+                    if (temp.isAdjacentTo(e_loc)) {
+                        int diff = e_dir.ordinal() - e_loc.directionTo(temp).ordinal();
+                        switch (diff) {
+                            case 0:
+                                score += val;
+                                break;
+                            case 1:
+                            case -1:
+                            case 7:
+                            case -7:
+                                score += 0.9 * val;
+                                break;
+                            case 2:
+                            case -2:
+                            case 6:
+                            case -6:
+                                score += 0.6 * val;
+                                break;
+                            case 3:
+                            case -3:
+                            case 5:
+                            case -5:
+                                score += 0.2 * val;
+                        }
+                    } else {
+                        MapLocation next = e_loc.add(e_dir);
+                        if (next.isAdjacentTo(temp)) {
+                            int diff = e_dir.ordinal() - next.directionTo(temp).ordinal();
+                            switch (diff) {
+                                case 0:
+                                    score += 0.6 * val;
+                                    break;
+                                case 1:
+                                case -1:
+                                case 7:
+                                case -7:
+                                    score += 0.4 * val;
+                                    break;
+                                case 2:
+                                case -2:
+                                case 6:
+                                case -6:
+                                    score += 0.2 * val;
+                            }
+                        }
+                    }
                 }
                 if(score > bestscore) {
                     bestscore = score;
