@@ -14,7 +14,7 @@ public class CheeseTransfer {
             MapLocation cur = new MapLocation(hash >>> 6, hash & 63);
             if (rc.canPickUpCheese(cur)) {
                 rc.pickUpCheese(cur);
-            } else if (cur.distanceSquaredTo(loc) <= 4) {
+            } else if (cur.distanceSquaredTo(loc) <= 4 && !rc.canSenseLocation(cur)) {
                 cheese_locs[sz++] = cur;
             }
         }
