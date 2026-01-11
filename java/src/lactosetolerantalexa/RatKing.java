@@ -5,6 +5,7 @@ import battlecode.common.*;
 public class RatKing {
     public static void run() throws Exception {
         RobotController rc = Unit.rc;
+        Unit.debug("Cheese: " + rc.getGlobalCheese());
 
         if (rc.getRoundNum() == 1) {
             Unit.king_index = 0;

@@ -61,7 +61,7 @@ public class Unit {
 
         if (rc.getType() == UnitType.BABY_RAT) {
             cost_when_born = rc.getCurrentRatCost();
-            if (cost_when_born <= 10) explore_target = new MapLocation(W / 2, H / 2);
+            explore_target = centre;
         }
 
         Unit.born_turn = rc.getRoundNum();

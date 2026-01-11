@@ -480,6 +480,7 @@ public class Spawning {
                 good_to_spawn = true;
             }
         }
+        if (rc.getRoundNum() <= 20) good_to_spawn = true;
         if(!good_to_spawn) return;
 
         int closest = 10000;

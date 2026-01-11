@@ -75,11 +75,6 @@ public class BabyRat {
             }
         }
 
-        if (!rc.isCooperation() && AttackCat.cat_urgency() >= 1) {
-            AttackCat.feed_cat();
-            return;
-        }
-
         CheeseTransfer.pick_or_give_cheese();
 
         Economy.process_cheese();
@@ -112,11 +107,7 @@ public class BabyRat {
         RobotInfo cat_info = null;
         if (Unit.cat_infos.length > 0) cat_info = Unit.cat_infos[0];
 
-        if (cat_info != null &&
-            (rc.getGlobalCheese() >= 3000 - rc.getRoundNum() * 2
-            || AttackCat.urgent_attack(cat_info))) {
-            AttackCat.attack_cat(cat_info);
-        } else if (carrying != null && carrying.team != rc.getTeam()) {
+        if (carrying != null && carrying.team != rc.getTeam()) {
             Combat.handle_throwing();
             Unit.explore_last_gain = rc.getRoundNum();
         } else if (Unit.danger != null) {
