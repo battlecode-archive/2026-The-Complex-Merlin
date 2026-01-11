@@ -49,7 +49,7 @@ public class BabyRat {
             return;
         }
 
-        boolean bully = false;
+        boolean bully = true;
         if (!rc.isCooperation() || bully) {
             Combat.detect_enemies();
             MapLocation enemy_target = Unit.enemy_target;
