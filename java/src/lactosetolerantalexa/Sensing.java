@@ -132,14 +132,12 @@ public class Sensing {
                     pass[y].setCharAt(x, '2');
                     has_mine[y].setCharAt(x, '2');
                 } else {
-                    System.out.println(x + " " + y);
                     pass[y].setCharAt(x, '3');
                     has_mine[y].setCharAt(x, '2');
                 }
                 seen[y].setCharAt(x, '1');
             }
         }
-        System.out.println(pass[16]);
         Unit.ally_infos = rc.senseNearbyRobots(-1, rc.getTeam());
         Unit.enemy_infos = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
         Unit.cat_infos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
