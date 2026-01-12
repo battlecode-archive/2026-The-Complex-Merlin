@@ -34,21 +34,24 @@ public class AttackCat {
         RobotController rc = Unit.rc;
         MapLocation loc = rc.getLocation();
 
+        rc.setIndicatorLine(loc, cat_loc, 255, 0, 255);
+
         if(loc.distanceSquaredTo(Unit.closest_king) >= 25 && loc.distanceSquaredTo(cat_loc) <= 30) {
             rc.squeak(1);
         }
 
         Direction best = null;
         int bestscore = -10000;
-        int curdistfromcat = loc.distanceSquaredTo(cat_loc);
         Direction[] directions = Unit.directions;
         for (int i = 8; --i >= 0; ) {
             Direction dir = directions[i];
             if (rc.canMove(dir)) {
                 MapLocation cur = loc.add(dir);
                 int score = cur.distanceSquaredTo(Unit.closest_king) - cur.distanceSquaredTo(cat_loc);
-//                if(cur.distanceSquaredTo(cat_loc) >= 20) score = 0;
-                if(cur.distanceSquaredTo(cat_loc) <= Math.min(15, curdistfromcat)) score = -10000;
+                if(cat_loc.distanceSquaredTo(Unit.closest_king) >= 40) {
+                    score = cur.distanceSquaredTo(Unit.closest_king) + cur.distanceSquaredTo(cat_loc);
+                } else if(cur.distanceSquaredTo(cat_loc) > 25) score -= 10000;
+                if(cur.distanceSquaredTo(cat_loc) <= 17) score -= 10000;
                 if (score > bestscore) {
                     bestscore = score;
                     best = dir;

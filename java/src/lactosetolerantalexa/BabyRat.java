@@ -111,8 +111,13 @@ public class BabyRat {
             Combat.attack_danger();
             Unit.explore_last_gain = rc.getRoundNum();
         }
+//        else if(Unit.summon_location != null) {
+//            Movement.urgent = true;
+//            Unit.nav.move(Unit.summon_location);
+//            if(loc.distanceSquaredTo(Unit.closest_king) >= 25) rc.squeak(1);
+//        }
         else if(AttackCat.cat_loc != null &&
-                (AttackCat.cat_loc.distanceSquaredTo(Unit.closest_king) <= 50
+                (AttackCat.cat_loc.distanceSquaredTo(Unit.closest_king) <= 75
                 || (rc.getGlobalCheese() > 1500 && rc.isCooperation()))) {
             if(rc.isCooperation()) {
                 AttackCat.attack_cat();
@@ -120,11 +125,6 @@ public class BabyRat {
             else {
                 AttackCat.flee_cat();
             }
-        }
-        else if(Unit.summon_location != null) {
-            Movement.urgent = true;
-            Unit.nav.move(Unit.summon_location);
-            if(loc.distanceSquaredTo(Unit.closest_king) >= 25) rc.squeak(1);
         }
         else if (Unit.enemy_target != null) {
             Combat.attack_enemy();
