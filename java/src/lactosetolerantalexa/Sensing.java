@@ -86,6 +86,7 @@ public class Sensing {
                 MapLocation cur = new MapLocation(x, y);
                 if (rc.canSenseLocation(cur) && rc.senseMapInfo(cur).getCheeseAmount() <= 0) {
                     cheeses.deleteCharAt(i);
+                    rc.throwRat();
                 }
             }
 
@@ -95,21 +96,45 @@ public class Sensing {
                 int x = loc.x, y = loc.y;
                 if (map_info.isPassable()) {
                     if (map_info.hasCheeseMine()) {
-                        int hash = (loc.x >>> 1) << 5 | loc.y >>> 1;
-                        char c = (char) hash;
-                        String val = String.valueOf(c);
-                        int idx = mines.indexOf(val);
+                        int half_x = x >>> 1, half_y = y >>> 1;
+                        char c = (char) (half_x << 5 | half_y);
+                        String s = String.valueOf(c);
+                        int idx = mines.indexOf(s);
                         if (idx == -1) {
-                            idx = mines_queue.indexOf(val);
+                            idx = mines_queue.indexOf(s);
                             if (idx == -1) {
                                 mines_queue.append(c);
 
-                                if (Symmetry.rot) {
-                                    Unit.explore_target = new MapLocation(W - 1 - x, H - 1 - y);
-                                } else if (Symmetry.hor) {
-                                    Unit.explore_target = new MapLocation(W - 1 - x, y);
-                                } else if (Symmetry.ver) {
-                                    Unit.explore_target = new MapLocation(x, H - 1 - y);
+                                int oppx, oppy;
+                                switch (Symmetry.symmetry) {
+                                    case 0:
+                                    case 3:
+                                        // Rotational
+                                        oppx = half_W_minus_1 - half_x;
+                                        oppy = half_H_minus_1 - half_y;
+                                        c = (char) (oppx << 5 | oppy);
+                                        s = String.valueOf(c);
+                                        if (mines.indexOf(s) == -1 && mines_queue.indexOf(s) == -1) {
+                                            Exploration.queue.append(c);
+                                        }
+                                        break;
+                                    case 1:
+                                        // Vertical
+                                        oppy = half_H_minus_1 - half_y;
+                                        c = (char) (half_x << 5 | oppy);
+                                        s = String.valueOf(c);
+                                        if (mines.indexOf(s) == -1 && mines_queue.indexOf(s) == -1) {
+                                            Exploration.queue.append(c);
+                                        }
+                                        break;
+                                    case 2:
+                                        // Horizontal
+                                        oppx = half_W_minus_1 - half_x;
+                                        c = (char) (oppx << 5 | half_y);
+                                        s = String.valueOf(c);
+                                        if (mines.indexOf(s) == -1 && mines_queue.indexOf(s) == -1) {
+                                            Exploration.queue.append(c);
+                                        }
                                 }
                             }
                         } else {
