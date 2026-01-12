@@ -121,14 +121,6 @@ public class Communications {
             }
             Unit.new_king_location = new MapLocation(x, y);
         }
-
-        hash = rc.readSharedArray(61) - 1;
-        if (hash < 0) {
-            Unit.summon_location = null;
-        } else {
-            int x = hash >>> 5 << 1, y = (hash & 31) << 1;
-            Unit.summon_location = new MapLocation(x, y);
-        }
     }
 
     public static void broadcast_queue() {

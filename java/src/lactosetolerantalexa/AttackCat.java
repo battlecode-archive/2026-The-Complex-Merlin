@@ -41,7 +41,7 @@ public class AttackCat {
         }
 
         Direction best = null;
-        int bestscore = -10000;
+        int bestscore = -100000;
         Direction[] directions = Unit.directions;
         for (int i = 8; --i >= 0; ) {
             Direction dir = directions[i];
