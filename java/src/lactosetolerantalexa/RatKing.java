@@ -79,8 +79,11 @@ public class RatKing {
 
         if (--Stats.adrenaline >= 0) {
             if(Unit.ally_infos.length < 6) {
-                if (rc.getRoundNum() < 300) {
-                    Communications.write_loc(loc, 61);
+                if (rc.getRoundNum() < 400 || rc.getGlobalCheese() < 150) {
+                    int num_rats = 4 + (rc.getCurrentRatCost() / 10) * 4;
+                    int radius = Unit.enemy_infos.length * 10 + rc.getHealth();
+                    if(rc.getHealth() < 150 && Unit.num_kings == 1) radius = 10000;
+                    rc.writeSharedArray(61, radius / 10);
                 }
                 else if (enemy_infos.length > 0) Spawning.enemy_defence_spawn(closest_enemy);
                 else Spawning.cat_defence_spawn(cat_loc);
@@ -118,7 +121,7 @@ public class RatKing {
                 Movement.move(best);
             }
 
-            if(rc.getRoundNum() < 300) {
+            if(rc.getRoundNum() < 400 || rc.getGlobalCheese() < 150) {
                 Communications.write_loc(loc, 61);
             }
             else {
