@@ -11,6 +11,37 @@ public class Exploration {
         seen[loc.x >>> 2][loc.y >> 2] = true;
     }
 
+    public static MapLocation initial_target(int rat_index) {
+        MapLocation loc = Unit.rc.getLocation();
+        int x = loc.x, y = loc.y, W = Unit.W, H = Unit.H;
+        switch (rat_index) {
+            case 0:
+            case 1:
+            case 6:
+            case 7:
+            case 8:
+            case 9:
+            case 10:
+                return Unit.centre;
+            case 2:
+            case 4:
+                if (W > H) {
+                    return new MapLocation(W - 1 - x, y);
+                } else {
+                    return new MapLocation(x, H - 1 - y);
+                }
+            case 3:
+            case 5:
+                if (W > H) {
+                    return new MapLocation(x, H - 1 - y);
+                } else {
+                    return new MapLocation(W - 1 - x, y);
+                }
+        }
+
+        return null;
+    }
+
     public static MapLocation random_target() {
         if (Rng.xss() < 0x40000000) {
             StringBuilder queue = Exploration.queue;

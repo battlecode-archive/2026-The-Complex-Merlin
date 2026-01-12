@@ -40,8 +40,8 @@ public class Unit {
 
     public static int seen_by_cat_counter = 0;
 
-    public static MapLocation summon_location = null;
-
+    public static MapLocation summon_location;
+    
     Unit(RobotController rc) throws Exception {
         Unit.rc = rc;
         Rng.seed();

@@ -9,6 +9,8 @@ public class AttackCat {
     public static void detect_cats() throws GameActionException {
         RobotController rc = Unit.rc;
         RobotInfo[] cat_infos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
+        cat_loc = null;
+        cat_info = null;
         int mindist = 10000;
         for(RobotInfo cat : cat_infos) {
             MapLocation cur = cat.getLocation();
@@ -22,9 +24,16 @@ public class AttackCat {
         int hash = rc.readSharedArray(62) - 1;
         if(hash >= 0) {
             int x = hash >>> 5 << 1, y = (hash & 31) << 1;
-            cat_loc = new MapLocation(x, y);
-            if(rc.canSenseLocation(cat_loc)) cat_info = rc.senseRobotAtLocation(cat_loc);
-            else cat_info = null;
+            MapLocation temp = new MapLocation(x, y);
+            if(rc.getLocation().distanceSquaredTo(temp) <= 50
+                && !(cat_loc != null && cat_loc.distanceSquaredTo(temp) <= 10)) {
+                cat_loc = temp;
+                if(rc.canSenseLocation(cat_loc)) cat_info = rc.senseRobotAtLocation(cat_loc);
+                else cat_info = null;
+            }
+        }
+        if(cat_loc != null) {
+            rc.setIndicatorLine(rc.getLocation(), cat_loc, 0, 255, 255);
         }
     }
 
@@ -32,18 +41,25 @@ public class AttackCat {
         RobotController rc = Unit.rc;
         MapLocation loc = rc.getLocation();
 
-        rc.squeak(1);
+        rc.setIndicatorLine(loc, cat_loc, 255, 0, 255);
+
+        if(loc.distanceSquaredTo(Unit.closest_king) >= 20 && loc.distanceSquaredTo(cat_loc) <= 30) {
+            rc.squeak(1);
+        }
 
         Direction best = null;
-        int bestscore = 0;
+        int bestscore = -100000;
         Direction[] directions = Unit.directions;
         for (int i = 8; --i >= 0; ) {
             Direction dir = directions[i];
             if (rc.canMove(dir)) {
                 MapLocation cur = loc.add(dir);
-                int score = cur.distanceSquaredTo(Unit.closest_king);
-                if(cur.distanceSquaredTo(cat_loc) >= 20) score = 0;
-                if(cur.distanceSquaredTo(cat_loc) <= 15) score = 0;
+                int dist_king = cur.distanceSquaredTo(Unit.closest_king);
+                int dist_cat = cur.distanceSquaredTo(cat_loc);
+                int score;
+                score = Math.min(30, dist_king) - dist_cat;
+                if(dist_cat <= 14) score -= 10000;
+                if(dist_cat > 20 && cat_loc.distanceSquaredTo(Unit.closest_king) <= 30) score -= 10000;
                 if (score > bestscore) {
                     bestscore = score;
                     best = dir;
@@ -51,6 +67,7 @@ public class AttackCat {
             }
         }
         if (best != null) {
+            Movement.urgent = true;
             Movement.move(best);
         }
     }

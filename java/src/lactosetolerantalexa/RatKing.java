@@ -275,6 +275,8 @@ public class RatKing {
             Terraform.unstuck_king();
         }
 
+        KingCombat.attack_enemies();
+
         for (int i = 9; --i >= 0;) {
             MapLocation cur = loc.add(Unit.directions[i]);
             if (rc.canPickUpCheese(cur)) {

@@ -21,6 +21,7 @@ public class RatKing {
         rc.writeSharedArray(61, 0);
 
         Unit.cat_infos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
+        rc.writeSharedArray(62, 0);
         if (Unit.cat_infos.length > 0) {
             RobotInfo cat_info = Unit.cat_infos[0];
             AttackCat.cat_loc = cat_info.getLocation();
@@ -30,7 +31,6 @@ public class RatKing {
             }
         }
         MapLocation cat_loc = AttackCat.cat_loc;
-        if(cat_loc != null) Communications.write_loc(cat_loc, 62);
 
         if(!MoreKings.right_time()) {
             rc.writeSharedArray(60, 0);
@@ -78,15 +78,16 @@ public class RatKing {
         }
 
         if (--Stats.adrenaline >= 0) {
-            int x = cat_loc.x, y = cat_loc.y;
-            ++x;
-            ++y;
-            int hash = (x >>> 1 << 5) | (y >>> 1);
-            rc.writeSharedArray(63, hash);
-
-            if(rc.getRoundNum() < 300) Communications.write_loc(loc, 61);
-            else if(enemy_infos.length > 0) Spawning.enemy_defence_spawn(closest_enemy);
-            else Spawning.cat_defence_spawn(cat_loc);
+            if(Unit.ally_infos.length < 6) {
+                if (rc.getRoundNum() < 400 || rc.getGlobalCheese() < 150) {
+                    int num_rats = 4 + (rc.getCurrentRatCost() / 10) * 4;
+                    int radius = Unit.enemy_infos.length * 10 + rc.getHealth();
+                    if(rc.getHealth() < 150 && Unit.num_kings == 1) radius = 10000;
+                    rc.writeSharedArray(61, radius / 10);
+                }
+                else if (enemy_infos.length > 0) Spawning.enemy_defence_spawn(closest_enemy);
+                else Spawning.cat_defence_spawn(cat_loc);
+            }
 
             Communications.write_loc(cat_loc, 62);
 
@@ -120,7 +121,7 @@ public class RatKing {
                 Movement.move(best);
             }
 
-            if(rc.getRoundNum() < 300) {
+            if(rc.getRoundNum() < 400 || rc.getGlobalCheese() < 150) {
                 Communications.write_loc(loc, 61);
             }
             else {
@@ -251,6 +252,8 @@ public class RatKing {
             Terraform.unstuck_king();
         }
 
+        KingCombat.attack_enemies();
+
         for (int i = 9; --i >= 0;) {
             MapLocation cur = loc.add(Unit.directions[i]);
             if (rc.canPickUpCheese(cur)) {
@@ -262,6 +265,6 @@ public class RatKing {
             AttackCat.king_place_traps();
         }
 
-        Communications.write_loc(loc, 55 + Unit.king_index);
+        Communications.write_king_loc();
     }
 }
