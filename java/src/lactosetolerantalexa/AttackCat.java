@@ -40,10 +40,12 @@ public class AttackCat {
     public static void flee_cat() throws GameActionException {
         RobotController rc = Unit.rc;
         MapLocation loc = rc.getLocation();
+        MapLocation closest_king = Unit.closest_king;
 
         rc.setIndicatorLine(loc, cat_loc, 255, 0, 255);
 
-        if(loc.distanceSquaredTo(Unit.closest_king) >= 20 && loc.distanceSquaredTo(cat_loc) <= 30) {
+        if(loc.distanceSquaredTo(closest_king) > cat_loc.distanceSquaredTo(closest_king)
+                && loc.distanceSquaredTo(cat_loc) <= 30) {
             rc.squeak(1);
         }
 
@@ -54,12 +56,12 @@ public class AttackCat {
             Direction dir = directions[i];
             if (rc.canMove(dir)) {
                 MapLocation cur = loc.add(dir);
-                int dist_king = cur.distanceSquaredTo(Unit.closest_king);
+                int dist_king = cur.distanceSquaredTo(closest_king);
                 int dist_cat = cur.distanceSquaredTo(cat_loc);
                 int score;
                 score = Math.min(30, dist_king) - dist_cat;
                 if(dist_cat <= 14) score -= 10000;
-                if(dist_cat > 20 && cat_loc.distanceSquaredTo(Unit.closest_king) <= 30) score -= 10000;
+                if(dist_cat > 20 && cat_loc.distanceSquaredTo(closest_king) <= 30) score -= 10000;
                 if (score > bestscore) {
                     bestscore = score;
                     best = dir;

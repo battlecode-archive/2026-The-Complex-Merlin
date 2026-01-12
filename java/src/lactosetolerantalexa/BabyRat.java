@@ -111,9 +111,7 @@ public class BabyRat {
             Combat.attack_danger();
             Unit.explore_last_gain = rc.getRoundNum();
         }
-        else if(AttackCat.cat_loc != null &&
-                (AttackCat.cat_loc.distanceSquaredTo(Unit.closest_king) <= 50
-                || (rc.getGlobalCheese() > 1500 && rc.isCooperation()))) {
+        else if(AttackCat.cat_loc != null && !(rc.isCooperation() && rc.getGlobalCheese() < 500)) {
             if(rc.isCooperation()) {
                 AttackCat.attack_cat();
             }

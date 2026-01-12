@@ -28,7 +28,7 @@ public class MoreKings {
         RobotController rc = Unit.rc;
         MapLocation loc = rc.getLocation();
         if((rc.getRoundNum() > 1975 && Unit.num_kings < 5)
-                || (MoreKings.right_time() && Unit.new_king_location != null)) {
+                || Unit.new_king_location != null) {
             if(Unit.new_king_location != null) {
                 rc.setIndicatorLine(rc.getLocation(), Unit.new_king_location, 0, 0, 255);
             }
@@ -50,8 +50,6 @@ public class MoreKings {
                 Communications.write_loc(loc, 55 + Unit.king_index);
                 rc.writeSharedArray(60, 0);
             }
-        } else {
-            Unit.new_king_location = null;
         }
     }
 
