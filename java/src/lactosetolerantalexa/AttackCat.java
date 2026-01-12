@@ -59,6 +59,7 @@ public class AttackCat {
                 int score;
                 score = Math.min(30, dist_king) - dist_cat;
                 if(dist_cat <= 14) score -= 10000;
+                if(dist_cat > 20 && cat_loc.distanceSquaredTo(Unit.closest_king) <= 30) score -= 10000;
                 if (score > bestscore) {
                     bestscore = score;
                     best = dir;
@@ -66,6 +67,7 @@ public class AttackCat {
             }
         }
         if (best != null) {
+            Movement.urgent = true;
             Movement.move(best);
         }
     }
