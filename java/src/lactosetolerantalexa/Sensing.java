@@ -86,7 +86,6 @@ public class Sensing {
                 MapLocation cur = new MapLocation(x, y);
                 if (rc.canSenseLocation(cur) && rc.senseMapInfo(cur).getCheeseAmount() <= 0) {
                     cheeses.deleteCharAt(i);
-                    rc.throwRat();
                 }
             }
 
