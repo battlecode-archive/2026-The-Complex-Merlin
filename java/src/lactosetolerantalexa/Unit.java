@@ -44,6 +44,8 @@ public class Unit {
 
     public static boolean i_will_die_for_the_greater_good = false;
 
+    public static boolean go_home = false;
+
     Unit(RobotController rc) throws Exception {
         Unit.rc = rc;
         Rng.seed();

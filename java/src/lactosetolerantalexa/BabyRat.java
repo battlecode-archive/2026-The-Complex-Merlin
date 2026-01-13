@@ -93,6 +93,8 @@ public class BabyRat {
         if(cheese_limit > 160) {
             cheese_limit = 160;
         }
+        Unit.go_home = raw_cheese >= cheese_limit || (Unit.cheese_target == null && raw_cheese >= 40);
+
         RobotInfo carrying = rc.getCarrying();
 
         int turns_trying = (rc.getRoundNum() - Unit.make_king_start_time);
@@ -107,7 +109,7 @@ public class BabyRat {
             Combat.handle_throwing();
             Unit.explore_last_gain = rc.getRoundNum();
         }
-        else if (Unit.danger != null) {
+        else if (Unit.danger != null && loc.distanceSquaredTo(Unit.danger) <= 2) {
             Combat.attack_danger();
             Unit.explore_last_gain = rc.getRoundNum();
         }
@@ -118,6 +120,10 @@ public class BabyRat {
             else {
                 AttackCat.flee_cat();
             }
+        }
+        else if (Unit.danger != null) {
+            Combat.attack_danger();
+            Unit.explore_last_gain = rc.getRoundNum();
         }
         else if(Unit.summon_location != null) {
             if(loc.distanceSquaredTo(Unit.summon_location) > 20) Movement.urgent = true;
@@ -131,7 +137,7 @@ public class BabyRat {
                 && loc.distanceSquaredTo(Unit.new_king_location) <= new_king_radius) {
             Unit.nav.move(Unit.new_king_location);
         }
-        else if (raw_cheese >= cheese_limit || (Unit.cheese_target == null && raw_cheese >= 40)) {
+        else if (Unit.go_home) {
             Unit.debug("go home");
 
             if (loc.distanceSquaredTo(closest_king) > 8) {
@@ -202,50 +208,7 @@ public class BabyRat {
                     rc.setIndicatorLine(loc, Unit.cheese_target, 255, 255, 0);
                     Unit.nav.move(Unit.cheese_target);
                 } else {
-                    if (Unit.explore_target != null) {
-                        if (loc.distanceSquaredTo(Unit.explore_target) <= 3) {
-                            Unit.explore_target = null;
-                        }
-                    }
-
-                    if (Unit.explore_target == null) {
-                        if (Economy.dissatisfaction <= 30 &&
-                            !(rc.getRoundNum() <= 150 && rc.getGlobalCheese() >= 1500)) {
-                            int cnt = 0;
-                            for (int i = 0; i < Unit.mines.length(); i++) {
-                                if (rc.getRoundNum() - Unit.mines_visit_time[i] >= 30) {
-                                    cnt++;
-                                }
-                            }
-                            if (cnt > 0) {
-                                int num = (Rng.xss() % cnt) + 1;
-                                for (int i = 0; i < Unit.mines.length(); i++) {
-                                    if (rc.getRoundNum() - Unit.mines_visit_time[i] >= 30) {
-                                        num--;
-                                    }
-                                    if (num == 0) {
-                                        int hash = Unit.mines.charAt(i);
-                                        int x = hash >>> 5 << 1;
-                                        int y = (hash & 31) << 1;
-                                        Unit.explore_target = new MapLocation(x, y);
-                                        Unit.bestdist = rc.getLocation().distanceSquaredTo(Unit.explore_target);
-                                        Unit.explore_last_gain = rc.getRoundNum();
-                                        break;
-                                    }
-                                }
-                            }
-                        } else {
-                            Economy.dissatisfaction -= 30;
-                            if (Economy.dissatisfaction < 0) Economy.dissatisfaction = 0;
-                        }
-                    }
-
-                    if (Unit.explore_target == null) {
-                        Unit.explore_target = Exploration.random_target();
-                        Unit.bestdist = rc.getLocation().distanceSquaredTo(Unit.explore_target);
-                        Unit.explore_last_gain = rc.getRoundNum();
-                    }
-
+                    Exploration.find_target();
                     Unit.nav.move(Unit.explore_target);
                     rc.setIndicatorLine(loc, Unit.explore_target, 255, 0, 0);
                     if (rc.getLocation().distanceSquaredTo(Unit.explore_target) < Unit.bestdist) {

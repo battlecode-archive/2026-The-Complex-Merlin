@@ -48,6 +48,13 @@ public class AttackCat {
     public static void flee_cat() throws GameActionException {
         RobotController rc = Unit.rc;
         MapLocation loc = rc.getLocation();
+        MapLocation target = null;
+        if(Unit.summon_location != null) target = Unit.summon_location;
+        else if(Unit.enemy_target != null) target = Unit.enemy_target;
+        else if(Unit.new_king_location != null) target = Unit.new_king_location;
+        else if(Unit.go_home) target = Unit.closest_king;
+        else { Exploration.find_target(); target = Unit.explore_target; }
+
         MapLocation closest_king = Unit.closest_king;
 
         rc.setIndicatorLine(loc, cat_loc, 255, 0, 255);
@@ -60,6 +67,7 @@ public class AttackCat {
         Direction best = null;
         int bestscore = -100000;
         Direction[] directions = Unit.directions;
+        int dist_cat_king = cat_loc.distanceSquaredTo(closest_king);
         for (int i = 8; --i >= 0; ) {
             Direction dir = directions[i];
             if (rc.canMove(dir)) {
@@ -67,10 +75,16 @@ public class AttackCat {
                 int dist_king = cur.distanceSquaredTo(closest_king);
                 int dist_cat = cur.distanceSquaredTo(cat_loc);
                 int score;
-                score = Math.min(30, dist_king) - dist_cat;
+                if(dist_cat_king <= 30) {
+                    score = Math.min(30, dist_king) - dist_cat;
+                    if(dist_cat > 20) score -= 10000;
+                }
+                else {
+                    score = Math.min(30, dist_king) + dist_cat;
+                    if(target != null && dist_cat_king >= 45) score -= cur.distanceSquaredTo(target);
+                    if(dist_cat <= 17) score -= 10000;
+                }
                 if(dist_cat <= 14) score -= 10000;
-                if(dist_cat <= 17 && cat_loc.distanceSquaredTo(closest_king) > 30) score -= 10000;
-                if(dist_cat > 20 && cat_loc.distanceSquaredTo(closest_king) <= 30) score -= 10000;
                 if (score > bestscore) {
                     bestscore = score;
                     best = dir;
