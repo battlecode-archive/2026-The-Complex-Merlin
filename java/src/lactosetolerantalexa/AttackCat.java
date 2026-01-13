@@ -495,28 +495,31 @@ public class AttackCat {
 
     public static boolean urgent_attack(RobotInfo cat_info) {
         RobotController rc = Unit.rc;
-        MapLocation cat_location = cat_info.getLocation();
-        Direction cat_dir = cat_info.getDirection();
         MapLocation loc = rc.getLocation();
         boolean seen_by_cat = false;
-        Direction cat_to_me = cat_location.directionTo(loc);
-        if(cat_to_me == cat_dir) seen_by_cat = true;
-        if(cat_to_me == cat_dir.rotateLeft()) seen_by_cat = true;
-        if(cat_to_me == cat_dir.rotateRight()) seen_by_cat = true;
-        if(cat_to_me == cat_dir.rotateLeft().rotateLeft()) seen_by_cat = true;
-        if(cat_to_me == cat_dir.rotateRight().rotateRight()) seen_by_cat = true;
+        if(cat_info != null) {
+            Direction cat_dir = cat_info.getDirection();
+            Direction cat_to_me = cat_loc.directionTo(loc);
+            if (cat_to_me == cat_dir) seen_by_cat = true;
+            if (cat_to_me == cat_dir.rotateLeft()) seen_by_cat = true;
+            if (cat_to_me == cat_dir.rotateRight()) seen_by_cat = true;
+            if (cat_to_me == cat_dir.rotateLeft().rotateLeft()) seen_by_cat = true;
+            if (cat_to_me == cat_dir.rotateRight().rotateRight()) seen_by_cat = true;
+        }
         if(seen_by_cat) Unit.seen_by_cat_counter++;
         else Unit.seen_by_cat_counter = 0;
         if(Unit.seen_by_cat_counter > 5) seen_by_cat = false;
         return rc.getRoundNum() - Unit.born_turn <= 15 || (seen_by_cat && rc.getGlobalCheese() > 100)
-                || cat_location.distanceSquaredTo(Unit.closest_king) <= 25;
+                || cat_loc.distanceSquaredTo(Unit.closest_king) <= 25;
     }
     // TODO: umm seems buggy
 
     public static void attack_cat() throws Exception {
         MapLocation home = Unit.closest_king;
         RobotController rc = Unit.rc;
-        Direction cat_dir = cat_info.getDirection();
+        Direction cat_dir;
+        if(cat_info == null) cat_dir = cat_loc.directionTo(rc.getLocation());
+        else cat_dir = cat_info.getDirection();
         MapLocation loc = rc.getLocation();
 
         if(loc.directionTo(cat_loc) != Direction.CENTER) {
