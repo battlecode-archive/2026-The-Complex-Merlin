@@ -8,6 +8,7 @@ public class Communications {
     public static void check_dead_kings() throws GameActionException {
         RobotController rc = Unit.rc;
         for (int i = 5; --i >= 0; ) {
+            if(i == Unit.king_index) continue;
             int hash = rc.readSharedArray(i + 55);
             if (hash > 0) {
                 int bit = hash & 1;

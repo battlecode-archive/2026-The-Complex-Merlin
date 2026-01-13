@@ -42,6 +42,8 @@ public class Unit {
 
     public static MapLocation summon_location;
 
+    public static boolean i_will_die_for_the_greater_good = false;
+
     Unit(RobotController rc) throws Exception {
         Unit.rc = rc;
         Rng.seed();

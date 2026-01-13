@@ -5,35 +5,43 @@ import battlecode.common.*;
 public class AttackCat {
     public static MapLocation cat_loc;
     public static RobotInfo cat_info;
+    public static int last_time_seen = 0;
 
     public static void detect_cats() throws GameActionException {
         RobotController rc = Unit.rc;
+        MapLocation loc = rc.getLocation();
         RobotInfo[] cat_infos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
-        cat_loc = null;
-        cat_info = null;
+        int cur_turn = rc.getRoundNum();
+
+        if(cur_turn - last_time_seen >= 5) {
+            cat_loc = null;
+            cat_info = null;
+        }
         int mindist = 10000;
         for(RobotInfo cat : cat_infos) {
             MapLocation cur = cat.getLocation();
-            int dist = cur.distanceSquaredTo(rc.getLocation());
+            int dist = cur.distanceSquaredTo(loc);
             if(dist < mindist) {
                 mindist = dist;
                 cat_loc = cur;
                 cat_info = cat;
+                last_time_seen = cur_turn;
             }
         }
         int hash = rc.readSharedArray(62) - 1;
         if(hash >= 0) {
             int x = hash >>> 5 << 1, y = (hash & 31) << 1;
             MapLocation temp = new MapLocation(x, y);
-            if(rc.getLocation().distanceSquaredTo(temp) <= 50
+            if(loc.distanceSquaredTo(temp) <= 50
                 && !(cat_loc != null && cat_loc.distanceSquaredTo(temp) <= 10)) {
                 cat_loc = temp;
+                last_time_seen = cur_turn;
                 if(rc.canSenseLocation(cat_loc)) cat_info = rc.senseRobotAtLocation(cat_loc);
                 else cat_info = null;
             }
         }
         if(cat_loc != null) {
-            rc.setIndicatorLine(rc.getLocation(), cat_loc, 0, 255, 255);
+            rc.setIndicatorLine(loc, cat_loc, 0, 255, 255);
         }
     }
 
@@ -61,6 +69,7 @@ public class AttackCat {
                 int score;
                 score = Math.min(30, dist_king) - dist_cat;
                 if(dist_cat <= 14) score -= 10000;
+                if(dist_cat <= 17 && cat_loc.distanceSquaredTo(closest_king) > 30) score -= 10000;
                 if(dist_cat > 20 && cat_loc.distanceSquaredTo(closest_king) <= 30) score -= 10000;
                 if (score > bestscore) {
                     bestscore = score;
