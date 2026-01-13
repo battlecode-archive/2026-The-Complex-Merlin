@@ -142,7 +142,7 @@ public class RatKing {
             }
 
             if(rc.getRoundNum() < 100 || rc.getGlobalCheese() < 200) {
-                Communications.write_loc(closest_enemy, 61);
+                Communications.write_loc(loc, 61);
             }
             else {
                 Spawning.enemy_defence_spawn(closest_enemy);
@@ -153,36 +153,9 @@ public class RatKing {
             }
         } else {
             if(rc.getGlobalCheese() <= 80) {
-                MapInfo[] map_infos = rc.senseNearbyMapInfos();
-                MapLocation closest_cheese = null;
-                int closest_dist = 10000;
-                for(MapInfo map_info : map_infos) {
-                    if(map_info.getCheeseAmount() > 0) {
-                        MapLocation cur = map_info.getMapLocation();
-                        int dist = cur.distanceSquaredTo(loc);
-                        if(dist < closest_dist) {
-                            closest_dist = dist;
-                            closest_cheese = cur;
-                        }
-                    }
-                }
-                if(closest_cheese == null) {
-                    for (int i = 0; i < Unit.mines.length(); i++) {
-                        int hash = Unit.mines.charAt(i);
-                        int x = hash >>> 5 << 1;
-                        int y = (hash & 31) << 1;
-                        MapLocation cur = new MapLocation(x, y);
-                        int dist = cur.distanceSquaredTo(loc);
-                        if(dist < closest_dist) {
-                            closest_dist = dist;
-                            closest_cheese = cur;
-                        }
-                    }
-                }
-                int turns_left_to_live = rc.getGlobalCheese() / 2;
-                if(closest_cheese != null && Math.sqrt(closest_cheese.distanceSquaredTo(loc) * 4) < turns_left_to_live) {
-                    Unit.nav.move(closest_cheese);
-                }
+                KingMicro.do_micro();
+
+                KingMicro.hunt_cheese();
             }
 
             if(rc.getHealth() < 75 && rc.getCurrentRatCost() >= 30 && rc.getGlobalCheese() > 200) {
@@ -231,7 +204,7 @@ public class RatKing {
                 rc.writeSharedArray(60, 0);
             }
 
-            if(rc.getRoundNum() > 1900) {
+            if(rc.getRoundNum() > 1900 || Unit.i_will_die_for_the_greater_good) {
                 MapLocation closest_mine = null;
                 int mindist = 10000;
                 for (int i = 0; i < Unit.mines.length(); i++) {

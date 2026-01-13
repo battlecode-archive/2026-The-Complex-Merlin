@@ -120,7 +120,7 @@ public class BabyRat {
             }
         }
         else if(Unit.summon_location != null) {
-            Movement.urgent = true;
+            if(loc.distanceSquaredTo(Unit.summon_location) > 20) Movement.urgent = true;
             Unit.nav.move(Unit.summon_location);
         }
         else if (Unit.enemy_target != null) {
