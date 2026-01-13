@@ -3,6 +3,802 @@ package lactosetolerantalexa;
 import battlecode.common.*;
 
 public class Combat {
+    public static class EnemyMicroInfo {
+        public MapLocation loc;
+        public Direction dir;
+        public int dist, health;
+        public boolean is_king, can_see;
+
+        public void attack() throws GameActionException {
+            RobotController rc = Unit.rc;
+            if (rc.canAttack(loc)) {
+                int cheese_score = cheese_score(rc.senseRobotAtLocation(loc).getRawCheeseAmount());
+                int my_cheese = rc.getAllCheese();
+                int[] log_num = Unit.log_num;
+                for (int i = log_num.length - 1; i >= 0; i--) {
+                    if (cheese_score >= log_num[i] && my_cheese >= log_num[i]) {
+                        rc.attack(loc, log_num[i]);
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    public static boolean allowed_turn;
+    public static EnemyMicroInfo[] em_infos;
+
+    public static void compute_em_infos() {
+        MapLocation loc = Unit.rc.getLocation();
+        RobotInfo[] enemy_infos = Unit.enemy_infos;
+        EnemyMicroInfo[] em_infos = new EnemyMicroInfo[enemy_infos.length];
+        int x = loc.x, y = loc.y;
+        for (int i = enemy_infos.length; --i >= 0;) {
+            RobotInfo enemy_info = enemy_infos[i];
+            MapLocation cur = enemy_info.getLocation();
+            Direction dir = enemy_info.getDirection();
+            int dist = loc.distanceSquaredTo(cur);
+            int dot = dir.getDeltaX() * (x - cur.x) + dir.getDeltaY() * (y - cur.y);
+            EnemyMicroInfo em_info = new EnemyMicroInfo();
+            em_info.loc = cur;
+            em_info.dir = dir;
+            em_info.dist = dist;
+            em_info.health = enemy_info.getHealth();
+            em_info.is_king = enemy_info.getType() == UnitType.RAT_KING;
+            em_info.can_see = dot * dot * 2 >= dist;
+            em_infos[i] = em_info;
+        }
+        Combat.em_infos = em_infos;
+    }
+
+    public static void update() throws Exception {
+        RobotController rc = Unit.rc;
+        boolean pacifist = false;
+        if (rc.isCooperation() && pacifist) return;
+
+        Combat.allowed_turn = true;
+
+        MapLocation loc = rc.getLocation();
+
+        Throwing.compute_throw_locs();
+        Combat.handle_throwing();
+
+        Combat.detect_enemies();
+        Combat.compute_em_infos();
+
+        MapLocation enemy_target = Unit.enemy_target;
+        if(enemy_target != null) Combat.try_pick_up_enemy(enemy_target, false);
+        if(Unit.throw_target != null && rc.getCarrying() == null) {
+            MapLocation potential_throw = loc.add(loc.directionTo(Unit.wall_target));
+            if(rc.canSenseLocation(potential_throw)) {
+                if (rc.senseRobotAtLocation(potential_throw) != null
+                        && rc.senseRobotAtLocation(potential_throw).getTeam() == rc.getTeam().opponent()) {
+                    Unit.enemy_target = potential_throw;
+                }
+                Unit.throw_target = null;
+                Unit.wall_target = null;
+            }
+        }
+
+//        if(enemy_target != null && enemy_target.distanceSquaredTo(Unit.closest_king) <= 8
+//                && loc.distanceSquaredTo(enemy_target) <= 10) {
+//            Combat.attack_enemy();
+//            Combat.handle_throwing();
+//        }
+    }
+
+    public static boolean is_visible(MapLocation loc, MapLocation from, Direction dir) throws Exception {
+        int x0 = loc.x, y0 = loc.y, x1 = from.x, y1 = from.y;
+        switch (dir) {
+            case NORTH: {
+                int dx = x0 - x1;
+                if (dx < 0) dx *= -1;
+                return dx <= y0 - y1;
+            }
+            case NORTHEAST:
+                return x0 >= x1 && y0 >= y1;
+            case EAST: {
+                int dy = y0 - y1;
+                if (dy < 0) dy *= -1;
+                return dy <= x0 - x1;
+            }
+            case SOUTHEAST:
+                return x0 >= x1 && y0 <= y1;
+            case SOUTH: {
+                int dx = x0 - x1;
+                if (dx < 0) dx *= -1;
+                return dx <= y1 - y0;
+            }
+            case SOUTHWEST:
+                return x0 <= x1 && y0 <= y1;
+            case WEST: {
+                int dy = y0 - y1;
+                if (dy < 0) dy *= -1;
+                return dy <= x1 - x0;
+            }
+            case NORTHWEST:
+                return x0 <= x1 && y0 >= y1;
+            default:
+                throw new Exception("Weird direction");
+        }
+    }
+
+    public static boolean urgent_combat() throws Exception {
+        RobotController rc = Unit.rc;
+        Direction[] directions = Unit.directions;
+        Team team = rc.getTeam();
+        int my_health = rc.getHealth();
+        boolean movement_ready = rc.isMovementReady();
+        boolean action_ready = rc.isActionReady();
+        boolean turning_ready = rc.isTurningReady();
+
+//        RobotInfo carrying = rc.getCarrying();
+//        if (carrying != null && carrying.getTeam() != rc.getTeam()) {
+//            Combat.handle_throwing();
+//            return true;
+//        } else if (Unit.danger != null) {
+//            Combat.attack_danger();
+//            return true;
+//        }
+        main_loop: while (true) {
+            MapLocation my_loc = rc.getLocation();
+            Direction my_dir = rc.getDirection();
+            int my_dir_ordinal = my_dir.ordinal();
+            EnemyMicroInfo[] em_infos = Combat.em_infos;
+            int len = em_infos.length;
+            RobotInfo carrying = rc.getCarrying();
+            if (len == 0 && carrying == null) return true;
+            System.out.println(movement_ready + " " + action_ready + " " + turning_ready);
+
+            if (movement_ready) {
+                if (action_ready) {
+                    if (turning_ready) {
+                        // Can do everything
+                        // TODO: place trap, turn, run
+                        // TODO: pickup, move, turnd
+                        // TODO: pickup, turn, move
+                        // TODO: sob
+                        // Just find closest for now... I'll optimise at some point
+                        MapLocation best = null;
+                        int closest = 10000;
+
+                        for (int i = len; --i >= 0;) {
+                            EnemyMicroInfo em_info = em_infos[i];
+                            int dist = em_info.dist;
+                            if (dist < closest) {
+                                best = em_info.loc;
+                                closest = dist;
+                            }
+                        }
+
+                        if (best == null) {
+                            return true;
+                        } else {
+                            attack(best);
+                            return false;
+                        }
+                    } else {
+                        // Can move and act but not turn
+                        // TODO: write actual code
+                        if (carrying != null && carrying.getTeam() != team) {
+                            if (Throwing.good_dir_dir[8][my_dir_ordinal] && rc.canThrowRat()) {
+                                rc.throwRat();
+                                action_ready = false;
+                                continue;
+                            }
+
+                            // TODO: wtf is this
+                            Combat.handle_throwing();
+                            return false;
+                        }
+
+                        MapLocation best = null;
+                        int closest = 10000;
+
+                        for (int i = len; --i >= 0;) {
+                            EnemyMicroInfo em_info = em_infos[i];
+                            int dist = em_info.dist;
+                            if (dist < closest) {
+                                best = em_info.loc;
+                                closest = dist;
+                            }
+                        }
+
+                        if (best == null) {
+                            return true;
+                        } else {
+                            attack(best);
+                            return false;
+                        }
+                    }
+                } else {
+                    if (turning_ready) {
+                        // Can move and turn but not act
+                        // TODO: actually write specific code for this
+                        // Priority: minimise # of enemies that can reach us
+                        // If this is 0, minimise closest enemy
+                        // Otherwise maximise closest enemy
+                        int[] score = new int[9];
+                        score[my_dir_ordinal] = 1;
+                        score[8] = 2;
+                        long best_score = 0;
+                        Direction best = null;
+                        boolean[] dangerous = new boolean[9];
+                        for (int i = 9; --i >= 0;) {
+                            Direction dir = directions[i];
+                            if (rc.canMove(dir)) {
+                                MapLocation loc = my_loc.add(dir);
+                                long closest = 10000, can_reach_us = 0;
+                                for (int j = len; --j >= 0;) {
+                                    EnemyMicroInfo em_info = em_infos[j];
+                                    MapLocation e_loc = em_info.loc;
+                                    int dist = e_loc.distanceSquaredTo(loc);
+                                    if (dist <= 8 && is_visible(loc, e_loc, em_info.dir)) {
+                                        if (can_reach_us == 0) {
+                                            closest = dist;
+                                        } else if (dist < closest) {
+                                            closest = dist;
+                                        }
+                                        ++can_reach_us;
+                                    } else if (can_reach_us == 0) {
+                                        if (dist < closest) {
+                                            closest = dist;
+                                        }
+                                    }
+                                }
+                                long cur_score = (100 - can_reach_us) * 10000;
+                                if (can_reach_us == 0) {
+                                    cur_score += 10000 - closest;
+                                } else {
+                                    cur_score += closest;
+                                    dangerous[i] = true;
+                                }
+                                score[i] += cur_score;
+                                cur_score = score[i];
+                                cur_score = cur_score << 31 | Rng.mcg();
+                                if (cur_score > best_score) {
+                                    best = dir;
+                                    best_score = cur_score;
+                                }
+                            }
+                        }
+
+                        if (carrying != null && carrying.getTeam() != team) {
+                            boolean[] good_dir = Throwing.good_dir;
+                            if (!dangerous[8] && good_dir[8]) {
+                                movement_ready = false;
+                                continue;
+                            }
+                            if (!dangerous[my_dir_ordinal] && good_dir[my_dir_ordinal]) {
+                                rc.move(my_dir);
+                                movement_ready = false;
+                                continue;
+                            }
+                            // TODO: choose random
+                            for (int i = 8; --i >= 0;) {
+                                if (!dangerous[i] && good_dir[i]) {
+                                    rc.move(directions[i]);
+                                    movement_ready = false;
+                                    continue main_loop;
+                                }
+                            }
+                        }
+
+                        if (best != null) {
+                            rc.move(best);
+                        }
+
+                        movement_ready = false;
+                    } else {
+                        // Can only move
+                        // Priority: minimise # of enemies that can reach us
+                        // If this is 0, minimise closest enemy
+                        // Otherwise maximise closest enemy
+                        int[] score = new int[9];
+                        score[my_dir_ordinal] = 1;
+                        score[8] = 2;
+                        long best_score = 0;
+                        Direction best = null;
+                        boolean[] dangerous = new boolean[9];
+                        for (int i = 9; --i >= 0;) {
+                            Direction dir = directions[i];
+                            if (rc.canMove(dir)) {
+                                MapLocation loc = my_loc.add(dir);
+                                long closest = 10000, can_reach_us = 0;
+                                for (int j = len; --j >= 0;) {
+                                    EnemyMicroInfo em_info = em_infos[j];
+                                    MapLocation e_loc = em_info.loc;
+                                    int dist = e_loc.distanceSquaredTo(loc);
+                                    if (dist <= 8 && is_visible(loc, e_loc, em_info.dir)) {
+                                        if (can_reach_us == 0) {
+                                            closest = dist;
+                                        } else if (dist < closest) {
+                                            closest = dist;
+                                        }
+                                        ++can_reach_us;
+                                    } else if (can_reach_us == 0) {
+                                        if (dist < closest) {
+                                            closest = dist;
+                                        }
+                                    }
+                                }
+                                long cur_score = (100 - can_reach_us) * 10000;
+                                if (can_reach_us == 0) {
+                                    cur_score += 10000 - closest;
+                                } else {
+                                    cur_score += closest;
+                                    dangerous[i] = true;
+                                }
+                                score[i] += cur_score;
+                                cur_score = score[i];
+                                cur_score = cur_score << 31 | Rng.mcg();
+                                if (cur_score > best_score) {
+                                    best = dir;
+                                    best_score = cur_score;
+                                }
+                            }
+                        }
+
+                        if (carrying != null && carrying.getTeam() != team) {
+                            boolean[] good_dir = Throwing.good_dir;
+                            if (!dangerous[8] && good_dir[8]) {
+                                return false;
+                            }
+                            if (!dangerous[my_dir_ordinal] && good_dir[my_dir_ordinal]) {
+                                rc.move(my_dir);
+                                return false;
+                            }
+                            // TODO: choose random
+                            for (int i = 8; --i >= 0;) {
+                                if (!dangerous[i] && good_dir[i]) {
+                                    rc.move(directions[i]);
+                                    return false;
+                                }
+                            }
+                        }
+
+                        if (best != null) {
+                            rc.move(best);
+                        }
+
+                        return false;
+                    }
+                }
+            } else {
+                if (action_ready) {
+                    if (turning_ready) {
+                        // Can act and turn but not move
+                        if (carrying == null) {
+                            // Probably don't need anything special?
+                        } else if (carrying.getTeam() != team) {
+                            // Same as only act, but try two adjacent directions too
+                            MapLocation loc = my_loc.add(my_dir);
+                            if (rc.onTheMap(loc) && rc.senseMapInfo(loc).isPassable() && rc.senseRobotAtLocation(loc) == null) try_throw: {
+                                loc = loc.add(my_dir);
+                                if (!rc.onTheMap(loc) || !rc.senseMapInfo(loc).isPassable()) {
+                                    rc.throwRat();
+                                    action_ready = false;
+                                    continue;
+                                } else {
+                                    RobotInfo rinfo = rc.senseRobotAtLocation(loc);
+                                    if (rinfo != null) {
+                                        if (rinfo.getTeam() != team) {
+                                            rc.throwRat();
+                                            action_ready = false;
+                                            continue;
+                                        }
+                                        break try_throw;
+                                    }
+                                }
+
+                                // Hitting after two squares is worth it too
+                                loc = loc.add(my_dir);
+                                if (!rc.onTheMap(loc) || !rc.senseMapInfo(loc).isPassable()) {
+                                    rc.throwRat();
+                                    action_ready = false;
+                                    continue;
+                                } else {
+                                    RobotInfo rinfo = rc.senseRobotAtLocation(loc);
+                                    if (rinfo != null && rinfo.getTeam() != team) {
+                                        rc.throwRat();
+                                        action_ready = false;
+                                        continue;
+                                    }
+                                }
+                            }
+
+                            // TODO: randomise this but I genuinely cbb
+                            // TODO: check that turning doesn't expose us to being picked up
+                            Direction dir = my_dir.rotateLeft();
+                            loc = my_loc.add(dir);
+                            if (rc.onTheMap(loc) && rc.senseMapInfo(loc).isPassable() && rc.senseRobotAtLocation(loc) == null) try_throw: {
+                                loc = loc.add(dir);
+                                if (!rc.onTheMap(loc) || !rc.senseMapInfo(loc).isPassable()) {
+                                    rc.turn(dir);
+                                    rc.throwRat();
+                                    return false;
+                                } else {
+                                    RobotInfo rinfo = rc.senseRobotAtLocation(loc);
+                                    if (rinfo != null) {
+                                        if (rinfo.getTeam() != team) {
+                                            rc.turn(dir);
+                                            rc.throwRat();
+                                            return false;
+                                        }
+                                        break try_throw;
+                                    }
+                                }
+
+                                // Hitting after two squares is worth it too
+                                loc = loc.add(dir);
+                                if (!rc.onTheMap(loc) || !rc.senseMapInfo(loc).isPassable()) {
+                                    rc.turn(dir);
+                                    rc.throwRat();
+                                    return false;
+                                } else {
+                                    RobotInfo rinfo = rc.senseRobotAtLocation(loc);
+                                    if (rinfo != null && rinfo.getTeam() != team) {
+                                        rc.turn(dir);
+                                        rc.throwRat();
+                                        return false;
+                                    }
+                                }
+                            }
+
+                            dir = my_dir.rotateRight();
+                            loc = my_loc.add(dir);
+                            if (rc.onTheMap(loc) && rc.senseMapInfo(loc).isPassable() && rc.senseRobotAtLocation(loc) == null) try_throw: {
+                                loc = loc.add(dir);
+                                if (!rc.onTheMap(loc) || !rc.senseMapInfo(loc).isPassable()) {
+                                    rc.turn(dir);
+                                    rc.throwRat();
+                                    return false;
+                                } else {
+                                    RobotInfo rinfo = rc.senseRobotAtLocation(loc);
+                                    if (rinfo != null) {
+                                        if (rinfo.getTeam() != team) {
+                                            rc.turn(dir);
+                                            rc.throwRat();
+                                            return false;
+                                        }
+                                        break try_throw;
+                                    }
+                                }
+
+                                // Hitting after two squares is worth it too
+                                loc = loc.add(dir);
+                                if (!rc.onTheMap(loc) || !rc.senseMapInfo(loc).isPassable()) {
+                                    rc.turn(dir);
+                                    rc.throwRat();
+                                    return false;
+                                } else {
+                                    RobotInfo rinfo = rc.senseRobotAtLocation(loc);
+                                    if (rinfo != null && rinfo.getTeam() != team) {
+                                        rc.turn(dir);
+                                        rc.throwRat();
+                                        return false;
+                                    }
+                                }
+                            }
+                        }
+
+                        if (len > 0) find_better_pov: {
+                            boolean left_empty = true, right_empty = true;
+                            for (int i = len; --i >= 0; ) {
+                                switch (my_loc.directionTo(em_infos[i].loc).ordinal() - my_dir_ordinal) {
+                                    case -3:
+                                    case 5:
+                                    case -2:
+                                    case 6:
+                                    case -1:
+                                    case 7:
+                                        left_empty = false;
+                                        break;
+                                    case 0:
+                                        turning_ready = false;
+                                        break find_better_pov;
+                                    case 1:
+                                    case -7:
+                                    case 2:
+                                    case -6:
+                                    case 3:
+                                    case -5:
+                                        right_empty = false;
+                                        break;
+                                }
+                            }
+
+                            if (left_empty && right_empty) {
+                                throw new Exception("No enemies??");
+                            } else if (left_empty) {
+                                rc.turn(my_dir.rotateLeft());
+                                Sensing.sense(false);
+                                Combat.compute_em_infos();
+                            } else if (right_empty) {
+                                rc.turn(my_dir.rotateRight());
+                                Sensing.sense(false);
+                                Combat.compute_em_infos();
+                            }
+
+                            turning_ready = false;
+                        } else {
+                            return true;
+                        }
+                    } else {
+                        // Can only act
+                        if (carrying == null) try_carry: {
+                            // Find someone to pick up
+                            MapLocation carry_loc = null;
+                            boolean has_danger = false;
+                            for (int i = len; --i >= 0;) {
+                                EnemyMicroInfo em_info = em_infos[i];
+                                int dist = em_info.dist;
+                                boolean can_carry_us = em_info.can_see && dist <= 8;
+                                if (can_carry_us && em_info.health <= my_health) {
+                                    if ((my_dir_ordinal & 1) == 0) {
+                                        can_carry_us = dist <= 2;
+                                    } else {
+                                        can_carry_us = dist == 1;
+                                    }
+                                }
+
+                                MapLocation loc = em_info.loc;
+                                boolean can_carry_them = rc.canCarryRat(loc);
+                                if (can_carry_us) {
+                                    if (has_danger || !can_carry_them) {
+                                        break try_carry;
+                                    }
+
+                                    has_danger = true;
+                                }
+
+                                if (can_carry_them) {
+                                    carry_loc = loc;
+                                }
+                            }
+
+                            if (carry_loc != null) {
+                                // TODO: maybe don't carry if too low health
+                                rc.canCarryRat(carry_loc);
+                                return false;
+                            }
+                        } else if (carrying.getTeam() != team) try_throw: {
+                            // TODO: if throwing against edge is bad, maybe don't do that?
+                            // Probably wanna throw this guy
+                            MapLocation loc = my_loc.add(my_dir);
+                            if (rc.onTheMap(loc) && rc.senseMapInfo(loc).isPassable() && rc.senseRobotAtLocation(loc) == null) {
+                                loc = loc.add(my_dir);
+                                if (!rc.onTheMap(loc) || !rc.senseMapInfo(loc).isPassable()) {
+                                    rc.throwRat();
+                                    return false;
+                                } else {
+                                    RobotInfo rinfo = rc.senseRobotAtLocation(loc);
+                                    if (rinfo != null) {
+                                        if (rinfo.getTeam() != team) {
+                                            rc.throwRat();
+                                            return false;
+                                        }
+                                        break try_throw;
+                                    }
+                                }
+
+                                // Hitting after two squares is worth it too
+                                loc = loc.add(my_dir);
+                                if (!rc.onTheMap(loc) || !rc.senseMapInfo(loc).isPassable()) {
+                                    rc.throwRat();
+                                    return false;
+                                } else {
+                                    RobotInfo rinfo = rc.senseRobotAtLocation(loc);
+                                    if (rinfo != null && rinfo.getTeam() != team) {
+                                        rc.throwRat();
+                                        return false;
+                                    }
+                                }
+                            }
+                        } else {
+                            // We are carrying an ally?
+                            int max_enemy_health = 0;
+                            for (int i = len; --i >= 0; ) {
+                                EnemyMicroInfo em_info = em_infos[i];
+                                if (em_info.can_see) {
+                                    int health = em_infos[i].health;
+                                    if (health > max_enemy_health) {
+                                        max_enemy_health = health;
+                                    }
+                                }
+                            }
+
+                            if (my_health >= max_enemy_health && carrying.getHealth() >= max_enemy_health) {
+                                // TODO: drop after nine rounds
+                                // TODO: figure out optimal drop location
+                                // Drop them behind us
+                                if (rc.canDropRat(my_dir.opposite())) {
+                                    rc.dropRat(my_dir.opposite());
+                                }
+
+                                return false;
+                            }
+                        }
+
+                        // Try trap?
+                        MapLocation best = null;
+                        double max_ev = 0;
+
+                        for (Direction dir: new Direction[]{my_dir, my_dir.rotateLeft(), my_dir.rotateRight()}) {
+                            MapLocation loc = my_loc.add(dir);
+                            if (rc.canPlaceRatTrap(loc)) {
+                                double ev = 0;
+                                for (int i = len; --i >= 0; ) {
+                                    EnemyMicroInfo em_info = em_infos[i];
+                                    MapLocation e_loc = em_info.loc;
+                                    // No point in placing trap if they're adjacent to us?
+                                    if (!e_loc.isAdjacentTo(my_loc)) {
+                                        if (em_info.health > my_health) {
+                                            if (e_loc.add(e_loc.directionTo(my_loc)).isAdjacentTo(loc)) {
+                                                // They have more health so it's likely they'll come to us
+                                                ev += 1;
+                                                continue;
+                                            }
+                                        }
+
+                                        Direction e_dir = em_info.dir;
+                                        if (e_loc.add(e_dir).isAdjacentTo(loc)) {
+                                            ev += 0.9;
+                                        } else if (e_loc.add(e_dir.rotateLeft()).isAdjacentTo(loc)) {
+                                            ev += 0.6;
+                                        } else if (e_loc.add(e_dir.rotateRight()).isAdjacentTo(loc)) {
+                                            ev += 0.6;
+                                        }
+                                        // TODO: consider more cases if bytecode allows
+                                    }
+                                }
+
+                                if (ev > max_ev) {
+                                    best = loc;
+                                    max_ev = ev;
+                                }
+                            }
+                        }
+
+                        if (max_ev >= 1) {
+                            rc.placeRatTrap(best);
+                            return false;
+                        }
+
+                        // Plain old attacking
+                        // TODO: more sophisticated priorities
+                        EnemyMicroInfo best_enemy = null;
+                        long score = 0;
+                        for (int i = len; --i >= 0;) {
+                            EnemyMicroInfo em_info = em_infos[i];
+                            MapLocation loc = em_info.loc;
+                            if (rc.canAttack(loc)) {
+                                int health = em_info.health;
+                                int cur_score = -health;
+                                if (health < rc.getHealth()) {
+                                    cur_score += 200;
+                                } else {
+                                    cur_score += 1000;
+                                }
+                                if (cur_score < score) {
+                                    best_enemy = em_info;
+                                    score = cur_score;
+                                }
+                            }
+                        }
+
+                        if (best_enemy != null) {
+                            best_enemy.attack();
+                        }
+
+                        return false;
+                    }
+                } else {
+                    if (turning_ready) {
+                        // Can only turn
+                        // This seems like extremely not useful
+                        long left_count = 0, mid_count = 0, right_count = 0;
+                        for (int i = len; --i >= 0;) {
+                            EnemyMicroInfo em_info = em_infos[i];
+                            if (em_info.can_see && !em_info.is_king) {
+                                switch (em_info.dist) {
+                                    case 1:
+                                    case 2:
+                                        break;
+                                    case 4:
+                                    case 5:
+                                    case 8:
+                                        // I can't even do anything sophisticated involving enemy cooldowns...
+                                        break;
+                                    default:
+                                        continue;
+                                }
+
+                                MapLocation cur = em_info.loc;
+                                dirs_loop: for (int j = 8; --j >= 0;) {
+                                    MapLocation next = cur.add(directions[j]);
+                                    if (next.isAdjacentTo(my_loc)) {
+                                        switch (my_loc.directionTo(next).ordinal() - my_dir_ordinal) {
+                                            case 1:
+                                            case -7:
+                                            case 2:
+                                            case -6:
+                                            case 3:
+                                            case -5:
+                                                ++left_count;
+                                                break dirs_loop;
+                                        }
+                                    }
+                                }
+                                dirs_loop: for (int j = 8; --j >= 0;) {
+                                    MapLocation next = cur.add(directions[j]);
+                                    if (next.isAdjacentTo(my_loc)) {
+                                        switch (my_loc.directionTo(next).ordinal() - my_dir_ordinal) {
+                                            default:
+                                                ++mid_count;
+                                                break dirs_loop;
+                                            case -1:
+                                            case 7:
+                                            case 0:
+                                            case 1:
+                                            case -7:
+                                        }
+                                    }
+                                }
+                                dirs_loop: for (int j = 8; --j >= 0;) {
+                                    MapLocation next = cur.add(directions[j]);
+                                    if (next.isAdjacentTo(my_loc)) {
+                                        switch (my_loc.directionTo(next).ordinal() - my_dir_ordinal) {
+                                            case -3:
+                                            case 5:
+                                            case -2:
+                                            case 6:
+                                            case -1:
+                                            case 7:
+                                                ++right_count;
+                                                break dirs_loop;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        if (mid_count >= left_count && mid_count >= right_count) {
+                            // Might as well not turn to save cooldown
+                            Combat.allowed_turn = false;
+                            return false;
+                        } else if (left_count == right_count) {
+                            if (Rng.xss() < 0x40000000) {
+                                rc.turn(my_dir.rotateLeft());
+                            } else {
+                                rc.turn(my_dir.rotateRight());
+                            }
+                        } else if (left_count > right_count) {
+                            rc.turn(my_dir.rotateLeft());
+                        } else {
+                            rc.turn(my_dir.rotateRight());
+                        }
+
+                        return false;
+                    } else {
+                        // Ggs can't do anything
+                        return false;
+                    }
+                }
+            }
+        }
+    }
+
+    public static boolean normal_combat() throws Exception {
+//        RobotController rc = Unit.rc;
+//        if (Unit.enemy_target != null) {
+//            Combat.attack_enemy();
+//            return true;
+//        }
+
+        return true;
+    }
+
     public static void handle_throwing() throws Exception {
         RobotController rc = Unit.rc;
         RobotInfo carrying = rc.getCarrying();

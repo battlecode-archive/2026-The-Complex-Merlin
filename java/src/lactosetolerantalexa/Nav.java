@@ -1,6 +1,5 @@
 package lactosetolerantalexa;
 
-import battlecode.common.GameActionException;
 import battlecode.common.MapLocation;
 
 public interface Nav {
