@@ -41,7 +41,11 @@ public class Unit {
     public static int seen_by_cat_counter = 0;
 
     public static MapLocation summon_location;
-    
+
+    public static boolean i_will_die_for_the_greater_good = false;
+
+    public static boolean go_home = false;
+
     Unit(RobotController rc) throws Exception {
         Unit.rc = rc;
         Rng.seed();
@@ -65,37 +69,7 @@ public class Unit {
 
         if (rc.getType() == UnitType.BABY_RAT) {
             cost_when_born = rc.getCurrentRatCost();
-            MapLocation loc = rc.getLocation();
-            int x = loc.x, y = loc.y;
-            switch (rc.getRoundNum()) {
-                case 1:
-                    throw new Exception("Cannot spawn on round 1");
-                case 2:
-                case 3:
-                case 8:
-                case 9:
-                case 10:
-                case 11:
-                case 12:
-                    explore_target = centre;
-                    break;
-                case 4:
-                case 6:
-                    if (W > H) {
-                        explore_target = new MapLocation(W - 1 - x, y);
-                    } else {
-                        explore_target = new MapLocation(x, H - 1 - y);
-                    }
-                    break;
-                case 5:
-                case 7:
-                    if (W > H) {
-                        explore_target = new MapLocation(x, H - 1 - y);
-                    } else {
-                        explore_target = new MapLocation(W - 1 - x, y);
-                    }
-                    break;
-            }
+            explore_target = Exploration.initial_target(rc.getRoundNum() - 2);
         }
 
         Unit.born_turn = rc.getRoundNum();

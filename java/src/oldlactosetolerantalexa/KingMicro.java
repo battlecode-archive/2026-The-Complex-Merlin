@@ -137,4 +137,41 @@ public class KingMicro {
             }
         }
     }
+
+    public static void hunt_cheese() throws Exception {
+        RobotController rc = Unit.rc;
+        MapLocation loc = rc.getLocation();
+        if (!rc.isMovementReady() || Endgame.active()) return;
+
+        MapInfo[] map_infos = rc.senseNearbyMapInfos();
+        MapLocation closest_cheese = null;
+        int closest_dist = 10000;
+        for(MapInfo map_info : map_infos) {
+            if(map_info.getCheeseAmount() > 0) {
+                MapLocation cur = map_info.getMapLocation();
+                int dist = cur.distanceSquaredTo(loc);
+                if(dist < closest_dist) {
+                    closest_dist = dist;
+                    closest_cheese = cur;
+                }
+            }
+        }
+        if(closest_cheese == null) {
+            for (int i = 0; i < Unit.mines.length(); i++) {
+                int hash = Unit.mines.charAt(i);
+                int x = hash >>> 5 << 1;
+                int y = (hash & 31) << 1;
+                MapLocation cur = new MapLocation(x, y);
+                int dist = cur.distanceSquaredTo(loc);
+                if(dist < closest_dist) {
+                    closest_dist = dist;
+                    closest_cheese = cur;
+                }
+            }
+        }
+        int turns_left_to_live = rc.getGlobalCheese() / 2;
+        if(closest_cheese != null && Math.sqrt(closest_cheese.distanceSquaredTo(loc) * 4) < turns_left_to_live) {
+            Unit.nav.move(closest_cheese);
+        }
+    }
 }

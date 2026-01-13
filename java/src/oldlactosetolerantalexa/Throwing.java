@@ -1,8 +1,6 @@
 package oldlactosetolerantalexa;
 
-import battlecode.common.Direction;
-import battlecode.common.MapLocation;
-import battlecode.common.RobotController;
+import battlecode.common.*;
 
 public class Throwing {
     public static boolean[][] good_dir_dir;

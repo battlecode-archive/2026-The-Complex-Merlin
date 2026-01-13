@@ -1,9 +1,6 @@
 package oldlactosetolerantalexa;
 
-import battlecode.common.GameActionException;
-import battlecode.common.MapLocation;
-import battlecode.common.Message;
-import battlecode.common.RobotController;
+import battlecode.common.*;
 
 public class Communications {
     public static int[] king_parity = {-1, -1, -1, -1, -1};
@@ -11,6 +8,7 @@ public class Communications {
     public static void check_dead_kings() throws GameActionException {
         RobotController rc = Unit.rc;
         for (int i = 5; --i >= 0; ) {
+            if(i == Unit.king_index) continue;
             int hash = rc.readSharedArray(i + 55);
             if (hash > 0) {
                 int bit = hash & 1;

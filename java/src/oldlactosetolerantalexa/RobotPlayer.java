@@ -1,6 +1,6 @@
 package oldlactosetolerantalexa;
 
-import battlecode.common.RobotController;
+import battlecode.common.*;
 
 public class RobotPlayer {
     public static void run(RobotController rc) {

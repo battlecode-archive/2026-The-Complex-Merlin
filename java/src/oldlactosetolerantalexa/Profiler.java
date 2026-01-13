@@ -1,6 +1,6 @@
 package oldlactosetolerantalexa;
 
-import battlecode.common.Clock;
+import battlecode.common.*;
 
 public class Profiler {
     public static int start;
