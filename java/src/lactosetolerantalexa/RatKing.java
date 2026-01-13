@@ -18,10 +18,6 @@ public class RatKing {
         Communications.read_array();
         Communications.read_squeaks();
 
-        if(Unit.i_am_going_to_die_for_the_greater_good && Unit.num_kings > 1) {
-            rc.disintegrate();
-        }
-
         rc.writeSharedArray(61, 0);
 
         Unit.cat_infos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
@@ -184,11 +180,7 @@ public class RatKing {
                 }
             }
 
-            if(rc.getHealth() < 75 && rc.getGlobalCheese() > 300) {
-                Unit.i_am_going_to_die_for_the_greater_good = true;
-            }
-
-            if(MoreKings.right_time() || Unit.i_am_going_to_die_for_the_greater_good) {
+            if(MoreKings.right_time()) {
                 MapLocation temp = MoreKings.furthest_mine();
                 if(Unit.new_king_location != null) temp = Unit.new_king_location;
                 boolean fails = false;
