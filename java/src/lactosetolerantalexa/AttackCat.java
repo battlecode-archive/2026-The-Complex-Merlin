@@ -6,6 +6,7 @@ public class AttackCat {
     public static MapLocation cat_loc;
     public static RobotInfo cat_info;
     public static int last_time_seen = 0;
+    public static int fear = 0;
 
     public static void detect_cats() throws GameActionException {
         RobotController rc = Unit.rc;
@@ -13,9 +14,11 @@ public class AttackCat {
         RobotInfo[] cat_infos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
         int cur_turn = rc.getRoundNum();
 
-        if(cur_turn - last_time_seen >= 5) {
+        fear++;
+        if(cur_turn - last_time_seen >= 8) {
             cat_loc = null;
             cat_info = null;
+            fear = 0;
         }
         int mindist = 10000;
         for(RobotInfo cat : cat_infos) {
@@ -49,11 +52,16 @@ public class AttackCat {
         RobotController rc = Unit.rc;
         MapLocation loc = rc.getLocation();
         MapLocation target = null;
-        if(Unit.summon_location != null) target = Unit.summon_location;
+        if(fear > 15) target = Exploration.random_target();
+        else if(Unit.summon_location != null) target = Unit.summon_location;
         else if(Unit.enemy_target != null) target = Unit.enemy_target;
         else if(Unit.new_king_location != null) target = Unit.new_king_location;
         else if(Unit.go_home) target = Unit.closest_king;
         else { Exploration.find_target(); target = Unit.explore_target; }
+
+        if(target != null) {
+            rc.setIndicatorLine(loc, target, 255, 0, 0);
+        }
 
         MapLocation closest_king = Unit.closest_king;
 
@@ -73,18 +81,23 @@ public class AttackCat {
             if (rc.canMove(dir)) {
                 MapLocation cur = loc.add(dir);
                 int dist_king = cur.distanceSquaredTo(closest_king);
-                int dist_cat = cur.distanceSquaredTo(cat_loc);
+                int dist_cat = Math.max(Math.max(cur.distanceSquaredTo(cat_loc),
+                    cur.distanceSquaredTo(cat_loc.add(Direction.NORTH))),
+                    Math.max(cur.distanceSquaredTo(cat_loc.add(Direction.EAST)),
+                    cur.distanceSquaredTo(cat_loc.add(Direction.NORTHEAST))));
                 int score;
                 if(dist_cat_king <= 30) {
-                    score = Math.min(30, dist_king) - dist_cat;
+                    score = dist_king - dist_cat;
                     if(dist_cat > 20) score -= 10000;
                 }
                 else {
-                    score = Math.min(30, dist_king) + dist_cat;
-                    if(target != null && dist_cat_king >= 45) score -= cur.distanceSquaredTo(target);
-                    if(dist_cat <= 17) score -= 10000;
+                    score = Math.min(36, dist_king) + dist_cat;
+                    if(target != null && dist_cat_king > 50) {
+                        score -= 2 * cur.distanceSquaredTo(target);
+                    }
+                    if(dist_cat <= 18) score -= 10000;
                 }
-                if(dist_cat <= 14) score -= 10000;
+                if(dist_cat <= 15) score -= 10000;
                 if (score > bestscore) {
                     bestscore = score;
                     best = dir;

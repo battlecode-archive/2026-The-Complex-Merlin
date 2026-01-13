@@ -142,7 +142,7 @@ public class RatKing {
             }
 
             if(rc.getRoundNum() < 100 || rc.getGlobalCheese() < 200) {
-                Communications.write_loc(loc, 61);
+                Communications.write_loc(closest_enemy, 61);
             }
             else {
                 Spawning.enemy_defence_spawn(closest_enemy);
