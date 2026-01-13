@@ -5,61 +5,86 @@ import battlecode.common.*;
 public class AttackCat {
     public static MapLocation cat_loc;
     public static RobotInfo cat_info;
+    public static int last_time_seen = 0;
 
     public static void detect_cats() throws GameActionException {
         RobotController rc = Unit.rc;
+        MapLocation loc = rc.getLocation();
         RobotInfo[] cat_infos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
-        cat_loc = null;
-        cat_info = null;
+        int cur_turn = rc.getRoundNum();
+
+        if(cur_turn - last_time_seen >= 5) {
+            cat_loc = null;
+            cat_info = null;
+        }
         int mindist = 10000;
         for(RobotInfo cat : cat_infos) {
             MapLocation cur = cat.getLocation();
-            int dist = cur.distanceSquaredTo(rc.getLocation());
+            int dist = cur.distanceSquaredTo(loc);
             if(dist < mindist) {
                 mindist = dist;
                 cat_loc = cur;
                 cat_info = cat;
+                last_time_seen = cur_turn;
             }
         }
         int hash = rc.readSharedArray(62) - 1;
         if(hash >= 0) {
             int x = hash >>> 5 << 1, y = (hash & 31) << 1;
             MapLocation temp = new MapLocation(x, y);
-            if(rc.getLocation().distanceSquaredTo(temp) <= 50
+            if(loc.distanceSquaredTo(temp) <= 50
                 && !(cat_loc != null && cat_loc.distanceSquaredTo(temp) <= 10)) {
                 cat_loc = temp;
+                last_time_seen = cur_turn;
                 if(rc.canSenseLocation(cat_loc)) cat_info = rc.senseRobotAtLocation(cat_loc);
                 else cat_info = null;
             }
         }
         if(cat_loc != null) {
-            rc.setIndicatorLine(rc.getLocation(), cat_loc, 0, 255, 255);
+            rc.setIndicatorLine(loc, cat_loc, 0, 255, 255);
         }
     }
 
     public static void flee_cat() throws GameActionException {
         RobotController rc = Unit.rc;
         MapLocation loc = rc.getLocation();
+        MapLocation target = null;
+        if(Unit.summon_location != null) target = Unit.summon_location;
+        else if(Unit.enemy_target != null) target = Unit.enemy_target;
+        else if(Unit.new_king_location != null) target = Unit.new_king_location;
+        else if(Unit.go_home) target = Unit.closest_king;
+        else { Exploration.find_target(); target = Unit.explore_target; }
+
+        MapLocation closest_king = Unit.closest_king;
 
         rc.setIndicatorLine(loc, cat_loc, 255, 0, 255);
 
-        if(loc.distanceSquaredTo(Unit.closest_king) >= 20 && loc.distanceSquaredTo(cat_loc) <= 30) {
+        if(loc.distanceSquaredTo(closest_king) > cat_loc.distanceSquaredTo(closest_king)
+                && loc.distanceSquaredTo(cat_loc) <= 30) {
             rc.squeak(1);
         }
 
         Direction best = null;
         int bestscore = -100000;
         Direction[] directions = Unit.directions;
+        int dist_cat_king = cat_loc.distanceSquaredTo(closest_king);
         for (int i = 8; --i >= 0; ) {
             Direction dir = directions[i];
             if (rc.canMove(dir)) {
                 MapLocation cur = loc.add(dir);
-                int dist_king = cur.distanceSquaredTo(Unit.closest_king);
+                int dist_king = cur.distanceSquaredTo(closest_king);
                 int dist_cat = cur.distanceSquaredTo(cat_loc);
                 int score;
-                score = Math.min(30, dist_king) - dist_cat;
+                if(dist_cat_king <= 30) {
+                    score = Math.min(30, dist_king) - dist_cat;
+                    if(dist_cat > 20) score -= 10000;
+                }
+                else {
+                    score = Math.min(30, dist_king) + dist_cat;
+                    if(target != null && dist_cat_king >= 45) score -= cur.distanceSquaredTo(target);
+                    if(dist_cat <= 17) score -= 10000;
+                }
                 if(dist_cat <= 14) score -= 10000;
-                if(dist_cat > 20 && cat_loc.distanceSquaredTo(Unit.closest_king) <= 30) score -= 10000;
                 if (score > bestscore) {
                     bestscore = score;
                     best = dir;
