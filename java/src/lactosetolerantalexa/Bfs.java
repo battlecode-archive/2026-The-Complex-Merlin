@@ -638,6 +638,37 @@ public class Bfs {
         return false;
     }
 
+    public static boolean move_to_adj(MapLocation target) throws Exception {
+        MapLocation loc = Unit.rc.getLocation();
+        int dx = target.x - loc.x, dy = target.y - loc.y;
+
+        if (dy <= 1) {
+            if (dy >= -4 && dx >= -4 && dx <= 4) {
+                long r0 = 1L << (dx + dy * 10 + 48), r1 = 0;
+//                r0 |= r0 << 1 | r0 >> 1;
+//                r1 |= r1 << 1 | r1 >> 1;
+//                r0 |= (r0 >>> 10) | (r1 << 54);
+//                r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+//                r0 = (r0 << 10 | r0) & reach0;
+
+                return move(r0, r1, false);
+            }
+        } else {
+            if (dy <= 4 && dx >= -4 && dx <= 4) {
+                long r0 = 0, r1 = 1L << (dx + dy * 10 - 16);
+//                r0 |= r0 << 1 | r0 >> 1;
+//                r1 |= r1 << 1 | r1 >> 1;
+//                r0 |= (r0 >>> 10) | (r1 << 54);
+//                r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+//                r0 = (r0 << 10 | r0) & reach0;
+
+                return move(r0, r1, false);
+            }
+        }
+
+        return false;
+    }
+
     public static boolean move(long r0, long r1, boolean greedy) throws Exception {
         if ((r0 & 0b1000000000000000000000000000000000000000000000000L) > 0) return true;
 

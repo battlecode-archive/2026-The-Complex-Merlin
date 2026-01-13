@@ -28,7 +28,7 @@ public class Combat {
     public static boolean allowed_turn;
     public static EnemyMicroInfo[] em_infos;
 
-    public static void compute_em_infos() {
+    public static void compute_em_infos() throws GameActionException {
         MapLocation loc = Unit.rc.getLocation();
         RobotInfo[] enemy_infos = Unit.enemy_infos;
         EnemyMicroInfo[] em_infos = new EnemyMicroInfo[enemy_infos.length];
@@ -64,10 +64,13 @@ public class Combat {
         Combat.handle_throwing();
 
         Combat.detect_enemies();
-        Combat.compute_em_infos();
-
         MapLocation enemy_target = Unit.enemy_target;
-        if(enemy_target != null) Combat.try_pick_up_enemy(enemy_target, false);
+        if(enemy_target != null) {
+//            // TODO: this is a terrible fix
+//            boolean move = rc.isMovementReady(), act = rc.isActionReady(), turn = rc.isTurningReady();
+            Combat.try_pick_up_enemy(enemy_target, false);
+//            if (rc.isMovementReady() != move) return;
+        }
         if(Unit.throw_target != null && rc.getCarrying() == null) {
             MapLocation potential_throw = loc.add(loc.directionTo(Unit.wall_target));
             if(rc.canSenseLocation(potential_throw)) {
@@ -79,6 +82,9 @@ public class Combat {
                 Unit.wall_target = null;
             }
         }
+
+        Unit.enemy_infos = Unit.rc.senseNearbyRobots(-1, Unit.rc.getTeam().opponent());
+        Combat.compute_em_infos();
 
 //        if(enemy_target != null && enemy_target.distanceSquaredTo(Unit.closest_king) <= 8
 //                && loc.distanceSquaredTo(enemy_target) <= 10) {
@@ -147,26 +153,86 @@ public class Combat {
             EnemyMicroInfo[] em_infos = Combat.em_infos;
             int len = em_infos.length;
             RobotInfo carrying = rc.getCarrying();
+            Unit.debug(len + " enemies");
             if (len == 0 && carrying == null) return true;
-            System.out.println(movement_ready + " " + action_ready + " " + turning_ready);
+            Unit.debug("M: " + movement_ready + " A: " + action_ready + " T: " + turning_ready);
 
             if (movement_ready) {
                 if (action_ready) {
                     if (turning_ready) {
                         // Can do everything
                         // TODO: place trap, turn, run
-                        // TODO: pickup, move, turnd
+                        // TODO: pickup, move, turn
                         // TODO: pickup, turn, move
                         // TODO: sob
+                        if (len == 1) try_trap: {
+                            EnemyMicroInfo em_info = em_infos[0];
+                            if (em_info.is_king) break try_trap;
+                            MapLocation e_loc = em_info.loc;
+                            System.out.println(Unit.enemy_infos[0]);
+                            if (em_info.health - 12 >= my_health || rc.senseRobotAtLocation(e_loc).getRawCheeseAmount() > 20) {
+                                Unit.debug("Worthy target. Try trap");
+                                MapLocation next = e_loc.add(em_info.dir);
+                                if (rc.canSenseLocation(next) && rc.senseRobotAtLocation(next) == null) {
+                                    MapInfo map_info = rc.senseMapInfo(next);
+                                    Unit.debug("Can sense " + next + " not occupied");
+                                    if (map_info.isPassable() && map_info.getTrap() == TrapType.NONE) {
+                                        Direction best = null;
+                                        int score = 0;
+                                        Unit.debug("Feasible, try directions");
+                                        // TODO: randomise
+                                        for (int i = 8; --i >= 0; ) {
+                                            Direction dir = directions[i];
+                                            if (rc.canMove(dir)) {
+                                                MapLocation loc = my_loc.add(dir);
+                                                if (loc.isAdjacentTo(next) && !loc.isAdjacentTo(e_loc)) {
+                                                    switch (dir.ordinal() - loc.directionTo(next).ordinal()) {
+                                                        case -1:
+                                                        case 7:
+                                                        case 0:
+                                                        case 1:
+                                                        case -7:
+                                                            int cur_score = dir == my_dir ? 2 : 1;
+                                                            if (cur_score > score) {
+                                                                best = dir;
+                                                                score = cur_score;
+                                                            }
+                                                    }
+                                                }
+                                            }
+                                        }
+
+                                        if (best != null) {
+                                            if (best != my_dir) {
+                                                rc.turn(best);
+                                                turning_ready = false;
+                                            }
+
+                                            rc.move(best);
+                                            movement_ready = false;
+                                            if (rc.canPlaceRatTrap(next)) {
+                                                rc.placeRatTrap(next);
+                                                action_ready = false;
+                                            } else {
+                                                Unit.debug("I got scammed");
+                                            }
+
+                                            continue;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
                         // Just find closest for now... I'll optimise at some point
-                        MapLocation best = null;
+                        EnemyMicroInfo best = null;
                         int closest = 10000;
 
                         for (int i = len; --i >= 0;) {
                             EnemyMicroInfo em_info = em_infos[i];
                             int dist = em_info.dist;
                             if (dist < closest) {
-                                best = em_info.loc;
+                                best = em_info;
                                 closest = dist;
                             }
                         }
@@ -174,7 +240,11 @@ public class Combat {
                         if (best == null) {
                             return true;
                         } else {
-                            attack(best);
+                            if (best.health - 12 >= my_health) {
+                                attack_danger(best.loc);
+                            } else {
+                                attack(best.loc);
+                            }
                             return false;
                         }
                     } else {
@@ -192,14 +262,14 @@ public class Combat {
                             return false;
                         }
 
-                        MapLocation best = null;
+                        EnemyMicroInfo best = null;
                         int closest = 10000;
 
                         for (int i = len; --i >= 0;) {
                             EnemyMicroInfo em_info = em_infos[i];
                             int dist = em_info.dist;
                             if (dist < closest) {
-                                best = em_info.loc;
+                                best = em_info;
                                 closest = dist;
                             }
                         }
@@ -207,7 +277,11 @@ public class Combat {
                         if (best == null) {
                             return true;
                         } else {
-                            attack(best);
+                            if (best.health - 12 >= my_health) {
+                                attack_danger(best.loc);
+                            } else {
+                                attack(best.loc);
+                            }
                             return false;
                         }
                     }
@@ -1329,6 +1403,11 @@ public class Combat {
                 }
             }
         }
+
+        if (!loc.isAdjacentTo(target)) {
+            Bfs.move_to_adj(target);
+        }
+
         int cheese_score = cheese_score(enemy_info == null ? 0 : enemy_info.getRawCheeseAmount());
         if (rc.canAttack(target)) {
             int[] log_num = Unit.log_num;
@@ -1342,9 +1421,8 @@ public class Combat {
         }
     }
 
-    public static void attack_danger() throws Exception {
+    public static void attack_danger(MapLocation danger) throws Exception {
         RobotController rc = Unit.rc;
-        MapLocation danger = Unit.danger;
         Unit.debug("Attack danger at " + danger);
         MapLocation loc = rc.getLocation();
 
