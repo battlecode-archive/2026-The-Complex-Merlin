@@ -1,9 +1,10 @@
 package oldlactosetolerantalexa;
 
-import battlecode.common.*;
+import battlecode.common.MapLocation;
+import battlecode.common.RobotController;
 
 public class Rng {
-    static int s0 = 634792636, s1, s2, s3;
+    static int s0, s1, s2, s3;
 
     /**
      * Call this at the start of each round if you're using mcg, lcg or xorshift<br>

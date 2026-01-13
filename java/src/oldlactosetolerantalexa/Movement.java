@@ -1,6 +1,8 @@
 package oldlactosetolerantalexa;
 
-import battlecode.common.*;
+import battlecode.common.Direction;
+import battlecode.common.GameActionException;
+import battlecode.common.RobotController;
 
 public class Movement {
     public static boolean urgent;

@@ -1,6 +1,9 @@
 package oldlactosetolerantalexa;
 
-import battlecode.common.*;
+import battlecode.common.GameActionException;
+import battlecode.common.MapLocation;
+import battlecode.common.Message;
+import battlecode.common.RobotController;
 
 public class Endgame {
     public static boolean is_centre, did_gather;

@@ -1,6 +1,9 @@
 package oldlactosetolerantalexa;
 
-import battlecode.common.*;
+import battlecode.common.GameActionException;
+import battlecode.common.MapLocation;
+import battlecode.common.Message;
+import battlecode.common.RobotController;
 
 public class Communications {
     public static int[] king_parity = {-1, -1, -1, -1, -1};

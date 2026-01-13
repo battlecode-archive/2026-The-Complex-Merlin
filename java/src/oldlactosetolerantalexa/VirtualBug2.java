@@ -1,8 +1,11 @@
 package oldlactosetolerantalexa;
 
-import battlecode.common.*;
+import battlecode.common.Clock;
+import battlecode.common.Direction;
+import battlecode.common.MapLocation;
+import battlecode.common.RobotController;
 
-public class VirtualBug2 implements Nav{
+public class VirtualBug2 implements Nav {
     MapLocation target;
     MapLocation[] locs = new MapLocation[500];
     MapLocation[] start = new MapLocation[500];

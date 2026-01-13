@@ -40,34 +40,7 @@ public class BabyRat {
         Bfs.reach1 = r[1];
         Movement.urgent = false;
 
-        Throwing.compute_throw_locs();
-        Combat.handle_throwing();
-
-        boolean bully = true;
-        if (!rc.isCooperation() || bully) {
-            Combat.detect_enemies();
-            MapLocation enemy_target = Unit.enemy_target;
-            if(enemy_target != null) Combat.try_pick_up_enemy(enemy_target, false);
-            if(Unit.throw_target != null && rc.getCarrying() == null) {
-                MapLocation potential_throw = loc.add(loc.directionTo(Unit.wall_target));
-                if(rc.canSenseLocation(potential_throw)) {
-                    if (rc.senseRobotAtLocation(potential_throw) != null
-                            && rc.senseRobotAtLocation(potential_throw).getTeam() == rc.getTeam().opponent()) {
-                        Unit.enemy_target = potential_throw;
-                        if (rc.canSenseLocation(Unit.enemy_target) && rc.senseRobotAtLocation(Unit.enemy_target) == null) throw new Exception("Bad");
-                    }
-                    Unit.throw_target = null;
-                    Unit.wall_target = null;
-                }
-            }
-
-            if(enemy_target != null && enemy_target.distanceSquaredTo(closest_king) <= 8
-                && loc.distanceSquaredTo(enemy_target) <= 10) {
-                Combat.attack_enemy();
-                Combat.handle_throwing();
-                return;
-            }
-        }
+        Combat.update();
 
         CheeseTransfer.pick_or_give_cheese();
 
@@ -105,12 +78,8 @@ public class BabyRat {
 
         AttackCat.detect_cats();
 
-        if (carrying != null && carrying.team != rc.getTeam()) {
-            Combat.handle_throwing();
-            Unit.explore_last_gain = rc.getRoundNum();
-        }
-        else if (Unit.danger != null && loc.distanceSquaredTo(Unit.danger) <= 2) {
-            Combat.attack_danger();
+        if (!Combat.urgent_combat()) {
+            // We already moved/acted, so block other lower priorities
             Unit.explore_last_gain = rc.getRoundNum();
         }
         else if(AttackCat.cat_loc != null && !(rc.isCooperation() && rc.getGlobalCheese() < 500)) {
@@ -120,18 +89,13 @@ public class BabyRat {
             else {
                 AttackCat.flee_cat();
             }
-        }
-        else if (Unit.danger != null) {
-            Combat.attack_danger();
+        } else if (!Combat.normal_combat()) {
+            // We already moved/acted, so block other lower priorities
             Unit.explore_last_gain = rc.getRoundNum();
         }
         else if(Unit.summon_location != null) {
             if(loc.distanceSquaredTo(Unit.summon_location) > 20) Movement.urgent = true;
             Unit.nav.move(Unit.summon_location);
-        }
-        else if (Unit.enemy_target != null) {
-            Combat.attack_enemy();
-            Unit.explore_last_gain = rc.getRoundNum();
         }
         else if(Unit.new_king_location != null
                 && loc.distanceSquaredTo(Unit.new_king_location) <= new_king_radius) {

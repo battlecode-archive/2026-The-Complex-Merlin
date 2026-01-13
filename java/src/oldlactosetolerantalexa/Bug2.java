@@ -1,6 +1,9 @@
 package oldlactosetolerantalexa;
 
-import battlecode.common.*;
+import battlecode.common.Direction;
+import battlecode.common.GameActionException;
+import battlecode.common.MapLocation;
+import battlecode.common.RobotController;
 
 /**
  * ~290 bytecode
