@@ -52,7 +52,7 @@ public class MoreKings {
                 ++y;
                 int hash = x / 3 * 20 + y / 3;
                 ++hash;
-                rc.writeSharedArray(hash, 55 + Unit.king_index);
+                rc.writeSharedArray(55 + Unit.king_index, hash);
                 rc.writeSharedArray(60, 0);
             }
         }
