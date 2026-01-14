@@ -35,10 +35,7 @@ public class BabyRat {
 
         MoreKings.build_king_if_good();
 
-        long[] r = Bfs.compute_reach(Bfs.pass0, Bfs.pass1);
-        Bfs.reach0 = r[0];
-        Bfs.reach1 = r[1];
-        Movement.urgent = false;
+        Bfs.compute_reach();
 
         Combat.update();
 
@@ -158,9 +155,7 @@ public class BabyRat {
                 long m0 = mask[0], m1 = mask[1];
 
                 if ((m0 & Bfs.reach0) + (m1 & Bfs.reach1) == 0) {
-                    Bfs.compute_dirtless();
-                    r = Bfs.compute_reach(Bfs.dirtless0, Bfs.dirtless1);
-                    if ((m0 & r[0]) + (m1 & r[1]) > 0) {
+                    if ((m0 & Bfs.reach_ignore_dirt0) + (m1 & Bfs.reach_ignore_dirt1) > 0) {
 //                        System.out.println("grr");
                         Stats.cortisol = 20;
                     }

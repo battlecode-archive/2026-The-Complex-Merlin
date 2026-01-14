@@ -122,7 +122,9 @@ public class Unit {
     }
 
     public static void debug(Object... o) {
-        indicator += "\n";
-        for (Object oi : o) indicator += oi + " ";
+        String s = "";
+        for (Object oi : o) s += oi + " ";
+        indicator += "\n" + s;
+        System.out.println(s);
     }
 }
