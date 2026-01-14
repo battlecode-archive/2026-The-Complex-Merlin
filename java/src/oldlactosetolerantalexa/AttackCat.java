@@ -522,7 +522,7 @@ public class AttackCat {
         else cat_dir = cat_info.getDirection();
         MapLocation loc = rc.getLocation();
 
-        if(loc.directionTo(cat_loc) != Direction.CENTER) {
+        if(loc.directionTo(cat_loc) != Direction.CENTER && rc.canTurn()) {
             rc.turn(loc.directionTo(cat_loc));
         }
         if(rc.canSenseLocation(cat_loc)) {
