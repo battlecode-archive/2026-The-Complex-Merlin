@@ -751,240 +751,56 @@ public class Bfs {
         return false;
     }
 
-    public static boolean move(long r0, long r1, boolean greedy) throws Exception {
-        if ((r0 & 0b1000000000000000000000000000000000000000000000000L) > 0) return true;
-
-        long reach0 = Bfs.reach0, reach1 = Bfs.reach1;
-        r0 &= reach0;
-        r1 &= reach1;
-        if ((r0 | r1) == 0) return false;
-        final long ADJ = 0b111000000011100000001110000000000000000000000000000000000000L;
-
-        if ((r0 & ADJ) > 0) {
-            move_adj(r0, greedy);
-            return true;
-        }
-
-        r0 |= r0 << 1 | r0 >> 1;
-        r1 |= r1 << 1 | r1 >> 1;
-        r0 |= (r0 >>> 10) | (r1 << 54);
-        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
-        r0 = (r0 << 10 | r0) & reach0;
-
-        if ((r0 & ADJ) > 0) {
-            move_adj(r0, greedy);
-            return true;
-        }
-
-        r0 |= r0 << 1 | r0 >> 1;
-        r1 |= r1 << 1 | r1 >> 1;
-        r0 |= (r0 >>> 10) | (r1 << 54);
-        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
-        r0 = (r0 << 10 | r0) & reach0;
-
-        if ((r0 & ADJ) > 0) {
-            move_adj(r0, greedy);
-            return true;
-        }
-
-        r0 |= r0 << 1 | r0 >> 1;
-        r1 |= r1 << 1 | r1 >> 1;
-        r0 |= (r0 >>> 10) | (r1 << 54);
-        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
-        r0 = (r0 << 10 | r0) & reach0;
-
-        if ((r0 & ADJ) > 0) {
-            move_adj(r0, greedy);
-            return true;
-        }
-
-        r0 |= r0 << 1 | r0 >> 1;
-        r1 |= r1 << 1 | r1 >> 1;
-        r0 |= (r0 >>> 10) | (r1 << 54);
-        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
-        r0 = (r0 << 10 | r0) & reach0;
-
-        if ((r0 & ADJ) > 0) {
-            move_adj(r0, greedy);
-            return true;
-        }
-
-        r0 |= r0 << 1 | r0 >> 1;
-        r1 |= r1 << 1 | r1 >> 1;
-        r0 |= (r0 >>> 10) | (r1 << 54);
-        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
-        r0 = (r0 << 10 | r0) & reach0;
-
-        if ((r0 & ADJ) > 0) {
-            move_adj(r0, greedy);
-            return true;
-        }
-
-        r0 |= r0 << 1 | r0 >> 1;
-        r1 |= r1 << 1 | r1 >> 1;
-        r0 |= (r0 >>> 10) | (r1 << 54);
-        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
-        r0 = (r0 << 10 | r0) & reach0;
-
-        if ((r0 & ADJ) > 0) {
-            move_adj(r0, greedy);
-            return true;
-        }
-
-        r0 |= r0 << 1 | r0 >> 1;
-        r1 |= r1 << 1 | r1 >> 1;
-        r0 |= (r0 >>> 10) | (r1 << 54);
-        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
-        r0 = (r0 << 10 | r0) & reach0;
-
-        if ((r0 & ADJ) > 0) {
-            move_adj(r0, greedy);
-            return true;
-        }
-
-        r0 |= r0 << 1 | r0 >> 1;
-        r1 |= r1 << 1 | r1 >> 1;
-        r0 |= (r0 >>> 10) | (r1 << 54);
-        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
-        r0 = (r0 << 10 | r0) & reach0;
-
-        if ((r0 & ADJ) > 0) {
-            move_adj(r0, greedy);
-            return true;
-        }
-
-        r0 |= r0 << 1 | r0 >> 1;
-        r1 |= r1 << 1 | r1 >> 1;
-        r0 |= (r0 >>> 10) | (r1 << 54);
-        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
-        r0 = (r0 << 10 | r0) & reach0;
-
-        if ((r0 & ADJ) > 0) {
-            move_adj(r0, greedy);
-            return true;
-        }
-
-        r0 |= r0 << 1 | r0 >> 1;
-        r1 |= r1 << 1 | r1 >> 1;
-        r0 |= (r0 >>> 10) | (r1 << 54);
-        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
-        r0 = (r0 << 10 | r0) & reach0;
-
-        if ((r0 & ADJ) > 0) {
-            move_adj(r0, greedy);
-            return true;
-        }
-
-        r0 |= r0 << 1 | r0 >> 1;
-        r1 |= r1 << 1 | r1 >> 1;
-        r0 |= (r0 >>> 10) | (r1 << 54);
-        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
-        r0 = (r0 << 10 | r0) & reach0;
-
-        if ((r0 & ADJ) > 0) {
-            move_adj(r0, greedy);
-            return true;
-        }
-
-        r0 |= r0 << 1 | r0 >> 1;
-        r1 |= r1 << 1 | r1 >> 1;
-        r0 |= (r0 >>> 10) | (r1 << 54);
-        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
-        r0 = (r0 << 10 | r0) & reach0;
-
-        if ((r0 & ADJ) > 0) {
-            move_adj(r0, greedy);
-            return true;
-        }
-
-        r0 |= r0 << 1 | r0 >> 1;
-        r1 |= r1 << 1 | r1 >> 1;
-        r0 |= (r0 >>> 10) | (r1 << 54);
-        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
-        r0 = (r0 << 10 | r0) & reach0;
-
-        if ((r0 & ADJ) > 0) {
-            move_adj(r0, greedy);
-            return true;
-        }
-
-        r0 |= r0 << 1 | r0 >> 1;
-        r1 |= r1 << 1 | r1 >> 1;
-        r0 |= (r0 >>> 10) | (r1 << 54);
-        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
-        r0 = (r0 << 10 | r0) & reach0;
-
-        if ((r0 & ADJ) > 0) {
-            move_adj(r0, greedy);
-            return true;
-        }
-
-        r0 |= r0 << 1 | r0 >> 1;
-        r1 |= r1 << 1 | r1 >> 1;
-        r0 |= (r0 >>> 10) | (r1 << 54);
-        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
-        r0 = (r0 << 10 | r0) & reach0;
-
-        if ((r0 & ADJ) > 0) {
-            move_adj(r0, greedy);
-            return true;
-        }
-
-        throw new Exception("No shortest path");
-    }
-
     public static void move_adj(long r0, boolean greedy) throws Exception {
         if ((r0 & 0b1000000000000000000000000000000000000000000000000L) > 0) return;
 
         RobotController rc = Unit.rc;
-        MapLocation loc = rc.getLocation();
-        StringBuilder[] pass = Unit.pass;
         switch (rc.getDirection()) {
             case Direction.NORTH:
                 if (rc.canMove(Direction.NORTH) && (r0 & 288230376151711744L) > 0) {
-                    rc.move(Direction.NORTH);
+                    Movement.move(Direction.NORTH);
                     return;
                 }
                 break;
             case Direction.NORTHEAST:
                 if (rc.canMove(Direction.NORTHEAST) && (r0 & 576460752303423488L) > 0) {
-                    rc.move(Direction.NORTHEAST);
+                    Movement.move(Direction.NORTHEAST);
                     return;
                 }
                 break;
             case Direction.EAST:
                 if (rc.canMove(Direction.EAST) && (r0 & 562949953421312L) > 0) {
-                    rc.move(Direction.EAST);
+                    Movement.move(Direction.EAST);
                     return;
                 }
                 break;
             case Direction.SOUTHEAST:
                 if (rc.canMove(Direction.SOUTHEAST) && (r0 & 549755813888L) > 0) {
-                    rc.move(Direction.SOUTHEAST);
+                    Movement.move(Direction.SOUTHEAST);
                     return;
                 }
                 break;
             case Direction.SOUTH:
                 if (rc.canMove(Direction.SOUTH) && (r0 & 274877906944L) > 0) {
-                    rc.move(Direction.SOUTH);
+                    Movement.move(Direction.SOUTH);
                     return;
                 }
                 break;
             case Direction.SOUTHWEST:
                 if (rc.canMove(Direction.SOUTHWEST) && (r0 & 137438953472L) > 0) {
-                    rc.move(Direction.SOUTHWEST);
+                    Movement.move(Direction.SOUTHWEST);
                     return;
                 }
                 break;
             case Direction.WEST:
                 if (rc.canMove(Direction.WEST) && (r0 & 140737488355328L) > 0) {
-                    rc.move(Direction.WEST);
+                    Movement.move(Direction.WEST);
                     return;
                 }
                 break;
             case Direction.NORTHWEST:
                 if (rc.canMove(Direction.NORTHWEST) && (r0 & 144115188075855872L) > 0) {
-                    rc.move(Direction.NORTHWEST);
+                    Movement.move(Direction.NORTHWEST);
                     return;
                 }
                 break;
@@ -1148,188 +964,6 @@ public class Bfs {
         return false;
     }
 
-    public static boolean move_ignore_dirt(long r0, long r1, boolean greedy) throws Exception {
-        if ((r0 & 0b1000000000000000000000000000000000000000000000000L) > 0) return true;
-
-        long reach0 = Bfs.reach_ignore_dirt0, reach1 = Bfs.reach_ignore_dirt1;
-        r0 &= reach0;
-        r1 &= reach1;
-        if ((r0 | r1) == 0) return false;
-        final long ADJ = 0b111000000011100000001110000000000000000000000000000000000000L;
-
-        if ((r0 & ADJ) > 0) {
-            move_adj_ignore_dirt(r0, greedy);
-            return true;
-        }
-
-        r0 |= r0 << 1 | r0 >> 1;
-        r1 |= r1 << 1 | r1 >> 1;
-        r0 |= (r0 >>> 10) | (r1 << 54);
-        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
-        r0 = (r0 << 10 | r0) & reach0;
-
-        if ((r0 & ADJ) > 0) {
-            move_adj_ignore_dirt(r0, greedy);
-            return true;
-        }
-
-        r0 |= r0 << 1 | r0 >> 1;
-        r1 |= r1 << 1 | r1 >> 1;
-        r0 |= (r0 >>> 10) | (r1 << 54);
-        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
-        r0 = (r0 << 10 | r0) & reach0;
-
-        if ((r0 & ADJ) > 0) {
-            move_adj_ignore_dirt(r0, greedy);
-            return true;
-        }
-
-        r0 |= r0 << 1 | r0 >> 1;
-        r1 |= r1 << 1 | r1 >> 1;
-        r0 |= (r0 >>> 10) | (r1 << 54);
-        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
-        r0 = (r0 << 10 | r0) & reach0;
-
-        if ((r0 & ADJ) > 0) {
-            move_adj_ignore_dirt(r0, greedy);
-            return true;
-        }
-
-        r0 |= r0 << 1 | r0 >> 1;
-        r1 |= r1 << 1 | r1 >> 1;
-        r0 |= (r0 >>> 10) | (r1 << 54);
-        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
-        r0 = (r0 << 10 | r0) & reach0;
-
-        if ((r0 & ADJ) > 0) {
-            move_adj_ignore_dirt(r0, greedy);
-            return true;
-        }
-
-        r0 |= r0 << 1 | r0 >> 1;
-        r1 |= r1 << 1 | r1 >> 1;
-        r0 |= (r0 >>> 10) | (r1 << 54);
-        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
-        r0 = (r0 << 10 | r0) & reach0;
-
-        if ((r0 & ADJ) > 0) {
-            move_adj_ignore_dirt(r0, greedy);
-            return true;
-        }
-
-        r0 |= r0 << 1 | r0 >> 1;
-        r1 |= r1 << 1 | r1 >> 1;
-        r0 |= (r0 >>> 10) | (r1 << 54);
-        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
-        r0 = (r0 << 10 | r0) & reach0;
-
-        if ((r0 & ADJ) > 0) {
-            move_adj_ignore_dirt(r0, greedy);
-            return true;
-        }
-
-        r0 |= r0 << 1 | r0 >> 1;
-        r1 |= r1 << 1 | r1 >> 1;
-        r0 |= (r0 >>> 10) | (r1 << 54);
-        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
-        r0 = (r0 << 10 | r0) & reach0;
-
-        if ((r0 & ADJ) > 0) {
-            move_adj_ignore_dirt(r0, greedy);
-            return true;
-        }
-
-        r0 |= r0 << 1 | r0 >> 1;
-        r1 |= r1 << 1 | r1 >> 1;
-        r0 |= (r0 >>> 10) | (r1 << 54);
-        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
-        r0 = (r0 << 10 | r0) & reach0;
-
-        if ((r0 & ADJ) > 0) {
-            move_adj_ignore_dirt(r0, greedy);
-            return true;
-        }
-
-        r0 |= r0 << 1 | r0 >> 1;
-        r1 |= r1 << 1 | r1 >> 1;
-        r0 |= (r0 >>> 10) | (r1 << 54);
-        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
-        r0 = (r0 << 10 | r0) & reach0;
-
-        if ((r0 & ADJ) > 0) {
-            move_adj_ignore_dirt(r0, greedy);
-            return true;
-        }
-
-        r0 |= r0 << 1 | r0 >> 1;
-        r1 |= r1 << 1 | r1 >> 1;
-        r0 |= (r0 >>> 10) | (r1 << 54);
-        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
-        r0 = (r0 << 10 | r0) & reach0;
-
-        if ((r0 & ADJ) > 0) {
-            move_adj_ignore_dirt(r0, greedy);
-            return true;
-        }
-
-        r0 |= r0 << 1 | r0 >> 1;
-        r1 |= r1 << 1 | r1 >> 1;
-        r0 |= (r0 >>> 10) | (r1 << 54);
-        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
-        r0 = (r0 << 10 | r0) & reach0;
-
-        if ((r0 & ADJ) > 0) {
-            move_adj_ignore_dirt(r0, greedy);
-            return true;
-        }
-
-        r0 |= r0 << 1 | r0 >> 1;
-        r1 |= r1 << 1 | r1 >> 1;
-        r0 |= (r0 >>> 10) | (r1 << 54);
-        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
-        r0 = (r0 << 10 | r0) & reach0;
-
-        if ((r0 & ADJ) > 0) {
-            move_adj_ignore_dirt(r0, greedy);
-            return true;
-        }
-
-        r0 |= r0 << 1 | r0 >> 1;
-        r1 |= r1 << 1 | r1 >> 1;
-        r0 |= (r0 >>> 10) | (r1 << 54);
-        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
-        r0 = (r0 << 10 | r0) & reach0;
-
-        if ((r0 & ADJ) > 0) {
-            move_adj_ignore_dirt(r0, greedy);
-            return true;
-        }
-
-        r0 |= r0 << 1 | r0 >> 1;
-        r1 |= r1 << 1 | r1 >> 1;
-        r0 |= (r0 >>> 10) | (r1 << 54);
-        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
-        r0 = (r0 << 10 | r0) & reach0;
-
-        if ((r0 & ADJ) > 0) {
-            move_adj_ignore_dirt(r0, greedy);
-            return true;
-        }
-
-        r0 |= r0 << 1 | r0 >> 1;
-        r1 |= r1 << 1 | r1 >> 1;
-        r0 |= (r0 >>> 10) | (r1 << 54);
-        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
-        r0 = (r0 << 10 | r0) & reach0;
-
-        if ((r0 & ADJ) > 0) {
-            move_adj_ignore_dirt(r0, greedy);
-            return true;
-        }
-
-        throw new Exception("No shortest path");
-    }
-
     public static void move_adj_ignore_dirt(long r0, boolean greedy) throws Exception {
         if ((r0 & 0b1000000000000000000000000000000000000000000000000L) > 0) return;
 
@@ -1339,49 +973,49 @@ public class Bfs {
         switch (rc.getDirection()) {
             case Direction.NORTH:
                 if (rc.canMove(Direction.NORTH) && (r0 & 288230376151711744L) > 0) {
-                    rc.move(Direction.NORTH);
+                    Movement.move(Direction.NORTH);
                     return;
                 }
                 break;
             case Direction.NORTHEAST:
                 if (rc.canMove(Direction.NORTHEAST) && (r0 & 576460752303423488L) > 0) {
-                    rc.move(Direction.NORTHEAST);
+                    Movement.move(Direction.NORTHEAST);
                     return;
                 }
                 break;
             case Direction.EAST:
                 if (rc.canMove(Direction.EAST) && (r0 & 562949953421312L) > 0) {
-                    rc.move(Direction.EAST);
+                    Movement.move(Direction.EAST);
                     return;
                 }
                 break;
             case Direction.SOUTHEAST:
                 if (rc.canMove(Direction.SOUTHEAST) && (r0 & 549755813888L) > 0) {
-                    rc.move(Direction.SOUTHEAST);
+                    Movement.move(Direction.SOUTHEAST);
                     return;
                 }
                 break;
             case Direction.SOUTH:
                 if (rc.canMove(Direction.SOUTH) && (r0 & 274877906944L) > 0) {
-                    rc.move(Direction.SOUTH);
+                    Movement.move(Direction.SOUTH);
                     return;
                 }
                 break;
             case Direction.SOUTHWEST:
                 if (rc.canMove(Direction.SOUTHWEST) && (r0 & 137438953472L) > 0) {
-                    rc.move(Direction.SOUTHWEST);
+                    Movement.move(Direction.SOUTHWEST);
                     return;
                 }
                 break;
             case Direction.WEST:
                 if (rc.canMove(Direction.WEST) && (r0 & 140737488355328L) > 0) {
-                    rc.move(Direction.WEST);
+                    Movement.move(Direction.WEST);
                     return;
                 }
                 break;
             case Direction.NORTHWEST:
                 if (rc.canMove(Direction.NORTHWEST) && (r0 & 144115188075855872L) > 0) {
-                    rc.move(Direction.NORTHWEST);
+                    Movement.move(Direction.NORTHWEST);
                     return;
                 }
                 break;
@@ -1570,5 +1204,716 @@ public class Bfs {
         if (best != null) {
             Movement.move_ignore_dirt(best);
         }
+    }
+
+    public static boolean move(long r0, long r1, boolean greedy) throws Exception {
+        if ((r0 & 0b1000000000000000000000000000000000000000000000000L) > 0) return true;
+
+        long reach0 = Bfs.reach0, reach1 = Bfs.reach1;
+        r0 &= reach0;
+        r1 &= reach1;
+        if ((r0 | r1) == 0) return false;
+        final long ADJ = 0b111000000011100000001110000000000000000000000000000000000000L;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj(r0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj(r0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj(r0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj(r0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj(r0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj(r0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj(r0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj(r0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj(r0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj(r0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj(r0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj(r0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj(r0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj(r0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj(r0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj(r0, greedy);
+            return true;
+        }
+
+        throw new Exception("No shortest path");
+    }
+
+    public static boolean move_ignore_dirt(long r0, long r1, boolean greedy) throws Exception {
+        if ((r0 & 0b1000000000000000000000000000000000000000000000000L) > 0) return true;
+
+        long reach0 = Bfs.reach0, reach1 = Bfs.reach1, reach_ignore_dirt0 = Bfs.reach_ignore_dirt0, reach_ignore_dirt1 = Bfs.reach_ignore_dirt1;
+        long rid0 = r0 & reach_ignore_dirt0, rid1 = r1 & reach_ignore_dirt1;
+        if ((rid0 | rid1) == 0) return false;
+        r0 &= reach0;
+        r1 &= reach1;
+        final long ADJ = 0b111000000011100000001110000000000000000000000000000000000000L;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj(r0, greedy);
+            return true;
+        }
+
+        if ((rid0 & ADJ) > 0) {
+            r0 |= r0 << 1 | r0 >> 1;
+            r1 |= r1 << 1 | r1 >> 1;
+            r0 |= (r0 >>> 10) | (r1 << 54);
+            r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+            r0 = (r0 << 10 | r0) & reach0;
+
+            if ((r0 & ADJ) > 0) {
+                move_adj(r0, greedy);
+                return true;
+            }
+
+            move_adj_ignore_dirt(rid0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj(r0, greedy);
+            return true;
+        }
+
+        rid0 |= rid0 << 1 | rid0 >> 1;
+        rid1 |= rid1 << 1 | rid1 >> 1;
+        rid0 |= (rid0 >>> 10) | (rid1 << 54);
+        rid1 = (rid1 >>> 10 | rid1 | rid1 << 10 | rid0 >>> 54) & reach_ignore_dirt1;
+        rid0 = (rid0 << 10 | rid0) & reach_ignore_dirt0;
+
+        if ((rid0 & ADJ) > 0) {
+            r0 |= r0 << 1 | r0 >> 1;
+            r1 |= r1 << 1 | r1 >> 1;
+            r0 |= (r0 >>> 10) | (r1 << 54);
+            r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+            r0 = (r0 << 10 | r0) & reach0;
+
+            if ((r0 & ADJ) > 0) {
+                move_adj(r0, greedy);
+                return true;
+            }
+
+            move_adj_ignore_dirt(rid0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj(r0, greedy);
+            return true;
+        }
+
+        rid0 |= rid0 << 1 | rid0 >> 1;
+        rid1 |= rid1 << 1 | rid1 >> 1;
+        rid0 |= (rid0 >>> 10) | (rid1 << 54);
+        rid1 = (rid1 >>> 10 | rid1 | rid1 << 10 | rid0 >>> 54) & reach_ignore_dirt1;
+        rid0 = (rid0 << 10 | rid0) & reach_ignore_dirt0;
+
+        if ((rid0 & ADJ) > 0) {
+            r0 |= r0 << 1 | r0 >> 1;
+            r1 |= r1 << 1 | r1 >> 1;
+            r0 |= (r0 >>> 10) | (r1 << 54);
+            r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+            r0 = (r0 << 10 | r0) & reach0;
+
+            if ((r0 & ADJ) > 0) {
+                move_adj(r0, greedy);
+                return true;
+            }
+
+            move_adj_ignore_dirt(rid0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj(r0, greedy);
+            return true;
+        }
+
+        rid0 |= rid0 << 1 | rid0 >> 1;
+        rid1 |= rid1 << 1 | rid1 >> 1;
+        rid0 |= (rid0 >>> 10) | (rid1 << 54);
+        rid1 = (rid1 >>> 10 | rid1 | rid1 << 10 | rid0 >>> 54) & reach_ignore_dirt1;
+        rid0 = (rid0 << 10 | rid0) & reach_ignore_dirt0;
+
+        if ((rid0 & ADJ) > 0) {
+            r0 |= r0 << 1 | r0 >> 1;
+            r1 |= r1 << 1 | r1 >> 1;
+            r0 |= (r0 >>> 10) | (r1 << 54);
+            r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+            r0 = (r0 << 10 | r0) & reach0;
+
+            if ((r0 & ADJ) > 0) {
+                move_adj(r0, greedy);
+                return true;
+            }
+
+            move_adj_ignore_dirt(rid0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj(r0, greedy);
+            return true;
+        }
+
+        rid0 |= rid0 << 1 | rid0 >> 1;
+        rid1 |= rid1 << 1 | rid1 >> 1;
+        rid0 |= (rid0 >>> 10) | (rid1 << 54);
+        rid1 = (rid1 >>> 10 | rid1 | rid1 << 10 | rid0 >>> 54) & reach_ignore_dirt1;
+        rid0 = (rid0 << 10 | rid0) & reach_ignore_dirt0;
+
+        if ((rid0 & ADJ) > 0) {
+            r0 |= r0 << 1 | r0 >> 1;
+            r1 |= r1 << 1 | r1 >> 1;
+            r0 |= (r0 >>> 10) | (r1 << 54);
+            r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+            r0 = (r0 << 10 | r0) & reach0;
+
+            if ((r0 & ADJ) > 0) {
+                move_adj(r0, greedy);
+                return true;
+            }
+
+            move_adj_ignore_dirt(rid0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj(r0, greedy);
+            return true;
+        }
+
+        rid0 |= rid0 << 1 | rid0 >> 1;
+        rid1 |= rid1 << 1 | rid1 >> 1;
+        rid0 |= (rid0 >>> 10) | (rid1 << 54);
+        rid1 = (rid1 >>> 10 | rid1 | rid1 << 10 | rid0 >>> 54) & reach_ignore_dirt1;
+        rid0 = (rid0 << 10 | rid0) & reach_ignore_dirt0;
+
+        if ((rid0 & ADJ) > 0) {
+            r0 |= r0 << 1 | r0 >> 1;
+            r1 |= r1 << 1 | r1 >> 1;
+            r0 |= (r0 >>> 10) | (r1 << 54);
+            r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+            r0 = (r0 << 10 | r0) & reach0;
+
+            if ((r0 & ADJ) > 0) {
+                move_adj(r0, greedy);
+                return true;
+            }
+
+            move_adj_ignore_dirt(rid0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj(r0, greedy);
+            return true;
+        }
+
+        rid0 |= rid0 << 1 | rid0 >> 1;
+        rid1 |= rid1 << 1 | rid1 >> 1;
+        rid0 |= (rid0 >>> 10) | (rid1 << 54);
+        rid1 = (rid1 >>> 10 | rid1 | rid1 << 10 | rid0 >>> 54) & reach_ignore_dirt1;
+        rid0 = (rid0 << 10 | rid0) & reach_ignore_dirt0;
+
+        if ((rid0 & ADJ) > 0) {
+            r0 |= r0 << 1 | r0 >> 1;
+            r1 |= r1 << 1 | r1 >> 1;
+            r0 |= (r0 >>> 10) | (r1 << 54);
+            r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+            r0 = (r0 << 10 | r0) & reach0;
+
+            if ((r0 & ADJ) > 0) {
+                move_adj(r0, greedy);
+                return true;
+            }
+
+            move_adj_ignore_dirt(rid0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj(r0, greedy);
+            return true;
+        }
+
+        rid0 |= rid0 << 1 | rid0 >> 1;
+        rid1 |= rid1 << 1 | rid1 >> 1;
+        rid0 |= (rid0 >>> 10) | (rid1 << 54);
+        rid1 = (rid1 >>> 10 | rid1 | rid1 << 10 | rid0 >>> 54) & reach_ignore_dirt1;
+        rid0 = (rid0 << 10 | rid0) & reach_ignore_dirt0;
+
+        if ((rid0 & ADJ) > 0) {
+            r0 |= r0 << 1 | r0 >> 1;
+            r1 |= r1 << 1 | r1 >> 1;
+            r0 |= (r0 >>> 10) | (r1 << 54);
+            r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+            r0 = (r0 << 10 | r0) & reach0;
+
+            if ((r0 & ADJ) > 0) {
+                move_adj(r0, greedy);
+                return true;
+            }
+
+            move_adj_ignore_dirt(rid0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj(r0, greedy);
+            return true;
+        }
+
+        rid0 |= rid0 << 1 | rid0 >> 1;
+        rid1 |= rid1 << 1 | rid1 >> 1;
+        rid0 |= (rid0 >>> 10) | (rid1 << 54);
+        rid1 = (rid1 >>> 10 | rid1 | rid1 << 10 | rid0 >>> 54) & reach_ignore_dirt1;
+        rid0 = (rid0 << 10 | rid0) & reach_ignore_dirt0;
+
+        if ((rid0 & ADJ) > 0) {
+            r0 |= r0 << 1 | r0 >> 1;
+            r1 |= r1 << 1 | r1 >> 1;
+            r0 |= (r0 >>> 10) | (r1 << 54);
+            r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+            r0 = (r0 << 10 | r0) & reach0;
+
+            if ((r0 & ADJ) > 0) {
+                move_adj(r0, greedy);
+                return true;
+            }
+
+            move_adj_ignore_dirt(rid0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj(r0, greedy);
+            return true;
+        }
+
+        rid0 |= rid0 << 1 | rid0 >> 1;
+        rid1 |= rid1 << 1 | rid1 >> 1;
+        rid0 |= (rid0 >>> 10) | (rid1 << 54);
+        rid1 = (rid1 >>> 10 | rid1 | rid1 << 10 | rid0 >>> 54) & reach_ignore_dirt1;
+        rid0 = (rid0 << 10 | rid0) & reach_ignore_dirt0;
+
+        if ((rid0 & ADJ) > 0) {
+            r0 |= r0 << 1 | r0 >> 1;
+            r1 |= r1 << 1 | r1 >> 1;
+            r0 |= (r0 >>> 10) | (r1 << 54);
+            r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+            r0 = (r0 << 10 | r0) & reach0;
+
+            if ((r0 & ADJ) > 0) {
+                move_adj(r0, greedy);
+                return true;
+            }
+
+            move_adj_ignore_dirt(rid0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj(r0, greedy);
+            return true;
+        }
+
+        rid0 |= rid0 << 1 | rid0 >> 1;
+        rid1 |= rid1 << 1 | rid1 >> 1;
+        rid0 |= (rid0 >>> 10) | (rid1 << 54);
+        rid1 = (rid1 >>> 10 | rid1 | rid1 << 10 | rid0 >>> 54) & reach_ignore_dirt1;
+        rid0 = (rid0 << 10 | rid0) & reach_ignore_dirt0;
+
+        if ((rid0 & ADJ) > 0) {
+            r0 |= r0 << 1 | r0 >> 1;
+            r1 |= r1 << 1 | r1 >> 1;
+            r0 |= (r0 >>> 10) | (r1 << 54);
+            r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+            r0 = (r0 << 10 | r0) & reach0;
+
+            if ((r0 & ADJ) > 0) {
+                move_adj(r0, greedy);
+                return true;
+            }
+
+            move_adj_ignore_dirt(rid0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj(r0, greedy);
+            return true;
+        }
+
+        rid0 |= rid0 << 1 | rid0 >> 1;
+        rid1 |= rid1 << 1 | rid1 >> 1;
+        rid0 |= (rid0 >>> 10) | (rid1 << 54);
+        rid1 = (rid1 >>> 10 | rid1 | rid1 << 10 | rid0 >>> 54) & reach_ignore_dirt1;
+        rid0 = (rid0 << 10 | rid0) & reach_ignore_dirt0;
+
+        if ((rid0 & ADJ) > 0) {
+            r0 |= r0 << 1 | r0 >> 1;
+            r1 |= r1 << 1 | r1 >> 1;
+            r0 |= (r0 >>> 10) | (r1 << 54);
+            r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+            r0 = (r0 << 10 | r0) & reach0;
+
+            if ((r0 & ADJ) > 0) {
+                move_adj(r0, greedy);
+                return true;
+            }
+
+            move_adj_ignore_dirt(rid0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj(r0, greedy);
+            return true;
+        }
+
+        rid0 |= rid0 << 1 | rid0 >> 1;
+        rid1 |= rid1 << 1 | rid1 >> 1;
+        rid0 |= (rid0 >>> 10) | (rid1 << 54);
+        rid1 = (rid1 >>> 10 | rid1 | rid1 << 10 | rid0 >>> 54) & reach_ignore_dirt1;
+        rid0 = (rid0 << 10 | rid0) & reach_ignore_dirt0;
+
+        if ((rid0 & ADJ) > 0) {
+            r0 |= r0 << 1 | r0 >> 1;
+            r1 |= r1 << 1 | r1 >> 1;
+            r0 |= (r0 >>> 10) | (r1 << 54);
+            r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+            r0 = (r0 << 10 | r0) & reach0;
+
+            if ((r0 & ADJ) > 0) {
+                move_adj(r0, greedy);
+                return true;
+            }
+
+            move_adj_ignore_dirt(rid0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj(r0, greedy);
+            return true;
+        }
+
+        rid0 |= rid0 << 1 | rid0 >> 1;
+        rid1 |= rid1 << 1 | rid1 >> 1;
+        rid0 |= (rid0 >>> 10) | (rid1 << 54);
+        rid1 = (rid1 >>> 10 | rid1 | rid1 << 10 | rid0 >>> 54) & reach_ignore_dirt1;
+        rid0 = (rid0 << 10 | rid0) & reach_ignore_dirt0;
+
+        if ((rid0 & ADJ) > 0) {
+            r0 |= r0 << 1 | r0 >> 1;
+            r1 |= r1 << 1 | r1 >> 1;
+            r0 |= (r0 >>> 10) | (r1 << 54);
+            r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+            r0 = (r0 << 10 | r0) & reach0;
+
+            if ((r0 & ADJ) > 0) {
+                move_adj(r0, greedy);
+                return true;
+            }
+
+            move_adj_ignore_dirt(rid0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj(r0, greedy);
+            return true;
+        }
+
+        rid0 |= rid0 << 1 | rid0 >> 1;
+        rid1 |= rid1 << 1 | rid1 >> 1;
+        rid0 |= (rid0 >>> 10) | (rid1 << 54);
+        rid1 = (rid1 >>> 10 | rid1 | rid1 << 10 | rid0 >>> 54) & reach_ignore_dirt1;
+        rid0 = (rid0 << 10 | rid0) & reach_ignore_dirt0;
+
+        if ((rid0 & ADJ) > 0) {
+            r0 |= r0 << 1 | r0 >> 1;
+            r1 |= r1 << 1 | r1 >> 1;
+            r0 |= (r0 >>> 10) | (r1 << 54);
+            r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+            r0 = (r0 << 10 | r0) & reach0;
+
+            if ((r0 & ADJ) > 0) {
+                move_adj(r0, greedy);
+                return true;
+            }
+
+            move_adj_ignore_dirt(rid0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj(r0, greedy);
+            return true;
+        }
+
+        rid0 |= rid0 << 1 | rid0 >> 1;
+        rid1 |= rid1 << 1 | rid1 >> 1;
+        rid0 |= (rid0 >>> 10) | (rid1 << 54);
+        rid1 = (rid1 >>> 10 | rid1 | rid1 << 10 | rid0 >>> 54) & reach_ignore_dirt1;
+        rid0 = (rid0 << 10 | rid0) & reach_ignore_dirt0;
+
+        if ((rid0 & ADJ) > 0) {
+            r0 |= r0 << 1 | r0 >> 1;
+            r1 |= r1 << 1 | r1 >> 1;
+            r0 |= (r0 >>> 10) | (r1 << 54);
+            r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+            r0 = (r0 << 10 | r0) & reach0;
+
+            if ((r0 & ADJ) > 0) {
+                move_adj(r0, greedy);
+                return true;
+            }
+
+            move_adj_ignore_dirt(rid0, greedy);
+            return true;
+        }
+
+        throw new Exception("No shortest path");
     }
 }

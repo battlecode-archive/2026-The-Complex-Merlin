@@ -552,39 +552,16 @@ public class Bfs {
         return false;
     }
 
-    public static boolean move{{ tag }}(long r0, long r1, boolean greedy) throws Exception {
-        if ((r0 & 0b1000000000000000000000000000000000000000000000000L) > 0) return true;
-
-        long reach0 = Bfs.reach{{ tag }}0, reach1 = Bfs.reach{{ tag }}1;
-        r0 &= reach0;
-        r1 &= reach1;
-        if ((r0 | r1) == 0) return false;
-        final long ADJ = 0b111000000011100000001110000000000000000000000000000000000000L;
-
-{% for i in range(16) %}{% if i %}        r0 |= r0 << 1 | r0 >> 1;
-        r1 |= r1 << 1 | r1 >> 1;
-        r0 |= (r0 >>> 10) | (r1 << 54);
-        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
-        r0 = (r0 << 10 | r0) & reach0;
-
-{% endif %}        if ((r0 & ADJ) > 0) {
-            move_adj{{ tag }}(r0, greedy);
-            return true;
-        }
-
-{% endfor %}        throw new Exception("No shortest path");
-    }
-
     public static void move_adj{{ tag }}(long r0, boolean greedy) throws Exception {
         if ((r0 & 0b1000000000000000000000000000000000000000000000000L) > 0) return;
 
-        RobotController rc = Unit.rc;
+        RobotController rc = Unit.rc;{% if tag == "_ignore_dirt" %}
         MapLocation loc = rc.getLocation();
-        StringBuilder[] pass = Unit.pass;
+        StringBuilder[] pass = Unit.pass;{% endif %}
         switch (rc.getDirection()) {
 {% for i in range(8) %}            case Direction.{{ name[i] }}:
                 if (rc.canMove(Direction.{{ name[i] }}) && (r0 & {{ mask[i] }}L) > 0) {
-                    rc.move(Direction.{{ name[i] }});
+                    Movement.move(Direction.{{ name[i] }});
                     return;
                 }
                 break;
@@ -620,4 +597,73 @@ public class Bfs {
             Movement.move{{ tag }}(best);
         }
     }
-{% endfor %}}
+{% endfor %}
+    public static boolean move(long r0, long r1, boolean greedy) throws Exception {
+        if ((r0 & 0b1000000000000000000000000000000000000000000000000L) > 0) return true;
+
+        long reach0 = Bfs.reach0, reach1 = Bfs.reach1;
+        r0 &= reach0;
+        r1 &= reach1;
+        if ((r0 | r1) == 0) return false;
+        final long ADJ = 0b111000000011100000001110000000000000000000000000000000000000L;
+
+{% for i in range(16) %}{% if i %}        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+{% endif %}        if ((r0 & ADJ) > 0) {
+            move_adj(r0, greedy);
+            return true;
+        }
+
+{% endfor %}        throw new Exception("No shortest path");
+    }
+
+    public static boolean move_ignore_dirt(long r0, long r1, boolean greedy) throws Exception {
+        if ((r0 & 0b1000000000000000000000000000000000000000000000000L) > 0) return true;
+
+        long reach0 = Bfs.reach0, reach1 = Bfs.reach1, reach_ignore_dirt0 = Bfs.reach_ignore_dirt0, reach_ignore_dirt1 = Bfs.reach_ignore_dirt1;
+        long rid0 = r0 & reach_ignore_dirt0, rid1 = r1 & reach_ignore_dirt1;
+        if ((rid0 | rid1) == 0) return false;
+        r0 &= reach0;
+        r1 &= reach1;
+        final long ADJ = 0b111000000011100000001110000000000000000000000000000000000000L;
+{% for i in range(16) %}{% if i %}
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+{% endif %}
+        if ((r0 & ADJ) > 0) {
+            move_adj(r0, greedy);
+            return true;
+        }
+{% if i %}
+        rid0 |= rid0 << 1 | rid0 >> 1;
+        rid1 |= rid1 << 1 | rid1 >> 1;
+        rid0 |= (rid0 >>> 10) | (rid1 << 54);
+        rid1 = (rid1 >>> 10 | rid1 | rid1 << 10 | rid0 >>> 54) & reach_ignore_dirt1;
+        rid0 = (rid0 << 10 | rid0) & reach_ignore_dirt0;
+{% endif %}
+        if ((rid0 & ADJ) > 0) {
+            r0 |= r0 << 1 | r0 >> 1;
+            r1 |= r1 << 1 | r1 >> 1;
+            r0 |= (r0 >>> 10) | (r1 << 54);
+            r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+            r0 = (r0 << 10 | r0) & reach0;
+
+            if ((r0 & ADJ) > 0) {
+                move_adj(r0, greedy);
+                return true;
+            }
+
+            move_adj_ignore_dirt(rid0, greedy);
+            return true;
+        }
+{% endfor %}
+        throw new Exception("No shortest path");
+    }
+}

@@ -51,7 +51,9 @@ public class Combat {
                     king_infos[n_kings++] = em_info;
                     break;
                 case BABY_RAT:
-                    em_infos[n_enemies++] = em_info;
+//                    if (Bfs.can_reach(cur)) {
+                        em_infos[n_enemies++] = em_info;
+//                    }
             }
         }
         Combat.em_infos = em_infos;
@@ -393,6 +395,8 @@ public class Combat {
                             if (best.health - 12 >= my_health) {
                                 attack_danger(best.loc);
                             } else {
+                                System.out.println(n_enemies);
+                                System.out.println(em_infos[0].loc);
                                 attack(best.loc);
                             }
                             return false;
@@ -709,31 +713,34 @@ public class Combat {
                         if (len > 0) find_better_pov: {
                             boolean left_empty = true, right_empty = true;
                             for (int i = len; --i >= 0; ) {
-                                switch (my_loc.directionTo(em_infos[i].loc).ordinal() - my_dir_ordinal) {
-                                    case -3:
-                                    case 5:
-                                    case -2:
-                                    case 6:
-                                    case -1:
-                                    case 7:
-                                        left_empty = false;
-                                        break;
-                                    case 0:
-                                        turning_ready = false;
-                                        break find_better_pov;
-                                    case 1:
-                                    case -7:
-                                    case 2:
-                                    case -6:
-                                    case 3:
-                                    case -5:
-                                        right_empty = false;
-                                        break;
+                                MapLocation loc = em_infos[i].loc;
+                                if (!my_loc.equals(loc)) {
+                                    switch (my_loc.directionTo(em_infos[i].loc).ordinal() - my_dir_ordinal) {
+                                        case -3:
+                                        case 5:
+                                        case -2:
+                                        case 6:
+                                        case -1:
+                                        case 7:
+                                            left_empty = false;
+                                            break;
+                                        case 0:
+                                            turning_ready = false;
+                                            break find_better_pov;
+                                        case 1:
+                                        case -7:
+                                        case 2:
+                                        case -6:
+                                        case 3:
+                                        case -5:
+                                            right_empty = false;
+                                            break;
+                                    }
                                 }
                             }
 
                             if (left_empty && right_empty) {
-                                throw new Exception("No enemies??");
+                                // No enemies
                             } else if (left_empty) {
                                 rc.turn(my_dir.rotateLeft());
                                 Sensing.sense(false);
@@ -1548,6 +1555,13 @@ public class Combat {
 
         if (rc.canCarryRat(enemy_target)) {
             rc.carryRat(enemy_target);
+            for (int i = n_enemies; --i >= 0;) {
+                if (em_infos[i].loc.equals(enemy_target)) {
+                    --n_enemies;
+                    em_infos[i] = em_infos[n_enemies];
+                    break;
+                }
+            }
             System.out.println("Picked up " + enemy_target + " from " + rc.getLocation());
             Unit.enemy_pickup_time = rc.getRoundNum();
             MapLocation wall_target = WallFinder.find_wall();
@@ -1605,7 +1619,7 @@ public class Combat {
         RobotController rc = Unit.rc;
         MapLocation loc = rc.getLocation();
 
-        try_pick_up_enemy(target, false);
+        if (try_pick_up_enemy(target, false)) return;
 
         RobotInfo[] enemy_infos = Unit.enemy_infos;
         MapLocation best = null;

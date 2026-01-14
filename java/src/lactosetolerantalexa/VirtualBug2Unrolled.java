@@ -145,7 +145,7 @@ public class VirtualBug2Unrolled implements Nav{
             int len = this.len;
             MapLocation loc = locs[len - 1];
             rc.setIndicatorDot(loc, 0, t * 50, 0);
-            if (loc.isAdjacentTo(target)) break;
+            if (loc.equals(target)) break;
 
             int idx = path.length();
             if (idx >= 8) {
@@ -2880,8 +2880,8 @@ public class VirtualBug2Unrolled implements Nav{
 
         for (int t = 8; --t >= 0;) {
             rc.setIndicatorDot(loc, 255, 150, 0);
-            if (loc.isAdjacentTo(target)) return t;
             end = loc;
+            if (loc.isAdjacentTo(target)) return t;
 
             Direction dir = loc.directionTo(target);
             MapLocation next = loc.add(dir);
@@ -3948,8 +3948,8 @@ public class VirtualBug2Unrolled implements Nav{
 
         for (int t = 8; --t >= 0;) {
             rc.setIndicatorDot(loc, 0, 0, 255);
-            if (loc.isAdjacentTo(target)) return t;
             end = loc;
+            if (loc.isAdjacentTo(target)) return t;
 
             Direction dir = loc.directionTo(target);
             MapLocation next = loc.add(dir);
@@ -5122,7 +5122,7 @@ public class VirtualBug2Unrolled implements Nav{
             int len = this.len;
             MapLocation loc = locs[len - 1];
             rc.setIndicatorDot(loc, 0, t * 50, 0);
-            if (loc.isAdjacentTo(target)) break;
+            if (loc.equals(target)) break;
 
             int idx = path.length();
             if (idx >= 8) {
@@ -7970,8 +7970,8 @@ public class VirtualBug2Unrolled implements Nav{
 
         for (int t = 8; --t >= 0;) {
             rc.setIndicatorDot(loc, 255, 150, 0);
-            if (loc.isAdjacentTo(target)) return t;
             end = loc;
+            if (loc.isAdjacentTo(target)) return t;
 
             Direction dir = loc.directionTo(target);
             MapLocation next = loc.add(dir);
@@ -9095,8 +9095,8 @@ public class VirtualBug2Unrolled implements Nav{
 
         for (int t = 8; --t >= 0;) {
             rc.setIndicatorDot(loc, 0, 0, 255);
-            if (loc.isAdjacentTo(target)) return t;
             end = loc;
+            if (loc.isAdjacentTo(target)) return t;
 
             Direction dir = loc.directionTo(target);
             MapLocation next = loc.add(dir);

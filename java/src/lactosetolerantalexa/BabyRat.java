@@ -151,17 +151,11 @@ public class BabyRat {
             }
 
             if (rc.isMovementReady()) {
+                Unit.debug("Go get cheese");
                 long[] mask = Bfs.compute_adj_mask(cheeses);
                 long m0 = mask[0], m1 = mask[1];
 
-                if ((m0 & Bfs.reach0) + (m1 & Bfs.reach1) == 0) {
-                    if ((m0 & Bfs.reach_ignore_dirt0) + (m1 & Bfs.reach_ignore_dirt1) > 0) {
-//                        System.out.println("grr");
-                        Stats.cortisol = 20;
-                    }
-                }
-
-                if (Bfs.move(m0, m1, false)) {
+                if (Bfs.move_ignore_dirt(m0, m1, false)) {
                     Unit.nav.reset();
                 } else if (Unit.cheese_target != null) {
                     rc.setIndicatorLine(loc, Unit.cheese_target, 255, 255, 0);

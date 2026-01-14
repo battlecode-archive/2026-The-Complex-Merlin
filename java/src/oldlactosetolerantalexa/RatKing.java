@@ -141,7 +141,7 @@ public class RatKing {
                 Movement.move(best);
             }
 
-            if(rc.getRoundNum() < 100 || rc.getGlobalCheese() < 200) {
+            if((rc.getRoundNum() < 100 || rc.getGlobalCheese() < 200) && rc.getCurrentRatCost() >= 40) {
                 Communications.write_loc(closest_enemy, 61);
             }
             else {
