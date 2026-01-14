@@ -1750,7 +1750,7 @@ public class Combat {
                     if (next.distanceSquaredTo(target) == 2) {
                         // Diagonal is pretty good
                         Direction will_face = next.directionTo(target);
-                        for (int j = em_infos.length; --j >= 0;) {
+                        for (int j = Combat.n_enemies; --j >= 0;) {
                             EnemyMicroInfo em_info = em_infos[j];
                             if (is_visible(next, em_info.loc, em_info.dir) && !is_visible(em_info.loc, next, will_face)) {
                                 continue dir_loop;
