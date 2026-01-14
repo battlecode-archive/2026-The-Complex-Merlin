@@ -191,7 +191,7 @@ public class BabyRat {
         Terraform.clear_surroundings();
 
         loc = rc.getLocation();
-        if (rc.canTurn()) {
+        if (rc.canTurn() && Combat.allowed_turn) {
             if (Unit.danger != null) {
                 Direction dir = loc.directionTo(Unit.danger);
                 if (dir != Direction.CENTER) {
