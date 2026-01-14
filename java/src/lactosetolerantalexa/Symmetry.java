@@ -68,266 +68,197 @@ public class Symmetry {
         MapLocation loc = rc.getLocation();
         int H = Unit.H, W = Unit.W, x = loc.x, y = loc.y;
         long cur, opp, mask;
+        long rowm4 = 0, rowm3 = 0, rowm2 = 0, rowm1 = 0, row__ = 0, rowp1 = 0, rowp2 = 0, rowp3 = 0, rowp4 = 0;
+        long maskm4 = 0, maskm3 = 0, maskm2 = 0, maskm1 = 0, mask__ = 0, maskp1 = 0, maskp2 = 0, maskp3 = 0, maskp4 = 0;
+
+        switch (y) {
+            default:
+                rowm4 = Long.parseLong(pass[y - 4].toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
+                maskm4 = Long.parseLong(seen[y - 4].toString(), 2);
+            case 3:
+                rowm3 = Long.parseLong(pass[y - 3].toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
+                maskm3 = Long.parseLong(seen[y - 3].toString(), 2);
+            case 2:
+                rowm2 = Long.parseLong(pass[y - 2].toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
+                maskm2 = Long.parseLong(seen[y - 2].toString(), 2);
+            case 1:
+                rowm1 = Long.parseLong(pass[y - 1].toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
+                maskm1 = Long.parseLong(seen[y - 1].toString(), 2);
+            case 0:
+                row__ = Long.parseLong(pass[y].toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
+                mask__ = Long.parseLong(seen[y].toString(), 2);
+        }
+
+        switch (H - y) {
+            default:
+                rowp4 = Long.parseLong(pass[y + 4].toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
+                maskp4 = Long.parseLong(seen[y + 4].toString(), 2);
+            case 4:
+                rowp3 = Long.parseLong(pass[y + 3].toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
+                maskp3 = Long.parseLong(seen[y + 3].toString(), 2);
+            case 3:
+                rowp2 = Long.parseLong(pass[y + 2].toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
+                maskp2 = Long.parseLong(seen[y + 2].toString(), 2);
+            case 2:
+                rowp1 = Long.parseLong(pass[y + 1].toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
+                maskp1 = Long.parseLong(seen[y + 1].toString(), 2);
+            case 1:
+        }
 
         if (ver) {
             switch (y) {
                 default:
-                    cur = Long.parseLong(pass[y - 4].toString().replace('2', '1').replace('3', '0'), 2);
-                    opp = Long.parseLong(pass[H - y + 3].toString().replace('2', '1').replace('3', '0'), 2);
-                    mask = Long.parseLong(seen[y - 4].toString(), 2);
-                    mask &= Long.parseLong(seen[H - y + 3].toString(), 2);
-                    if ((((cur ^ opp) >>> 1) & mask) > 0) ver = false;
+                    opp = Long.parseLong(pass[H - y + 3].toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
+                    mask = Long.parseLong(seen[H - y + 3].toString(), 2);
+                    if (((rowm4 ^ opp) & maskm4 & mask) > 0) ver = false;
                 case 3:
-                    cur = Long.parseLong(pass[y - 3].toString().replace('2', '1').replace('3', '0'), 2);
-                    opp = Long.parseLong(pass[H - y + 2].toString().replace('2', '1').replace('3', '0'), 2);
-                    mask = Long.parseLong(seen[y - 3].toString(), 2);
-                    mask &= Long.parseLong(seen[H - y + 2].toString(), 2);
-                    if ((((cur ^ opp) >>> 1) & mask) > 0) ver = false;
+                    opp = Long.parseLong(pass[H - y + 2].toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
+                    mask = Long.parseLong(seen[H - y + 2].toString(), 2);
+                    if (((rowm3 ^ opp) & maskm3 & mask) > 0) ver = false;
                 case 2:
-                    cur = Long.parseLong(pass[y - 2].toString().replace('2', '1').replace('3', '0'), 2);
-                    opp = Long.parseLong(pass[H - y + 1].toString().replace('2', '1').replace('3', '0'), 2);
-                    mask = Long.parseLong(seen[y - 2].toString(), 2);
-                    mask &= Long.parseLong(seen[H - y + 1].toString(), 2);
-                    if ((((cur ^ opp) >>> 1) & mask) > 0) ver = false;
+                    opp = Long.parseLong(pass[H - y + 1].toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
+                    mask = Long.parseLong(seen[H - y + 1].toString(), 2);
+                    if (((rowm2 ^ opp) & maskm2 & mask) > 0) ver = false;
                 case 1:
-                    cur = Long.parseLong(pass[y - 1].toString().replace('2', '1').replace('3', '0'), 2);
-                    opp = Long.parseLong(pass[H - y].toString().replace('2', '1').replace('3', '0'), 2);
-                    mask = Long.parseLong(seen[y - 1].toString(), 2);
-                    mask &= Long.parseLong(seen[H - y].toString(), 2);
-                    if ((((cur ^ opp) >>> 1) & mask) > 0) ver = false;
+                    opp = Long.parseLong(pass[H - y].toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
+                    mask = Long.parseLong(seen[H - y].toString(), 2);
+                    if (((rowm1 ^ opp) & maskm1 & mask) > 0) ver = false;
                 case 0:
-                    cur = Long.parseLong(pass[y].toString().replace('2', '1').replace('3', '0'), 2);
-                    opp = Long.parseLong(pass[H - y - 1].toString().replace('2', '1').replace('3', '0'), 2);
-                    mask = Long.parseLong(seen[y].toString(), 2);
-                    mask &= Long.parseLong(seen[H - y - 1].toString(), 2);
-                    if ((((cur ^ opp) >>> 1) & mask) > 0) ver = false;
+                    opp = Long.parseLong(pass[H - y - 1].toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
+                    mask = Long.parseLong(seen[H - y - 1].toString(), 2);
+                    if (((row__ ^ opp) & mask__ & mask) > 0) ver = false;
             }
 
             switch (H - y) {
                 default:
-                    cur = Long.parseLong(pass[y + 4].toString().replace('2', '1').replace('3', '0'), 2);
-                    opp = Long.parseLong(pass[H - y - 5].toString().replace('2', '1').replace('3', '0'), 2);
-                    mask = Long.parseLong(seen[y + 4].toString(), 2);
-                    mask &= Long.parseLong(seen[H - y - 5].toString(), 2);
-                    if ((((cur ^ opp) >>> 1) & mask) > 0) ver = false;
+                    opp = Long.parseLong(pass[H - y - 5].toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
+                    mask = Long.parseLong(seen[H - y - 5].toString(), 2);
+                    if (((rowp4 ^ opp) & maskp4 & mask) > 0) ver = false;
                 case 4:
-                    cur = Long.parseLong(pass[y + 3].toString().replace('2', '1').replace('3', '0'), 2);
-                    opp = Long.parseLong(pass[H - y - 4].toString().replace('2', '1').replace('3', '0'), 2);
-                    mask = Long.parseLong(seen[y + 3].toString(), 2);
+                    opp = Long.parseLong(pass[H - y - 4].toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
                     mask &= Long.parseLong(seen[H - y - 4].toString(), 2);
-                    if ((((cur ^ opp) >>> 1) & mask) > 0) ver = false;
+                    if (((rowp3 ^ opp) & maskp3 & mask) > 0) ver = false;
                 case 3:
-                    cur = Long.parseLong(pass[y + 2].toString().replace('2', '1').replace('3', '0'), 2);
-                    opp = Long.parseLong(pass[H - y - 3].toString().replace('2', '1').replace('3', '0'), 2);
-                    mask = Long.parseLong(seen[y + 2].toString(), 2);
+                    opp = Long.parseLong(pass[H - y - 3].toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
                     mask &= Long.parseLong(seen[H - y - 3].toString(), 2);
-                    if ((((cur ^ opp) >>> 1) & mask) > 0) ver = false;
+                    if (((rowp2 ^ opp) & maskp2 & mask) > 0) ver = false;
                 case 2:
-                    cur = Long.parseLong(pass[y + 1].toString().replace('2', '1').replace('3', '0'), 2);
-                    opp = Long.parseLong(pass[H - y - 2].toString().replace('2', '1').replace('3', '0'), 2);
-                    mask = Long.parseLong(seen[y + 1].toString(), 2);
+                    opp = Long.parseLong(pass[H - y - 2].toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
                     mask &= Long.parseLong(seen[H - y - 2].toString(), 2);
-                    if ((((cur ^ opp) >>> 1) & mask) > 0) ver = false;
+                    if (((rowp1 ^ opp) & maskp1 & mask) > 0) ver = false;
                 case 1:
             }
         }
 
-        StringBuilder sb;
-        if (hor) {
+        if (hor || ver) {
+            int shift = 64 - W;
+            long rrowm4 = 0, rrowm3 = 0, rrowm2 = 0, rrowm1 = 0, rrow__ = 0, rrowp1 = 0, rrowp2 = 0, rrowp3 = 0, rrowp4 = 0;
+            long rmaskm4 = 0, rmaskm3 = 0, rmaskm2 = 0, rmaskm1 = 0, rmask__ = 0, rmaskp1 = 0, rmaskp2 = 0, rmaskp3 = 0, rmaskp4 = 0;
             switch (y) {
                 default:
-                    sb = pass[y - 4];
-                    cur = Long.parseLong(sb.toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
-                    opp = Long.parseLong(sb.reverse().toString().replace('2', '1').replace('3', '0'), 2);
-                    sb.reverse();
-                    sb = seen[y - 4];
-                    mask = Long.parseLong(sb.toString(), 2);
-                    mask &= Long.parseLong(sb.reverse().toString(), 2);
-                    sb.reverse();
-                    if (((cur ^ opp) & mask) > 0) hor = false;
+                    rrowm4 = Long.reverse(rowm4) >>> shift;
+                    rmaskm4 = Long.reverse(maskm4) >>> shift;
                 case 3:
-                    sb = pass[y - 3];
-                    cur = Long.parseLong(sb.toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
-                    opp = Long.parseLong(sb.reverse().toString().replace('2', '1').replace('3', '0'), 2);
-                    sb.reverse();
-                    sb = seen[y - 3];
-                    mask = Long.parseLong(sb.toString(), 2);
-                    mask &= Long.parseLong(sb.reverse().toString(), 2);
-                    sb.reverse();
-                    if (((cur ^ opp) & mask) > 0) hor = false;
+                    rrowm3 = Long.reverse(rowm3) >>> shift;
+                    rmaskm3 = Long.reverse(maskm3) >>> shift;
                 case 2:
-                    sb = pass[y - 2];
-                    cur = Long.parseLong(sb.toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
-                    opp = Long.parseLong(sb.reverse().toString().replace('2', '1').replace('3', '0'), 2);
-                    sb.reverse();
-                    sb = seen[y - 2];
-                    mask = Long.parseLong(sb.toString(), 2);
-                    mask &= Long.parseLong(sb.reverse().toString(), 2);
-                    sb.reverse();
-                    if (((cur ^ opp) & mask) > 0) hor = false;
+                    rrowm2 = Long.reverse(rowm2) >>> shift;
+                    rmaskm2 = Long.reverse(maskm2) >>> shift;
                 case 1:
-                    sb = pass[y - 1];
-                    cur = Long.parseLong(sb.toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
-                    opp = Long.parseLong(sb.reverse().toString().replace('2', '1').replace('3', '0'), 2);
-                    sb.reverse();
-                    sb = seen[y - 1];
-                    mask = Long.parseLong(sb.toString(), 2);
-                    mask &= Long.parseLong(sb.reverse().toString(), 2);
-                    sb.reverse();
-                    if (((cur ^ opp) & mask) > 0) hor = false;
+                    rrowm1 = Long.reverse(rowm1) >>> shift;
+                    rmaskm1 = Long.reverse(maskm1) >>> shift;
                 case 0:
-                    sb = pass[y];
-                    cur = Long.parseLong(sb.toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
-                    opp = Long.parseLong(sb.reverse().toString().replace('2', '1').replace('3', '0'), 2);
-                    sb.reverse();
-                    sb = seen[y];
-                    mask = Long.parseLong(sb.toString(), 2);
-                    mask &= Long.parseLong(sb.reverse().toString(), 2);
-                    sb.reverse();
-                    if (((cur ^ opp) & mask) > 0) hor = false;
+                    rrow__ = Long.reverse(row__) >>> shift;
+                    rmask__ = Long.reverse(mask__) >>> shift;
             }
 
             switch (H - y) {
                 default:
-                    sb = pass[y + 4];
-                    cur = Long.parseLong(sb.toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
-                    opp = Long.parseLong(sb.reverse().toString().replace('2', '1').replace('3', '0'), 2);
-                    sb.reverse();
-                    sb = seen[y + 4];
-                    mask = Long.parseLong(sb.toString(), 2);
-                    mask &= Long.parseLong(sb.reverse().toString(), 2);
-                    sb.reverse();
-                    if (((cur ^ opp) & mask) > 0) hor = false;
+                    rrowp4 = Long.reverse(rowp4) >>> shift;
+                    rmaskp4 = Long.reverse(maskp4) >>> shift;
                 case 4:
-                    sb = pass[y + 3];
-                    cur = Long.parseLong(sb.toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
-                    opp = Long.parseLong(sb.reverse().toString().replace('2', '1').replace('3', '0'), 2);
-                    sb.reverse();
-                    sb = seen[y + 3];
-                    mask = Long.parseLong(sb.toString(), 2);
-                    mask &= Long.parseLong(sb.reverse().toString(), 2);
-                    sb.reverse();
-                    if (((cur ^ opp) & mask) > 0) hor = false;
+                    rrowp3 = Long.reverse(rowp3) >>> shift;
+                    rmaskp3 = Long.reverse(maskp3) >>> shift;
                 case 3:
-                    sb = pass[y + 2];
-                    cur = Long.parseLong(sb.toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
-                    opp = Long.parseLong(sb.reverse().toString().replace('2', '1').replace('3', '0'), 2);
-                    sb.reverse();
-                    sb = seen[y + 2];
-                    mask = Long.parseLong(sb.toString(), 2);
-                    mask &= Long.parseLong(sb.reverse().toString(), 2);
-                    sb.reverse();
-                    if (((cur ^ opp) & mask) > 0) hor = false;
+                    rrowp2 = Long.reverse(rowp2) >>> shift;
+                    rmaskp2 = Long.reverse(maskp2) >>> shift;
                 case 2:
-                    sb = pass[y + 1];
-                    cur = Long.parseLong(sb.toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
-                    opp = Long.parseLong(sb.reverse().toString().replace('2', '1').replace('3', '0'), 2);
-                    sb.reverse();
-                    sb = seen[y + 1];
-                    mask = Long.parseLong(sb.toString(), 2);
-                    mask &= Long.parseLong(sb.reverse().toString(), 2);
-                    sb.reverse();
-                    if (((cur ^ opp) & mask) > 0) hor = false;
+                    rrowp1 = Long.reverse(rowp1) >>> shift;
+                    rmaskp1 = Long.reverse(maskp1) >>> shift;
                 case 1:
             }
-        }
 
-        if (rot) {
-            switch (y) {
-                default:
-                    cur = Long.parseLong(pass[y - 4].toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
-                    sb = pass[H - y + 3];
-                    opp = Long.parseLong(sb.reverse().toString().replace('2', '1').replace('3', '0'), 2);
-                    sb.reverse();
-                    mask = Long.parseLong(seen[y - 4].toString(), 2);
-                    sb = seen[H - y + 3];
-                    mask &= Long.parseLong(sb.reverse().toString(), 2);
-                    sb.reverse();
-                    if (((cur ^ opp) & mask) > 0) rot = false;
-                case 3:
-                    cur = Long.parseLong(pass[y - 3].toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
-                    sb = pass[H - y + 2];
-                    opp = Long.parseLong(sb.reverse().toString().replace('2', '1').replace('3', '0'), 2);
-                    sb.reverse();
-                    mask = Long.parseLong(seen[y - 3].toString(), 2);
-                    sb = seen[H - y + 2];
-                    mask &= Long.parseLong(sb.reverse().toString(), 2);
-                    sb.reverse();
-                    if (((cur ^ opp) & mask) > 0) rot = false;
-                case 2:
-                    cur = Long.parseLong(pass[y - 2].toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
-                    sb = pass[H - y + 1];
-                    opp = Long.parseLong(sb.reverse().toString().replace('2', '1').replace('3', '0'), 2);
-                    sb.reverse();
-                    mask = Long.parseLong(seen[y - 2].toString(), 2);
-                    sb = seen[H - y + 1];
-                    mask &= Long.parseLong(sb.reverse().toString(), 2);
-                    sb.reverse();
-                    if (((cur ^ opp) & mask) > 0) rot = false;
-                case 1:
-                    cur = Long.parseLong(pass[y - 1].toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
-                    sb = pass[H - y];
-                    opp = Long.parseLong(sb.reverse().toString().replace('2', '1').replace('3', '0'), 2);
-                    sb.reverse();
-                    mask = Long.parseLong(seen[y - 1].toString(), 2);
-                    sb = seen[H - y];
-                    mask &= Long.parseLong(sb.reverse().toString(), 2);
-                    sb.reverse();
-                    if (((cur ^ opp) & mask) > 0) rot = false;
-                case 0:
-                    cur = Long.parseLong(pass[y].toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
-                    sb = pass[H - y - 1];
-                    opp = Long.parseLong(sb.reverse().toString().replace('2', '1').replace('3', '0'), 2);
-                    sb.reverse();
-                    mask = Long.parseLong(seen[y].toString(), 2);
-                    sb = seen[H - y - 1];
-                    mask &= Long.parseLong(sb.reverse().toString(), 2);
-                    sb.reverse();
-                    if (((cur ^ opp) & mask) > 0) rot = false;
+            StringBuilder sb;
+            if (hor) {
+                switch (y) {
+                    default:
+                        if (((rowm4 ^ rrowm4) & maskm4 & rmaskm4) > 0) hor = false;
+                    case 3:
+                        if (((rowm3 ^ rrowm3) & maskm3 & rmaskm3) > 0) hor = false;
+                    case 2:
+                        if (((rowm2 ^ rrowm2) & maskm2 & rmaskm2) > 0) hor = false;
+                    case 1:
+                        if (((rowm1 ^ rrowm1) & maskm1 & rmaskm1) > 0) hor = false;
+                    case 0:
+                        if (((row__ ^ rrow__) & mask__ & rmask__) > 0) hor = false;
+                }
+
+                switch (H - y) {
+                    default:
+                        if (((rowp4 ^ rrowp4) & maskp4 & rmaskp4) > 0) hor = false;
+                    case 4:
+                        if (((rowp3 ^ rrowp3) & maskp3 & rmaskp3) > 0) hor = false;
+                    case 3:
+                        if (((rowp2 ^ rrowp2) & maskp2 & rmaskp2) > 0) hor = false;
+                    case 2:
+                        if (((rowp1 ^ rrowp1) & maskp1 & rmaskp1) > 0) hor = false;
+                    case 1:
+                }
             }
 
-            switch (H - y) {
-                default:
-                    cur = Long.parseLong(pass[y + 4].toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
-                    sb = pass[H - y - 5];
-                    opp = Long.parseLong(sb.reverse().toString().replace('2', '1').replace('3', '0'), 2);
-                    sb.reverse();
-                    mask = Long.parseLong(seen[y + 4].toString(), 2);
-                    sb = seen[H - y - 5];
-                    mask &= Long.parseLong(sb.reverse().toString(), 2);
-                    sb.reverse();
-                    if (((cur ^ opp) & mask) > 0) rot = false;
-                case 4:
-                    cur = Long.parseLong(pass[y + 3].toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
-                    sb = pass[H - y - 4];
-                    opp = Long.parseLong(sb.reverse().toString().replace('2', '1').replace('3', '0'), 2);
-                    sb.reverse();
-                    mask = Long.parseLong(seen[y + 3].toString(), 2);
-                    sb = seen[H - y - 4];
-                    mask &= Long.parseLong(sb.reverse().toString(), 2);
-                    sb.reverse();
-                    if (((cur ^ opp) & mask) > 0) rot = false;
-                case 3:
-                    cur = Long.parseLong(pass[y + 2].toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
-                    sb = pass[H - y - 3];
-                    opp = Long.parseLong(sb.reverse().toString().replace('2', '1').replace('3', '0'), 2);
-                    sb.reverse();
-                    mask = Long.parseLong(seen[y + 2].toString(), 2);
-                    sb = seen[H - y - 3];
-                    mask &= Long.parseLong(sb.reverse().toString(), 2);
-                    sb.reverse();
-                    if (((cur ^ opp) & mask) > 0) rot = false;
-                case 2:
-                    cur = Long.parseLong(pass[y + 1].toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
-                    sb = pass[H - y - 2];
-                    opp = Long.parseLong(sb.reverse().toString().replace('2', '1').replace('3', '0'), 2);
-                    sb.reverse();
-                    mask = Long.parseLong(seen[y + 1].toString(), 2);
-                    sb = seen[H - y - 2];
-                    mask &= Long.parseLong(sb.reverse().toString(), 2);
-                    sb.reverse();
-                    if (((cur ^ opp) & mask) > 0) rot = false;
-                case 1:
+            if (rot) {
+                switch (y) {
+                    default:
+                        opp = Long.parseLong(pass[y - 4].toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
+                        mask = Long.parseLong(seen[y - 4].toString(), 2);
+                        if (((rrowm4 ^ opp) & rmaskm4 & mask) > 0) rot = false;
+                    case 3:
+                        opp = Long.parseLong(pass[y - 3].toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
+                        mask = Long.parseLong(seen[y - 3].toString(), 2);
+                        if (((rrowm3 ^ opp) & rmaskm3 & mask) > 0) rot = false;
+                    case 2:
+                        opp = Long.parseLong(pass[y - 2].toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
+                        mask = Long.parseLong(seen[y - 2].toString(), 2);
+                        if (((rrowm2 ^ opp) & rmaskm2 & mask) > 0) rot = false;
+                    case 1:
+                        opp = Long.parseLong(pass[y - 1].toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
+                        mask = Long.parseLong(seen[y - 1].toString(), 2);
+                        if (((rrowm1 ^ opp) & rmaskm1 & mask) > 0) rot = false;
+                    case 0:
+                        opp = Long.parseLong(pass[y].toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
+                        mask = Long.parseLong(seen[y].toString(), 2);
+                        if (((rrow__ ^ opp) & rmask__ & mask) > 0) rot = false;
+                }
+
+                switch (H - y) {
+                    default:
+                        opp = Long.parseLong(pass[y + 4].toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
+                        mask = Long.parseLong(seen[y + 4].toString(), 2);
+                        if (((rrowp4 ^ opp) & rmaskp4 & mask) > 0) rot = false;
+                    case 4:
+                        opp = Long.parseLong(pass[y + 3].toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
+                        mask = Long.parseLong(seen[y + 3].toString(), 2);
+                        if (((rrowp3 ^ opp) & rmaskp3 & mask) > 0) rot = false;
+                    case 3:
+                        opp = Long.parseLong(pass[y + 2].toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
+                        mask = Long.parseLong(seen[y + 2].toString(), 2);
+                        if (((rrowp2 ^ opp) & rmaskp2 & mask) > 0) rot = false;
+                    case 2:
+                        opp = Long.parseLong(pass[y + 1].toString().replace('2', '1').replace('3', '0'), 2) >>> 1;
+                        mask = Long.parseLong(seen[y + 1].toString(), 2);
+                        if (((rrowp1 ^ opp) & rmaskp1 & mask) > 0) rot = false;
+                    case 1:
+                }
             }
         }
         Unit.debug(ver + " " + hor + " " + rot);
