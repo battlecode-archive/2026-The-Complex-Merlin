@@ -7,7 +7,7 @@ public class Combat {
         public MapLocation loc;
         public Direction dir;
         public int dist, health;
-        public boolean is_king, can_see;
+        public boolean can_see;
 
         public void attack() throws GameActionException {
             RobotController rc = Unit.rc;
@@ -26,13 +26,14 @@ public class Combat {
     }
 
     public static boolean allowed_turn;
-    public static EnemyMicroInfo[] em_infos;
+    public static EnemyMicroInfo[] em_infos, king_infos = new EnemyMicroInfo[5];
+    public static int n_enemies, n_kings;
 
     public static void compute_em_infos() throws GameActionException {
         MapLocation loc = Unit.rc.getLocation();
         RobotInfo[] enemy_infos = Unit.enemy_infos;
-        EnemyMicroInfo[] em_infos = new EnemyMicroInfo[enemy_infos.length];
-        int x = loc.x, y = loc.y;
+        EnemyMicroInfo[] em_infos = new EnemyMicroInfo[enemy_infos.length], king_infos = Combat.king_infos;
+        int x = loc.x, y = loc.y, n_enemies = 0, n_kings = 0;
         for (int i = enemy_infos.length; --i >= 0;) {
             RobotInfo enemy_info = enemy_infos[i];
             MapLocation cur = enemy_info.getLocation();
@@ -44,11 +45,18 @@ public class Combat {
             em_info.dir = dir;
             em_info.dist = dist;
             em_info.health = enemy_info.getHealth();
-            em_info.is_king = enemy_info.getType() == UnitType.RAT_KING;
             em_info.can_see = dot * dot * 2 >= dist;
-            em_infos[i] = em_info;
+            switch (enemy_info.getType()) {
+                case RAT_KING:
+                    king_infos[n_kings++] = em_info;
+                    break;
+                case BABY_RAT:
+                    em_infos[n_enemies++] = em_info;
+            }
         }
         Combat.em_infos = em_infos;
+        Combat.n_enemies = n_enemies;
+        Combat.n_kings = n_kings;
     }
 
     public static void update() throws Exception {
@@ -151,10 +159,71 @@ public class Combat {
             Direction my_dir = rc.getDirection();
             int my_dir_ordinal = my_dir.ordinal();
             EnemyMicroInfo[] em_infos = Combat.em_infos;
-            int len = em_infos.length;
+            int len = Combat.n_enemies, n_kings = Combat.n_kings;
             RobotInfo carrying = rc.getCarrying();
-            Unit.debug(len + " enemies");
-            if (len == 0 && carrying == null) return true;
+            Unit.debug(len + " enemies, " + n_kings + " king(s)");
+
+            if (len == 0) {
+                if (n_kings > 0) {
+                    Combat.allowed_turn = false;
+
+                    // TODO: account for multiple kings
+                    EnemyMicroInfo king_info = Combat.king_infos[0];
+                    MapLocation k_loc = king_info.loc;
+                    MapLocation target = k_loc;
+                    int closest = king_info.dist;
+                    boolean can_sense = rc.canSenseLocation(target);
+
+                    for (int i = 8; --i >= 0;) {
+                        Direction dir = directions[i];
+                        MapLocation cur = k_loc.add(dir);
+                        int dist = my_loc.distanceSquaredTo(cur);
+                        if (rc.canSenseLocation(cur)) {
+                            if (can_sense) {
+                                if (dist < closest) {
+                                    target = cur;
+                                    closest = dist;
+                                }
+                            } else {
+                                target = cur;
+                                closest = dist;
+                                can_sense = true;
+                            }
+                        } else if (!can_sense && dist < closest) {
+                            target = cur;
+                            closest = dist;
+                        }
+                    }
+
+                    if (rc.canAttack(target)) {
+                        rc.attack(target);
+                        action_ready = false;
+                    }
+
+                    if (action_ready) {
+                        Unit.debug("Move to adj " + target);
+                        Bfs.move_to_adj(target);
+                        movement_ready = rc.isMovementReady();
+                    }
+
+                    my_loc = rc.getLocation();
+                    if (!rc.canSenseLocation(target)) {
+                        Direction dir = my_loc.directionTo(target);
+                        if (rc.canTurn()) {
+                            rc.turn(dir);
+                        }
+                    }
+
+                    if (rc.canAttack(target)) {
+                        rc.attack(target);
+                        action_ready = false;
+                    } else {
+                        return false;
+                    }
+
+                    continue;
+                } else if (carrying == null) return true;
+            }
             Unit.debug("M: " + movement_ready + " A: " + action_ready + " T: " + turning_ready);
 
             if (movement_ready) {
@@ -167,7 +236,6 @@ public class Combat {
                         // TODO: sob
                         if (len == 1) try_trap: {
                             EnemyMicroInfo em_info = em_infos[0];
-                            if (em_info.is_king) break try_trap;
                             MapLocation e_loc = em_info.loc;
                             System.out.println(Unit.enemy_infos[0]);
                             if (rc.senseRobotAtLocation(e_loc).getRawCheeseAmount() > 20) {
@@ -856,7 +924,7 @@ public class Combat {
                         long left_count = 0, mid_count = 0, right_count = 0;
                         for (int i = len; --i >= 0;) {
                             EnemyMicroInfo em_info = em_infos[i];
-                            if (em_info.can_see && !em_info.is_king) {
+                            if (em_info.can_see) {
                                 switch (em_info.dist) {
                                     case 1:
                                     case 2:
@@ -980,7 +1048,7 @@ public class Combat {
         if (rc.isActionReady()) {
             // Prioritise throwing at enemy robots
             EnemyMicroInfo[] em_infos = Combat.em_infos;
-            for (int i = em_infos.length; --i >= 0; ) {
+            for (int i = n_enemies; --i >= 0; ) {
                 // TODO: try more directions
                 EnemyMicroInfo em_info = em_infos[i];
                 MapLocation e_loc = em_info.loc;
@@ -1480,7 +1548,7 @@ public class Combat {
 
         if (rc.canCarryRat(enemy_target)) {
             rc.carryRat(enemy_target);
-            Unit.debug("Picked!");
+            System.out.println("Picked up " + enemy_target + " from " + rc.getLocation());
             Unit.enemy_pickup_time = rc.getRoundNum();
             MapLocation wall_target = WallFinder.find_wall();
             Unit.wall_target = wall_target;

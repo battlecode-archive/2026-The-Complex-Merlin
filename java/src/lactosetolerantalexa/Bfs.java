@@ -3,19 +3,10 @@ package lactosetolerantalexa;
 import battlecode.common.*;
 
 public class Bfs {
-    public static long pass0, pass1, ally0, ally1, enemy0, enemy1, cat0, cat1, reach0, reach1,
-            dirtless0, dirtless1, king_pass0, king_pass1;
+    public static long pass0, pass1, reach0, reach1;
+    public static long pass_ignore_dirt0, pass_ignore_dirt1, reach_ignore_dirt0, reach_ignore_dirt1;
+    public static long ally0, ally1, enemy0, enemy1, cat0, cat1, king_pass0, king_pass1;
     public static boolean clear;
-    public static long[] direction = {
-            0b10000000000000000000000000000000000000000000000000000000000L,
-            0b100000000000000000000000000000000000000000000000000000000000L,
-            0b10000000000000000000000000000000000000000000000000L,
-            0b1000000000000000000000000000000000000000L,
-            0b100000000000000000000000000000000000000L,
-            0b10000000000000000000000000000000000000L,
-            0b100000000000000000000000000000000000000000000000L,
-            0b1000000000000000000000000000000000000000000000000000000000L
-    };
 
     public static long[] compute_mask(StringBuilder locs) {
         MapLocation loc = Unit.rc.getLocation();
@@ -68,67 +59,6 @@ public class Bfs {
 
         return new long[]{m0, m1};
     }
-    
-    public static void compute_dirtless() {
-        RobotController rc = Unit.rc;
-        StringBuilder[] pass = Unit.pass;
-        MapLocation loc = rc.getLocation();
-        int x = loc.x, y = loc.y;
-        long dirtless0 = Bfs.dirtless0, dirtless1 = Bfs.dirtless1;
-        int a9 = 0b111111111, shift = x + 59 - Unit.W;
-        if (shift >= 0) {
-            switch (y) {
-                default:
-                    dirtless0 |= (Long.reverse(Long.parseLong(pass[y - 4].toString().replace('2', '1').replace('3', '0'), 2)) >>> shift & a9) << 4;
-                case 3:
-                    dirtless0 |= (Long.reverse(Long.parseLong(pass[y - 3].toString().replace('2', '1').replace('3', '0'), 2)) >>> shift & a9) << 14;
-                case 2:
-                    dirtless0 |= (Long.reverse(Long.parseLong(pass[y - 2].toString().replace('2', '1').replace('3', '0'), 2)) >>> shift & a9) << 24;
-                case 1:
-                    dirtless0 |= (Long.reverse(Long.parseLong(pass[y - 1].toString().replace('2', '1').replace('3', '0'), 2)) >>> shift & a9) << 34;
-                case 0:
-                    dirtless0 |= (Long.reverse(Long.parseLong(pass[y].toString().replace('2', '1').replace('3', '0'), 2)) >>> shift & a9) << 44;
-            }
-            switch (Unit.H - y) {
-                default:
-                    dirtless1 |= (Long.reverse(Long.parseLong(pass[y + 4].toString().replace('2', '1').replace('3', '0'), 2)) >> shift & a9) << 20;
-                case 4:
-                    dirtless1 |= (Long.reverse(Long.parseLong(pass[y + 3].toString().replace('2', '1').replace('3', '0'), 2)) >> shift & a9) << 10;
-                case 3:
-                    dirtless1 |= Long.reverse(Long.parseLong(pass[y + 2].toString().replace('2', '1').replace('3', '0'), 2)) >>> shift & a9;
-                case 2:
-                    dirtless0 |= (Long.reverse(Long.parseLong(pass[y + 1].toString().replace('2', '1').replace('3', '0'), 2)) >>> shift & a9) << 54;
-                case 1:
-            }
-        } else {
-            shift *= -1;
-            switch (y) {
-                default:
-                    dirtless0 |= (Long.reverse(Long.parseLong(pass[y - 4].toString().replace('2', '1').replace('3', '0'), 2)) << shift & a9) << 4;
-                case 3:
-                    dirtless0 |= (Long.reverse(Long.parseLong(pass[y - 3].toString().replace('2', '1').replace('3', '0'), 2)) << shift & a9) << 14;
-                case 2:
-                    dirtless0 |= (Long.reverse(Long.parseLong(pass[y - 2].toString().replace('2', '1').replace('3', '0'), 2)) << shift & a9) << 24;
-                case 1:
-                    dirtless0 |= (Long.reverse(Long.parseLong(pass[y - 1].toString().replace('2', '1').replace('3', '0'), 2)) << shift & a9) << 34;
-                case 0:
-                    dirtless0 |= (Long.reverse(Long.parseLong(pass[y].toString().replace('2', '1').replace('3', '0'), 2)) << shift & a9) << 44;
-            }
-            switch (Unit.H - y) {
-                default:
-                    dirtless1 |= (Long.reverse(Long.parseLong(pass[y + 4].toString().replace('2', '1').replace('3', '0'), 2)) >> shift & a9) << 20;
-                case 4:
-                    dirtless1 |= (Long.reverse(Long.parseLong(pass[y + 3].toString().replace('2', '1').replace('3', '0'), 2)) >> shift & a9) << 10;
-                case 3:
-                    dirtless1 |= Long.reverse(Long.parseLong(pass[y + 2].toString().replace('2', '1').replace('3', '0'), 2)) << shift & a9;
-                case 2:
-                    dirtless0 |= (Long.reverse(Long.parseLong(pass[y + 1].toString().replace('2', '1').replace('3', '0'), 2)) << shift & a9) << 54;
-                case 1:
-            }
-        }
-        Bfs.dirtless0 = dirtless0 & ~ally0 & ~enemy0 & ~cat0;
-        Bfs.dirtless1 = dirtless1 & ~ally1 & ~enemy1 & ~cat1;
-    }
 
     /**
      * ~800 bytecode
@@ -138,60 +68,95 @@ public class Bfs {
         StringBuilder[] pass = Unit.pass;
         MapLocation loc = rc.getLocation();
         int x = loc.x, y = loc.y;
-        long pass0 = 0, pass1 = 0;
+        long pass0 = 0, pass1 = 0, pass_ignore_dirt0 = 0, pass_ignore_dirt1 = 0;
         int a9 = 0b111111111, shift = x + 59 - Unit.W;
+        String s;
         if (shift >= 0) {
             switch (y) {
                 default:
-                    pass0 |= (Long.reverse(Long.parseLong(pass[y - 4].toString().replace('2', '0').replace('3', '0'), 2)) >>> shift & a9) << 4;
+                    s = pass[y - 4].toString().replace('3', '0');
+                    pass0 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) >>> shift & a9) << 4;
+                    pass_ignore_dirt0 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) >>> shift & a9) << 4;
                 case 3:
-                    pass0 |= (Long.reverse(Long.parseLong(pass[y - 3].toString().replace('2', '0').replace('3', '0'), 2)) >>> shift & a9) << 14;
+                    s = pass[y - 3].toString().replace('3', '0');
+                    pass0 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) >>> shift & a9) << 14;
+                    pass_ignore_dirt0 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) >>> shift & a9) << 14;
                 case 2:
-                    pass0 |= (Long.reverse(Long.parseLong(pass[y - 2].toString().replace('2', '0').replace('3', '0'), 2)) >>> shift & a9) << 24;
+                    s = pass[y - 2].toString().replace('3', '0');
+                    pass0 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) >>> shift & a9) << 24;
+                    pass_ignore_dirt0 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) >>> shift & a9) << 24;
                 case 1:
-                    pass0 |= (Long.reverse(Long.parseLong(pass[y - 1].toString().replace('2', '0').replace('3', '0'), 2)) >>> shift & a9) << 34;
+                    s = pass[y - 1].toString().replace('3', '0');
+                    pass0 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) >>> shift & a9) << 34;
+                    pass_ignore_dirt0 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) >>> shift & a9) << 34;
                 case 0:
-                    pass0 |= (Long.reverse(Long.parseLong(pass[y].toString().replace('2', '0').replace('3', '0'), 2)) >>> shift & a9) << 44;
+                    s = pass[y].toString().replace('3', '0');
+                    pass0 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) >>> shift & a9) << 44;
+                    pass_ignore_dirt0 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) >>> shift & a9) << 44;
             }
             switch (Unit.H - y) {
                 default:
-                    pass1 |= (Long.reverse(Long.parseLong(pass[y + 4].toString().replace('2', '0').replace('3', '0'), 2)) >> shift & a9) << 20;
+                    s = pass[y + 4].toString().replace('3', '0');
+                    pass1 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) >> shift & a9) << 20;
+                    pass_ignore_dirt1 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) >> shift & a9) << 20;
                 case 4:
-                    pass1 |= (Long.reverse(Long.parseLong(pass[y + 3].toString().replace('2', '0').replace('3', '0'), 2)) >> shift & a9) << 10;
+                    s = pass[y + 3].toString().replace('3', '0');
+                    pass1 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) >> shift & a9) << 10;
+                    pass_ignore_dirt1 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) >> shift & a9) << 10;
                 case 3:
-                    pass1 |= Long.reverse(Long.parseLong(pass[y + 2].toString().replace('2', '0').replace('3', '0'), 2)) >>> shift & a9;
+                    s = pass[y + 2].toString().replace('3', '0');
+                    pass1 |= Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) >>> shift & a9;
+                    pass_ignore_dirt1 |= Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) >>> shift & a9;
                 case 2:
-                    pass0 |= (Long.reverse(Long.parseLong(pass[y + 1].toString().replace('2', '0').replace('3', '0'), 2)) >>> shift & a9) << 54;
+                    s = pass[y + 1].toString().replace('3', '0');
+                    pass0 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) >>> shift & a9) << 54;
+                    pass_ignore_dirt0 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) >>> shift & a9) << 54;
                 case 1:
             }
         } else {
             shift *= -1;
             switch (y) {
                 default:
-                    pass0 |= (Long.reverse(Long.parseLong(pass[y - 4].toString().replace('2', '0').replace('3', '0'), 2)) << shift & a9) << 4;
+                    s = pass[y - 4].toString().replace('3', '0');
+                    pass0 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) << shift & a9) << 4;
+                    pass_ignore_dirt0 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) << shift & a9) << 4;
                 case 3:
-                    pass0 |= (Long.reverse(Long.parseLong(pass[y - 3].toString().replace('2', '0').replace('3', '0'), 2)) << shift & a9) << 14;
+                    s = pass[y - 3].toString().replace('3', '0');
+                    pass0 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) << shift & a9) << 14;
+                    pass_ignore_dirt0 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) << shift & a9) << 14;
                 case 2:
-                    pass0 |= (Long.reverse(Long.parseLong(pass[y - 2].toString().replace('2', '0').replace('3', '0'), 2)) << shift & a9) << 24;
+                    s = pass[y - 2].toString().replace('3', '0');
+                    pass0 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) << shift & a9) << 24;
+                    pass_ignore_dirt0 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) << shift & a9) << 24;
                 case 1:
-                    pass0 |= (Long.reverse(Long.parseLong(pass[y - 1].toString().replace('2', '0').replace('3', '0'), 2)) << shift & a9) << 34;
+                    s = pass[y - 1].toString().replace('3', '0');
+                    pass0 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) << shift & a9) << 34;
+                    pass_ignore_dirt0 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) << shift & a9) << 34;
                 case 0:
-                    pass0 |= (Long.reverse(Long.parseLong(pass[y].toString().replace('2', '0').replace('3', '0'), 2)) << shift & a9) << 44;
+                    s = pass[y].toString().replace('3', '0');
+                    pass0 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) << shift & a9) << 44;
+                    pass_ignore_dirt0 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) << shift & a9) << 44;
             }
             switch (Unit.H - y) {
                 default:
-                    pass1 |= (Long.reverse(Long.parseLong(pass[y + 4].toString().replace('2', '0').replace('3', '0'), 2)) >> shift & a9) << 20;
+                    s = pass[y + 4].toString().replace('3', '0');
+                    pass1 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) >> shift & a9) << 20;
+                    pass_ignore_dirt1 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) >> shift & a9) << 20;
                 case 4:
-                    pass1 |= (Long.reverse(Long.parseLong(pass[y + 3].toString().replace('2', '0').replace('3', '0'), 2)) >> shift & a9) << 10;
+                    s = pass[y + 3].toString().replace('3', '0');
+                    pass1 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) >> shift & a9) << 10;
+                    pass_ignore_dirt1 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) >> shift & a9) << 10;
                 case 3:
-                    pass1 |= Long.reverse(Long.parseLong(pass[y + 2].toString().replace('2', '0').replace('3', '0'), 2)) << shift & a9;
+                    s = pass[y + 2].toString().replace('3', '0');
+                    pass1 |= Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) << shift & a9;
+                    pass_ignore_dirt1 |= Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) << shift & a9;
                 case 2:
-                    pass0 |= (Long.reverse(Long.parseLong(pass[y + 1].toString().replace('2', '0').replace('3', '0'), 2)) << shift & a9) << 54;
+                    s = pass[y + 1].toString().replace('3', '0');
+                    pass0 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) << shift & a9) << 54;
+                    pass_ignore_dirt0 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) << shift & a9) << 54;
                 case 1:
             }
         }
-        Bfs.dirtless0 = pass0;
-        Bfs.dirtless1 = pass1;
 
         final long ADJ = 0b111000000011100000001110000000000000000000000000000000000000L;
         clear = (pass0 & ADJ) == ADJ;
@@ -488,30 +453,46 @@ public class Bfs {
         Bfs.cat1 = cat1;
 
         if (rc.isMovementReady()) {
-            Direction[] directions = Unit.directions;
-            for (int i = 8; --i >= 0;) {
-                if (!rc.canMove(directions[i])) {
-                    pass0 &= ~Bfs.direction[i];
-                }
+            long adj_robot = 0;
+            if (!rc.canMove(Direction.NORTH)) {
+                adj_robot |= 288230376151711744L;
             }
+            if (!rc.canMove(Direction.NORTHEAST)) {
+                adj_robot |= 576460752303423488L;
+            }
+            if (!rc.canMove(Direction.EAST)) {
+                adj_robot |= 562949953421312L;
+            }
+            if (!rc.canMove(Direction.SOUTHEAST)) {
+                adj_robot |= 549755813888L;
+            }
+            if (!rc.canMove(Direction.SOUTH)) {
+                adj_robot |= 274877906944L;
+            }
+            if (!rc.canMove(Direction.SOUTHWEST)) {
+                adj_robot |= 137438953472L;
+            }
+            if (!rc.canMove(Direction.WEST)) {
+                adj_robot |= 140737488355328L;
+            }
+            if (!rc.canMove(Direction.NORTHWEST)) {
+                adj_robot |= 144115188075855872L;
+            }
+            pass_ignore_dirt0 &= ~(pass0 & adj_robot);
+            pass0 &= ~adj_robot;
         }
 
         Bfs.pass0 = pass0 & ~ally0 & ~enemy0 & ~cat0;
         Bfs.pass1 = pass1 & ~ally1 & ~enemy1 & ~cat1;
-
+        Bfs.pass_ignore_dirt0 = pass_ignore_dirt0 & ~ally0 & ~enemy0 & ~cat0;
+        Bfs.pass_ignore_dirt1 = pass_ignore_dirt1 & ~ally1 & ~enemy1 & ~cat1;
     }
 
     /**
      * ~800 bytecode
      */
-    public static long[] compute_reach(long pass0, long pass1) {
-        long reach0 = 1L << 48, reach1 = 0;
-
-        reach0 |= reach0 << 1 | reach0 >>> 1;
-        reach1 |= reach1 << 1 | reach1 >>> 1;
-        long temp = reach0;
-        reach0 = (reach0 << 10 | reach0 | reach0 >>> 10 | reach1 << 54) & pass0;
-        reach1 = (reach1 << 10 | temp >>> 54 | reach1 | reach1 >>> 10) & pass1;
+    public static void compute_reach() {
+        long reach0 = 1L << 48, reach1 = 0, pass0 = Bfs.pass0, pass1 = Bfs.pass1;
 
         reach0 |= (reach0 << 1) | (reach0 >>> 1);
         reach1 |= (reach1 << 1) | (reach1 >>> 1);
@@ -597,7 +578,108 @@ public class Bfs {
         reach1 = (reach1 >>> 10 | reach1 | reach1 << 10 | reach0 >>> 54) & pass1;
         reach0 = (reach0 << 10 | reach0) & pass0;
 
-        return new long[]{reach0, reach1};
+        reach0 |= (reach0 << 1) | (reach0 >>> 1);
+        reach1 |= (reach1 << 1) | (reach1 >>> 1);
+        reach0 |= (reach0 >>> 10) | (reach1 << 54);
+        reach1 = (reach1 >>> 10 | reach1 | reach1 << 10 | reach0 >>> 54) & pass1;
+        reach0 = (reach0 << 10 | reach0) & pass0;
+
+        Bfs.reach0 = reach0;
+        Bfs.reach1 = reach1;
+        long reach_ignore_dirt0 = 1L << 48, reach_ignore_dirt1 = 0, pass_ignore_dirt0 = Bfs.pass_ignore_dirt0, pass_ignore_dirt1 = Bfs.pass_ignore_dirt1;
+
+        reach_ignore_dirt0 |= (reach_ignore_dirt0 << 1) | (reach_ignore_dirt0 >>> 1);
+        reach_ignore_dirt1 |= (reach_ignore_dirt1 << 1) | (reach_ignore_dirt1 >>> 1);
+        reach_ignore_dirt0 |= (reach_ignore_dirt0 >>> 10) | (reach_ignore_dirt1 << 54);
+        reach_ignore_dirt1 = (reach_ignore_dirt1 >>> 10 | reach_ignore_dirt1 | reach_ignore_dirt1 << 10 | reach_ignore_dirt0 >>> 54) & pass_ignore_dirt1;
+        reach_ignore_dirt0 = (reach_ignore_dirt0 << 10 | reach_ignore_dirt0) & pass_ignore_dirt0;
+
+        reach_ignore_dirt0 |= (reach_ignore_dirt0 << 1) | (reach_ignore_dirt0 >>> 1);
+        reach_ignore_dirt1 |= (reach_ignore_dirt1 << 1) | (reach_ignore_dirt1 >>> 1);
+        reach_ignore_dirt0 |= (reach_ignore_dirt0 >>> 10) | (reach_ignore_dirt1 << 54);
+        reach_ignore_dirt1 = (reach_ignore_dirt1 >>> 10 | reach_ignore_dirt1 | reach_ignore_dirt1 << 10 | reach_ignore_dirt0 >>> 54) & pass_ignore_dirt1;
+        reach_ignore_dirt0 = (reach_ignore_dirt0 << 10 | reach_ignore_dirt0) & pass_ignore_dirt0;
+
+        reach_ignore_dirt0 |= (reach_ignore_dirt0 << 1) | (reach_ignore_dirt0 >>> 1);
+        reach_ignore_dirt1 |= (reach_ignore_dirt1 << 1) | (reach_ignore_dirt1 >>> 1);
+        reach_ignore_dirt0 |= (reach_ignore_dirt0 >>> 10) | (reach_ignore_dirt1 << 54);
+        reach_ignore_dirt1 = (reach_ignore_dirt1 >>> 10 | reach_ignore_dirt1 | reach_ignore_dirt1 << 10 | reach_ignore_dirt0 >>> 54) & pass_ignore_dirt1;
+        reach_ignore_dirt0 = (reach_ignore_dirt0 << 10 | reach_ignore_dirt0) & pass_ignore_dirt0;
+
+        reach_ignore_dirt0 |= (reach_ignore_dirt0 << 1) | (reach_ignore_dirt0 >>> 1);
+        reach_ignore_dirt1 |= (reach_ignore_dirt1 << 1) | (reach_ignore_dirt1 >>> 1);
+        reach_ignore_dirt0 |= (reach_ignore_dirt0 >>> 10) | (reach_ignore_dirt1 << 54);
+        reach_ignore_dirt1 = (reach_ignore_dirt1 >>> 10 | reach_ignore_dirt1 | reach_ignore_dirt1 << 10 | reach_ignore_dirt0 >>> 54) & pass_ignore_dirt1;
+        reach_ignore_dirt0 = (reach_ignore_dirt0 << 10 | reach_ignore_dirt0) & pass_ignore_dirt0;
+
+        reach_ignore_dirt0 |= (reach_ignore_dirt0 << 1) | (reach_ignore_dirt0 >>> 1);
+        reach_ignore_dirt1 |= (reach_ignore_dirt1 << 1) | (reach_ignore_dirt1 >>> 1);
+        reach_ignore_dirt0 |= (reach_ignore_dirt0 >>> 10) | (reach_ignore_dirt1 << 54);
+        reach_ignore_dirt1 = (reach_ignore_dirt1 >>> 10 | reach_ignore_dirt1 | reach_ignore_dirt1 << 10 | reach_ignore_dirt0 >>> 54) & pass_ignore_dirt1;
+        reach_ignore_dirt0 = (reach_ignore_dirt0 << 10 | reach_ignore_dirt0) & pass_ignore_dirt0;
+
+        reach_ignore_dirt0 |= (reach_ignore_dirt0 << 1) | (reach_ignore_dirt0 >>> 1);
+        reach_ignore_dirt1 |= (reach_ignore_dirt1 << 1) | (reach_ignore_dirt1 >>> 1);
+        reach_ignore_dirt0 |= (reach_ignore_dirt0 >>> 10) | (reach_ignore_dirt1 << 54);
+        reach_ignore_dirt1 = (reach_ignore_dirt1 >>> 10 | reach_ignore_dirt1 | reach_ignore_dirt1 << 10 | reach_ignore_dirt0 >>> 54) & pass_ignore_dirt1;
+        reach_ignore_dirt0 = (reach_ignore_dirt0 << 10 | reach_ignore_dirt0) & pass_ignore_dirt0;
+
+        reach_ignore_dirt0 |= (reach_ignore_dirt0 << 1) | (reach_ignore_dirt0 >>> 1);
+        reach_ignore_dirt1 |= (reach_ignore_dirt1 << 1) | (reach_ignore_dirt1 >>> 1);
+        reach_ignore_dirt0 |= (reach_ignore_dirt0 >>> 10) | (reach_ignore_dirt1 << 54);
+        reach_ignore_dirt1 = (reach_ignore_dirt1 >>> 10 | reach_ignore_dirt1 | reach_ignore_dirt1 << 10 | reach_ignore_dirt0 >>> 54) & pass_ignore_dirt1;
+        reach_ignore_dirt0 = (reach_ignore_dirt0 << 10 | reach_ignore_dirt0) & pass_ignore_dirt0;
+
+        reach_ignore_dirt0 |= (reach_ignore_dirt0 << 1) | (reach_ignore_dirt0 >>> 1);
+        reach_ignore_dirt1 |= (reach_ignore_dirt1 << 1) | (reach_ignore_dirt1 >>> 1);
+        reach_ignore_dirt0 |= (reach_ignore_dirt0 >>> 10) | (reach_ignore_dirt1 << 54);
+        reach_ignore_dirt1 = (reach_ignore_dirt1 >>> 10 | reach_ignore_dirt1 | reach_ignore_dirt1 << 10 | reach_ignore_dirt0 >>> 54) & pass_ignore_dirt1;
+        reach_ignore_dirt0 = (reach_ignore_dirt0 << 10 | reach_ignore_dirt0) & pass_ignore_dirt0;
+
+        reach_ignore_dirt0 |= (reach_ignore_dirt0 << 1) | (reach_ignore_dirt0 >>> 1);
+        reach_ignore_dirt1 |= (reach_ignore_dirt1 << 1) | (reach_ignore_dirt1 >>> 1);
+        reach_ignore_dirt0 |= (reach_ignore_dirt0 >>> 10) | (reach_ignore_dirt1 << 54);
+        reach_ignore_dirt1 = (reach_ignore_dirt1 >>> 10 | reach_ignore_dirt1 | reach_ignore_dirt1 << 10 | reach_ignore_dirt0 >>> 54) & pass_ignore_dirt1;
+        reach_ignore_dirt0 = (reach_ignore_dirt0 << 10 | reach_ignore_dirt0) & pass_ignore_dirt0;
+
+        reach_ignore_dirt0 |= (reach_ignore_dirt0 << 1) | (reach_ignore_dirt0 >>> 1);
+        reach_ignore_dirt1 |= (reach_ignore_dirt1 << 1) | (reach_ignore_dirt1 >>> 1);
+        reach_ignore_dirt0 |= (reach_ignore_dirt0 >>> 10) | (reach_ignore_dirt1 << 54);
+        reach_ignore_dirt1 = (reach_ignore_dirt1 >>> 10 | reach_ignore_dirt1 | reach_ignore_dirt1 << 10 | reach_ignore_dirt0 >>> 54) & pass_ignore_dirt1;
+        reach_ignore_dirt0 = (reach_ignore_dirt0 << 10 | reach_ignore_dirt0) & pass_ignore_dirt0;
+
+        reach_ignore_dirt0 |= (reach_ignore_dirt0 << 1) | (reach_ignore_dirt0 >>> 1);
+        reach_ignore_dirt1 |= (reach_ignore_dirt1 << 1) | (reach_ignore_dirt1 >>> 1);
+        reach_ignore_dirt0 |= (reach_ignore_dirt0 >>> 10) | (reach_ignore_dirt1 << 54);
+        reach_ignore_dirt1 = (reach_ignore_dirt1 >>> 10 | reach_ignore_dirt1 | reach_ignore_dirt1 << 10 | reach_ignore_dirt0 >>> 54) & pass_ignore_dirt1;
+        reach_ignore_dirt0 = (reach_ignore_dirt0 << 10 | reach_ignore_dirt0) & pass_ignore_dirt0;
+
+        reach_ignore_dirt0 |= (reach_ignore_dirt0 << 1) | (reach_ignore_dirt0 >>> 1);
+        reach_ignore_dirt1 |= (reach_ignore_dirt1 << 1) | (reach_ignore_dirt1 >>> 1);
+        reach_ignore_dirt0 |= (reach_ignore_dirt0 >>> 10) | (reach_ignore_dirt1 << 54);
+        reach_ignore_dirt1 = (reach_ignore_dirt1 >>> 10 | reach_ignore_dirt1 | reach_ignore_dirt1 << 10 | reach_ignore_dirt0 >>> 54) & pass_ignore_dirt1;
+        reach_ignore_dirt0 = (reach_ignore_dirt0 << 10 | reach_ignore_dirt0) & pass_ignore_dirt0;
+
+        reach_ignore_dirt0 |= (reach_ignore_dirt0 << 1) | (reach_ignore_dirt0 >>> 1);
+        reach_ignore_dirt1 |= (reach_ignore_dirt1 << 1) | (reach_ignore_dirt1 >>> 1);
+        reach_ignore_dirt0 |= (reach_ignore_dirt0 >>> 10) | (reach_ignore_dirt1 << 54);
+        reach_ignore_dirt1 = (reach_ignore_dirt1 >>> 10 | reach_ignore_dirt1 | reach_ignore_dirt1 << 10 | reach_ignore_dirt0 >>> 54) & pass_ignore_dirt1;
+        reach_ignore_dirt0 = (reach_ignore_dirt0 << 10 | reach_ignore_dirt0) & pass_ignore_dirt0;
+
+        reach_ignore_dirt0 |= (reach_ignore_dirt0 << 1) | (reach_ignore_dirt0 >>> 1);
+        reach_ignore_dirt1 |= (reach_ignore_dirt1 << 1) | (reach_ignore_dirt1 >>> 1);
+        reach_ignore_dirt0 |= (reach_ignore_dirt0 >>> 10) | (reach_ignore_dirt1 << 54);
+        reach_ignore_dirt1 = (reach_ignore_dirt1 >>> 10 | reach_ignore_dirt1 | reach_ignore_dirt1 << 10 | reach_ignore_dirt0 >>> 54) & pass_ignore_dirt1;
+        reach_ignore_dirt0 = (reach_ignore_dirt0 << 10 | reach_ignore_dirt0) & pass_ignore_dirt0;
+
+        reach_ignore_dirt0 |= (reach_ignore_dirt0 << 1) | (reach_ignore_dirt0 >>> 1);
+        reach_ignore_dirt1 |= (reach_ignore_dirt1 << 1) | (reach_ignore_dirt1 >>> 1);
+        reach_ignore_dirt0 |= (reach_ignore_dirt0 >>> 10) | (reach_ignore_dirt1 << 54);
+        reach_ignore_dirt1 = (reach_ignore_dirt1 >>> 10 | reach_ignore_dirt1 | reach_ignore_dirt1 << 10 | reach_ignore_dirt0 >>> 54) & pass_ignore_dirt1;
+        reach_ignore_dirt0 = (reach_ignore_dirt0 << 10 | reach_ignore_dirt0) & pass_ignore_dirt0;
+
+        Bfs.reach_ignore_dirt0 = reach_ignore_dirt0;
+        Bfs.reach_ignore_dirt1 = reach_ignore_dirt1;
     }
 
     public static boolean can_reach(MapLocation target) {
@@ -616,7 +698,7 @@ public class Bfs {
 
         return false;
     }
-    
+
     public static boolean move(MapLocation target) throws Exception {
         return move(target, false);
     }
@@ -855,183 +937,638 @@ public class Bfs {
         if ((r0 & 0b1000000000000000000000000000000000000000000000000L) > 0) return;
 
         RobotController rc = Unit.rc;
-        Direction face = rc.getDirection();
-        if (rc.canMove(face) && (r0 & direction[face.ordinal()]) > 0) {
-            rc.move(face);
-            return;
+        MapLocation loc = rc.getLocation();
+        StringBuilder[] pass = Unit.pass;
+        switch (rc.getDirection()) {
+            case Direction.NORTH:
+                if (rc.canMove(Direction.NORTH) && (r0 & 288230376151711744L) > 0) {
+                    rc.move(Direction.NORTH);
+                    return;
+                }
+                break;
+            case Direction.NORTHEAST:
+                if (rc.canMove(Direction.NORTHEAST) && (r0 & 576460752303423488L) > 0) {
+                    rc.move(Direction.NORTHEAST);
+                    return;
+                }
+                break;
+            case Direction.EAST:
+                if (rc.canMove(Direction.EAST) && (r0 & 562949953421312L) > 0) {
+                    rc.move(Direction.EAST);
+                    return;
+                }
+                break;
+            case Direction.SOUTHEAST:
+                if (rc.canMove(Direction.SOUTHEAST) && (r0 & 549755813888L) > 0) {
+                    rc.move(Direction.SOUTHEAST);
+                    return;
+                }
+                break;
+            case Direction.SOUTH:
+                if (rc.canMove(Direction.SOUTH) && (r0 & 274877906944L) > 0) {
+                    rc.move(Direction.SOUTH);
+                    return;
+                }
+                break;
+            case Direction.SOUTHWEST:
+                if (rc.canMove(Direction.SOUTHWEST) && (r0 & 137438953472L) > 0) {
+                    rc.move(Direction.SOUTHWEST);
+                    return;
+                }
+                break;
+            case Direction.WEST:
+                if (rc.canMove(Direction.WEST) && (r0 & 140737488355328L) > 0) {
+                    rc.move(Direction.WEST);
+                    return;
+                }
+                break;
+            case Direction.NORTHWEST:
+                if (rc.canMove(Direction.NORTHWEST) && (r0 & 144115188075855872L) > 0) {
+                    rc.move(Direction.NORTHWEST);
+                    return;
+                }
+                break;
         }
 
-        int score = 0;
+        long score = 0;
         Direction best = null;
 
-        if ((r0 & 0b10000000000000000000000000000000000000L) > 0) {
-            if (rc.canMove(Direction.SOUTHWEST)) {
-                int cur = Rng.mcg();
-                if (cur >= score) {
-                    score = cur;
-                    best = Direction.SOUTHWEST;
-                }
-            }
-        }
 
-        if ((r0 & 0b1000000000000000000000000000000000000000L) > 0) {
-            if (rc.canMove(Direction.SOUTHEAST)) {
-                int cur = Rng.mcg();
-                if (cur >= score) {
-                    score = cur;
-                    best = Direction.SOUTHEAST;
-                }
-            }
-        }
-
-        if ((r0 & 0b100000000000000000000000000000000000000000000000000000000000L) > 0) {
-            if (rc.canMove(Direction.NORTHEAST)) {
-                int cur = Rng.mcg();
-                if (cur >= score) {
-                    score = cur;
-                    best = Direction.NORTHEAST;
-                }
-            }
-        }
-
-        if ((r0 & 0b1000000000000000000000000000000000000000000000000000000000L) > 0) {
-            if (rc.canMove(Direction.NORTHWEST)) {
-                int cur = Rng.mcg();
-                if (cur >= score) {
-                    score = cur;
-                    best = Direction.NORTHWEST;
-                }
-            }
-        }
-
-        if (best != null) {
-            Movement.move(best);
-            return;
-        }
-
-        if ((r0 & 0b100000000000000000000000000000000000000L) > 0) {
-            if (rc.canMove(Direction.SOUTH)) {
-                int cur = Rng.mcg();
-                if (cur >= score) {
-                    score = cur;
-                    best = Direction.SOUTH;
-                }
-            }
-        }
-
-        if ((r0 & 0b100000000000000000000000000000000000000000000000L) > 0) {
-            if (rc.canMove(Direction.WEST)) {
-                int cur = Rng.mcg();
-                if (cur >= score) {
-                    score = cur;
-                    best = Direction.WEST;
-                }
-            }
-        }
-
-        if ((r0 & 0b10000000000000000000000000000000000000000000000000L) > 0) {
-            if (rc.canMove(Direction.EAST)) {
-                int cur = Rng.mcg();
-                if (cur >= score) {
-                    score = cur;
-                    best = Direction.EAST;
-                }
-            }
-        }
-
-        if ((r0 & 0b10000000000000000000000000000000000000000000000000000000000L) > 0) {
+        if ((r0 & 288230376151711744L) > 0) {
             if (rc.canMove(Direction.NORTH)) {
-                int cur = Rng.mcg();
+                long cur = 3L << 31 | Rng.mcg();
                 if (cur >= score) {
                     score = cur;
                     best = Direction.NORTH;
                 }
             }
         }
-
-        if (best == null) {
-//            System.out.println("Can't move to adjacent :(");
-            if (greedy && rc.canTurn()) {
-                score = 0;
-
-                if ((r0 & 0b10000000000000000000000000000000000000L) > 0) {
-                    int cur = Rng.mcg();
-                    if (cur >= score) {
-                        score = cur;
-                        best = Direction.SOUTHWEST;
-                    }
+        
+        if ((r0 & 576460752303423488L) > 0) {
+            if (rc.canMove(Direction.NORTHEAST)) {
+                long cur = 4L << 31 | Rng.mcg();
+                if (cur >= score) {
+                    score = cur;
+                    best = Direction.NORTHEAST;
                 }
-
-                if ((r0 & 0b1000000000000000000000000000000000000000L) > 0) {
-                    int cur = Rng.mcg();
-                    if (cur >= score) {
-                        score = cur;
-                        best = Direction.SOUTHEAST;
-                    }
+            }
+        }
+        
+        if ((r0 & 562949953421312L) > 0) {
+            if (rc.canMove(Direction.EAST)) {
+                long cur = 3L << 31 | Rng.mcg();
+                if (cur >= score) {
+                    score = cur;
+                    best = Direction.EAST;
                 }
-
-                if ((r0 & 0b100000000000000000000000000000000000000000000000000000000000L) > 0) {
-                    int cur = Rng.mcg();
-                    if (cur >= score) {
-                        score = cur;
-                        best = Direction.NORTHEAST;
-                    }
+            }
+        }
+        
+        if ((r0 & 549755813888L) > 0) {
+            if (rc.canMove(Direction.SOUTHEAST)) {
+                long cur = 4L << 31 | Rng.mcg();
+                if (cur >= score) {
+                    score = cur;
+                    best = Direction.SOUTHEAST;
                 }
-
-                if ((r0 & 0b1000000000000000000000000000000000000000000000000000000000L) > 0) {
-                    int cur = Rng.mcg();
-                    if (cur >= score) {
-                        score = cur;
-                        best = Direction.NORTHWEST;
-                    }
+            }
+        }
+        
+        if ((r0 & 274877906944L) > 0) {
+            if (rc.canMove(Direction.SOUTH)) {
+                long cur = 3L << 31 | Rng.mcg();
+                if (cur >= score) {
+                    score = cur;
+                    best = Direction.SOUTH;
                 }
-
-                if (best != null) {
-                    rc.turn(best);
-                    return;
+            }
+        }
+        
+        if ((r0 & 137438953472L) > 0) {
+            if (rc.canMove(Direction.SOUTHWEST)) {
+                long cur = 4L << 31 | Rng.mcg();
+                if (cur >= score) {
+                    score = cur;
+                    best = Direction.SOUTHWEST;
                 }
-
-                if ((r0 & 0b100000000000000000000000000000000000000L) > 0) {
-                    int cur = Rng.mcg();
-                    if (cur >= score) {
-                        score = cur;
-                        best = Direction.SOUTH;
-                    }
+            }
+        }
+        
+        if ((r0 & 140737488355328L) > 0) {
+            if (rc.canMove(Direction.WEST)) {
+                long cur = 3L << 31 | Rng.mcg();
+                if (cur >= score) {
+                    score = cur;
+                    best = Direction.WEST;
                 }
-
-                if ((r0 & 0b100000000000000000000000000000000000000000000000L) > 0) {
-                    int cur = Rng.mcg();
-                    if (cur >= score) {
-                        score = cur;
-                        best = Direction.WEST;
-                    }
+            }
+        }
+        
+        if ((r0 & 144115188075855872L) > 0) {
+            if (rc.canMove(Direction.NORTHWEST)) {
+                long cur = 4L << 31 | Rng.mcg();
+                if (cur >= score) {
+                    score = cur;
+                    best = Direction.NORTHWEST;
                 }
+            }
+        }
+        
+        if (best != null) {
+            Movement.move(best);
+        }
+    }
 
-                if ((r0 & 0b10000000000000000000000000000000000000000000000000L) > 0) {
-                    int cur = Rng.mcg();
-                    if (cur >= score) {
-                        score = cur;
-                        best = Direction.EAST;
-                    }
-                }
+    public static boolean can_reach_ignore_dirt(MapLocation target) {
+        MapLocation loc = Unit.rc.getLocation();
+        int dx = target.x - loc.x, dy = target.y - loc.y;
 
-                if ((r0 & 0b10000000000000000000000000000000000000000000000000000000000L) > 0) {
-                    int cur = Rng.mcg();
-                    if (cur >= score) {
-                        score = cur;
-                        best = Direction.NORTH;
-                    }
-                }
-
-                if (best != null) {
-                    rc.turn(best);
-                }
+        if (dy <= 1) {
+            if (dy >= -4 && dx >= -4 && dx <= 4) {
+                return (reach_ignore_dirt0 >> (dx + dy * 10 + 48) & 1) > 0;
             }
         } else {
-            if (greedy && rc.canTurn() && !rc.getDirection().equals(best)) {
-                rc.turn(best);
+            if (dy <= 4 && dx >= -4 && dx <= 4) {
+                return (reach_ignore_dirt1 >> (dx + dy * 10 - 16) & 1) > 0;
             }
-            Movement.move(best);
+        }
+
+        return false;
+    }
+
+    public static boolean move_ignore_dirt(MapLocation target) throws Exception {
+        return move_ignore_dirt(target, false);
+    }
+
+    public static boolean move_ignore_dirt(MapLocation target, boolean greedy) throws Exception {
+        MapLocation loc = Unit.rc.getLocation();
+        int dx = target.x - loc.x, dy = target.y - loc.y;
+
+        if (dy <= 1) {
+            if (dy >= -4 && dx >= -4 && dx <= 4) {
+                return move_ignore_dirt(1L << (dx + dy * 10 + 48), 0, greedy);
+            }
+        } else {
+            if (dy <= 4 && dx >= -4 && dx <= 4) {
+                return move_ignore_dirt(0, 1L << (dx + dy * 10 - 16), greedy);
+            }
+        }
+
+        return false;
+    }
+
+    public static boolean move_to_adj_ignore_dirt(MapLocation target) throws Exception {
+        MapLocation loc = Unit.rc.getLocation();
+        int dx = target.x - loc.x, dy = target.y - loc.y;
+
+        if (dy <= 1) {
+            if (dy >= -4 && dx >= -4 && dx <= 4) {
+                long r0 = 1L << (dx + dy * 10 + 48), r1 = 0;
+                r0 |= r0 << 1 | r0 >> 1;
+                r1 |= r1 << 1 | r1 >> 1;
+                r0 |= (r0 >>> 10) | (r1 << 54);
+                r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach_ignore_dirt1;
+                r0 = (r0 << 10 | r0) & reach_ignore_dirt0;
+
+                return move_ignore_dirt(r0, r1, false);
+            }
+        } else {
+            if (dy <= 4 && dx >= -4 && dx <= 4) {
+                long r0 = 0, r1 = 1L << (dx + dy * 10 - 16);
+                r0 |= r0 << 1 | r0 >> 1;
+                r1 |= r1 << 1 | r1 >> 1;
+                r0 |= (r0 >>> 10) | (r1 << 54);
+                r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach_ignore_dirt1;
+                r0 = (r0 << 10 | r0) & reach_ignore_dirt0;
+
+                return move_ignore_dirt(r0, r1, false);
+            }
+        }
+
+        return false;
+    }
+
+    public static boolean move_ignore_dirt(long r0, long r1, boolean greedy) throws Exception {
+        if ((r0 & 0b1000000000000000000000000000000000000000000000000L) > 0) return true;
+
+        long reach0 = Bfs.reach_ignore_dirt0, reach1 = Bfs.reach_ignore_dirt1;
+        r0 &= reach0;
+        r1 &= reach1;
+        if ((r0 | r1) == 0) return false;
+        final long ADJ = 0b111000000011100000001110000000000000000000000000000000000000L;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj_ignore_dirt(r0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj_ignore_dirt(r0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj_ignore_dirt(r0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj_ignore_dirt(r0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj_ignore_dirt(r0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj_ignore_dirt(r0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj_ignore_dirt(r0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj_ignore_dirt(r0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj_ignore_dirt(r0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj_ignore_dirt(r0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj_ignore_dirt(r0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj_ignore_dirt(r0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj_ignore_dirt(r0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj_ignore_dirt(r0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj_ignore_dirt(r0, greedy);
+            return true;
+        }
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+        if ((r0 & ADJ) > 0) {
+            move_adj_ignore_dirt(r0, greedy);
+            return true;
+        }
+
+        throw new Exception("No shortest path");
+    }
+
+    public static void move_adj_ignore_dirt(long r0, boolean greedy) throws Exception {
+        if ((r0 & 0b1000000000000000000000000000000000000000000000000L) > 0) return;
+
+        RobotController rc = Unit.rc;
+        MapLocation loc = rc.getLocation();
+        StringBuilder[] pass = Unit.pass;
+        switch (rc.getDirection()) {
+            case Direction.NORTH:
+                if (rc.canMove(Direction.NORTH) && (r0 & 288230376151711744L) > 0) {
+                    rc.move(Direction.NORTH);
+                    return;
+                }
+                break;
+            case Direction.NORTHEAST:
+                if (rc.canMove(Direction.NORTHEAST) && (r0 & 576460752303423488L) > 0) {
+                    rc.move(Direction.NORTHEAST);
+                    return;
+                }
+                break;
+            case Direction.EAST:
+                if (rc.canMove(Direction.EAST) && (r0 & 562949953421312L) > 0) {
+                    rc.move(Direction.EAST);
+                    return;
+                }
+                break;
+            case Direction.SOUTHEAST:
+                if (rc.canMove(Direction.SOUTHEAST) && (r0 & 549755813888L) > 0) {
+                    rc.move(Direction.SOUTHEAST);
+                    return;
+                }
+                break;
+            case Direction.SOUTH:
+                if (rc.canMove(Direction.SOUTH) && (r0 & 274877906944L) > 0) {
+                    rc.move(Direction.SOUTH);
+                    return;
+                }
+                break;
+            case Direction.SOUTHWEST:
+                if (rc.canMove(Direction.SOUTHWEST) && (r0 & 137438953472L) > 0) {
+                    rc.move(Direction.SOUTHWEST);
+                    return;
+                }
+                break;
+            case Direction.WEST:
+                if (rc.canMove(Direction.WEST) && (r0 & 140737488355328L) > 0) {
+                    rc.move(Direction.WEST);
+                    return;
+                }
+                break;
+            case Direction.NORTHWEST:
+                if (rc.canMove(Direction.NORTHWEST) && (r0 & 144115188075855872L) > 0) {
+                    rc.move(Direction.NORTHWEST);
+                    return;
+                }
+                break;
+        }
+
+        long score = 0;
+        Direction best = null;
+
+
+        if ((r0 & 288230376151711744L) > 0) {
+            if (rc.canMove(Direction.NORTH)) {
+                long cur = 3L << 31 | Rng.mcg();
+                if (cur >= score) {
+                    score = cur;
+                    best = Direction.NORTH;
+                }
+            } else {
+                int x = loc.x, y = loc.y;
+                ++y; 
+                if (x >= 0 && y >= 0) {
+                    if (pass[y].charAt(x) == '2') {
+                        long cur = 1L << 31 | Rng.mcg();
+                        if (cur >= score) {
+                            score = cur;
+                            best = Direction.NORTH;
+                        }
+                    }
+                }
+            }
+        }
+        
+        if ((r0 & 576460752303423488L) > 0) {
+            if (rc.canMove(Direction.NORTHEAST)) {
+                long cur = 4L << 31 | Rng.mcg();
+                if (cur >= score) {
+                    score = cur;
+                    best = Direction.NORTHEAST;
+                }
+            } else {
+                int x = loc.x, y = loc.y;
+                ++x; ++y; 
+                if (x >= 0 && y >= 0) {
+                    if (pass[y].charAt(x) == '2') {
+                        long cur = 2L << 31 | Rng.mcg();
+                        if (cur >= score) {
+                            score = cur;
+                            best = Direction.NORTHEAST;
+                        }
+                    }
+                }
+            }
+        }
+        
+        if ((r0 & 562949953421312L) > 0) {
+            if (rc.canMove(Direction.EAST)) {
+                long cur = 3L << 31 | Rng.mcg();
+                if (cur >= score) {
+                    score = cur;
+                    best = Direction.EAST;
+                }
+            } else {
+                int x = loc.x, y = loc.y;
+                ++x; 
+                if (x >= 0 && y >= 0) {
+                    if (pass[y].charAt(x) == '2') {
+                        long cur = 1L << 31 | Rng.mcg();
+                        if (cur >= score) {
+                            score = cur;
+                            best = Direction.EAST;
+                        }
+                    }
+                }
+            }
+        }
+        
+        if ((r0 & 549755813888L) > 0) {
+            if (rc.canMove(Direction.SOUTHEAST)) {
+                long cur = 4L << 31 | Rng.mcg();
+                if (cur >= score) {
+                    score = cur;
+                    best = Direction.SOUTHEAST;
+                }
+            } else {
+                int x = loc.x, y = loc.y;
+                ++x; --y; 
+                if (x >= 0 && y >= 0) {
+                    if (pass[y].charAt(x) == '2') {
+                        long cur = 2L << 31 | Rng.mcg();
+                        if (cur >= score) {
+                            score = cur;
+                            best = Direction.SOUTHEAST;
+                        }
+                    }
+                }
+            }
+        }
+        
+        if ((r0 & 274877906944L) > 0) {
+            if (rc.canMove(Direction.SOUTH)) {
+                long cur = 3L << 31 | Rng.mcg();
+                if (cur >= score) {
+                    score = cur;
+                    best = Direction.SOUTH;
+                }
+            } else {
+                int x = loc.x, y = loc.y;
+                --y; 
+                if (x >= 0 && y >= 0) {
+                    if (pass[y].charAt(x) == '2') {
+                        long cur = 1L << 31 | Rng.mcg();
+                        if (cur >= score) {
+                            score = cur;
+                            best = Direction.SOUTH;
+                        }
+                    }
+                }
+            }
+        }
+        
+        if ((r0 & 137438953472L) > 0) {
+            if (rc.canMove(Direction.SOUTHWEST)) {
+                long cur = 4L << 31 | Rng.mcg();
+                if (cur >= score) {
+                    score = cur;
+                    best = Direction.SOUTHWEST;
+                }
+            } else {
+                int x = loc.x, y = loc.y;
+                --x; --y; 
+                if (x >= 0 && y >= 0) {
+                    if (pass[y].charAt(x) == '2') {
+                        long cur = 2L << 31 | Rng.mcg();
+                        if (cur >= score) {
+                            score = cur;
+                            best = Direction.SOUTHWEST;
+                        }
+                    }
+                }
+            }
+        }
+        
+        if ((r0 & 140737488355328L) > 0) {
+            if (rc.canMove(Direction.WEST)) {
+                long cur = 3L << 31 | Rng.mcg();
+                if (cur >= score) {
+                    score = cur;
+                    best = Direction.WEST;
+                }
+            } else {
+                int x = loc.x, y = loc.y;
+                --x; 
+                if (x >= 0 && y >= 0) {
+                    if (pass[y].charAt(x) == '2') {
+                        long cur = 1L << 31 | Rng.mcg();
+                        if (cur >= score) {
+                            score = cur;
+                            best = Direction.WEST;
+                        }
+                    }
+                }
+            }
+        }
+        
+        if ((r0 & 144115188075855872L) > 0) {
+            if (rc.canMove(Direction.NORTHWEST)) {
+                long cur = 4L << 31 | Rng.mcg();
+                if (cur >= score) {
+                    score = cur;
+                    best = Direction.NORTHWEST;
+                }
+            } else {
+                int x = loc.x, y = loc.y;
+                --x; ++y; 
+                if (x >= 0 && y >= 0) {
+                    if (pass[y].charAt(x) == '2') {
+                        long cur = 2L << 31 | Rng.mcg();
+                        if (cur >= score) {
+                            score = cur;
+                            best = Direction.NORTHWEST;
+                        }
+                    }
+                }
+            }
+        }
+        
+        if (best != null) {
+            Movement.move_ignore_dirt(best);
         }
     }
 }

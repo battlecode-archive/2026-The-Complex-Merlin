@@ -24,4 +24,26 @@ public class Movement {
 
         rc.move(dir);
     }
+
+    public static void move_ignore_dirt(Direction dir) throws GameActionException {
+        RobotController rc = Unit.rc;
+        MapLocation next = rc.getLocation().add(dir);
+        if (urgent || !rc.canSenseLocation(next)) {
+            if (!rc.getDirection().equals(dir)) {
+                if (rc.canTurn()) {
+                    rc.turn(dir);
+                } else {
+                    Unit.debug("Can't turn " + rc.getTurningCooldownTurns());
+                }
+            }
+        }
+
+        if (rc.canRemoveDirt(next)) {
+            rc.removeDirt(next);
+        }
+
+        if (rc.canMove(dir)) {
+            rc.move(dir);
+        }
+    }
 }
