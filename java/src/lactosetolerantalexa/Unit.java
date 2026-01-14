@@ -38,8 +38,6 @@ public class Unit {
 
     public static int[] log_num = {0, 1, 2, 5, 10, 17, 26, 37, 50, 65, 101};
 
-    public static int seen_by_cat_counter = 0;
-
     public static MapLocation summon_location;
 
     public static boolean i_will_die_for_the_greater_good = false;
