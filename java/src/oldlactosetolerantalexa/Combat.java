@@ -1537,7 +1537,7 @@ public class Combat {
         RobotController rc = Unit.rc;
         MapLocation loc = rc.getLocation();
 
-        try_pick_up_enemy(target, false);
+        if (try_pick_up_enemy(target, false)) return;
 
         RobotInfo[] enemy_infos = Unit.enemy_infos;
         MapLocation best = null;

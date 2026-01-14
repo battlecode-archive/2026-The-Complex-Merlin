@@ -28,6 +28,8 @@ public class Combat {
     public static boolean allowed_turn;
     public static EnemyMicroInfo[] em_infos, king_infos = new EnemyMicroInfo[5];
     public static int n_enemies, n_kings;
+    public static MapLocation danger;
+    public static int danger_expiry = 0;
 
     public static void compute_em_infos() throws GameActionException {
         MapLocation loc = Unit.rc.getLocation();
@@ -141,6 +143,24 @@ public class Combat {
 
     public static boolean urgent_combat() throws Exception {
         RobotController rc = Unit.rc;
+
+        if (rc.getRoundNum() < danger_expiry) {
+            // TODO: make this a lot more sophisticated lol
+            MapLocation danger = Combat.danger, my_loc = rc.getLocation();
+
+            Direction dir = my_loc.directionTo(danger).opposite();
+            if (rc.canMove(dir)) {
+                rc.move(dir);
+                return false;
+            } else if (rc.canMove(dir.rotateLeft())) {
+                rc.move(dir.rotateLeft());
+                return false;
+            } else if (rc.canMove(dir.rotateRight())) {
+                rc.move(dir.rotateRight());
+                return false;
+            }
+        }
+
         Direction[] directions = Unit.directions;
         Team team = rc.getTeam();
         int my_health = rc.getHealth();
@@ -364,6 +384,8 @@ public class Combat {
                             }
 
                             Direction dir = my_loc.directionTo(best.loc).opposite();
+                            danger = best.loc;
+                            danger_expiry = rc.getRoundNum() + 5;
                             if (rc.canMove(dir)) {
                                 rc.move(dir);
                             } else if (rc.canMove(dir.rotateLeft())) {
@@ -371,6 +393,7 @@ public class Combat {
                             } else if (rc.canMove(dir.rotateRight())) {
                                 rc.move(dir.rotateRight());
                             } else {
+                                danger_expiry = 0;
                                 Unit.debug("Can't run");
                                 attack_danger(best.loc);
                             }
