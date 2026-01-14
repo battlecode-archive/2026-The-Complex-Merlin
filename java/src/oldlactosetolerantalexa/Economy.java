@@ -1,6 +1,6 @@
 package oldlactosetolerantalexa;
 
-import battlecode.common.*;
+import battlecode.common.GameActionException;
 
 public class Economy {
     public static int dissatisfaction;

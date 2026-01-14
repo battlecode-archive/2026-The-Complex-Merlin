@@ -1,6 +1,8 @@
 package oldlactosetolerantalexa;
 
-import battlecode.common.*;
+import battlecode.common.Direction;
+import battlecode.common.MapLocation;
+import battlecode.common.RobotController;
 
 public class MoreKings {
     public static int predicted_cheese_difference() {

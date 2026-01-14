@@ -1,6 +1,7 @@
 package oldlactosetolerantalexa;
 
-import battlecode.common.*;
+import battlecode.common.MapLocation;
+import battlecode.common.RobotController;
 
 public class Symmetry {
     public static boolean hor = true, ver = true, rot = true;

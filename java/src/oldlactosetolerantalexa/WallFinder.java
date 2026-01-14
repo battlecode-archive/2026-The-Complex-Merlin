@@ -1,6 +1,6 @@
 package oldlactosetolerantalexa;
 
-import battlecode.common.*;
+import battlecode.common.MapLocation;
 
 public class WallFinder {
     /**
