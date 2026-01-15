@@ -65,6 +65,8 @@ public class BabyRat {
         }
         Unit.go_home = raw_cheese >= cheese_limit || (Unit.cheese_target == null && raw_cheese >= 40);
 
+        RobotInfo carrying = rc.getCarrying();
+
         int turns_trying = (rc.getRoundNum() - Unit.make_king_start_time);
         float scale = (Unit.W * Unit.H) / (30 * 30);
         int new_king_radius = (int)(scale * (float)(16 + turns_trying * turns_trying));
@@ -89,7 +91,7 @@ public class BabyRat {
             }
 
             if (Unit.summon_location != null) {
-                if (my_loc.distanceSquaredTo(Unit.summon_location) > 20) Movement.urgent = true;
+                if (my_loc.distanceSquaredTo(Unit.summon_location) > 16) Movement.urgent = true;
                 Unit.nav.move(Unit.summon_location);
                 break movement;
             }
