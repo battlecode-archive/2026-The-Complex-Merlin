@@ -88,17 +88,21 @@ public class AttackCat {
 
         int dist_cat_king = cat_loc.distanceSquaredTo(closest_king);
 
-        boolean cat_going_towards_king = false;
-        if(cat_info != null) {
-            if(dist_cat_king > cat_loc.add(cat_info.getDirection()).distanceSquaredTo(closest_king)) {
-                cat_going_towards_king = true;
-            }
-        }
-        boolean dangerous = false;
-        if(cat_going_towards_king) dangerous = true;
-        else if(dist_cat_king <= 20) dangerous = true;
+//        boolean cat_going_away_from_king = false;
+//        if(cat_info != null) {
+//            if(dist_cat_king < cat_loc.add(cat_info.getDirection()).distanceSquaredTo(closest_king)) {
+//                cat_going_away_from_king = true;
+//            }
+//        }
+//        boolean dangerous = false;
+//        if(!cat_going_away_from_king) dangerous = true;
+//        else if(dist_cat_king <= 20) dangerous = true;
 
-        if(loc.distanceSquaredTo(closest_king) > cat_loc.distanceSquaredTo(closest_king) && cat_going_towards_king
+        int dist_if_squeak = cat_loc.add(cat_loc.directionTo(loc)).distanceSquaredTo(closest_king);
+        int dist_if_not = dist_cat_king;
+        if(cat_info != null) dist_if_not = cat_loc.add(cat_info.getDirection()).distanceSquaredTo(closest_king);
+
+        if(dist_if_squeak > dist_if_not
                 && loc.distanceSquaredTo(cat_loc) <= 30) {
             rc.squeak(1);
         }
@@ -128,14 +132,15 @@ public class AttackCat {
                     Math.max(cur.distanceSquaredTo(cat_loc.add(Direction.EAST)),
                     cur.distanceSquaredTo(cat_loc.add(Direction.NORTHEAST))));
                 int score;
-                if(!dangerous) {
-                    score = dist_cat;
-                    if(target != null && dist_cat_king > 30) {
-                        score -= 2 * cur.distanceSquaredTo(target);
-                    }
-                    if(dist_cat <= 18) score -= 10000;
-                }
-                else if(dist_cat_king <= 30) {
+//                if(!dangerous) {
+//                    score = dist_cat;
+//                    if(target != null && dist_cat_king > 30) {
+//                        score -= 2 * cur.distanceSquaredTo(target);
+//                    }
+//                    if(dist_cat <= 18) score -= 10000;
+//                }
+//                else
+                if(dist_cat_king <= 30) {
                     score = dist_king - dist_cat;
                     if(dist_cat > 20) score -= 10000;
                 }
