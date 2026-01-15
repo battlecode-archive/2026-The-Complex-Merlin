@@ -103,16 +103,40 @@ public class BabyRat {
             // Cheese transfer range: 17
             RobotInfo carrying = rc.getCarrying();
             if (carrying == null && my_loc.distanceSquaredTo(closest_king) > 17 && rc.getRawCheese() == 0) {
+                int most = 0;
+                MapLocation best = null;
                 for (RobotInfo ally_info : Unit.ally_infos) {
                     MapLocation loc = ally_info.getLocation();
-                    if (ally_info.getRawCheeseAmount() > 100) {
-                        if (rc.canCarryRat(loc)) {
-                            // Lots of cheese. Take them home.
-                            rc.carryRat(loc);
-                            Unit.debug("Carried", loc);
-                            break;
+                    int cheese = ally_info.getRawCheeseAmount();
+                    if (cheese > most) {
+                        best = ally_info.getLocation();
+                        most = cheese;
+                    }
+                }
+
+                if (most > 100) {
+                    Unit.debug("Go pick up", best);
+                    if (!rc.canSenseLocation(best) && rc.canTurn()) {
+                        rc.turn(my_loc.directionTo(best));
+                    }
+
+                    Bfs.move_to_adj(best);
+                    my_loc = rc.getLocation();
+
+                    if (my_loc.isAdjacentTo(best)) {
+                        if (rc.canSenseLocation(best)) {
+                            if (rc.canCarryRat(best)) {
+                                rc.carryRat(best);
+                                Unit.debug("Pick up", best);
+                            } else {
+                                Unit.debug("Cannot pick up :(");
+                            }
+                        } else if (rc.canTurn()) {
+                            rc.turn(my_loc.directionTo(best));
                         }
                     }
+
+                    break movement;
                 }
             }
 

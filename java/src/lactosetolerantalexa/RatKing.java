@@ -200,7 +200,7 @@ public class RatKing {
                             Direction dir = directions[j];
                             MapInfo cur_info = rc.senseMapInfo(cur.add(dir));
                             RobotInfo cur_robot = rc.senseRobotAtLocation(cur.add(dir));
-                            if (!cur_info.isPassable() || cur_robot.getType() == UnitType.RAT_KING) {
+                            if (!cur_info.isPassable() || cur_robot == null || cur_robot.getType() == UnitType.RAT_KING) {
                                 blocked = true;
                                 break;
                             }
