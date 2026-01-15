@@ -17,14 +17,15 @@ public class Spawning {
         MapLocation twice_loc = new MapLocation(loc.x << 1, loc.y << 1);
         cat = new MapLocation(cat.x << 1 | 1, cat.y << 1 | 1);
 
-        if (Unit.ally_infos.length >= 12) return;
         if(rc.isCooperation()) {
+            if (Unit.ally_infos.length >= 12) return;
             if (Unit.ally_infos.length >= 3
                     && rc.getRoundNum() - last_spawn <= 3 && twice_loc.distanceSquaredTo(cat) >= 24) return;
             if(rc.getCurrentRatCost() > 60) return;
         }
         else {
-            if (Unit.ally_infos.length >= 6
+            if (Unit.ally_infos.length >= 4) return;
+            if (Unit.ally_infos.length >= 2
                     && rc.getRoundNum() - last_spawn <= 3 && twice_loc.distanceSquaredTo(cat) >= 24) return;
         }
 
