@@ -464,7 +464,7 @@ public class Spawning {
 
         int cost = rc.getCurrentRatCost(), cheese = rc.getGlobalCheese();
         boolean good_to_spawn = false;
-        if(cost <= 10 && cheese >= 20) good_to_spawn = true;
+        if(cost <= 10 && cheese >= 30) good_to_spawn = true;
         if(cost <= 20 && cheese >= 150) good_to_spawn = true;
         if(cost <= 30 && cheese >= 300) good_to_spawn = true;
         int num_rounds = rc.getRoundNum();
@@ -683,7 +683,7 @@ public class Spawning {
 
         int curcost = rc.getCurrentRatCost();
         int cheese = rc.getGlobalCheese();
-        if(cheese - curcost < 150) {
+        if(cheese - curcost < 150 && rc.getHealth() > 50) {
             return;
         }
         if(rc.isCooperation() && curcost > Math.max(20, Math.min(150, 2 * Math.sqrt(cheese)))) {

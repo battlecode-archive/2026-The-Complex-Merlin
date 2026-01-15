@@ -91,7 +91,7 @@ public class BabyRat {
             Unit.explore_last_gain = rc.getRoundNum();
         }
         else if(Unit.summon_location != null) {
-            if(loc.distanceSquaredTo(Unit.summon_location) > 20) Movement.urgent = true;
+            if(loc.distanceSquaredTo(Unit.summon_location) > 16) Movement.urgent = true;
             Unit.nav.move(Unit.summon_location);
         }
         else if(Unit.new_king_location != null

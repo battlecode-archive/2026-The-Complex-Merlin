@@ -86,11 +86,23 @@ public class AttackCat {
 
         rc.setIndicatorLine(loc, cat_loc, 255, 0, 255);
 
-        if(loc.distanceSquaredTo(closest_king) > cat_loc.distanceSquaredTo(closest_king)
+        int dist_cat_king = cat_loc.distanceSquaredTo(closest_king);
+
+        boolean cat_going_towards_king = false;
+        if(cat_info != null) {
+            if(dist_cat_king > cat_loc.add(cat_info.getDirection()).distanceSquaredTo(closest_king)) {
+                cat_going_towards_king = true;
+            }
+        }
+        boolean dangerous = false;
+        if(cat_going_towards_king) dangerous = true;
+        else if(dist_cat_king <= 20) dangerous = true;
+
+        if(loc.distanceSquaredTo(closest_king) > cat_loc.distanceSquaredTo(closest_king) && cat_going_towards_king
                 && loc.distanceSquaredTo(cat_loc) <= 30) {
             rc.squeak(1);
         }
-        else if(rc.getGlobalCheese() > 400 && !seen_by_cat()) {
+        else if(rc.getGlobalCheese() > 200 && !seen_by_cat()) {
             if(cat_info != null) {
                 if (!Bfs.move(target)) {
                     Unit.nav.move(cat_loc.subtract(cat_info.getDirection()));
@@ -106,7 +118,6 @@ public class AttackCat {
         Direction best = null;
         int bestscore = -100000;
         Direction[] directions = Unit.directions;
-        int dist_cat_king = cat_loc.distanceSquaredTo(closest_king);
         for (int i = 8; --i >= 0; ) {
             Direction dir = directions[i];
             if (rc.canMove(dir)) {
@@ -117,7 +128,14 @@ public class AttackCat {
                     Math.max(cur.distanceSquaredTo(cat_loc.add(Direction.EAST)),
                     cur.distanceSquaredTo(cat_loc.add(Direction.NORTHEAST))));
                 int score;
-                if(dist_cat_king <= 30) {
+                if(!dangerous) {
+                    score = dist_cat;
+                    if(target != null && dist_cat_king > 30) {
+                        score -= 2 * cur.distanceSquaredTo(target);
+                    }
+                    if(dist_cat <= 18) score -= 10000;
+                }
+                else if(dist_cat_king <= 30) {
                     score = dist_king - dist_cat;
                     if(dist_cat > 20) score -= 10000;
                 }
