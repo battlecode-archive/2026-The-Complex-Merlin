@@ -65,8 +65,6 @@ public class BabyRat {
         }
         Unit.go_home = raw_cheese >= cheese_limit || (Unit.cheese_target == null && raw_cheese >= 40);
 
-        RobotInfo carrying = rc.getCarrying();
-
         int turns_trying = (rc.getRoundNum() - Unit.make_king_start_time);
         float scale = (Unit.W * Unit.H) / (30 * 30);
         int new_king_radius = (int)(scale * (float)(16 + turns_trying * turns_trying));
@@ -103,21 +101,22 @@ public class BabyRat {
             }
 
             // Cheese transfer range: 17
-//            RobotInfo carrying = rc.getCarrying();
-//            if (carrying == null && my_loc.distanceSquaredTo(closest_king) > 17 && rc.getRawCheese() == 0) {
-//                for (RobotInfo ally_info : Unit.ally_infos) {
-//                    MapLocation loc = ally_info.getLocation();
-//                    if (rc.canCarryRat(loc)) {
-//                        if (ally_info.getRawCheeseAmount() > 100) {
-//                            // Lots of cheese. Take them home.
-//                            rc.carryRat(loc);
-//                        }
-//                    }
-//                }
-//            }
-//
-//            boolean bring_ally_home = carrying != null && carrying.getTeam() == rc.getTeam();
-            boolean bring_ally_home = false;
+            RobotInfo carrying = rc.getCarrying();
+            if (carrying == null && my_loc.distanceSquaredTo(closest_king) > 17 && rc.getRawCheese() == 0) {
+                for (RobotInfo ally_info : Unit.ally_infos) {
+                    MapLocation loc = ally_info.getLocation();
+                    if (ally_info.getRawCheeseAmount() > 100) {
+                        if (rc.canCarryRat(loc)) {
+                            // Lots of cheese. Take them home.
+                            rc.carryRat(loc);
+                            Unit.debug("Carried", loc);
+                            break;
+                        }
+                    }
+                }
+            }
+
+            boolean bring_ally_home = carrying != null && carrying.getTeam() == rc.getTeam();
             if (Unit.go_home || bring_ally_home) go_home: {
                 Unit.debug("go home");
                 if (bring_ally_home && my_loc.distanceSquaredTo(closest_king) <= 29) {
