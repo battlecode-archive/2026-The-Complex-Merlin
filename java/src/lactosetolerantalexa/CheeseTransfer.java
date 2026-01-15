@@ -19,9 +19,24 @@ public class CheeseTransfer {
             }
         }
         int raw_cheese = rc.getRawCheese();
-        MapLocation home = Unit.closest_king;
-        if (rc.canTransferCheese(home, raw_cheese)) {
-            rc.transferCheese(home, raw_cheese);
+        if (raw_cheese > 0) {
+            MapLocation home = Unit.closest_king;
+            if (!rc.canSenseLocation(home) && rc.canTurn()) {
+                Direction dir = rc.getLocation().directionTo(home);
+                if (rc.getDirection() != dir) {
+                    rc.turn(dir);
+                }
+            }
+            Direction dir = home.directionTo(rc.getLocation());
+            if (rc.canTransferCheese(home.add(dir), raw_cheese)) {
+                rc.transferCheese(home.add(dir), raw_cheese);
+            }
+            if (rc.canTransferCheese(home.add(dir.rotateLeft()), raw_cheese)) {
+                rc.transferCheese(home.add(dir.rotateLeft()), raw_cheese);
+            }
+            if (rc.canTransferCheese(home.add(dir.rotateRight()), raw_cheese)) {
+                rc.transferCheese(home.add(dir.rotateRight()), raw_cheese);
+            }
         }
         Direction[] directions = Unit.directions;
         boolean aged = rc.getRoundNum() - Unit.born_turn > 50;

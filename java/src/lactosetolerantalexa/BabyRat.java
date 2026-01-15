@@ -60,8 +60,8 @@ public class BabyRat {
         if (cheese_limit < 20) {
             cheese_limit = 20;
         }
-        if(cheese_limit > 160) {
-            cheese_limit = 160;
+        if(cheese_limit > 200) {
+            cheese_limit = 200;
         }
         Unit.go_home = raw_cheese >= cheese_limit || (Unit.cheese_target == null && raw_cheese >= 40);
 

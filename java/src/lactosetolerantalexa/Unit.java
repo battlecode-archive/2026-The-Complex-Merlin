@@ -25,7 +25,7 @@ public class Unit {
     public static StringBuilder cheeses = new StringBuilder();
 
     public static StringBuilder mines = new StringBuilder(), mines_queue = new StringBuilder();
-    public static int[] mines_visit_time = new int[100];
+    public static int[] mines_visit_time = new int[55];
 
     public static int cost_when_born;
     public static int born_turn;
