@@ -4,7 +4,7 @@ import battlecode.common.MapLocation;
 import battlecode.common.RobotController;
 
 public class Rng {
-    static int s0 = 1031035947, s1, s2, s3;
+    static int s0 = 1958589714, s1, s2, s3;
 
     /**
      * Call this at the start of each round if you're using mcg, lcg or xorshift<br>

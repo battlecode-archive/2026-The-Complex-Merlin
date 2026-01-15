@@ -84,19 +84,7 @@ public class RatKing {
 
         if (--Stats.adrenaline >= 0) {
             if(Unit.ally_infos.length < 6) {
-                boolean urgent = rc.getHealth() <= 75 && rc.getGlobalCheese() - rc.getCurrentRatCost() >= 20;
-                if ((rc.getRoundNum() < 100 || rc.getGlobalCheese() < 200) && !urgent) {
-//                    boolean cat_facing_me_oh_dear = false;
-//                    if(rc.canSenseRobotAtLocation(cat_loc)) {
-//                        Direction dir = rc.senseRobotAtLocation(cat_loc).getDirection();
-//                        if(cat_loc.add(dir).distanceSquaredTo(loc) <= cat_loc.distanceSquaredTo(loc)) {
-//                            cat_facing_me_oh_dear = true;
-//                        }
-//                    }
-//                    if(loc.distanceSquaredTo(cat_loc) <= 20 || cat_facing_me_oh_dear) {
-                        Communications.write_loc(cat_loc, 62);
-//                    }
-                }
+                if (rc.getRoundNum() < 100 || rc.getGlobalCheese() < 200) Communications.write_loc(cat_loc, 62);
                 else if (enemy_infos.length > 0) Spawning.enemy_defence_spawn(closest_enemy);
                 else Spawning.cat_defence_spawn(cat_loc);
             }
@@ -153,12 +141,7 @@ public class RatKing {
                 Movement.move(best);
             }
 
-            int cheese = rc.getGlobalCheese();
-            int curcost = rc.getCurrentRatCost();
-            if(rc.getHealth() <= 50 && cheese >= curcost && Unit.num_kings == 1) {
-                Spawning.enemy_defence_spawn(closest_enemy);
-            }
-            if((rc.getRoundNum() < 100 || rc.getGlobalCheese() < 200) && cheese - curcost <= 50) {
+            if((rc.getRoundNum() < 100 || rc.getGlobalCheese() < 200) && rc.getCurrentRatCost() >= 40) {
                 Communications.write_loc(closest_enemy, 61);
             }
             else {

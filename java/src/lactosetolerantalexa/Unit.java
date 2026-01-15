@@ -44,6 +44,8 @@ public class Unit {
 
     public static boolean go_home = false;
 
+    public static int seen_by_cat_counter = 0;
+
     Unit(RobotController rc) throws Exception {
         Unit.rc = rc;
         Rng.seed();
