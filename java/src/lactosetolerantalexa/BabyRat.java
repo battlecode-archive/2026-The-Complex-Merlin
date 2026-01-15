@@ -29,7 +29,7 @@ public class BabyRat {
         Communications.broadcast_queue();
         Symmetry.update_mines();
 
-        if (rc.isBeingCarried()) {
+        if (Combat.update_is_carried()) {
             return;
         }
 
@@ -198,9 +198,12 @@ public class BabyRat {
                 if (dir != Direction.CENTER) {
                     rc.turn(loc.directionTo(Unit.enemy_target));
                 }
-            } else if (!Movement.urgent) {
-                Unit.debug("Yeah not urgent");
-                rc.turn(rc.getDirection().rotateLeft().rotateLeft());
+            } else if (!Movement.urgent || rc.getTurningCooldownTurns() < (rc.getCarrying() == null ? 10 : 5)) {
+                if (Rng.xss() < 0x40000000) {
+                    rc.turn(rc.getDirection().rotateLeft().rotateLeft());
+                } else {
+                    rc.turn(rc.getDirection().rotateRight().rotateRight());
+                }
             }
         }
 
