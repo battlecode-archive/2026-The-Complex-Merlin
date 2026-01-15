@@ -490,7 +490,7 @@ public class Spawning {
             target = Unit.centre;
         }
 
-        MapLocation loc = rc.getLocation().translate(3, 2);
+        MapLocation loc = rc.getLocation().translate(2, 2);
         if (rc.canBuildRat(loc)) {
             int cur = loc.distanceSquaredTo(target);
             if (cur < closest) {
@@ -535,15 +535,6 @@ public class Spawning {
             }
         }
 
-        loc = loc.add(Direction.SOUTHWEST);
-        if (rc.canBuildRat(loc)) {
-            int cur = loc.distanceSquaredTo(target);
-            if (cur < closest) {
-                best = loc;
-                closest = cur;
-            }
-        }
-
         loc = loc.add(Direction.WEST);
         if (rc.canBuildRat(loc)) {
             int cur = loc.distanceSquaredTo(target);
@@ -580,15 +571,6 @@ public class Spawning {
             }
         }
 
-        loc = loc.add(Direction.NORTHWEST);
-        if (rc.canBuildRat(loc)) {
-            int cur = loc.distanceSquaredTo(target);
-            if (cur < closest) {
-                best = loc;
-                closest = cur;
-            }
-        }
-
         loc = loc.add(Direction.NORTH);
         if (rc.canBuildRat(loc)) {
             int cur = loc.distanceSquaredTo(target);
@@ -617,24 +599,6 @@ public class Spawning {
         }
 
         loc = loc.add(Direction.NORTH);
-        if (rc.canBuildRat(loc)) {
-            int cur = loc.distanceSquaredTo(target);
-            if (cur < closest) {
-                best = loc;
-                closest = cur;
-            }
-        }
-
-        loc = loc.add(Direction.NORTHEAST);
-        if (rc.canBuildRat(loc)) {
-            int cur = loc.distanceSquaredTo(target);
-            if (cur < closest) {
-                best = loc;
-                closest = cur;
-            }
-        }
-
-        loc = loc.add(Direction.EAST);
         if (rc.canBuildRat(loc)) {
             int cur = loc.distanceSquaredTo(target);
             if (cur < closest) {
