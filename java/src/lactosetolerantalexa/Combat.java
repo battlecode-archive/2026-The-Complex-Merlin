@@ -143,7 +143,7 @@ public class Combat {
         }
     }
 
-    public static boolean urgent_combat() throws Exception {
+    public static boolean combat() throws Exception {
         RobotController rc = Unit.rc;
         Team team = rc.getTeam();
 
@@ -272,7 +272,7 @@ public class Combat {
                     }
 
                     continue;
-                } else if (carrying == null) return true;
+                } else if (carrying == null || carrying.getTeam() == team) return true;
             }
             Unit.debug("M: " + movement_ready + " A: " + action_ready + " T: " + turning_ready);
 
@@ -1178,16 +1178,6 @@ public class Combat {
                 }
             }
         }
-    }
-
-    public static boolean normal_combat() throws Exception {
-//        RobotController rc = Unit.rc;
-//        if (Unit.enemy_target != null) {
-//            Combat.attack_enemy();
-//            return true;
-//        }
-
-        return true;
     }
 
     public static void handle_throwing() throws Exception {
