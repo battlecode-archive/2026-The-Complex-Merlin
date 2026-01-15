@@ -312,10 +312,12 @@ public class Combat {
 
                         for (int i = len; --i >= 0;) {
                             EnemyMicroInfo em_info = em_infos[i];
-                            int dist = em_info.dist;
-                            if (dist < closest) {
-                                best = em_info;
-                                closest = dist;
+                            if (!em_info.loc.equals(my_loc)) {
+                                int dist = em_info.dist;
+                                if (dist < closest) {
+                                    best = em_info;
+                                    closest = dist;
+                                }
                             }
                         }
 
@@ -1348,6 +1350,7 @@ public class Combat {
                     for (int i = 8; --i >= 0;) {
                         Direction dir = directions[i];
                         MapLocation next = my_loc.add(dir);
+                        if (!rc.canMove(dir)) continue;
                         if (!next.isAdjacentTo(enemy_target)) continue;
 
                         Direction dir2 = next.directionTo(enemy_target);

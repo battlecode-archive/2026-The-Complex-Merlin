@@ -55,7 +55,7 @@ public class VirtualBug2Unrolled implements Nav{
         Unit.debug("unk", unknown);
         if (unknown != null && my_loc.distanceSquaredTo(unknown) <= 20) {
             if (rc.canTurn()) {
-                if (Clock.getBytecodesLeft() >= 5000) {
+                if (Clock.getBytecodesLeft() >= 6000) {
                     Direction opt = my_loc.directionTo(unknown), cur = rc.getDirection();
 
                     Unit.debug("opt", opt);
@@ -5032,7 +5032,7 @@ public class VirtualBug2Unrolled implements Nav{
         Unit.debug("unk", unknown);
         if (unknown != null && my_loc.distanceSquaredTo(unknown) <= 20) {
             if (rc.canTurn()) {
-                if (Clock.getBytecodesLeft() >= 5000) {
+                if (Clock.getBytecodesLeft() >= 6000) {
                     Direction opt = my_loc.directionTo(unknown), cur = rc.getDirection();
 
                     Unit.debug("opt", opt);

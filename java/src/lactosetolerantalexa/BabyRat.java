@@ -60,12 +60,10 @@ public class BabyRat {
         if (cheese_limit < 20) {
             cheese_limit = 20;
         }
-        if(cheese_limit > 160) {
-            cheese_limit = 160;
+        if(cheese_limit > 200) {
+            cheese_limit = 200;
         }
         Unit.go_home = raw_cheese >= cheese_limit || (Unit.cheese_target == null && raw_cheese >= 40);
-
-        RobotInfo carrying = rc.getCarrying();
 
         int turns_trying = (rc.getRoundNum() - Unit.make_king_start_time);
         float scale = (Unit.W * Unit.H) / (30 * 30);
@@ -103,21 +101,46 @@ public class BabyRat {
             }
 
             // Cheese transfer range: 17
-//            RobotInfo carrying = rc.getCarrying();
-//            if (carrying == null && my_loc.distanceSquaredTo(closest_king) > 17 && rc.getRawCheese() == 0) {
-//                for (RobotInfo ally_info : Unit.ally_infos) {
-//                    MapLocation loc = ally_info.getLocation();
-//                    if (rc.canCarryRat(loc)) {
-//                        if (ally_info.getRawCheeseAmount() > 100) {
-//                            // Lots of cheese. Take them home.
-//                            rc.carryRat(loc);
-//                        }
-//                    }
-//                }
-//            }
-//
-//            boolean bring_ally_home = carrying != null && carrying.getTeam() == rc.getTeam();
-            boolean bring_ally_home = false;
+            RobotInfo carrying = rc.getCarrying();
+            if (carrying == null && my_loc.distanceSquaredTo(closest_king) > 17 && rc.getRawCheese() == 0) {
+                int most = 0;
+                MapLocation best = null;
+                for (RobotInfo ally_info : Unit.ally_infos) {
+                    MapLocation loc = ally_info.getLocation();
+                    int cheese = ally_info.getRawCheeseAmount();
+                    if (cheese > most) {
+                        best = ally_info.getLocation();
+                        most = cheese;
+                    }
+                }
+
+                if (most > 100) {
+                    Unit.debug("Go pick up", best);
+                    if (!rc.canSenseLocation(best) && rc.canTurn()) {
+                        rc.turn(my_loc.directionTo(best));
+                    }
+
+                    Bfs.move_to_adj(best);
+                    my_loc = rc.getLocation();
+
+                    if (my_loc.isAdjacentTo(best)) {
+                        if (rc.canSenseLocation(best)) {
+                            if (rc.canCarryRat(best)) {
+                                rc.carryRat(best);
+                                Unit.debug("Pick up", best);
+                            } else {
+                                Unit.debug("Cannot pick up :(");
+                            }
+                        } else if (rc.canTurn()) {
+                            rc.turn(my_loc.directionTo(best));
+                        }
+                    }
+
+                    break movement;
+                }
+            }
+
+            boolean bring_ally_home = carrying != null && carrying.getTeam() == rc.getTeam();
             if (Unit.go_home || bring_ally_home) go_home: {
                 Unit.debug("go home");
                 if (bring_ally_home && my_loc.distanceSquaredTo(closest_king) <= 29) {
