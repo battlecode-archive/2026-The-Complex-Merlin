@@ -5,7 +5,7 @@ import battlecode.common.*;
 public class BabyRat {
     public static void run() throws Exception {
         RobotController rc = Unit.rc;
-        MapLocation loc = rc.getLocation();
+        MapLocation my_loc = rc.getLocation();
 
         Communications.read_array();
 
@@ -18,7 +18,7 @@ public class BabyRat {
         for(int i = 1; i < 5; i++) {
             MapLocation cur = kings[i];
             if (cur != null) {
-                if (closest_king == null || loc.distanceSquaredTo(kings[i]) < loc.distanceSquaredTo(closest_king)) {
+                if (closest_king == null || my_loc.distanceSquaredTo(kings[i]) < my_loc.distanceSquaredTo(closest_king)) {
                     closest_king = kings[i];
                 }
             }
@@ -75,47 +75,111 @@ public class BabyRat {
 
         AttackCat.detect_cats();
 
-        if (!Combat.urgent_combat()) {
-            // We already moved/acted, so block other lower priorities
-            Unit.explore_last_gain = rc.getRoundNum();
-        }
-        else if(AttackCat.cat_loc != null && !(rc.isCooperation() && rc.getGlobalCheese() < 500)) {
-            if(rc.isCooperation()) {
-                AttackCat.attack_cat();
+        movement: {
+            if (!Combat.combat()) {
+                // We already moved/acted, so block other lower priorities
+                Unit.explore_last_gain = rc.getRoundNum();
+                break movement;
             }
-            else {
-                AttackCat.flee_cat();
-            }
-        } else if (!Combat.normal_combat()) {
-            // We already moved/acted, so block other lower priorities
-            Unit.explore_last_gain = rc.getRoundNum();
-        }
-        else if(Unit.summon_location != null) {
-            if(loc.distanceSquaredTo(Unit.summon_location) > 16) Movement.urgent = true;
-            Unit.nav.move(Unit.summon_location);
-        }
-        else if(Unit.new_king_location != null
-                && loc.distanceSquaredTo(Unit.new_king_location) <= new_king_radius) {
-            Unit.nav.move(Unit.new_king_location);
-        }
-        else if (Unit.go_home) {
-            Unit.debug("go home");
-
-            if (loc.distanceSquaredTo(closest_king) > 8) {
-                Movement.urgent = true;
-                Unit.nav.move(closest_king);
-            }
-
-            loc = rc.getLocation();
-            if (loc.distanceSquaredTo(closest_king) <= 20) {
-                Direction dir = loc.directionTo(closest_king);
-                if (rc.canTurn() && rc.getDirection() != dir) {
-                    rc.turn(dir);
+            if (AttackCat.cat_loc != null && !(rc.isCooperation() && rc.getGlobalCheese() < 500)) {
+                if (rc.isCooperation()) {
+                    AttackCat.attack_cat();
+                } else {
+                    AttackCat.flee_cat();
                 }
+                break movement;
             }
 
-            Unit.explore_last_gain = rc.getRoundNum();
-        } else {
+            if (Unit.summon_location != null) {
+                if (my_loc.distanceSquaredTo(Unit.summon_location) > 16) Movement.urgent = true;
+                Unit.nav.move(Unit.summon_location);
+                break movement;
+            }
+
+            if (Unit.new_king_location != null
+                    && my_loc.distanceSquaredTo(Unit.new_king_location) <= new_king_radius) {
+                Unit.nav.move(Unit.new_king_location);
+                break movement;
+            }
+
+            // Cheese transfer range: 17
+//            RobotInfo carrying = rc.getCarrying();
+//            if (carrying == null && my_loc.distanceSquaredTo(closest_king) > 17 && rc.getRawCheese() == 0) {
+//                for (RobotInfo ally_info : Unit.ally_infos) {
+//                    MapLocation loc = ally_info.getLocation();
+//                    if (rc.canCarryRat(loc)) {
+//                        if (ally_info.getRawCheeseAmount() > 100) {
+//                            // Lots of cheese. Take them home.
+//                            rc.carryRat(loc);
+//                        }
+//                    }
+//                }
+//            }
+//
+//            boolean bring_ally_home = carrying != null && carrying.getTeam() == rc.getTeam();
+            boolean bring_ally_home = false;
+            if (Unit.go_home || bring_ally_home) go_home: {
+                Unit.debug("go home");
+                if (bring_ally_home && my_loc.distanceSquaredTo(closest_king) <= 29) {
+                    int closest = 17;
+                    Direction best = null;
+                    Direction[] directions = Unit.directions;
+                    for (int i = 8; --i >= 0;) {
+                        Direction dir = directions[i];
+                        if (rc.canDropRat(dir)) {
+                            MapLocation next = my_loc.add(dir);
+                            int dist = next.distanceSquaredTo(closest_king);
+                            if (dist < closest) {
+                                best = dir;
+                                closest = dist;
+                            }
+                        }
+                    }
+
+                    if (best != null) {
+                        rc.dropRat(best);
+                        break go_home;
+                    }
+                }
+
+                if (my_loc.distanceSquaredTo(closest_king) > 17) {
+                    Movement.urgent = true;
+                    Unit.nav.move(closest_king);
+                }
+
+                if (bring_ally_home && my_loc.distanceSquaredTo(closest_king) <= 29) {
+                    int closest = 17;
+                    Direction best = null;
+                    Direction[] directions = Unit.directions;
+                    for (int i = 8; --i >= 0;) {
+                        Direction dir = directions[i];
+                        if (rc.canDropRat(dir)) {
+                            MapLocation next = my_loc.add(dir);
+                            int dist = next.distanceSquaredTo(closest_king);
+                            if (dist < closest) {
+                                best = dir;
+                                closest = dist;
+                            }
+                        }
+                    }
+
+                    if (best != null) {
+                        rc.dropRat(best);
+                        break go_home;
+                    }
+                }
+
+                my_loc = rc.getLocation();
+                if (my_loc.distanceSquaredTo(closest_king) <= 29) {
+                    Direction dir = my_loc.directionTo(closest_king);
+                    if (rc.canTurn() && rc.getDirection() != dir) {
+                        rc.turn(dir);
+                    }
+                }
+
+                Unit.explore_last_gain = rc.getRoundNum();
+                break movement;
+            }
             if (rc.getRoundNum() == Unit.born_turn) {
                 if (Unit.cost_when_born >= 30) {
                     Economy.dissatisfaction = 90;
@@ -126,7 +190,7 @@ public class BabyRat {
                 Unit.cheese_target = null;
             }
 
-            for (int i = cheeses.length();;) {
+            for (int i = cheeses.length(); ; ) {
                 if (Unit.cheese_target != null) {
                     if (rc.canSenseLocation(Unit.cheese_target)) {
                         if (rc.senseMapInfo(Unit.cheese_target).getCheeseAmount() == 0) {
@@ -142,7 +206,7 @@ public class BabyRat {
                 int hash = cheeses.charAt(i);
 
                 Unit.cheese_target = new MapLocation(hash >> 6, hash & 63);
-                if (Unit.cheese_target.distanceSquaredTo(loc) > 50) {
+                if (Unit.cheese_target.distanceSquaredTo(my_loc) > 50) {
                     Unit.cheese_target = null;
                     cheeses.deleteCharAt(i);
                 } else {
@@ -158,12 +222,12 @@ public class BabyRat {
                 if (Bfs.move_ignore_dirt(m0, m1, false)) {
                     Unit.nav.reset();
                 } else if (Unit.cheese_target != null) {
-                    rc.setIndicatorLine(loc, Unit.cheese_target, 255, 255, 0);
+                    rc.setIndicatorLine(my_loc, Unit.cheese_target, 255, 255, 0);
                     Unit.nav.move(Unit.cheese_target);
                 } else {
                     Exploration.find_target();
                     Unit.nav.move(Unit.explore_target);
-                    rc.setIndicatorLine(loc, Unit.explore_target, 255, 0, 0);
+                    rc.setIndicatorLine(my_loc, Unit.explore_target, 255, 0, 0);
                     if (rc.getLocation().distanceSquaredTo(Unit.explore_target) < Unit.bestdist) {
                         Unit.bestdist = rc.getLocation().distanceSquaredTo(Unit.explore_target);
                         Unit.explore_last_gain = rc.getRoundNum();
@@ -179,24 +243,24 @@ public class BabyRat {
 
         Terraform.clear_surroundings();
 
-        loc = rc.getLocation();
+        my_loc = rc.getLocation();
         if (rc.canTurn() && Combat.allowed_turn) {
             if (Unit.danger != null) {
-                Direction dir = loc.directionTo(Unit.danger);
+                Direction dir = my_loc.directionTo(Unit.danger);
                 if (dir != Direction.CENTER) {
-                    rc.turn(loc.directionTo(Unit.danger));
+                    rc.turn(my_loc.directionTo(Unit.danger));
                 }
             } else if(Unit.throw_target != null) {
 //                rc.setIndicatorLine(loc, Unit.wall_target, 0, 0, 0);
                 Unit.debug("Wall " + Unit.wall_target);
-                Direction dir = loc.directionTo(Unit.wall_target);
+                Direction dir = my_loc.directionTo(Unit.wall_target);
                 if(dir != Direction.CENTER) {
                     rc.turn(dir);
                 }
             } else if (Unit.enemy_target != null) {
-                Direction dir = loc.directionTo(Unit.enemy_target);
+                Direction dir = my_loc.directionTo(Unit.enemy_target);
                 if (dir != Direction.CENTER) {
-                    rc.turn(loc.directionTo(Unit.enemy_target));
+                    rc.turn(my_loc.directionTo(Unit.enemy_target));
                 }
             } else if (!Movement.urgent || rc.getTurningCooldownTurns() < (rc.getCarrying() == null ? 10 : 5)) {
                 if (Rng.xss() < 0x40000000) {
