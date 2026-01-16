@@ -1768,7 +1768,7 @@ public class Combat {
 
             if (rc.isMovementReady() && rc.isActionReady()) try_move: {
                 RobotInfo danger_info = rc.senseRobotAtLocation(danger);
-                if (danger_info.getHealth() - 10 <= rc.getHealth()) {
+                if (danger_info != null && danger_info.getHealth() - 10 <= rc.getHealth()) {
                     Direction dir = loc.directionTo(danger), my_dir = rc.getDirection();
                     if (loc.add(dir).add(dir).equals(danger)) {
                         if ((dir.ordinal() & 1) > 0) {

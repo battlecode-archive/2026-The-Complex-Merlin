@@ -321,6 +321,8 @@ task runWithoutBuild(type: JavaExec) {
   classpath = sourceSets.main.runtimeClasspath
   args = ['-c=-']
   jvmArgs = [
+    '-Xmx50m',
+    '-XX:+UseSerialGC',
     '--add-opens=java.base/jdk.internal.misc=ALL-UNNAMED',
     '--add-opens=java.base/jdk.internal.math=ALL-UNNAMED',
     '--add-opens=java.base/jdk.internal.util=ALL-UNNAMED',
