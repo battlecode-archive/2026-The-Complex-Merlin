@@ -304,6 +304,7 @@ public class Server implements Runnable {
             }
         }
 
+        say("Seed: " + loadedMap.getSeed());
         say(getWinnerString(currentGame, currentWorld.getWinner(), currentWorld.getCurrentRound()));
         say("-------------------- Match Finished --------------------");
 

@@ -442,7 +442,7 @@ public class AttackCat {
                 place_trap_around(cat_loc.add(cat_dir), cat_dir);
             }
         }
-        else if((rc.getGlobalCheese() >= 800 || cat_info.getHealth() < 1500) && cat_info != null) {
+        else if(cat_info != null && (rc.getGlobalCheese() >= 800 || cat_info.getHealth() < 1500)) {
             if(cnt <= 2) {
                 place_trap_around(cat_loc, cat_dir);
                 place_trap_around(cat_loc.add(cat_dir), cat_dir);

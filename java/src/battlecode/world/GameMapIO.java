@@ -52,7 +52,6 @@ public final class GameMapIO {
      * @throws IOException if the map fails to load or can't be found.
      */
     public static LiveMap loadMap(int seed, String mapName, File mapDir, boolean teamsReversed) throws IOException {
-        System.out.println("Loading map with seed " + seed);
         final LiveMap result;
 
         final File mapFile = new File(mapDir, mapName + MAP_EXTENSION);
