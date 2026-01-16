@@ -636,8 +636,9 @@ public class Spawning {
         }
 
         if (best != null) {
-            if (rc.canTurn()) {
-                rc.turn(best.directionTo(target));
+            Direction dir = best.equals(target) ? rc.getLocation().directionTo(best) : best.directionTo(target);
+            if (rc.canTurn() && rc.getDirection() != dir) {
+                rc.turn(dir);
             }
             rc.buildRat(best);
         }
