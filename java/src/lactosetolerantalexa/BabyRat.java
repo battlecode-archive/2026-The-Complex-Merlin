@@ -287,11 +287,11 @@ public class BabyRat {
                     rc.turn(my_loc.directionTo(Unit.enemy_target));
                 }
             } else if (!Movement.urgent || rc.getTurningCooldownTurns() < (rc.getCarrying() == null ? 10 : 5)) {
-                if (Rng.xss() < 0x40000000) {
-                    rc.turn(rc.getDirection().rotateLeft().rotateLeft());
-                } else {
-                    rc.turn(rc.getDirection().rotateRight().rotateRight());
-                }
+//                if (Rng.xss() < 0x40000000) {
+//                    rc.turn(rc.getDirection().rotateLeft().rotateLeft());
+//                } else {
+//                    rc.turn(rc.getDirection().rotateRight().rotateRight());
+//                }
             }
         }
 

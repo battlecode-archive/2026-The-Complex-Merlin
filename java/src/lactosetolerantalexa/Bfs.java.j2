@@ -555,44 +555,76 @@ public class Bfs {
     public static void move_adj{{ tag }}(long r0, boolean greedy) throws Exception {
         if ((r0 & 0b1000000000000000000000000000000000000000000000000L) > 0) return;
 
-        RobotController rc = Unit.rc;{% if tag == "_ignore_dirt" %}
+        RobotController rc = Unit.rc;
+        Direction my_dir = rc.getDirection();{% if tag == "_ignore_dirt" %}
         MapLocation loc = rc.getLocation();
         StringBuilder[] pass = Unit.pass;{% endif %}
-        switch (rc.getDirection()) {
-{% for i in range(8) %}            case Direction.{{ name[i] }}:
-                if (rc.canMove(Direction.{{ name[i] }}) && (r0 & {{ mask[i] }}L) > 0) {
-                    Movement.move(Direction.{{ name[i] }});
-                    return;
-                }
-                break;
-{% endfor %}        }
 
         long score = 0;
         Direction best = null;
 
-{% for i in range(8) %}
-        if ((r0 & {{ mask[i] }}L) > 0) {
-            if (rc.canMove(Direction.{{ name[i] }})) {
-                long cur = {{ 4 if i % 2 else 3 }}L << 31 | Rng.mcg();
-                if (cur >= score) {
-                    score = cur;
-                    best = Direction.{{ name [i] }};
-                }
-            }{% if tag == "_ignore_dirt" %} else {
-                int x = loc.x, y = loc.y;
-                {% if DX[i] > 0 %}++x; {% endif %}{% if DX[i] < 0 %}--x; {% endif %}{% if DY[i] > 0 %}++y; {% endif %}{% if DY[i] < 0 %}--y; {% endif %}
-                if (x >= 0 && y >= 0) {
-                    if (pass[y].charAt(x) == '2') {
-                        long cur = {{ 2 if i % 2 else 1 }}L << 31 | Rng.mcg();
-                        if (cur >= score) {
-                            score = cur;
-                            best = Direction.{{ name [i] }};
+        if (rc.canTurn()) { {% for i in range(8) %}
+            if ((r0 & {{ mask[i] }}L) > 0) {
+                if (rc.canMove(Direction.{{ name[i] }})) {
+                    long cur = {{ 4 if i % 2 else 3 }}L << 31 | Rng.mcg();
+                    switch (my_dir) {
+                        case Direction.{{ name[(i + 6) % 8] }}:
+                        case Direction.{{ name[(i + 2) % 8] }}:
+                            cur += 3L << 33;
+                            break;
+                        case Direction.{{ name[(i + 7) % 8] }}:
+                        case Direction.{{ name[(i + 1) % 8] }}:
+                            cur += 2L << 33;
+                            break;
+                        case Direction.{{ name[i] }}:
+                            cur += 1L << 33;
+                    }
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.{{ name [i] }};
+                    }
+                }{% if tag == "_ignore_dirt" %} else {
+                    int x = loc.x, y = loc.y;
+                    {% if DX[i] > 0 %}++x; {% endif %}{% if DX[i] < 0 %}--x; {% endif %}{% if DY[i] > 0 %}++y; {% endif %}{% if DY[i] < 0 %}--y; {% endif %}
+                    if (x >= 0 && y >= 0) {
+                        if (pass[y].charAt(x) == '2') {
+                            long cur = {{ 2 if i % 2 else 1 }}L << 31 | Rng.mcg();
+                            if (cur >= score) {
+                                score = cur;
+                                best = Direction.{{ name [i] }};
+                            }
                         }
                     }
-                }
-            }{% endif %}
+                }{% endif %}
+            }{% endfor %}
+        } else { {% for i in range(8) %}
+            if ((r0 & {{ mask[i] }}L) > 0) {
+                if (rc.canMove(Direction.{{ name[i] }})) {
+                    long cur = {{ 4 if i % 2 else 3 }}L << 31 | Rng.mcg();
+                    switch (my_dir) {
+                        case Direction.{{ name[i] }}:
+                            cur += 1L << 33;
+                    }
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.{{ name [i] }};
+                    }
+                }{% if tag == "_ignore_dirt" %} else {
+                    int x = loc.x, y = loc.y;
+                    {% if DX[i] > 0 %}++x; {% endif %}{% if DX[i] < 0 %}--x; {% endif %}{% if DY[i] > 0 %}++y; {% endif %}{% if DY[i] < 0 %}--y; {% endif %}
+                    if (x >= 0 && y >= 0) {
+                        if (pass[y].charAt(x) == '2') {
+                            long cur = {{ 2 if i % 2 else 1 }}L << 31 | Rng.mcg();
+                            if (cur >= score) {
+                                score = cur;
+                                best = Direction.{{ name [i] }};
+                            }
+                        }
+                    }
+                }{% endif %}
+            }{% endfor %}
         }
-        {% endfor %}
+
         if (best != null) {
             Movement.move{{ tag }}(best);
         }

@@ -755,141 +755,287 @@ public class Bfs {
         if ((r0 & 0b1000000000000000000000000000000000000000000000000L) > 0) return;
 
         RobotController rc = Unit.rc;
-        switch (rc.getDirection()) {
-            case Direction.NORTH:
-                if (rc.canMove(Direction.NORTH) && (r0 & 288230376151711744L) > 0) {
-                    Movement.move(Direction.NORTH);
-                    return;
-                }
-                break;
-            case Direction.NORTHEAST:
-                if (rc.canMove(Direction.NORTHEAST) && (r0 & 576460752303423488L) > 0) {
-                    Movement.move(Direction.NORTHEAST);
-                    return;
-                }
-                break;
-            case Direction.EAST:
-                if (rc.canMove(Direction.EAST) && (r0 & 562949953421312L) > 0) {
-                    Movement.move(Direction.EAST);
-                    return;
-                }
-                break;
-            case Direction.SOUTHEAST:
-                if (rc.canMove(Direction.SOUTHEAST) && (r0 & 549755813888L) > 0) {
-                    Movement.move(Direction.SOUTHEAST);
-                    return;
-                }
-                break;
-            case Direction.SOUTH:
-                if (rc.canMove(Direction.SOUTH) && (r0 & 274877906944L) > 0) {
-                    Movement.move(Direction.SOUTH);
-                    return;
-                }
-                break;
-            case Direction.SOUTHWEST:
-                if (rc.canMove(Direction.SOUTHWEST) && (r0 & 137438953472L) > 0) {
-                    Movement.move(Direction.SOUTHWEST);
-                    return;
-                }
-                break;
-            case Direction.WEST:
-                if (rc.canMove(Direction.WEST) && (r0 & 140737488355328L) > 0) {
-                    Movement.move(Direction.WEST);
-                    return;
-                }
-                break;
-            case Direction.NORTHWEST:
-                if (rc.canMove(Direction.NORTHWEST) && (r0 & 144115188075855872L) > 0) {
-                    Movement.move(Direction.NORTHWEST);
-                    return;
-                }
-                break;
-        }
+        Direction my_dir = rc.getDirection();
 
         long score = 0;
         Direction best = null;
 
+        if (rc.canTurn()) { 
+            if ((r0 & 288230376151711744L) > 0) {
+                if (rc.canMove(Direction.NORTH)) {
+                    long cur = 3L << 31 | Rng.mcg();
+                    switch (my_dir) {
+                        case Direction.WEST:
+                        case Direction.EAST:
+                            cur += 3L << 33;
+                            break;
+                        case Direction.NORTHWEST:
+                        case Direction.NORTHEAST:
+                            cur += 2L << 33;
+                            break;
+                        case Direction.NORTH:
+                            cur += 1L << 33;
+                    }
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.NORTH;
+                    }
+                }
+            }
+            if ((r0 & 576460752303423488L) > 0) {
+                if (rc.canMove(Direction.NORTHEAST)) {
+                    long cur = 4L << 31 | Rng.mcg();
+                    switch (my_dir) {
+                        case Direction.NORTHWEST:
+                        case Direction.SOUTHEAST:
+                            cur += 3L << 33;
+                            break;
+                        case Direction.NORTH:
+                        case Direction.EAST:
+                            cur += 2L << 33;
+                            break;
+                        case Direction.NORTHEAST:
+                            cur += 1L << 33;
+                    }
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.NORTHEAST;
+                    }
+                }
+            }
+            if ((r0 & 562949953421312L) > 0) {
+                if (rc.canMove(Direction.EAST)) {
+                    long cur = 3L << 31 | Rng.mcg();
+                    switch (my_dir) {
+                        case Direction.NORTH:
+                        case Direction.SOUTH:
+                            cur += 3L << 33;
+                            break;
+                        case Direction.NORTHEAST:
+                        case Direction.SOUTHEAST:
+                            cur += 2L << 33;
+                            break;
+                        case Direction.EAST:
+                            cur += 1L << 33;
+                    }
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.EAST;
+                    }
+                }
+            }
+            if ((r0 & 549755813888L) > 0) {
+                if (rc.canMove(Direction.SOUTHEAST)) {
+                    long cur = 4L << 31 | Rng.mcg();
+                    switch (my_dir) {
+                        case Direction.NORTHEAST:
+                        case Direction.SOUTHWEST:
+                            cur += 3L << 33;
+                            break;
+                        case Direction.EAST:
+                        case Direction.SOUTH:
+                            cur += 2L << 33;
+                            break;
+                        case Direction.SOUTHEAST:
+                            cur += 1L << 33;
+                    }
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.SOUTHEAST;
+                    }
+                }
+            }
+            if ((r0 & 274877906944L) > 0) {
+                if (rc.canMove(Direction.SOUTH)) {
+                    long cur = 3L << 31 | Rng.mcg();
+                    switch (my_dir) {
+                        case Direction.EAST:
+                        case Direction.WEST:
+                            cur += 3L << 33;
+                            break;
+                        case Direction.SOUTHEAST:
+                        case Direction.SOUTHWEST:
+                            cur += 2L << 33;
+                            break;
+                        case Direction.SOUTH:
+                            cur += 1L << 33;
+                    }
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.SOUTH;
+                    }
+                }
+            }
+            if ((r0 & 137438953472L) > 0) {
+                if (rc.canMove(Direction.SOUTHWEST)) {
+                    long cur = 4L << 31 | Rng.mcg();
+                    switch (my_dir) {
+                        case Direction.SOUTHEAST:
+                        case Direction.NORTHWEST:
+                            cur += 3L << 33;
+                            break;
+                        case Direction.SOUTH:
+                        case Direction.WEST:
+                            cur += 2L << 33;
+                            break;
+                        case Direction.SOUTHWEST:
+                            cur += 1L << 33;
+                    }
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.SOUTHWEST;
+                    }
+                }
+            }
+            if ((r0 & 140737488355328L) > 0) {
+                if (rc.canMove(Direction.WEST)) {
+                    long cur = 3L << 31 | Rng.mcg();
+                    switch (my_dir) {
+                        case Direction.SOUTH:
+                        case Direction.NORTH:
+                            cur += 3L << 33;
+                            break;
+                        case Direction.SOUTHWEST:
+                        case Direction.NORTHWEST:
+                            cur += 2L << 33;
+                            break;
+                        case Direction.WEST:
+                            cur += 1L << 33;
+                    }
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.WEST;
+                    }
+                }
+            }
+            if ((r0 & 144115188075855872L) > 0) {
+                if (rc.canMove(Direction.NORTHWEST)) {
+                    long cur = 4L << 31 | Rng.mcg();
+                    switch (my_dir) {
+                        case Direction.SOUTHWEST:
+                        case Direction.NORTHEAST:
+                            cur += 3L << 33;
+                            break;
+                        case Direction.WEST:
+                        case Direction.NORTH:
+                            cur += 2L << 33;
+                            break;
+                        case Direction.NORTHWEST:
+                            cur += 1L << 33;
+                    }
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.NORTHWEST;
+                    }
+                }
+            }
+        } else { 
+            if ((r0 & 288230376151711744L) > 0) {
+                if (rc.canMove(Direction.NORTH)) {
+                    long cur = 3L << 31 | Rng.mcg();
+                    switch (my_dir) {
+                        case Direction.NORTH:
+                            cur += 1L << 33;
+                    }
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.NORTH;
+                    }
+                }
+            }
+            if ((r0 & 576460752303423488L) > 0) {
+                if (rc.canMove(Direction.NORTHEAST)) {
+                    long cur = 4L << 31 | Rng.mcg();
+                    switch (my_dir) {
+                        case Direction.NORTHEAST:
+                            cur += 1L << 33;
+                    }
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.NORTHEAST;
+                    }
+                }
+            }
+            if ((r0 & 562949953421312L) > 0) {
+                if (rc.canMove(Direction.EAST)) {
+                    long cur = 3L << 31 | Rng.mcg();
+                    switch (my_dir) {
+                        case Direction.EAST:
+                            cur += 1L << 33;
+                    }
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.EAST;
+                    }
+                }
+            }
+            if ((r0 & 549755813888L) > 0) {
+                if (rc.canMove(Direction.SOUTHEAST)) {
+                    long cur = 4L << 31 | Rng.mcg();
+                    switch (my_dir) {
+                        case Direction.SOUTHEAST:
+                            cur += 1L << 33;
+                    }
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.SOUTHEAST;
+                    }
+                }
+            }
+            if ((r0 & 274877906944L) > 0) {
+                if (rc.canMove(Direction.SOUTH)) {
+                    long cur = 3L << 31 | Rng.mcg();
+                    switch (my_dir) {
+                        case Direction.SOUTH:
+                            cur += 1L << 33;
+                    }
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.SOUTH;
+                    }
+                }
+            }
+            if ((r0 & 137438953472L) > 0) {
+                if (rc.canMove(Direction.SOUTHWEST)) {
+                    long cur = 4L << 31 | Rng.mcg();
+                    switch (my_dir) {
+                        case Direction.SOUTHWEST:
+                            cur += 1L << 33;
+                    }
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.SOUTHWEST;
+                    }
+                }
+            }
+            if ((r0 & 140737488355328L) > 0) {
+                if (rc.canMove(Direction.WEST)) {
+                    long cur = 3L << 31 | Rng.mcg();
+                    switch (my_dir) {
+                        case Direction.WEST:
+                            cur += 1L << 33;
+                    }
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.WEST;
+                    }
+                }
+            }
+            if ((r0 & 144115188075855872L) > 0) {
+                if (rc.canMove(Direction.NORTHWEST)) {
+                    long cur = 4L << 31 | Rng.mcg();
+                    switch (my_dir) {
+                        case Direction.NORTHWEST:
+                            cur += 1L << 33;
+                    }
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.NORTHWEST;
+                    }
+                }
+            }
+        }
 
-        if ((r0 & 288230376151711744L) > 0) {
-            if (rc.canMove(Direction.NORTH)) {
-                long cur = 3L << 31 | Rng.mcg();
-                if (cur >= score) {
-                    score = cur;
-                    best = Direction.NORTH;
-                }
-            }
-        }
-        
-        if ((r0 & 576460752303423488L) > 0) {
-            if (rc.canMove(Direction.NORTHEAST)) {
-                long cur = 4L << 31 | Rng.mcg();
-                if (cur >= score) {
-                    score = cur;
-                    best = Direction.NORTHEAST;
-                }
-            }
-        }
-        
-        if ((r0 & 562949953421312L) > 0) {
-            if (rc.canMove(Direction.EAST)) {
-                long cur = 3L << 31 | Rng.mcg();
-                if (cur >= score) {
-                    score = cur;
-                    best = Direction.EAST;
-                }
-            }
-        }
-        
-        if ((r0 & 549755813888L) > 0) {
-            if (rc.canMove(Direction.SOUTHEAST)) {
-                long cur = 4L << 31 | Rng.mcg();
-                if (cur >= score) {
-                    score = cur;
-                    best = Direction.SOUTHEAST;
-                }
-            }
-        }
-        
-        if ((r0 & 274877906944L) > 0) {
-            if (rc.canMove(Direction.SOUTH)) {
-                long cur = 3L << 31 | Rng.mcg();
-                if (cur >= score) {
-                    score = cur;
-                    best = Direction.SOUTH;
-                }
-            }
-        }
-        
-        if ((r0 & 137438953472L) > 0) {
-            if (rc.canMove(Direction.SOUTHWEST)) {
-                long cur = 4L << 31 | Rng.mcg();
-                if (cur >= score) {
-                    score = cur;
-                    best = Direction.SOUTHWEST;
-                }
-            }
-        }
-        
-        if ((r0 & 140737488355328L) > 0) {
-            if (rc.canMove(Direction.WEST)) {
-                long cur = 3L << 31 | Rng.mcg();
-                if (cur >= score) {
-                    score = cur;
-                    best = Direction.WEST;
-                }
-            }
-        }
-        
-        if ((r0 & 144115188075855872L) > 0) {
-            if (rc.canMove(Direction.NORTHWEST)) {
-                long cur = 4L << 31 | Rng.mcg();
-                if (cur >= score) {
-                    score = cur;
-                    best = Direction.NORTHWEST;
-                }
-            }
-        }
-        
         if (best != null) {
             Movement.move(best);
         }
@@ -968,239 +1114,481 @@ public class Bfs {
         if ((r0 & 0b1000000000000000000000000000000000000000000000000L) > 0) return;
 
         RobotController rc = Unit.rc;
+        Direction my_dir = rc.getDirection();
         MapLocation loc = rc.getLocation();
         StringBuilder[] pass = Unit.pass;
-        switch (rc.getDirection()) {
-            case Direction.NORTH:
-                if (rc.canMove(Direction.NORTH) && (r0 & 288230376151711744L) > 0) {
-                    Movement.move(Direction.NORTH);
-                    return;
-                }
-                break;
-            case Direction.NORTHEAST:
-                if (rc.canMove(Direction.NORTHEAST) && (r0 & 576460752303423488L) > 0) {
-                    Movement.move(Direction.NORTHEAST);
-                    return;
-                }
-                break;
-            case Direction.EAST:
-                if (rc.canMove(Direction.EAST) && (r0 & 562949953421312L) > 0) {
-                    Movement.move(Direction.EAST);
-                    return;
-                }
-                break;
-            case Direction.SOUTHEAST:
-                if (rc.canMove(Direction.SOUTHEAST) && (r0 & 549755813888L) > 0) {
-                    Movement.move(Direction.SOUTHEAST);
-                    return;
-                }
-                break;
-            case Direction.SOUTH:
-                if (rc.canMove(Direction.SOUTH) && (r0 & 274877906944L) > 0) {
-                    Movement.move(Direction.SOUTH);
-                    return;
-                }
-                break;
-            case Direction.SOUTHWEST:
-                if (rc.canMove(Direction.SOUTHWEST) && (r0 & 137438953472L) > 0) {
-                    Movement.move(Direction.SOUTHWEST);
-                    return;
-                }
-                break;
-            case Direction.WEST:
-                if (rc.canMove(Direction.WEST) && (r0 & 140737488355328L) > 0) {
-                    Movement.move(Direction.WEST);
-                    return;
-                }
-                break;
-            case Direction.NORTHWEST:
-                if (rc.canMove(Direction.NORTHWEST) && (r0 & 144115188075855872L) > 0) {
-                    Movement.move(Direction.NORTHWEST);
-                    return;
-                }
-                break;
-        }
 
         long score = 0;
         Direction best = null;
 
+        if (rc.canTurn()) { 
+            if ((r0 & 288230376151711744L) > 0) {
+                if (rc.canMove(Direction.NORTH)) {
+                    long cur = 3L << 31 | Rng.mcg();
+                    switch (my_dir) {
+                        case Direction.WEST:
+                        case Direction.EAST:
+                            cur += 3L << 33;
+                            break;
+                        case Direction.NORTHWEST:
+                        case Direction.NORTHEAST:
+                            cur += 2L << 33;
+                            break;
+                        case Direction.NORTH:
+                            cur += 1L << 33;
+                    }
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.NORTH;
+                    }
+                } else {
+                    int x = loc.x, y = loc.y;
+                    ++y; 
+                    if (x >= 0 && y >= 0) {
+                        if (pass[y].charAt(x) == '2') {
+                            long cur = 1L << 31 | Rng.mcg();
+                            if (cur >= score) {
+                                score = cur;
+                                best = Direction.NORTH;
+                            }
+                        }
+                    }
+                }
+            }
+            if ((r0 & 576460752303423488L) > 0) {
+                if (rc.canMove(Direction.NORTHEAST)) {
+                    long cur = 4L << 31 | Rng.mcg();
+                    switch (my_dir) {
+                        case Direction.NORTHWEST:
+                        case Direction.SOUTHEAST:
+                            cur += 3L << 33;
+                            break;
+                        case Direction.NORTH:
+                        case Direction.EAST:
+                            cur += 2L << 33;
+                            break;
+                        case Direction.NORTHEAST:
+                            cur += 1L << 33;
+                    }
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.NORTHEAST;
+                    }
+                } else {
+                    int x = loc.x, y = loc.y;
+                    ++x; ++y; 
+                    if (x >= 0 && y >= 0) {
+                        if (pass[y].charAt(x) == '2') {
+                            long cur = 2L << 31 | Rng.mcg();
+                            if (cur >= score) {
+                                score = cur;
+                                best = Direction.NORTHEAST;
+                            }
+                        }
+                    }
+                }
+            }
+            if ((r0 & 562949953421312L) > 0) {
+                if (rc.canMove(Direction.EAST)) {
+                    long cur = 3L << 31 | Rng.mcg();
+                    switch (my_dir) {
+                        case Direction.NORTH:
+                        case Direction.SOUTH:
+                            cur += 3L << 33;
+                            break;
+                        case Direction.NORTHEAST:
+                        case Direction.SOUTHEAST:
+                            cur += 2L << 33;
+                            break;
+                        case Direction.EAST:
+                            cur += 1L << 33;
+                    }
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.EAST;
+                    }
+                } else {
+                    int x = loc.x, y = loc.y;
+                    ++x; 
+                    if (x >= 0 && y >= 0) {
+                        if (pass[y].charAt(x) == '2') {
+                            long cur = 1L << 31 | Rng.mcg();
+                            if (cur >= score) {
+                                score = cur;
+                                best = Direction.EAST;
+                            }
+                        }
+                    }
+                }
+            }
+            if ((r0 & 549755813888L) > 0) {
+                if (rc.canMove(Direction.SOUTHEAST)) {
+                    long cur = 4L << 31 | Rng.mcg();
+                    switch (my_dir) {
+                        case Direction.NORTHEAST:
+                        case Direction.SOUTHWEST:
+                            cur += 3L << 33;
+                            break;
+                        case Direction.EAST:
+                        case Direction.SOUTH:
+                            cur += 2L << 33;
+                            break;
+                        case Direction.SOUTHEAST:
+                            cur += 1L << 33;
+                    }
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.SOUTHEAST;
+                    }
+                } else {
+                    int x = loc.x, y = loc.y;
+                    ++x; --y; 
+                    if (x >= 0 && y >= 0) {
+                        if (pass[y].charAt(x) == '2') {
+                            long cur = 2L << 31 | Rng.mcg();
+                            if (cur >= score) {
+                                score = cur;
+                                best = Direction.SOUTHEAST;
+                            }
+                        }
+                    }
+                }
+            }
+            if ((r0 & 274877906944L) > 0) {
+                if (rc.canMove(Direction.SOUTH)) {
+                    long cur = 3L << 31 | Rng.mcg();
+                    switch (my_dir) {
+                        case Direction.EAST:
+                        case Direction.WEST:
+                            cur += 3L << 33;
+                            break;
+                        case Direction.SOUTHEAST:
+                        case Direction.SOUTHWEST:
+                            cur += 2L << 33;
+                            break;
+                        case Direction.SOUTH:
+                            cur += 1L << 33;
+                    }
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.SOUTH;
+                    }
+                } else {
+                    int x = loc.x, y = loc.y;
+                    --y; 
+                    if (x >= 0 && y >= 0) {
+                        if (pass[y].charAt(x) == '2') {
+                            long cur = 1L << 31 | Rng.mcg();
+                            if (cur >= score) {
+                                score = cur;
+                                best = Direction.SOUTH;
+                            }
+                        }
+                    }
+                }
+            }
+            if ((r0 & 137438953472L) > 0) {
+                if (rc.canMove(Direction.SOUTHWEST)) {
+                    long cur = 4L << 31 | Rng.mcg();
+                    switch (my_dir) {
+                        case Direction.SOUTHEAST:
+                        case Direction.NORTHWEST:
+                            cur += 3L << 33;
+                            break;
+                        case Direction.SOUTH:
+                        case Direction.WEST:
+                            cur += 2L << 33;
+                            break;
+                        case Direction.SOUTHWEST:
+                            cur += 1L << 33;
+                    }
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.SOUTHWEST;
+                    }
+                } else {
+                    int x = loc.x, y = loc.y;
+                    --x; --y; 
+                    if (x >= 0 && y >= 0) {
+                        if (pass[y].charAt(x) == '2') {
+                            long cur = 2L << 31 | Rng.mcg();
+                            if (cur >= score) {
+                                score = cur;
+                                best = Direction.SOUTHWEST;
+                            }
+                        }
+                    }
+                }
+            }
+            if ((r0 & 140737488355328L) > 0) {
+                if (rc.canMove(Direction.WEST)) {
+                    long cur = 3L << 31 | Rng.mcg();
+                    switch (my_dir) {
+                        case Direction.SOUTH:
+                        case Direction.NORTH:
+                            cur += 3L << 33;
+                            break;
+                        case Direction.SOUTHWEST:
+                        case Direction.NORTHWEST:
+                            cur += 2L << 33;
+                            break;
+                        case Direction.WEST:
+                            cur += 1L << 33;
+                    }
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.WEST;
+                    }
+                } else {
+                    int x = loc.x, y = loc.y;
+                    --x; 
+                    if (x >= 0 && y >= 0) {
+                        if (pass[y].charAt(x) == '2') {
+                            long cur = 1L << 31 | Rng.mcg();
+                            if (cur >= score) {
+                                score = cur;
+                                best = Direction.WEST;
+                            }
+                        }
+                    }
+                }
+            }
+            if ((r0 & 144115188075855872L) > 0) {
+                if (rc.canMove(Direction.NORTHWEST)) {
+                    long cur = 4L << 31 | Rng.mcg();
+                    switch (my_dir) {
+                        case Direction.SOUTHWEST:
+                        case Direction.NORTHEAST:
+                            cur += 3L << 33;
+                            break;
+                        case Direction.WEST:
+                        case Direction.NORTH:
+                            cur += 2L << 33;
+                            break;
+                        case Direction.NORTHWEST:
+                            cur += 1L << 33;
+                    }
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.NORTHWEST;
+                    }
+                } else {
+                    int x = loc.x, y = loc.y;
+                    --x; ++y; 
+                    if (x >= 0 && y >= 0) {
+                        if (pass[y].charAt(x) == '2') {
+                            long cur = 2L << 31 | Rng.mcg();
+                            if (cur >= score) {
+                                score = cur;
+                                best = Direction.NORTHWEST;
+                            }
+                        }
+                    }
+                }
+            }
+        } else { 
+            if ((r0 & 288230376151711744L) > 0) {
+                if (rc.canMove(Direction.NORTH)) {
+                    long cur = 3L << 31 | Rng.mcg();
+                    switch (my_dir) {
+                        case Direction.NORTH:
+                            cur += 1L << 33;
+                    }
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.NORTH;
+                    }
+                } else {
+                    int x = loc.x, y = loc.y;
+                    ++y; 
+                    if (x >= 0 && y >= 0) {
+                        if (pass[y].charAt(x) == '2') {
+                            long cur = 1L << 31 | Rng.mcg();
+                            if (cur >= score) {
+                                score = cur;
+                                best = Direction.NORTH;
+                            }
+                        }
+                    }
+                }
+            }
+            if ((r0 & 576460752303423488L) > 0) {
+                if (rc.canMove(Direction.NORTHEAST)) {
+                    long cur = 4L << 31 | Rng.mcg();
+                    switch (my_dir) {
+                        case Direction.NORTHEAST:
+                            cur += 1L << 33;
+                    }
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.NORTHEAST;
+                    }
+                } else {
+                    int x = loc.x, y = loc.y;
+                    ++x; ++y; 
+                    if (x >= 0 && y >= 0) {
+                        if (pass[y].charAt(x) == '2') {
+                            long cur = 2L << 31 | Rng.mcg();
+                            if (cur >= score) {
+                                score = cur;
+                                best = Direction.NORTHEAST;
+                            }
+                        }
+                    }
+                }
+            }
+            if ((r0 & 562949953421312L) > 0) {
+                if (rc.canMove(Direction.EAST)) {
+                    long cur = 3L << 31 | Rng.mcg();
+                    switch (my_dir) {
+                        case Direction.EAST:
+                            cur += 1L << 33;
+                    }
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.EAST;
+                    }
+                } else {
+                    int x = loc.x, y = loc.y;
+                    ++x; 
+                    if (x >= 0 && y >= 0) {
+                        if (pass[y].charAt(x) == '2') {
+                            long cur = 1L << 31 | Rng.mcg();
+                            if (cur >= score) {
+                                score = cur;
+                                best = Direction.EAST;
+                            }
+                        }
+                    }
+                }
+            }
+            if ((r0 & 549755813888L) > 0) {
+                if (rc.canMove(Direction.SOUTHEAST)) {
+                    long cur = 4L << 31 | Rng.mcg();
+                    switch (my_dir) {
+                        case Direction.SOUTHEAST:
+                            cur += 1L << 33;
+                    }
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.SOUTHEAST;
+                    }
+                } else {
+                    int x = loc.x, y = loc.y;
+                    ++x; --y; 
+                    if (x >= 0 && y >= 0) {
+                        if (pass[y].charAt(x) == '2') {
+                            long cur = 2L << 31 | Rng.mcg();
+                            if (cur >= score) {
+                                score = cur;
+                                best = Direction.SOUTHEAST;
+                            }
+                        }
+                    }
+                }
+            }
+            if ((r0 & 274877906944L) > 0) {
+                if (rc.canMove(Direction.SOUTH)) {
+                    long cur = 3L << 31 | Rng.mcg();
+                    switch (my_dir) {
+                        case Direction.SOUTH:
+                            cur += 1L << 33;
+                    }
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.SOUTH;
+                    }
+                } else {
+                    int x = loc.x, y = loc.y;
+                    --y; 
+                    if (x >= 0 && y >= 0) {
+                        if (pass[y].charAt(x) == '2') {
+                            long cur = 1L << 31 | Rng.mcg();
+                            if (cur >= score) {
+                                score = cur;
+                                best = Direction.SOUTH;
+                            }
+                        }
+                    }
+                }
+            }
+            if ((r0 & 137438953472L) > 0) {
+                if (rc.canMove(Direction.SOUTHWEST)) {
+                    long cur = 4L << 31 | Rng.mcg();
+                    switch (my_dir) {
+                        case Direction.SOUTHWEST:
+                            cur += 1L << 33;
+                    }
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.SOUTHWEST;
+                    }
+                } else {
+                    int x = loc.x, y = loc.y;
+                    --x; --y; 
+                    if (x >= 0 && y >= 0) {
+                        if (pass[y].charAt(x) == '2') {
+                            long cur = 2L << 31 | Rng.mcg();
+                            if (cur >= score) {
+                                score = cur;
+                                best = Direction.SOUTHWEST;
+                            }
+                        }
+                    }
+                }
+            }
+            if ((r0 & 140737488355328L) > 0) {
+                if (rc.canMove(Direction.WEST)) {
+                    long cur = 3L << 31 | Rng.mcg();
+                    switch (my_dir) {
+                        case Direction.WEST:
+                            cur += 1L << 33;
+                    }
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.WEST;
+                    }
+                } else {
+                    int x = loc.x, y = loc.y;
+                    --x; 
+                    if (x >= 0 && y >= 0) {
+                        if (pass[y].charAt(x) == '2') {
+                            long cur = 1L << 31 | Rng.mcg();
+                            if (cur >= score) {
+                                score = cur;
+                                best = Direction.WEST;
+                            }
+                        }
+                    }
+                }
+            }
+            if ((r0 & 144115188075855872L) > 0) {
+                if (rc.canMove(Direction.NORTHWEST)) {
+                    long cur = 4L << 31 | Rng.mcg();
+                    switch (my_dir) {
+                        case Direction.NORTHWEST:
+                            cur += 1L << 33;
+                    }
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.NORTHWEST;
+                    }
+                } else {
+                    int x = loc.x, y = loc.y;
+                    --x; ++y; 
+                    if (x >= 0 && y >= 0) {
+                        if (pass[y].charAt(x) == '2') {
+                            long cur = 2L << 31 | Rng.mcg();
+                            if (cur >= score) {
+                                score = cur;
+                                best = Direction.NORTHWEST;
+                            }
+                        }
+                    }
+                }
+            }
+        }
 
-        if ((r0 & 288230376151711744L) > 0) {
-            if (rc.canMove(Direction.NORTH)) {
-                long cur = 3L << 31 | Rng.mcg();
-                if (cur >= score) {
-                    score = cur;
-                    best = Direction.NORTH;
-                }
-            } else {
-                int x = loc.x, y = loc.y;
-                ++y; 
-                if (x >= 0 && y >= 0) {
-                    if (pass[y].charAt(x) == '2') {
-                        long cur = 1L << 31 | Rng.mcg();
-                        if (cur >= score) {
-                            score = cur;
-                            best = Direction.NORTH;
-                        }
-                    }
-                }
-            }
-        }
-        
-        if ((r0 & 576460752303423488L) > 0) {
-            if (rc.canMove(Direction.NORTHEAST)) {
-                long cur = 4L << 31 | Rng.mcg();
-                if (cur >= score) {
-                    score = cur;
-                    best = Direction.NORTHEAST;
-                }
-            } else {
-                int x = loc.x, y = loc.y;
-                ++x; ++y; 
-                if (x >= 0 && y >= 0) {
-                    if (pass[y].charAt(x) == '2') {
-                        long cur = 2L << 31 | Rng.mcg();
-                        if (cur >= score) {
-                            score = cur;
-                            best = Direction.NORTHEAST;
-                        }
-                    }
-                }
-            }
-        }
-        
-        if ((r0 & 562949953421312L) > 0) {
-            if (rc.canMove(Direction.EAST)) {
-                long cur = 3L << 31 | Rng.mcg();
-                if (cur >= score) {
-                    score = cur;
-                    best = Direction.EAST;
-                }
-            } else {
-                int x = loc.x, y = loc.y;
-                ++x; 
-                if (x >= 0 && y >= 0) {
-                    if (pass[y].charAt(x) == '2') {
-                        long cur = 1L << 31 | Rng.mcg();
-                        if (cur >= score) {
-                            score = cur;
-                            best = Direction.EAST;
-                        }
-                    }
-                }
-            }
-        }
-        
-        if ((r0 & 549755813888L) > 0) {
-            if (rc.canMove(Direction.SOUTHEAST)) {
-                long cur = 4L << 31 | Rng.mcg();
-                if (cur >= score) {
-                    score = cur;
-                    best = Direction.SOUTHEAST;
-                }
-            } else {
-                int x = loc.x, y = loc.y;
-                ++x; --y; 
-                if (x >= 0 && y >= 0) {
-                    if (pass[y].charAt(x) == '2') {
-                        long cur = 2L << 31 | Rng.mcg();
-                        if (cur >= score) {
-                            score = cur;
-                            best = Direction.SOUTHEAST;
-                        }
-                    }
-                }
-            }
-        }
-        
-        if ((r0 & 274877906944L) > 0) {
-            if (rc.canMove(Direction.SOUTH)) {
-                long cur = 3L << 31 | Rng.mcg();
-                if (cur >= score) {
-                    score = cur;
-                    best = Direction.SOUTH;
-                }
-            } else {
-                int x = loc.x, y = loc.y;
-                --y; 
-                if (x >= 0 && y >= 0) {
-                    if (pass[y].charAt(x) == '2') {
-                        long cur = 1L << 31 | Rng.mcg();
-                        if (cur >= score) {
-                            score = cur;
-                            best = Direction.SOUTH;
-                        }
-                    }
-                }
-            }
-        }
-        
-        if ((r0 & 137438953472L) > 0) {
-            if (rc.canMove(Direction.SOUTHWEST)) {
-                long cur = 4L << 31 | Rng.mcg();
-                if (cur >= score) {
-                    score = cur;
-                    best = Direction.SOUTHWEST;
-                }
-            } else {
-                int x = loc.x, y = loc.y;
-                --x; --y; 
-                if (x >= 0 && y >= 0) {
-                    if (pass[y].charAt(x) == '2') {
-                        long cur = 2L << 31 | Rng.mcg();
-                        if (cur >= score) {
-                            score = cur;
-                            best = Direction.SOUTHWEST;
-                        }
-                    }
-                }
-            }
-        }
-        
-        if ((r0 & 140737488355328L) > 0) {
-            if (rc.canMove(Direction.WEST)) {
-                long cur = 3L << 31 | Rng.mcg();
-                if (cur >= score) {
-                    score = cur;
-                    best = Direction.WEST;
-                }
-            } else {
-                int x = loc.x, y = loc.y;
-                --x; 
-                if (x >= 0 && y >= 0) {
-                    if (pass[y].charAt(x) == '2') {
-                        long cur = 1L << 31 | Rng.mcg();
-                        if (cur >= score) {
-                            score = cur;
-                            best = Direction.WEST;
-                        }
-                    }
-                }
-            }
-        }
-        
-        if ((r0 & 144115188075855872L) > 0) {
-            if (rc.canMove(Direction.NORTHWEST)) {
-                long cur = 4L << 31 | Rng.mcg();
-                if (cur >= score) {
-                    score = cur;
-                    best = Direction.NORTHWEST;
-                }
-            } else {
-                int x = loc.x, y = loc.y;
-                --x; ++y; 
-                if (x >= 0 && y >= 0) {
-                    if (pass[y].charAt(x) == '2') {
-                        long cur = 2L << 31 | Rng.mcg();
-                        if (cur >= score) {
-                            score = cur;
-                            best = Direction.NORTHWEST;
-                        }
-                    }
-                }
-            }
-        }
-        
         if (best != null) {
             Movement.move_ignore_dirt(best);
         }

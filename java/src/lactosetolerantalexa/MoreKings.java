@@ -47,12 +47,7 @@ public class MoreKings {
                 rc.becomeRatKing();
                 Unit.king_index = Unit.num_kings;
                 Unit.num_kings++;
-                int x = loc.x, y = loc.y;
-                ++x;
-                ++y;
-                int hash = x / 3 * 20 + y / 3;
-                ++hash;
-                rc.writeSharedArray(55 + Unit.king_index, hash);
+                Communications.write_king_loc();
                 rc.writeSharedArray(60, 0);
             }
         }

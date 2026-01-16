@@ -73,8 +73,6 @@ public class Symmetry {
             char c;
             map_infos_loop: switch (map_infos.length) { 
                 case 22:
-                    System.out.println("SYMMETRY");
-                    Profiler.start();
                     loc = map_infos[21].getMapLocation();
                     x = loc.x;
                     y = loc.y;
@@ -96,7 +94,6 @@ public class Symmetry {
                         case '৶':  // u09f6
                             rot = false;
                     }
-                    Profiler.end();
                 case 21:
                     loc = map_infos[20].getMapLocation();
                     x = loc.x;
