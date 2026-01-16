@@ -378,114 +378,114 @@ public class Combat {
                                 }
                             }
 
-//                            if (rc.senseRobotAtLocation(e_loc).getRawCheeseAmount() > 20) try_trap: {
-//                                MapLocation next = e_loc.add(em_info.dir);
-//                                for (int i = 8; --i >= 0;) {
-//                                    MapLocation pot = next.add(directions[i]);
-//                                    if (rc.canSenseLocation(pot) && rc.senseMapInfo(pot).getTrap() == TrapType.RAT_TRAP) {
-//                                        Unit.debug("Already has trap");
-//                                        break try_trap;
-//                                    }
-//                                }
-//                                Unit.debug("Worthy target. Try trap");
-//                                if (rc.canSenseLocation(next) && rc.senseRobotAtLocation(next) == null) {
-//                                    MapInfo map_info = rc.senseMapInfo(next);
-//                                    Unit.debug("Can sense " + next + " not occupied");
-//                                    if (map_info.isPassable() && map_info.getTrap() == TrapType.NONE) {
-//                                        Direction best = null;
-//                                        int score = 0;
-//                                        Unit.debug("Feasible, try directions");
-//                                        // TODO: randomise
-//                                        for (int i = 8; --i >= 0; ) {
-//                                            Direction dir = directions[i];
-//                                            if (rc.canMove(dir)) {
-//                                                MapLocation loc = my_loc.add(dir);
-//                                                if (loc.isAdjacentTo(next) && !loc.isAdjacentTo(e_loc)) {
-//                                                    switch (dir.ordinal() - loc.directionTo(next).ordinal()) {
-//                                                        case -1:
-//                                                        case 7:
-//                                                        case 0:
-//                                                        case 1:
-//                                                        case -7:
-//                                                            int cur_score = dir == my_dir ? 2 : 1;
-//                                                            if (cur_score > score) {
-//                                                                best = dir;
-//                                                                score = cur_score;
-//                                                            }
-//                                                    }
-//                                                }
-//                                            }
-//                                        }
-//
-//                                        if (best != null) {
-//                                            if (best != my_dir) {
-//                                                rc.turn(best);
-//                                                turning_ready = false;
-//                                            }
-//
-//                                            rc.move(best);
-//                                            movement_ready = false;
-//                                            if (rc.canPlaceRatTrap(next)) {
-//                                                rc.placeRatTrap(next);
-//                                                action_ready = false;
-//                                            } else {
-//                                                Unit.debug("I got scammed");
-//                                            }
-//
-//                                            continue;
-//                                        }
-//                                    }
-//                                }
-//                            }
+                            if (rc.senseRobotAtLocation(e_loc).getRawCheeseAmount() > 20) try_trap: {
+                                MapLocation next = e_loc.add(em_info.dir);
+                                for (int i = 8; --i >= 0;) {
+                                    MapLocation pot = next.add(directions[i]);
+                                    if (rc.canSenseLocation(pot) && rc.senseMapInfo(pot).getTrap() == TrapType.RAT_TRAP) {
+                                        Unit.debug("Already has trap");
+                                        break try_trap;
+                                    }
+                                }
+                                Unit.debug("Worthy target. Try trap");
+                                if (rc.canSenseLocation(next) && rc.senseRobotAtLocation(next) == null) {
+                                    MapInfo map_info = rc.senseMapInfo(next);
+                                    Unit.debug("Can sense " + next + " not occupied");
+                                    if (map_info.isPassable() && map_info.getTrap() == TrapType.NONE) {
+                                        Direction best = null;
+                                        int score = 0;
+                                        Unit.debug("Feasible, try directions");
+                                        // TODO: randomise
+                                        for (int i = 8; --i >= 0; ) {
+                                            Direction dir = directions[i];
+                                            if (rc.canMove(dir)) {
+                                                MapLocation loc = my_loc.add(dir);
+                                                if (loc.isAdjacentTo(next) && !loc.isAdjacentTo(e_loc)) {
+                                                    switch (dir.ordinal() - loc.directionTo(next).ordinal()) {
+                                                        case -1:
+                                                        case 7:
+                                                        case 0:
+                                                        case 1:
+                                                        case -7:
+                                                            int cur_score = dir == my_dir ? 2 : 1;
+                                                            if (cur_score > score) {
+                                                                best = dir;
+                                                                score = cur_score;
+                                                            }
+                                                    }
+                                                }
+                                            }
+                                        }
+
+                                        if (best != null) {
+                                            if (best != my_dir) {
+                                                rc.turn(best);
+                                                turning_ready = false;
+                                            }
+
+                                            rc.move(best);
+                                            movement_ready = false;
+                                            if (rc.canPlaceRatTrap(next)) {
+                                                rc.placeRatTrap(next);
+                                                action_ready = false;
+                                            } else {
+                                                Unit.debug("I got scammed");
+                                            }
+
+                                            continue;
+                                        }
+                                    }
+                                }
+                            }
                         } else if (len >= 3) {
                             try_trap: {
                                 // Lots of enemies. Definitely want to trap.
                                 MapLocation best = null;
                                 double max_ev = 0;
 
-//                                for (Direction dir: new Direction[]{my_dir, my_dir.rotateLeft(), my_dir.rotateRight()}) {
-//                                    MapLocation loc = my_loc.add(dir);
-//                                    if (rc.canPlaceRatTrap(loc)) {
-//                                        double ev = 0;
-//                                        for (int i = len; --i >= 0; ) {
-//                                            EnemyMicroInfo em_info = em_infos[i];
-//                                            MapLocation e_loc = em_info.loc;
-//                                            // No point in placing trap if they're adjacent to us?
-//                                            if (!e_loc.isAdjacentTo(my_loc)) {
-//                                                if (em_info.health > my_health) {
-//                                                    if (e_loc.add(e_loc.directionTo(my_loc)).isAdjacentTo(loc)) {
-//                                                        // They have more health so it's likely they'll come to us
-//                                                        ev += 1;
-//                                                        continue;
-//                                                    }
-//                                                }
-//
-//                                                Direction e_dir = em_info.dir;
-//                                                if (e_loc.add(e_dir).isAdjacentTo(loc)) {
-//                                                    ev += 0.9;
-//                                                } else if (e_loc.add(e_dir.rotateLeft()).isAdjacentTo(loc)) {
-//                                                    ev += 0.6;
-//                                                } else if (e_loc.add(e_dir.rotateRight()).isAdjacentTo(loc)) {
-//                                                    ev += 0.6;
-//                                                }
-//                                                // TODO: consider more cases if bytecode allows
-//                                            }
-//                                        }
-//
-//                                        if (ev > max_ev) {
-//                                            best = loc;
-//                                            max_ev = ev;
-//                                        }
-//                                    } else if (rc.canSenseLocation(loc) && rc.senseMapInfo(loc).getTrap() != TrapType.NONE) {
-//                                        break try_trap;
-//                                    }
-//                                }
-//
-//                                if (max_ev >= 1.9) {
-//                                    rc.placeRatTrap(best);
-//                                    return false;
-//                                }
-//
+                                for (Direction dir: new Direction[]{my_dir, my_dir.rotateLeft(), my_dir.rotateRight()}) {
+                                    MapLocation loc = my_loc.add(dir);
+                                    if (rc.canPlaceRatTrap(loc)) {
+                                        double ev = 0;
+                                        for (int i = len; --i >= 0; ) {
+                                            EnemyMicroInfo em_info = em_infos[i];
+                                            MapLocation e_loc = em_info.loc;
+                                            // No point in placing trap if they're adjacent to us?
+                                            if (!e_loc.isAdjacentTo(my_loc)) {
+                                                if (em_info.health > my_health) {
+                                                    if (e_loc.add(e_loc.directionTo(my_loc)).isAdjacentTo(loc)) {
+                                                        // They have more health so it's likely they'll come to us
+                                                        ev += 1;
+                                                        continue;
+                                                    }
+                                                }
+
+                                                Direction e_dir = em_info.dir;
+                                                if (e_loc.add(e_dir).isAdjacentTo(loc)) {
+                                                    ev += 0.9;
+                                                } else if (e_loc.add(e_dir.rotateLeft()).isAdjacentTo(loc)) {
+                                                    ev += 0.6;
+                                                } else if (e_loc.add(e_dir.rotateRight()).isAdjacentTo(loc)) {
+                                                    ev += 0.6;
+                                                }
+                                                // TODO: consider more cases if bytecode allows
+                                            }
+                                        }
+
+                                        if (ev > max_ev) {
+                                            best = loc;
+                                            max_ev = ev;
+                                        }
+                                    } else if (rc.canSenseLocation(loc) && rc.senseMapInfo(loc).getTrap() != TrapType.NONE) {
+                                        break try_trap;
+                                    }
+                                }
+
+                                if (max_ev >= 1.9) {
+                                    rc.placeRatTrap(best);
+                                    return false;
+                                }
+
                             }
 
                             // Treat as dangerous
@@ -1008,47 +1008,47 @@ public class Combat {
                         MapLocation best = null;
                         double max_ev = 0;
 
-//                        for (Direction dir: new Direction[]{my_dir, my_dir.rotateLeft(), my_dir.rotateRight()}) {
-//                            MapLocation loc = my_loc.add(dir);
-//                            if (rc.canPlaceRatTrap(loc)) {
-//                                double ev = 0;
-//                                for (int i = len; --i >= 0; ) {
-//                                    EnemyMicroInfo em_info = em_infos[i];
-//                                    MapLocation e_loc = em_info.loc;
-//                                    // No point in placing trap if they're adjacent to us?
-//                                    if (!e_loc.isAdjacentTo(my_loc)) {
-//                                        if (em_info.health > my_health && em_info.can_see) {
-//                                            if (e_loc.add(e_loc.directionTo(my_loc)).isAdjacentTo(loc)) {
-//                                                // They have more health so it's likely they'll come to us
-//                                                ev += 1;
-//                                                continue;
-//                                            }
-//                                        }
-//
-//                                        Direction e_dir = em_info.dir;
-//                                        if (e_loc.add(e_dir).isAdjacentTo(loc)) {
-//                                            ev += 0.9;
-//                                        } else if (e_loc.add(e_dir.rotateLeft()).isAdjacentTo(loc)) {
-//                                            ev += 0.6;
-//                                        } else if (e_loc.add(e_dir.rotateRight()).isAdjacentTo(loc)) {
-//                                            ev += 0.6;
-//                                        }
-//                                        // TODO: consider more cases if bytecode allows
-//                                    }
-//                                }
-//
-//                                if (ev > max_ev) {
-//                                    best = loc;
-//                                    max_ev = ev;
-//                                }
-//                            }
-//                        }
-//
-//                        if (max_ev >= 1) {
-//                            Unit.debug("Max ev", max_ev);
-//                            rc.placeRatTrap(best);
-//                            return false;
-//                        }
+                        for (Direction dir: new Direction[]{my_dir, my_dir.rotateLeft(), my_dir.rotateRight()}) {
+                            MapLocation loc = my_loc.add(dir);
+                            if (rc.canPlaceRatTrap(loc)) {
+                                double ev = 0;
+                                for (int i = len; --i >= 0; ) {
+                                    EnemyMicroInfo em_info = em_infos[i];
+                                    MapLocation e_loc = em_info.loc;
+                                    // No point in placing trap if they're adjacent to us?
+                                    if (!e_loc.isAdjacentTo(my_loc)) {
+                                        if (em_info.health > my_health && em_info.can_see) {
+                                            if (e_loc.add(e_loc.directionTo(my_loc)).isAdjacentTo(loc)) {
+                                                // They have more health so it's likely they'll come to us
+                                                ev += 1;
+                                                continue;
+                                            }
+                                        }
+
+                                        Direction e_dir = em_info.dir;
+                                        if (e_loc.add(e_dir).isAdjacentTo(loc)) {
+                                            ev += 0.9;
+                                        } else if (e_loc.add(e_dir.rotateLeft()).isAdjacentTo(loc)) {
+                                            ev += 0.6;
+                                        } else if (e_loc.add(e_dir.rotateRight()).isAdjacentTo(loc)) {
+                                            ev += 0.6;
+                                        }
+                                        // TODO: consider more cases if bytecode allows
+                                    }
+                                }
+
+                                if (ev > max_ev) {
+                                    best = loc;
+                                    max_ev = ev;
+                                }
+                            }
+                        }
+
+                        if (max_ev >= 1) {
+                            Unit.debug("Max ev", max_ev);
+                            rc.placeRatTrap(best);
+                            return false;
+                        }
 
                         // Plain old attacking
                         // TODO: more sophisticated priorities
@@ -1768,73 +1768,73 @@ public class Combat {
         MapLocation best = null;
         double bestscore = 0;
         Unit.debug("Try trap " + target);
-//        for(MapInfo map_info : Unit.map_infos) {
-//            MapLocation temp = map_info.getMapLocation();
-//            if(rc.canPlaceRatTrap(temp)) {
-//                double score = 0;
-//                for(RobotInfo enemy_info : enemy_infos) {
-//                    MapLocation e_loc = enemy_info.getLocation();
-//                    Direction e_dir = enemy_info.getDirection();
-//                    int val = enemy_info.getRawCheeseAmount() + 15;
-//                    if (temp.isAdjacentTo(e_loc)) {
-//                        int diff = e_dir.ordinal() - e_loc.directionTo(temp).ordinal();
-//                        switch (diff) {
-//                            case 0:
-//                                score += val;
-//                                break;
-//                            case 1:
-//                            case -1:
-//                            case 7:
-//                            case -7:
-//                                score += 0.9 * val;
-//                                break;
-//                            case 2:
-//                            case -2:
-//                            case 6:
-//                            case -6:
-//                                score += 0.6 * val;
-//                                break;
-//                            case 3:
-//                            case -3:
-//                            case 5:
-//                            case -5:
-//                                score += 0.2 * val;
-//                        }
-//                    } else {
-//                        MapLocation next = e_loc.add(e_dir);
-//                        if (next.isAdjacentTo(temp)) {
-//                            int diff = e_dir.ordinal() - next.directionTo(temp).ordinal();
-//                            switch (diff) {
-//                                case 0:
-//                                    score += 0.6 * val;
-//                                    break;
-//                                case 1:
-//                                case -1:
-//                                case 7:
-//                                case -7:
-//                                    score += 0.4 * val;
-//                                    break;
-//                                case 2:
-//                                case -2:
-//                                case 6:
-//                                case -6:
-//                                    score += 0.2 * val;
-//                            }
-//                        }
-//                    }
-//                }
-//                if(score > bestscore) {
-//                    bestscore = score;
-//                    best = temp;
-//                }
-//            }
-//        }
+        for(MapInfo map_info : Unit.map_infos) {
+            MapLocation temp = map_info.getMapLocation();
+            if(rc.canPlaceRatTrap(temp)) {
+                double score = 0;
+                for(RobotInfo enemy_info : enemy_infos) {
+                    MapLocation e_loc = enemy_info.getLocation();
+                    Direction e_dir = enemy_info.getDirection();
+                    int val = enemy_info.getRawCheeseAmount() + 15;
+                    if (temp.isAdjacentTo(e_loc)) {
+                        int diff = e_dir.ordinal() - e_loc.directionTo(temp).ordinal();
+                        switch (diff) {
+                            case 0:
+                                score += val;
+                                break;
+                            case 1:
+                            case -1:
+                            case 7:
+                            case -7:
+                                score += 0.9 * val;
+                                break;
+                            case 2:
+                            case -2:
+                            case 6:
+                            case -6:
+                                score += 0.6 * val;
+                                break;
+                            case 3:
+                            case -3:
+                            case 5:
+                            case -5:
+                                score += 0.2 * val;
+                        }
+                    } else {
+                        MapLocation next = e_loc.add(e_dir);
+                        if (next.isAdjacentTo(temp)) {
+                            int diff = e_dir.ordinal() - next.directionTo(temp).ordinal();
+                            switch (diff) {
+                                case 0:
+                                    score += 0.6 * val;
+                                    break;
+                                case 1:
+                                case -1:
+                                case 7:
+                                case -7:
+                                    score += 0.4 * val;
+                                    break;
+                                case 2:
+                                case -2:
+                                case 6:
+                                case -6:
+                                    score += 0.2 * val;
+                            }
+                        }
+                    }
+                }
+                if(score > bestscore) {
+                    bestscore = score;
+                    best = temp;
+                }
+            }
+        }
         boolean should_move = true;
-//        if(bestscore + rc.getRawCheese() >= 32 && best != null) {
-//            rc.placeRatTrap(best);
-//            Unit.debug("Placed trap " + best);
-//            should_move = false;
-//        }
+        if(bestscore + rc.getRawCheese() >= 32 && best != null) {
+            rc.placeRatTrap(best);
+            Unit.debug("Placed trap " + best);
+            should_move = false;
+        }
 
         RobotInfo enemy_info = null;
         if(rc.canSenseLocation(target)) {
