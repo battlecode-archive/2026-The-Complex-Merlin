@@ -7,6 +7,7 @@ public class BabyRat {
         RobotController rc = Unit.rc;
         MapLocation my_loc = rc.getLocation();
 
+        Symmetry.update();
         Communications.read_array();
 
         if(Unit.num_kings > 0) {

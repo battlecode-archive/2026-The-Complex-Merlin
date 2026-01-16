@@ -82,7 +82,6 @@ public class Unit {
 
         Sensing.sense(false);
         Stats.update();
-        Symmetry.update();
         Bfs.compute_pass();
 
         if (rc.getType() == UnitType.RAT_KING) {

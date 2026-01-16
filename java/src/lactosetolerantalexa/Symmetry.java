@@ -61,7 +61,1790 @@ public class Symmetry {
     }
 
     public static void update() {
-        update_mines();
+//        update_mines();
+
+        RobotController rc = Unit.rc;
+        StringBuilder[] pass = Unit.pass;
+        MapInfo[] map_infos = Unit.map_infos;
+        int Wm1 = Unit.W - 1, Hm1 = Unit.H - 1;
+        if (ver && hor && rot) {
+            MapLocation loc;
+            int x, y, oppx, oppy;
+            char c;
+            map_infos_loop: switch (map_infos.length) { 
+                case 22:
+                    System.out.println("SYMMETRY");
+                    Profiler.start();
+                    loc = map_infos[21].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                    }
+                    Profiler.end();
+                case 21:
+                    loc = map_infos[20].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                    }
+                case 20:
+                    loc = map_infos[19].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                    }
+                case 19:
+                    loc = map_infos[18].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                    }
+                case 18:
+                    loc = map_infos[17].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                    }
+                case 17:
+                    loc = map_infos[16].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                    }
+                case 16:
+                    loc = map_infos[15].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                    }
+                case 15:
+                    loc = map_infos[14].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                    }
+                case 14:
+                    loc = map_infos[13].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                    }
+                case 13:
+                    loc = map_infos[12].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                    }
+                case 12:
+                    loc = map_infos[11].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                    }
+                case 11:
+                    loc = map_infos[10].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                    }
+                case 10:
+                    loc = map_infos[9].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                    }
+                case 9:
+                    loc = map_infos[8].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                    }
+                case 8:
+                    loc = map_infos[7].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                    }
+                case 7:
+                    loc = map_infos[6].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                    }
+                case 6:
+                    loc = map_infos[5].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                    }
+                case 5:
+                    loc = map_infos[4].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                    }
+                case 4:
+                    loc = map_infos[3].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                    }
+                case 3:
+                    loc = map_infos[2].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                    }
+                case 2:
+                    loc = map_infos[1].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                    }
+                case 1:
+                    loc = map_infos[0].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                    }
+            }
+        } else if (ver && hor) {
+            MapLocation loc;
+            int x, y, oppx, oppy;
+            char c;
+            map_infos_loop: switch (map_infos.length) { 
+                case 22:
+                    loc = map_infos[21].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                case 21:
+                    loc = map_infos[20].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                case 20:
+                    loc = map_infos[19].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                case 19:
+                    loc = map_infos[18].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                case 18:
+                    loc = map_infos[17].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                case 17:
+                    loc = map_infos[16].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                case 16:
+                    loc = map_infos[15].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                case 15:
+                    loc = map_infos[14].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                case 14:
+                    loc = map_infos[13].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                case 13:
+                    loc = map_infos[12].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                case 12:
+                    loc = map_infos[11].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                case 11:
+                    loc = map_infos[10].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                case 10:
+                    loc = map_infos[9].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                case 9:
+                    loc = map_infos[8].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                case 8:
+                    loc = map_infos[7].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                case 7:
+                    loc = map_infos[6].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                case 6:
+                    loc = map_infos[5].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                case 5:
+                    loc = map_infos[4].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                case 4:
+                    loc = map_infos[3].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                case 3:
+                    loc = map_infos[2].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                case 2:
+                    loc = map_infos[1].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                case 1:
+                    loc = map_infos[0].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+            }
+        } else if (ver && rot) {
+            MapLocation loc;
+            int x, y, oppx, oppy;
+            char c;
+            map_infos_loop: switch (map_infos.length) { 
+                case 22:
+                    loc = map_infos[21].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 21:
+                    loc = map_infos[20].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 20:
+                    loc = map_infos[19].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 19:
+                    loc = map_infos[18].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 18:
+                    loc = map_infos[17].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 17:
+                    loc = map_infos[16].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 16:
+                    loc = map_infos[15].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 15:
+                    loc = map_infos[14].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 14:
+                    loc = map_infos[13].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 13:
+                    loc = map_infos[12].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 12:
+                    loc = map_infos[11].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 11:
+                    loc = map_infos[10].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 10:
+                    loc = map_infos[9].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 9:
+                    loc = map_infos[8].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 8:
+                    loc = map_infos[7].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 7:
+                    loc = map_infos[6].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 6:
+                    loc = map_infos[5].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 5:
+                    loc = map_infos[4].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 4:
+                    loc = map_infos[3].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 3:
+                    loc = map_infos[2].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 2:
+                    loc = map_infos[1].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 1:
+                    loc = map_infos[0].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[oppy].charAt(x)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            ver = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+            }
+        } else if (hor && rot) {
+            MapLocation loc;
+            int x, y, oppx, oppy;
+            char c;
+            map_infos_loop: switch (map_infos.length) { 
+                case 22:
+                    loc = map_infos[21].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 21:
+                    loc = map_infos[20].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 20:
+                    loc = map_infos[19].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 19:
+                    loc = map_infos[18].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 18:
+                    loc = map_infos[17].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 17:
+                    loc = map_infos[16].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 16:
+                    loc = map_infos[15].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 15:
+                    loc = map_infos[14].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 14:
+                    loc = map_infos[13].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 13:
+                    loc = map_infos[12].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 12:
+                    loc = map_infos[11].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 11:
+                    loc = map_infos[10].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 10:
+                    loc = map_infos[9].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 9:
+                    loc = map_infos[8].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 8:
+                    loc = map_infos[7].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 7:
+                    loc = map_infos[6].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 6:
+                    loc = map_infos[5].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 5:
+                    loc = map_infos[4].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 4:
+                    loc = map_infos[3].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 3:
+                    loc = map_infos[2].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 2:
+                    loc = map_infos[1].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+                case 1:
+                    loc = map_infos[0].getMapLocation();
+                    x = loc.x;
+                    y = loc.y;
+                    oppx = Wm1 - x;
+                    oppy = Hm1 - y;
+                    c = pass[y].charAt(x);
+                    switch (c * pass[y].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            hor = false;
+                            break map_infos_loop;
+                    }
+                    switch (c * pass[oppy].charAt(oppx)) {
+                        case 'ৃ':  // u09c3
+                        case '৶':  // u09f6
+                            rot = false;
+                            break map_infos_loop;
+                    }
+            }
+        }
+        Unit.debug(ver + " " + hor + " " + rot);
+        if (ver && !hor && !rot) {
+            symmetry = 1;
+        } else if (!ver && hor && !rot) {
+            symmetry = 2;
+        } else if (!ver && !hor && rot) {
+            symmetry = 3;
+        }
+    }
+
+    public static void update_king() {
+//        update_mines();
 
         RobotController rc = Unit.rc;
         StringBuilder[] pass = Unit.pass, seen = Unit.seen;
