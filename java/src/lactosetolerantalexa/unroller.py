@@ -5,9 +5,41 @@ from jinja2 import Environment, FileSystemLoader
 TEMPLATE_DIR = '.'  # Look in the current directory
 OUTPUT_DIR = '.' # Adjust this to your actual package path
 
+DX = [0, 1, 1, 1, 0, -1, -1, -1, 0]
+DY = [1, 1, 0, -1, -1, -1, 0, 1, 0]
+BLIND = [[""] * 8 for _ in range(9)]
+
+for i in range(9):
+    for j in range(8):
+        dx = DX[i]
+        dy = DY[i]
+        ret = 0
+        for k in range(8):
+            diff = (k - j + 8) % 8
+            if 2 <= diff <= 6:
+                dxk = dx + DX[k]
+                dyk = dy + DY[k]
+                ret |= 1 << (dxk + dyk * 10 + 28)
+        BLIND[i][j] = hex(ret)
+
+def adj_local(x, y):
+    ret = 0
+    for dx in range(-1, 2):
+        for dy in range(-1, 2):
+            xi = x + dx
+            yi = y + dy
+            if -2 <= xi <= 2 and -2 <= yi <= 2:
+                ret |= 1 << (xi + yi * 10 + 28)
+    return hex(ret)
+
 def render_templates():
     # Setup Jinja environment
     env = Environment(loader=FileSystemLoader(TEMPLATE_DIR))
+    env.globals["name"] = ["NORTH", "NORTHEAST", "EAST", "SOUTHEAST", "SOUTH", "SOUTHWEST", "WEST", "NORTHWEST", "CENTER"]
+    env.globals["DX"] = DX
+    env.globals["DY"] = DY
+    env.globals["BLIND"] = BLIND
+    env.globals["adj_local"] = adj_local
 
     # Example data you might want to use in your templates
     context = {}

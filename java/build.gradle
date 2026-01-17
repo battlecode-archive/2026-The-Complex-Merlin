@@ -328,6 +328,7 @@ task runWithoutBuild(type: JavaExec) {
     '--add-opens=java.base/jdk.internal.util=ALL-UNNAMED',
     '--add-opens=java.base/jdk.internal.access=ALL-UNNAMED',
     '--add-opens=java.base/sun.security.action=ALL-UNNAMED',
+    '-Dbc.server.websocket=false',
     '-Dbc.server.wait-for-client=' + (project.findProperty('waitForClient') ?: 'false'),
     '-Dbc.server.mode=headless',
     '-Dbc.server.map-path=maps',

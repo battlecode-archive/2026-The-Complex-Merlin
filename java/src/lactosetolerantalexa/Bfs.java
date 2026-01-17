@@ -482,6 +482,7 @@ public class Bfs {
             pass0 &= ~adj_robot;
         }
 
+        Safety.pass = pass0 >>> 20 | pass1 << 44;
         Bfs.pass0 = pass0 & ~ally0 & ~enemy0 & ~cat0;
         Bfs.pass1 = pass1 & ~ally1 & ~enemy1 & ~cat1;
         Bfs.pass_ignore_dirt0 = pass_ignore_dirt0 & ~ally0 & ~enemy0 & ~cat0;
