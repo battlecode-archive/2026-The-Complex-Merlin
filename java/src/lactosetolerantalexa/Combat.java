@@ -58,20 +58,13 @@ public class Combat {
         RobotInfo[] enemy_infos = Unit.enemy_infos;
         EnemyMicroInfo[] em_infos = Combat.em_infos, king_infos = Combat.king_infos;
         StringBuilder ids = Combat.ids;
-        int x = my_loc.x, y = my_loc.y, n_enemies = Combat.n_enemies, n_kings = 0;
+        int n_enemies = Combat.n_enemies, n_kings = 0;
 
         for (int i = enemy_infos.length; --i >= 0;) {
             var enemy_info = enemy_infos[i];
-            var cur = enemy_info.getLocation();
-            int dist = my_loc.distanceSquaredTo(cur);
-            var dir = enemy_info.getDirection();
-            EnemyMicroInfo em_info = new EnemyMicroInfo();
-            em_info.loc = cur;
-            em_info.dir = dir;
-            em_info.health = enemy_info.getHealth();
             switch (enemy_info.getType()) {
                 case RAT_KING:
-                    king_infos[n_kings++] = em_info;
+                    king_infos[n_kings++] = new EnemyMicroInfo(enemy_info);
                     break;
                 case BABY_RAT:
                     // TODO: why does checking reachability make our bot so bad??
@@ -79,10 +72,10 @@ public class Combat {
                     int idx = ids.indexOf(String.valueOf(id));
                     switch (idx) {
                         default:
-                            em_infos[idx] = em_info;
+                            em_infos[idx] = new EnemyMicroInfo(enemy_info);
                             break;
                         case -1:
-                            em_infos[n_enemies++] = em_info;
+                            em_infos[n_enemies++] = new EnemyMicroInfo(enemy_info);
                             ids.append(id);
                     }
             }
@@ -96,7 +89,7 @@ public class Combat {
             if (!remove && rc.canSenseLocation(e_loc)) {
                 var r_info = rc.senseRobotAtLocation(e_loc);
                 // TODO: change when devs fix bug
-                remove = r_info == null || ids.charAt(i) != r_info.getID() || (e_loc.isWithinDistanceSquared(my_loc, 2) && rc.canMove(my_loc.directionTo(e_loc)));
+                remove = r_info == null || ids.charAt(i) != r_info.getID() || e_loc.equals(my_loc) || e_loc.isWithinDistanceSquared(my_loc, 2) && rc.canMove(my_loc.directionTo(e_loc));
             }
 
             if (remove) {
@@ -437,6 +430,7 @@ public class Combat {
                     // Move towards enemy
                     if (n_enemies == 0) {
                         // TODO: use symmetry to figure out where rat king is?
+                        Movement.urgent = true;
                         Unit.nav.move(Unit.centre);
                     } else {
                         int closest = 1000000;
@@ -885,11 +879,38 @@ public class Combat {
             }
         }
 
+        if (rc.canTurn()) see_unseen: {
+            for (int i = n_enemies; --i >= 0;) {
+                if (rc.canSenseLocation(em_infos[i].loc)) {
+                    break see_unseen;
+                }
+            }
+
+            Direction best = null;
+            int max = 0;
+            for (int i = 8; --i >= 0;) {
+                var dir = directions[i];
+                int count = 0;
+                for (int j = n_enemies; --j >= 0;) {
+                    if (my_loc.isWithinDistanceSquared(em_infos[j].loc, 20, dir, 90)) {
+                        ++count;
+                    }
+                }
+                if (count > max) {
+                    best = dir;
+                    max = count;
+                }
+            }
+
+            // best should not be null
+            rc.turn(best);
+        }
+
         if (!rc.isMovementReady()) return false;
 
         if (rc.isActionReady()) {
             if (rc.canTurn()) {
-                int best_score = 0;
+                long best_score = 0;
                 Direction best = null;
 
                 for (int i = 9; --i >= 0; ) {
@@ -897,10 +918,13 @@ public class Combat {
                     if (rc.canMove(dir)) {
                         var next = my_loc.add(dir);
                         boolean adj = false;
-                        int sum = 0;
+                        int sum = 0, min = 10000;
                         for (int j = n_enemies; --j >= 0; ) {
                             var e_loc = em_infos[j].loc;
                             int dist = next.distanceSquaredTo(e_loc);
+                            if (dist < min) {
+                                min = dist;
+                            }
                             sum += dist;
                             if (dist <= 2) {
                                 if (dist == 0) {
@@ -912,7 +936,15 @@ public class Combat {
                                 }
                             }
                         }
-                        int score = adj ? 1000000000 - sum : sum;
+                        long score = sum;
+                        if (adj) {
+                            score += 1L << 61;
+                        } else {
+                            score += (10000 - min) << 15;
+                        }
+                        if (safe_loc[i]) {
+                            score |= 1L << 62;
+                        }
                         if (score >= best_score) {
                             best = dir;
                             best_score = score;
@@ -922,6 +954,7 @@ public class Combat {
 
                 // best should not be null
                 if (best != Direction.CENTER) {
+                    Unit.debug("Score:", best_score);
                     rc.move(best);
                     my_loc = rc.getLocation();
                 }

@@ -8,8 +8,13 @@ public class Throwing {
 
     public static void throwRat() throws GameActionException {
         var rc = Unit.rc;
-        Unit.debug("Throw", rc.getCarrying());
+        var e_info = rc.getCarrying();
+        Unit.debug("Throw", e_info);
         rc.throwRat();
+
+        Combat.em_infos[Combat.n_enemies++] = new EnemyMicroInfo(e_info);
+        Combat.ids.append(String.valueOf((char) e_info.getID()));
+
         var dir = rc.getDirection();
         if (!rc.canMove(dir)) {
             int ord = dir.ordinal();

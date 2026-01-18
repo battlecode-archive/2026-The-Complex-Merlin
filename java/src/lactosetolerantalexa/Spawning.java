@@ -468,6 +468,7 @@ public class Spawning {
         if(cost <= 10 && cheese >= 30) good_to_spawn = true;
         if(cost <= 20 && cheese >= 150) good_to_spawn = true;
         if(cost <= 30 && cheese >= 300) good_to_spawn = true;
+        if(cost <= 40 && cheese >= 500) good_to_spawn = true;
         int num_rounds = rc.getRoundNum();
         for(int i = 0; i < 4; i++) {
             if(cost <= 30 + (i * 10) && cheese >= (1875 - (num_rounds)) + (i * 42)

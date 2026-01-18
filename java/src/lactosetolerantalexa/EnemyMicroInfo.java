@@ -5,7 +5,13 @@ import battlecode.common.*;
 public class EnemyMicroInfo {
     public MapLocation loc;
     public Direction dir;
-    public int id, health;
+    public int health;
+
+    public EnemyMicroInfo(RobotInfo r_info) {
+        loc = r_info.getLocation();
+        dir = r_info.getDirection();
+        health = r_info.getHealth();
+    }
 
     public void attack() throws GameActionException {
         RobotController rc = Unit.rc;
