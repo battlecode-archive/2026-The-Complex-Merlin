@@ -33,6 +33,7 @@ public class Combat {
     public static MapLocation danger;
     public static int danger_expiry = 0, health;
     public static MapLocation carried_loc = null;
+    public static StringBuilder ids = new StringBuilder();
 
     public static boolean update_is_carried() throws GameActionException {
         RobotController rc = Unit.rc;
@@ -52,45 +53,67 @@ public class Combat {
     }
 
     public static void compute_em_infos() throws GameActionException {
-        MapLocation loc = Unit.rc.getLocation();
+        var rc = Unit.rc;
+        MapLocation my_loc = Unit.rc.getLocation();
         RobotInfo[] enemy_infos = Unit.enemy_infos;
         EnemyMicroInfo[] em_infos = Combat.em_infos, king_infos = Combat.king_infos;
-        int x = loc.x, y = loc.y, n_enemies = 0, n_kings = 0;
-        // TODO: persistent memory
+        StringBuilder ids = Combat.ids;
+        int x = my_loc.x, y = my_loc.y, n_enemies = Combat.n_enemies, n_kings = 0;
+
         for (int i = enemy_infos.length; --i >= 0;) {
-            RobotInfo enemy_info = enemy_infos[i];
-            MapLocation cur = enemy_info.getLocation();
-            Direction dir = enemy_info.getDirection();
-            int dist = loc.distanceSquaredTo(cur);
-            // TODO: once devs fix this, shouldn't need to check
-            if (dist > 0) {
-                int dot = dir.getDeltaX() * (x - cur.x) + dir.getDeltaY() * (y - cur.y);
-                EnemyMicroInfo em_info = new EnemyMicroInfo();
-                em_info.loc = cur;
-                em_info.dir = dir;
-                em_info.dist = dist;
-                em_info.health = enemy_info.getHealth();
-                em_info.can_see = dot >= 0 && dot * dot * 2 >= dist;
-                switch (enemy_info.getType()) {
-                    case RAT_KING:
-                        king_infos[n_kings++] = em_info;
-                        break;
-                    case BABY_RAT:
-                        // TODO: why does checking reachability make our bot so bad??
-                        //                    if (Bfs.can_reach(cur)) {
-                        em_infos[n_enemies++] = em_info;
-                        //                    }
-                }
+            var enemy_info = enemy_infos[i];
+            var cur = enemy_info.getLocation();
+            int dist = my_loc.distanceSquaredTo(cur);
+            var dir = enemy_info.getDirection();
+            EnemyMicroInfo em_info = new EnemyMicroInfo();
+            em_info.loc = cur;
+            em_info.dir = dir;
+            em_info.health = enemy_info.getHealth();
+            switch (enemy_info.getType()) {
+                case RAT_KING:
+                    king_infos[n_kings++] = em_info;
+                    break;
+                case BABY_RAT:
+                    // TODO: why does checking reachability make our bot so bad??
+                    char id = (char) enemy_info.getID();
+                    int idx = ids.indexOf(String.valueOf(id));
+                    switch (idx) {
+                        default:
+                            em_infos[idx] = em_info;
+                            break;
+                        case -1:
+                            em_infos[n_enemies++] = em_info;
+                            ids.append(id);
+                    }
             }
         }
+
+        // Check all remembered enemies still exist, if possible
+        for (int i = n_enemies; --i >= 0;) {
+            var em_info = em_infos[i];
+            var e_loc = em_info.loc;
+            var remove = !e_loc.isWithinDistanceSquared(my_loc, 20);
+            if (!remove && rc.canSenseLocation(e_loc)) {
+                var r_info = rc.senseRobotAtLocation(e_loc);
+                // TODO: change when devs fix bug
+                remove = r_info == null || ids.charAt(i) != r_info.getID() || (e_loc.isWithinDistanceSquared(my_loc, 2) && rc.canMove(my_loc.directionTo(e_loc)));
+            }
+
+            if (remove) {
+                --n_enemies;
+                em_infos[i] = em_infos[n_enemies];
+                ids.setCharAt(i, ids.charAt(n_enemies));
+                ids.deleteCharAt(n_enemies);
+            }
+        }
+
         Combat.n_enemies = n_enemies;
         Combat.n_kings = n_kings;
     }
 
     public static void update() throws Exception {
         RobotController rc = Unit.rc;
-        boolean pacifist = false;
-        if (rc.isCooperation() && pacifist) return;
+        if (rc.isCooperation()) return;
 
         Combat.allowed_turn = true;
 
@@ -499,7 +522,7 @@ public class Combat {
                             for (Direction dir0: new Direction[]{dir, dir.rotateLeft(), dir.rotateRight()}) {
                                 if (rc.canMove(dir0)) {
                                     var next = my_loc.add(dir0);
-                                    if (next.isAdjacentTo(e_loc)) {
+                                    if (next.isAdjacentTo(e_loc) && !next.equals(e_loc)) {
                                         Direction dir1 = next.directionTo(e_loc);
                                         int ord0 = dir0.ordinal(), ord1 = dir1.ordinal();
                                         switch (ord1 - em_info.dir.ordinal()) {
@@ -567,7 +590,7 @@ public class Combat {
                             for (Direction dir0: new Direction[]{dir, dir.rotateLeft(), dir.rotateRight()}) {
                                 if (rc.canMove(dir0)) {
                                     var next = my_loc.add(dir0);
-                                    if (next.isAdjacentTo(e_loc)) {
+                                    if (next.isAdjacentTo(e_loc) && !next.equals(e_loc)) {
                                         Direction dir1 = next.directionTo(e_loc);
                                         int ord0 = dir0.ordinal(), ord1 = dir1.ordinal();
                                         if (Safety.safe_excluding_lower(ord0, ord1, true)) {
@@ -636,7 +659,7 @@ public class Combat {
                             for (Direction dir0: new Direction[]{dir, dir.rotateLeft(), dir.rotateRight()}) {
                                 if (rc.canMove(dir0)) {
                                     var next = my_loc.add(dir0);
-                                    if (next.isAdjacentTo(e_loc)) {
+                                    if (next.isAdjacentTo(e_loc) && !next.equals(e_loc)) {
                                         Direction dir1 = next.directionTo(e_loc);
                                         int ord0 = dir0.ordinal(), ord1 = dir1.ordinal();
                                         switch (ord1 - e_ordinal) {
@@ -690,7 +713,7 @@ public class Combat {
                             for (int j = n_enemies; --j >= 0;) {
                                 var em_info = em_infos[j];
                                 var e_loc = em_info.loc;
-                                if (next.isAdjacentTo(e_loc)) {
+                                if (next.isAdjacentTo(e_loc) && !next.equals(e_loc)) {
                                     var dir1 = next.directionTo(e_loc);
                                     int ord1 = dir1.ordinal();
                                     switch (my_dir.ordinal() - ord1) {
@@ -918,6 +941,7 @@ public class Combat {
                         } else {
                             // Nowhere is safe
                         }
+                        break;
                     }
                 }
             } else {
@@ -983,5 +1007,9 @@ public class Combat {
         }
 
         return false;
+    }
+
+    public static void life_support() {
+        // TODO
     }
 }

@@ -5,8 +5,7 @@ import battlecode.common.*;
 public class EnemyMicroInfo {
     public MapLocation loc;
     public Direction dir;
-    public int dist, health;
-    public boolean can_see;
+    public int id, health;
 
     public void attack() throws GameActionException {
         RobotController rc = Unit.rc;
