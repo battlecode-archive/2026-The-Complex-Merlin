@@ -1025,36 +1025,36 @@ public class Safety {
                     case 0:
                         return (0x380e038000000L & adj_one_higher) == 0 && (0xa038000000L & adj_two_lower) == 0;
                     case 1:
-                        return (0x380e038000000L & adj_one_higher) == 0 && (0x802038000000L & adj_two_lower) == 0;
+                        return (0x380e038000000L & adj_one_higher) == 0 && (0x802038000000L & (direct ? adj_one_lower : adj_two_lower)) == 0;
                     case 2:
                         return (0x380e038000000L & adj_one_higher) == 0 && (0x1802018000000L & adj_two_lower) == 0;
                     case 3:
-                        return (0x380e038000000L & adj_one_higher) == 0 && (0x3802008000000L & adj_two_lower) == 0;
+                        return (0x380e038000000L & adj_one_higher) == 0 && (0x3802008000000L & (direct ? adj_one_lower : adj_two_lower)) == 0;
                     case 4:
                         return (0x380e038000000L & adj_one_higher) == 0 && (0x380a000000000L & adj_two_lower) == 0;
                     case 5:
-                        return (0x380e038000000L & adj_one_higher) == 0 && (0x3808020000000L & adj_two_lower) == 0;
+                        return (0x380e038000000L & adj_one_higher) == 0 && (0x3808020000000L & (direct ? adj_one_lower : adj_two_lower)) == 0;
                     case 6:
                         return (0x380e038000000L & adj_one_higher) == 0 && (0x3008030000000L & adj_two_lower) == 0;
                     case 7:
-                        return (0x380e038000000L & adj_one_higher) == 0 && (0x2008038000000L & adj_two_lower) == 0;
+                        return (0x380e038000000L & adj_one_higher) == 0 && (0x2008038000000L & (direct ? adj_one_lower : adj_two_lower)) == 0;
                 }
             case 1:
                 switch (j) { 
                     case 0:
-                        return (0x701c070000000L & adj_one_higher) == 0 && (0x14070000000L & (direct ? adj_one_lower : adj_two_lower)) == 0;
+                        return (0x701c070000000L & adj_one_higher) == 0 && (0x14070000000L & adj_two_lower) == 0;
                     case 1:
                         return (0x701c070000000L & adj_one_higher) == 0 && (0x1004070000000L & (direct ? adj_one_lower : adj_two_lower)) == 0;
                     case 2:
-                        return (0x701c070000000L & adj_one_higher) == 0 && (0x3004030000000L & (direct ? adj_one_lower : adj_two_lower)) == 0;
+                        return (0x701c070000000L & adj_one_higher) == 0 && (0x3004030000000L & adj_two_lower) == 0;
                     case 3:
                         return (0x701c070000000L & adj_one_higher) == 0 && (0x7004010000000L & (direct ? adj_one_lower : adj_two_lower)) == 0;
                     case 4:
-                        return (0x701c070000000L & adj_one_higher) == 0 && (0x7014000000000L & (direct ? adj_one_lower : adj_two_lower)) == 0;
+                        return (0x701c070000000L & adj_one_higher) == 0 && (0x7014000000000L & adj_two_lower) == 0;
                     case 5:
                         return (0x701c070000000L & adj_one_higher) == 0 && (0x7010040000000L & (direct ? adj_one_lower : adj_two_lower)) == 0;
                     case 6:
-                        return (0x701c070000000L & adj_one_higher) == 0 && (0x6010060000000L & (direct ? adj_one_lower : adj_two_lower)) == 0;
+                        return (0x701c070000000L & adj_one_higher) == 0 && (0x6010060000000L & adj_two_lower) == 0;
                     case 7:
                         return (0x701c070000000L & adj_one_higher) == 0 && (0x4010070000000L & (direct ? adj_one_lower : adj_two_lower)) == 0;
                 }
@@ -1063,36 +1063,36 @@ public class Safety {
                     case 0:
                         return (0x1c0701c0000L & adj_one_higher) == 0 && (0x501c0000L & adj_two_lower) == 0;
                     case 1:
-                        return (0x1c0701c0000L & adj_one_higher) == 0 && (0x40101c0000L & adj_two_lower) == 0;
+                        return (0x1c0701c0000L & adj_one_higher) == 0 && (0x40101c0000L & (direct ? adj_one_lower : adj_two_lower)) == 0;
                     case 2:
                         return (0x1c0701c0000L & adj_one_higher) == 0 && (0xc0100c0000L & adj_two_lower) == 0;
                     case 3:
-                        return (0x1c0701c0000L & adj_one_higher) == 0 && (0x1c010040000L & adj_two_lower) == 0;
+                        return (0x1c0701c0000L & adj_one_higher) == 0 && (0x1c010040000L & (direct ? adj_one_lower : adj_two_lower)) == 0;
                     case 4:
                         return (0x1c0701c0000L & adj_one_higher) == 0 && (0x1c050000000L & adj_two_lower) == 0;
                     case 5:
-                        return (0x1c0701c0000L & adj_one_higher) == 0 && (0x1c040100000L & adj_two_lower) == 0;
+                        return (0x1c0701c0000L & adj_one_higher) == 0 && (0x1c040100000L & (direct ? adj_one_lower : adj_two_lower)) == 0;
                     case 6:
                         return (0x1c0701c0000L & adj_one_higher) == 0 && (0x18040180000L & adj_two_lower) == 0;
                     case 7:
-                        return (0x1c0701c0000L & adj_one_higher) == 0 && (0x100401c0000L & adj_two_lower) == 0;
+                        return (0x1c0701c0000L & adj_one_higher) == 0 && (0x100401c0000L & (direct ? adj_one_lower : adj_two_lower)) == 0;
                 }
             case 3:
                 switch (j) { 
                     case 0:
-                        return (0x701c0700L & adj_one_higher) == 0 && (0x140700L & (direct ? adj_one_lower : adj_two_lower)) == 0;
+                        return (0x701c0700L & adj_one_higher) == 0 && (0x140700L & adj_two_lower) == 0;
                     case 1:
                         return (0x701c0700L & adj_one_higher) == 0 && (0x10040700L & (direct ? adj_one_lower : adj_two_lower)) == 0;
                     case 2:
-                        return (0x701c0700L & adj_one_higher) == 0 && (0x30040300L & (direct ? adj_one_lower : adj_two_lower)) == 0;
+                        return (0x701c0700L & adj_one_higher) == 0 && (0x30040300L & adj_two_lower) == 0;
                     case 3:
                         return (0x701c0700L & adj_one_higher) == 0 && (0x70040100L & (direct ? adj_one_lower : adj_two_lower)) == 0;
                     case 4:
-                        return (0x701c0700L & adj_one_higher) == 0 && (0x70140000L & (direct ? adj_one_lower : adj_two_lower)) == 0;
+                        return (0x701c0700L & adj_one_higher) == 0 && (0x70140000L & adj_two_lower) == 0;
                     case 5:
                         return (0x701c0700L & adj_one_higher) == 0 && (0x70100400L & (direct ? adj_one_lower : adj_two_lower)) == 0;
                     case 6:
-                        return (0x701c0700L & adj_one_higher) == 0 && (0x60100600L & (direct ? adj_one_lower : adj_two_lower)) == 0;
+                        return (0x701c0700L & adj_one_higher) == 0 && (0x60100600L & adj_two_lower) == 0;
                     case 7:
                         return (0x701c0700L & adj_one_higher) == 0 && (0x40100700L & (direct ? adj_one_lower : adj_two_lower)) == 0;
                 }
@@ -1101,36 +1101,36 @@ public class Safety {
                     case 0:
                         return (0x380e0380L & adj_one_higher) == 0 && (0xa0380L & adj_two_lower) == 0;
                     case 1:
-                        return (0x380e0380L & adj_one_higher) == 0 && (0x8020380L & adj_two_lower) == 0;
+                        return (0x380e0380L & adj_one_higher) == 0 && (0x8020380L & (direct ? adj_one_lower : adj_two_lower)) == 0;
                     case 2:
                         return (0x380e0380L & adj_one_higher) == 0 && (0x18020180L & adj_two_lower) == 0;
                     case 3:
-                        return (0x380e0380L & adj_one_higher) == 0 && (0x38020080L & adj_two_lower) == 0;
+                        return (0x380e0380L & adj_one_higher) == 0 && (0x38020080L & (direct ? adj_one_lower : adj_two_lower)) == 0;
                     case 4:
                         return (0x380e0380L & adj_one_higher) == 0 && (0x380a0000L & adj_two_lower) == 0;
                     case 5:
-                        return (0x380e0380L & adj_one_higher) == 0 && (0x38080200L & adj_two_lower) == 0;
+                        return (0x380e0380L & adj_one_higher) == 0 && (0x38080200L & (direct ? adj_one_lower : adj_two_lower)) == 0;
                     case 6:
                         return (0x380e0380L & adj_one_higher) == 0 && (0x30080300L & adj_two_lower) == 0;
                     case 7:
-                        return (0x380e0380L & adj_one_higher) == 0 && (0x20080380L & adj_two_lower) == 0;
+                        return (0x380e0380L & adj_one_higher) == 0 && (0x20080380L & (direct ? adj_one_lower : adj_two_lower)) == 0;
                 }
             case 5:
                 switch (j) { 
                     case 0:
-                        return (0x1c0701c0L & adj_one_higher) == 0 && (0x501c0L & (direct ? adj_one_lower : adj_two_lower)) == 0;
+                        return (0x1c0701c0L & adj_one_higher) == 0 && (0x501c0L & adj_two_lower) == 0;
                     case 1:
                         return (0x1c0701c0L & adj_one_higher) == 0 && (0x40101c0L & (direct ? adj_one_lower : adj_two_lower)) == 0;
                     case 2:
-                        return (0x1c0701c0L & adj_one_higher) == 0 && (0xc0100c0L & (direct ? adj_one_lower : adj_two_lower)) == 0;
+                        return (0x1c0701c0L & adj_one_higher) == 0 && (0xc0100c0L & adj_two_lower) == 0;
                     case 3:
                         return (0x1c0701c0L & adj_one_higher) == 0 && (0x1c010040L & (direct ? adj_one_lower : adj_two_lower)) == 0;
                     case 4:
-                        return (0x1c0701c0L & adj_one_higher) == 0 && (0x1c050000L & (direct ? adj_one_lower : adj_two_lower)) == 0;
+                        return (0x1c0701c0L & adj_one_higher) == 0 && (0x1c050000L & adj_two_lower) == 0;
                     case 5:
                         return (0x1c0701c0L & adj_one_higher) == 0 && (0x1c040100L & (direct ? adj_one_lower : adj_two_lower)) == 0;
                     case 6:
-                        return (0x1c0701c0L & adj_one_higher) == 0 && (0x18040180L & (direct ? adj_one_lower : adj_two_lower)) == 0;
+                        return (0x1c0701c0L & adj_one_higher) == 0 && (0x18040180L & adj_two_lower) == 0;
                     case 7:
                         return (0x1c0701c0L & adj_one_higher) == 0 && (0x100401c0L & (direct ? adj_one_lower : adj_two_lower)) == 0;
                 }
@@ -1139,36 +1139,36 @@ public class Safety {
                     case 0:
                         return (0x701c070000L & adj_one_higher) == 0 && (0x14070000L & adj_two_lower) == 0;
                     case 1:
-                        return (0x701c070000L & adj_one_higher) == 0 && (0x1004070000L & adj_two_lower) == 0;
+                        return (0x701c070000L & adj_one_higher) == 0 && (0x1004070000L & (direct ? adj_one_lower : adj_two_lower)) == 0;
                     case 2:
                         return (0x701c070000L & adj_one_higher) == 0 && (0x3004030000L & adj_two_lower) == 0;
                     case 3:
-                        return (0x701c070000L & adj_one_higher) == 0 && (0x7004010000L & adj_two_lower) == 0;
+                        return (0x701c070000L & adj_one_higher) == 0 && (0x7004010000L & (direct ? adj_one_lower : adj_two_lower)) == 0;
                     case 4:
                         return (0x701c070000L & adj_one_higher) == 0 && (0x7014000000L & adj_two_lower) == 0;
                     case 5:
-                        return (0x701c070000L & adj_one_higher) == 0 && (0x7010040000L & adj_two_lower) == 0;
+                        return (0x701c070000L & adj_one_higher) == 0 && (0x7010040000L & (direct ? adj_one_lower : adj_two_lower)) == 0;
                     case 6:
                         return (0x701c070000L & adj_one_higher) == 0 && (0x6010060000L & adj_two_lower) == 0;
                     case 7:
-                        return (0x701c070000L & adj_one_higher) == 0 && (0x4010070000L & adj_two_lower) == 0;
+                        return (0x701c070000L & adj_one_higher) == 0 && (0x4010070000L & (direct ? adj_one_lower : adj_two_lower)) == 0;
                 }
             case 7:
                 switch (j) { 
                     case 0:
-                        return (0x1c0701c000000L & adj_one_higher) == 0 && (0x501c000000L & (direct ? adj_one_lower : adj_two_lower)) == 0;
+                        return (0x1c0701c000000L & adj_one_higher) == 0 && (0x501c000000L & adj_two_lower) == 0;
                     case 1:
                         return (0x1c0701c000000L & adj_one_higher) == 0 && (0x40101c000000L & (direct ? adj_one_lower : adj_two_lower)) == 0;
                     case 2:
-                        return (0x1c0701c000000L & adj_one_higher) == 0 && (0xc0100c000000L & (direct ? adj_one_lower : adj_two_lower)) == 0;
+                        return (0x1c0701c000000L & adj_one_higher) == 0 && (0xc0100c000000L & adj_two_lower) == 0;
                     case 3:
                         return (0x1c0701c000000L & adj_one_higher) == 0 && (0x1c01004000000L & (direct ? adj_one_lower : adj_two_lower)) == 0;
                     case 4:
-                        return (0x1c0701c000000L & adj_one_higher) == 0 && (0x1c05000000000L & (direct ? adj_one_lower : adj_two_lower)) == 0;
+                        return (0x1c0701c000000L & adj_one_higher) == 0 && (0x1c05000000000L & adj_two_lower) == 0;
                     case 5:
                         return (0x1c0701c000000L & adj_one_higher) == 0 && (0x1c04010000000L & (direct ? adj_one_lower : adj_two_lower)) == 0;
                     case 6:
-                        return (0x1c0701c000000L & adj_one_higher) == 0 && (0x1804018000000L & (direct ? adj_one_lower : adj_two_lower)) == 0;
+                        return (0x1c0701c000000L & adj_one_higher) == 0 && (0x1804018000000L & adj_two_lower) == 0;
                     case 7:
                         return (0x1c0701c000000L & adj_one_higher) == 0 && (0x100401c000000L & (direct ? adj_one_lower : adj_two_lower)) == 0;
                 }
@@ -1177,19 +1177,19 @@ public class Safety {
                     case 0:
                         return (0xe0380e0000L & adj_one_higher) == 0 && (0x280e0000L & adj_two_lower) == 0;
                     case 1:
-                        return (0xe0380e0000L & adj_one_higher) == 0 && (0x20080e0000L & adj_two_lower) == 0;
+                        return (0xe0380e0000L & adj_one_higher) == 0 && (0x20080e0000L & (direct ? adj_one_lower : adj_two_lower)) == 0;
                     case 2:
                         return (0xe0380e0000L & adj_one_higher) == 0 && (0x6008060000L & adj_two_lower) == 0;
                     case 3:
-                        return (0xe0380e0000L & adj_one_higher) == 0 && (0xe008020000L & adj_two_lower) == 0;
+                        return (0xe0380e0000L & adj_one_higher) == 0 && (0xe008020000L & (direct ? adj_one_lower : adj_two_lower)) == 0;
                     case 4:
                         return (0xe0380e0000L & adj_one_higher) == 0 && (0xe028000000L & adj_two_lower) == 0;
                     case 5:
-                        return (0xe0380e0000L & adj_one_higher) == 0 && (0xe020080000L & adj_two_lower) == 0;
+                        return (0xe0380e0000L & adj_one_higher) == 0 && (0xe020080000L & (direct ? adj_one_lower : adj_two_lower)) == 0;
                     case 6:
                         return (0xe0380e0000L & adj_one_higher) == 0 && (0xc0200c0000L & adj_two_lower) == 0;
                     case 7:
-                        return (0xe0380e0000L & adj_one_higher) == 0 && (0x80200e0000L & adj_two_lower) == 0;
+                        return (0xe0380e0000L & adj_one_higher) == 0 && (0x80200e0000L & (direct ? adj_one_lower : adj_two_lower)) == 0;
                 }
         }
         // TODO: if testing is successful remove

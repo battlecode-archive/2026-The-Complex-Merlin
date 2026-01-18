@@ -6,6 +6,9 @@ public class BabyRat {
     public static void run() throws Exception {
         RobotController rc = Unit.rc;
         MapLocation my_loc = rc.getLocation();
+        if (rc.canSenseLocation(new MapLocation(18, 14))) {
+            Unit.debug(rc.senseRobotAtLocation(new MapLocation(18, 14)));
+        }
 
         Symmetry.update();
         Communications.read_array();

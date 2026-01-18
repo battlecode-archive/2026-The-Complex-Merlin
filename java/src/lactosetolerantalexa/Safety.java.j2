@@ -85,7 +85,7 @@ public class Safety {
             case {{ i }}:
                 switch (j) { {% for j in range(8) %}
                     case {{ j }}:
-                        return ({{ adj_local(DX[i], DY[i]) }}L & adj_one_higher) == 0 && ({{ BLIND[i][j] }}L & {% if i % 2 %}(direct ? adj_one_lower : adj_two_lower){% else %}adj_two_lower{% endif %}) == 0;{% endfor %}
+                        return ({{ adj_local(DX[i], DY[i]) }}L & adj_one_higher) == 0 && ({{ BLIND[i][j] }}L & {% if j % 2 %}(direct ? adj_one_lower : adj_two_lower){% else %}adj_two_lower{% endif %}) == 0;{% endfor %}
                 }{% endfor %}
         }
         // TODO: if testing is successful remove

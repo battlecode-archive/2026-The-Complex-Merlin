@@ -172,35 +172,52 @@ public class Combat {
                 }
 
                 if (best != null) {
-                    rc.dropRat(best);
+                    Carrying.drop(best);
                 }
             } else {
+                Unit.debug("Carrying enemy");
                 if (rc.isActionReady()) {
                     if (rc.canTurn()) {
-                        // Try throw at an enemy
-                        try_throw:
-                        for (int i = n_enemies; --i >= 0; ) {
-                            MapLocation loc = em_infos[i].loc;
-                            Direction dir = my_loc.directionTo(loc);
+                        Unit.debug("Try throw at enemy");
+                        try_throw: for (int i = n_enemies; --i >= 0; ) {
+                            var em_info = em_infos[i];
+                            var loc = em_info.loc;
+                            var dir = my_loc.directionTo(loc);
                             for (Direction dir0 : new Direction[]{dir, dir.rotateLeft(), dir.rotateRight()}) {
-                                MapLocation mid = loc.subtract(dir0);
-                                MapLocation throw_target = mid.subtract(dir0);
+                                var mid = loc.subtract(dir0);
+                                var throw_target = mid.subtract(dir0);
                                 if (throw_target.isAdjacentTo(my_loc)) {
                                     if (rc.canSenseLocation(mid) && rc.sensePassability(mid)) {
                                         var rinfo = rc.senseRobotAtLocation(mid);
                                         if (rinfo == null) {
                                             Direction dir1 = my_loc.directionTo(throw_target);
                                             // Check safety
-                                            if (safe_pose[dir1.ordinal()][dir0.ordinal()]) {
-                                                // Is safe!
-                                                if (dir1 != Direction.CENTER) {
-                                                    rc.move(dir1);
+                                            Unit.debug("Try", dir1, dir0);
+                                            int diff = em_info.health - my_health;
+                                            if (diff > 0) {
+                                                if (diff <= 46 && rc.canMove(dir1) && Safety.safe_excluding_higher(dir1.ordinal(), dir0.ordinal())) {
+                                                    // Is safe!
+                                                    if (dir1 != Direction.CENTER) {
+                                                        rc.move(dir1);
+                                                    }
+                                                    if (my_dir != dir0) {
+                                                        rc.turn(dir0);
+                                                    }
+                                                    Throwing.throwRat();
+                                                    break try_throw;
                                                 }
-                                                if (my_dir != dir0) {
-                                                    rc.turn(dir0);
+                                            } else {
+                                                if (safe_pose[dir1.ordinal()][dir0.ordinal()]) {
+                                                    // Is safe!
+                                                    if (dir1 != Direction.CENTER) {
+                                                        rc.move(dir1);
+                                                    }
+                                                    if (my_dir != dir0) {
+                                                        rc.turn(dir0);
+                                                    }
+                                                    Throwing.throwRat();
+                                                    break try_throw;
                                                 }
-                                                Throwing.throwRat();
-                                                break try_throw;
                                             }
                                         }
                                     }
@@ -222,7 +239,8 @@ public class Combat {
                 }
 
                 // TODO: turn towards enemies you can't see
-                if (rc.getRoundNum() + 5 >= Carrying.expiry) {
+                if (rc.getRoundNum() + 3 >= Carrying.expiry) {
+                    Unit.debug("Must find wall, expiry at", Carrying.expiry);
                     if (!rc.isActionReady()) return false;
 
                     // Find wall
@@ -382,6 +400,8 @@ public class Combat {
                                         return true;
                                     }
                                 }
+
+                                return false;
                             }
                         }
                     }
@@ -395,13 +415,15 @@ public class Combat {
                     } else {
                         int closest = 1000000;
                         Direction best = null;
-                        for (int i = 9; --i >= 0;) {
+                        dirs_loop: for (int i = 9; --i >= 0;) {
                             Direction dir = directions[i];
                             if (safe_loc[i] && (safe_pose[i][my_dir.ordinal()] || rc.canTurn())) {
                                 int score = 0;
                                 MapLocation next = my_loc.add(dir);
                                 for (int j = n_enemies; --j >= 0;) {
-                                    score += em_infos[j].loc.distanceSquaredTo(next);
+                                    int dist = em_infos[j].loc.distanceSquaredTo(next);
+                                    if (dist < 8) continue dirs_loop;
+                                    score += dist;
                                 }
                                 if (score < closest) {
                                     best = dir;
@@ -898,9 +920,7 @@ public class Combat {
             } else {
                 // TODO
             }
-        }
 
-        if (rc.isActionReady()) {
             // TODO: select best
             for (int i = n_enemies; --i >= 0;) {
                 var em_info = em_infos[i];
@@ -909,6 +929,53 @@ public class Combat {
                     em_info.attack();
                     break;
                 }
+            }
+        } else {
+            if (rc.canTurn()) {
+                int best_score = 0;
+                Direction best = null;
+
+                for (int i = 9; --i >= 0; ) {
+                    var dir = directions[i];
+                    if (rc.canMove(dir)) {
+                        var next = my_loc.add(dir);
+                        int sum = 0;
+                        for (int j = n_enemies; --j >= 0; ) {
+                            var e_loc = em_infos[j].loc;
+                            int dist = next.distanceSquaredTo(e_loc);
+                            sum += dist;
+                        }
+                        if (safe_loc[i]) {
+                            sum |= 1 << 30;
+                        }
+                        if (sum >= best_score) {
+                            best = dir;
+                            best_score = sum;
+                        }
+                    }
+                }
+
+                if (best == null) {
+                    throw new Exception("Impos");
+                } else {
+                    if (best_score < (1 << 30)) {
+                        Unit.debug("Nowhere is safe");
+                    }
+                    if (best != Direction.CENTER) {
+                        rc.move(best);
+                    }
+                    var safe_dir = safe_pose[best.ordinal()];
+                    if (!safe_dir[my_dir.ordinal()]) {
+                        for (int i = 8; --i >= 0; ) {
+                            if (safe_dir[i]) {
+                                rc.turn(directions[i]);
+                                break;
+                            }
+                        }
+                    }
+                }
+            } else {
+                // TODO:
             }
         }
 
