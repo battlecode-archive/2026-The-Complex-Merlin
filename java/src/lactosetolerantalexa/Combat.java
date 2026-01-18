@@ -112,7 +112,6 @@ public class Combat {
 
         Unit.enemy_infos = Unit.rc.senseNearbyRobots(-1, Unit.rc.getTeam().opponent());
         Combat.compute_em_infos();
-//        Throwing.compute_throw_locs();
     }
 
     public static boolean is_visible(MapLocation loc, MapLocation from, Direction dir) throws Exception {
@@ -161,6 +160,9 @@ public class Combat {
         int n_enemies = Combat.n_enemies;
         var em_infos = Combat.em_infos;
 
+        RobotInfo carrying = rc.getCarrying();
+        if ((carrying == null || carrying.getTeam() == rc.getTeam()) && n_enemies == 0) return true;
+
         Safety.update(rc, my_loc.x, my_loc.y);
         var safe_pose = Safety.safe_pose;
         var safe_loc = Safety.safe_loc;
@@ -169,7 +171,6 @@ public class Combat {
         var throw_pose = Throwing.throw_pose;
         var throw_loc = Throwing.throw_loc;
 
-        RobotInfo carrying = rc.getCarrying();
         if (carrying != null) {
             if (carrying.getTeam() == team) {
                 // Try and put them down
@@ -249,13 +250,6 @@ public class Combat {
                 }
 
                 if (!rc.isMovementReady()) return false;
-                for (int i = 9; --i >= 0;) {
-                    if (safe_loc[i] && !rc.canMove(directions[i])) {
-                        Unit.debug(my_loc, i);
-                        Unit.debug(rc.senseRobotAtLocation(my_loc.add(directions[i])));
-                        throw new Exception("Impossible");
-                    }
-                }
 
                 // TODO: turn towards enemies you can't see
                 if (rc.getRoundNum() + 3 >= Carrying.expiry) {
