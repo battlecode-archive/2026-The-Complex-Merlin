@@ -7,8 +7,17 @@ public class Throwing {
     public static boolean[] throw_loc;
 
     public static void throwRat() throws GameActionException {
-        Unit.debug("Throw", Unit.rc.getCarrying());
-        Unit.rc.throwRat();
+        var rc = Unit.rc;
+        Unit.debug("Throw", rc.getCarrying());
+        rc.throwRat();
+        var dir = rc.getDirection();
+        if (!rc.canMove(dir)) {
+            int ord = dir.ordinal();
+            Safety.safe_loc[ord] = false;
+            Safety.safe_pose[ord] = new boolean[8];
+            throw_loc[ord] = false;
+            throw_pose[ord] = new boolean[8];
+        }
     }
 
     public static void compute_throw_locs() throws Exception {
