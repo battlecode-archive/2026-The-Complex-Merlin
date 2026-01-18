@@ -62,22 +62,25 @@ public class Combat {
             MapLocation cur = enemy_info.getLocation();
             Direction dir = enemy_info.getDirection();
             int dist = loc.distanceSquaredTo(cur);
-            int dot = dir.getDeltaX() * (x - cur.x) + dir.getDeltaY() * (y - cur.y);
-            EnemyMicroInfo em_info = new EnemyMicroInfo();
-            em_info.loc = cur;
-            em_info.dir = dir;
-            em_info.dist = dist;
-            em_info.health = enemy_info.getHealth();
-            em_info.can_see = dot >= 0 && dot * dot * 2 >= dist;
-            switch (enemy_info.getType()) {
-                case RAT_KING:
-                    king_infos[n_kings++] = em_info;
-                    break;
-                case BABY_RAT:
-                    // TODO: why does checking reachability make our bot so bad??
-//                    if (Bfs.can_reach(cur)) {
+            // TODO: once devs fix this, shouldn't need to check
+            if (dist > 0) {
+                int dot = dir.getDeltaX() * (x - cur.x) + dir.getDeltaY() * (y - cur.y);
+                EnemyMicroInfo em_info = new EnemyMicroInfo();
+                em_info.loc = cur;
+                em_info.dir = dir;
+                em_info.dist = dist;
+                em_info.health = enemy_info.getHealth();
+                em_info.can_see = dot >= 0 && dot * dot * 2 >= dist;
+                switch (enemy_info.getType()) {
+                    case RAT_KING:
+                        king_infos[n_kings++] = em_info;
+                        break;
+                    case BABY_RAT:
+                        // TODO: why does checking reachability make our bot so bad??
+                        //                    if (Bfs.can_reach(cur)) {
                         em_infos[n_enemies++] = em_info;
-//                    }
+                        //                    }
+                }
             }
         }
         Combat.n_enemies = n_enemies;
