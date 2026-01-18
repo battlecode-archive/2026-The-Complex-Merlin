@@ -112,7 +112,7 @@ public class Unit {
                 if (rc.getRoundNum() != round) {
                     System.out.println("OVERFLOW " + round + " -> " + rc.getRoundNum());
                     rc.setTimelineMarker("OVERFLOW " + rc.getType() + " " + rc.getLocation(), 255, 255, 0);
-                    rc.resign();
+//                    rc.resign();
                 }
                 rc.setIndicatorString(indicator);
                 indicator = "";

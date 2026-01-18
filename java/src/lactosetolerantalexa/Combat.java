@@ -263,7 +263,7 @@ public class Combat {
                         if (rc.onTheMap(wall) && rc.canSenseLocation(wall) && !rc.sensePassability(wall)) {
                             if (rc.canSenseLocation(mid) && rc.sensePassability(mid) && rc.senseRobotAtLocation(mid) == null) {
                                 Throwing.throwRat();
-                                return true;
+                                return false;
                             }
                         }
 
@@ -275,7 +275,7 @@ public class Combat {
                                 if (rc.canSenseLocation(mid) && rc.sensePassability(mid) && rc.senseRobotAtLocation(mid) == null) {
                                     rc.turn(dir);
                                     Throwing.throwRat();
-                                    return true;
+                                    return false;
                                 }
                             }
 
@@ -286,7 +286,7 @@ public class Combat {
                                 if (rc.canSenseLocation(mid) && rc.sensePassability(mid) && rc.senseRobotAtLocation(mid) == null) {
                                     rc.turn(dir);
                                     Throwing.throwRat();
-                                    return true;
+                                    return false;
                                 }
                             }
 
@@ -302,7 +302,7 @@ public class Combat {
                                             if (rc.canSenseLocation(wall) && !rc.sensePassability(wall)) {
                                                 if (rc.canSenseLocation(mid) && rc.sensePassability(mid) && rc.senseRobotAtLocation(mid) == null) {
                                                     Throwing.throwRat();
-                                                    return true;
+                                                    return false;
                                                 }
                                             }
                                             break dirs_loop;
@@ -410,7 +410,7 @@ public class Combat {
                                     var wall = mid.add(my_dir);
                                     if (rc.canSenseLocation(wall) && !rc.sensePassability(wall)) {
                                         Throwing.throwRat();
-                                        return true;
+                                        return false;
                                     }
                                 }
 
@@ -467,7 +467,7 @@ public class Combat {
             }
         }
 
-        if (n_enemies == 0) return true;
+        if (n_enemies == 0) return false;
 
         if (rc.isActionReady()) {
             if (rc.isMovementReady()) {

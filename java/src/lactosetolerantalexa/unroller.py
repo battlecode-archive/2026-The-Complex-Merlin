@@ -32,6 +32,46 @@ def adj_local(x, y):
                 ret |= 1 << (xi + yi * 10 + 28)
     return hex(ret)
 
+def adj0(x, y):
+    ret = 0
+    for dx in range(-1, 2):
+        for dy in range(-1, 2):
+            xi = x + dx
+            yi = y + dy
+            if -4 <= xi <= 4 and -4 <= yi <= 1:
+                ret |= 1 << (xi + yi * 10 + 48)
+    return ret
+
+def adj1(x, y):
+    ret = 0
+    for dx in range(-1, 2):
+        for dy in range(-1, 2):
+            xi = x + dx
+            yi = y + dy
+            if -4 <= xi <= 4 and 2 <= yi <= 4:
+                ret |= 1 << (xi + yi * 10 - 16)
+    return ret
+
+def cat_adj0(x, y):
+    ret = 0
+    for dx in range(0, 2):
+        for dy in range(0, 2):
+            xi = x + dx
+            yi = y + dy
+            if -4 <= xi <= 4 and -4 <= yi <= 1:
+                ret |= 1 << (xi + yi * 10 + 48)
+    return ret
+
+def cat_adj1(x, y):
+    ret = 0
+    for dx in range(0, 2):
+        for dy in range(0, 2):
+            xi = x + dx
+            yi = y + dy
+            if -4 <= xi <= 4 and 2 <= yi <= 4:
+                ret |= 1 << (xi + yi * 10 - 16)
+    return ret
+
 def render_templates():
     # Setup Jinja environment
     env = Environment(loader=FileSystemLoader(TEMPLATE_DIR))
@@ -40,6 +80,12 @@ def render_templates():
     env.globals["DY"] = DY
     env.globals["BLIND"] = BLIND
     env.globals["adj_local"] = adj_local
+    env.globals["hex"] = hex
+    env.globals["pow"] = lambda x: 1 << x
+    env.globals["adj0"] = adj0
+    env.globals["adj1"] = adj1
+    env.globals["cat_adj0"] = cat_adj0
+    env.globals["cat_adj1"] = cat_adj1
 
     # Example data you might want to use in your templates
     context = {}

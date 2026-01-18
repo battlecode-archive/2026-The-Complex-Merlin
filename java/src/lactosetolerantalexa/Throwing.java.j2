@@ -13,6 +13,7 @@ public class Throwing {
         rc.throwRat();
 
         Combat.em_infos[Combat.n_enemies++] = new EnemyMicroInfo(e_info);
+        Combat.ids.append(String.valueOf((char) e_info.getID()));
 
         var dir = rc.getDirection();
         if (!rc.canMove(dir)) {
