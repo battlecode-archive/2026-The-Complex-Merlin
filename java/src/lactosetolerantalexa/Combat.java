@@ -106,7 +106,6 @@ public class Combat {
 
     public static void update() throws Exception {
         RobotController rc = Unit.rc;
-        if (rc.isCooperation()) return;
 
         Combat.allowed_turn = true;
 
