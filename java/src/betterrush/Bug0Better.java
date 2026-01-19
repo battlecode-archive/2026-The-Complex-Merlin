@@ -153,4 +153,9 @@ public class Bug0Better implements Nav {
             }
         }
     }
+
+    @Override
+    public void move_ignore_dirt(MapLocation target) throws Exception {
+        move(target);
+    }
 }

@@ -124,42 +124,6 @@ public class Combat {
         Combat.compute_em_infos();
     }
 
-    public static boolean is_visible(MapLocation loc, MapLocation from, Direction dir) throws Exception {
-        int x0 = loc.x, y0 = loc.y, x1 = from.x, y1 = from.y;
-        switch (dir) {
-            case NORTH: {
-                int dx = x0 - x1;
-                if (dx < 0) dx *= -1;
-                return dx <= y0 - y1;
-            }
-            case NORTHEAST:
-                return x0 >= x1 && y0 >= y1;
-            case EAST: {
-                int dy = y0 - y1;
-                if (dy < 0) dy *= -1;
-                return dy <= x0 - x1;
-            }
-            case SOUTHEAST:
-                return x0 >= x1 && y0 <= y1;
-            case SOUTH: {
-                int dx = x0 - x1;
-                if (dx < 0) dx *= -1;
-                return dx <= y1 - y0;
-            }
-            case SOUTHWEST:
-                return x0 <= x1 && y0 <= y1;
-            case WEST: {
-                int dy = y0 - y1;
-                if (dy < 0) dy *= -1;
-                return dy <= x1 - x0;
-            }
-            case NORTHWEST:
-                return x0 <= x1 && y0 >= y1;
-            default:
-                throw new Exception("Weird direction");
-        }
-    }
-
     public static boolean combat() throws Exception {
         RobotController rc = Unit.rc;
         Team team = rc.getTeam();
@@ -167,8 +131,12 @@ public class Combat {
         int my_health = rc.getHealth();
         MapLocation my_loc = rc.getLocation();
         Direction my_dir = rc.getDirection();
+        int my_dir_ord = my_dir.ordinal();
+        int my_id = rc.getID();
         int n_enemies = Combat.n_enemies;
         var em_infos = Combat.em_infos;
+        int n_kings = Combat.n_kings;
+        var king_infos = Combat.king_infos;
 
         RobotInfo carrying = rc.getCarrying();
         if ((carrying == null || carrying.getTeam() == rc.getTeam()) && n_enemies == 0) return true;
@@ -208,8 +176,58 @@ public class Combat {
                 Unit.debug("Carrying enemy");
                 if (rc.isActionReady()) {
                     Unit.debug("Try throw at enemy");
-                    if (rc.canTurn()) {
-                        try_throw: for (int i = n_enemies; --i >= 0; ) {
+                    if (rc.canTurn()) try_throw: {
+                        for (int i = n_kings; --i >= 0;) {
+                            var k_info = king_infos[i];
+                            var k_loc = k_info.loc;
+                            for (int j = 9; --j >= 0;) {
+                                var dir0 = directions[j];
+                                if (safe_loc[j]) {
+                                    var throw_target = my_loc.add(dir0);
+                                    var dir1 = throw_target.directionTo(k_loc);
+                                    var safe_dir = safe_pose[j];
+                                    switch (throw_target.distanceSquaredTo(k_loc)) {
+                                        case 10:
+                                            // 10 is special lol
+                                            // This will be different to dir1
+                                            var dir = throw_target.directionTo(k_loc.subtract(dir1));
+                                            var mid = throw_target.add(dir);
+                                            if (safe_dir[dir.ordinal()] && rc.canSenseLocation(mid) && rc.sensePassability(mid)) {
+                                                var r_info = rc.senseRobotAtLocation(mid);
+                                                if (r_info == null || r_info.getID() == my_id) {
+                                                    if (j < 8) {
+                                                        rc.move(dir0);
+                                                    }
+                                                    if (my_dir != dir) {
+                                                        rc.turn(dir);
+                                                    }
+                                                    rc.throwRat();
+                                                    return false;
+                                                }
+                                            }
+                                        case 9:
+                                        case 13:
+                                        case 18:
+                                            mid = throw_target.add(dir1);
+                                            if (safe_dir[dir1.ordinal()] && rc.canSenseLocation(mid) && rc.sensePassability(mid)) {
+                                                var r_info = rc.senseRobotAtLocation(mid);
+                                                if (r_info == null || r_info.getID() == my_id) {
+                                                    if (j < 8) {
+                                                        rc.move(dir0);
+                                                    }
+                                                    if (my_dir != dir1) {
+                                                        rc.turn(dir1);
+                                                    }
+                                                    rc.throwRat();
+                                                    return false;
+                                                }
+                                            }
+                                    }
+                                }
+                            }
+                        }
+
+                        for (int i = n_enemies; --i >= 0; ) {
                             var em_info = em_infos[i];
                             var loc = em_info.loc;
                             var dir = my_loc.directionTo(loc);
@@ -218,11 +236,10 @@ public class Combat {
                                 var throw_target = mid.subtract(dir0);
                                 if (throw_target.isAdjacentTo(my_loc)) {
                                     if (rc.canSenseLocation(mid) && rc.sensePassability(mid)) {
-                                        var rinfo = rc.senseRobotAtLocation(mid);
-                                        if (rinfo == null) {
+                                        if (rc.senseRobotAtLocation(mid) == null || mid.equals(my_loc)) {
                                             Direction dir1 = my_loc.directionTo(throw_target);
                                             // Check safety
-                                            Unit.debug("Try", dir1, dir0);
+                                            Unit.debug("Try", dir1, dir0, "at", loc);
                                             int diff = em_info.health - my_health;
                                             if (diff > 0) {
                                                 if (diff <= 46 && rc.canMove(dir1) && Safety.safe_excluding_higher(dir1.ordinal(), dir0.ordinal())) {
@@ -233,8 +250,13 @@ public class Combat {
                                                     if (my_dir != dir0) {
                                                         rc.turn(dir0);
                                                     }
-                                                    Throwing.throwRat();
-                                                    break try_throw;
+                                                    var r_info = rc.senseRobotAtLocation(loc);
+                                                    if (r_info == null || r_info.getTeam() == team) {
+                                                        return false;
+                                                    } else {
+                                                        Throwing.throwRat();
+                                                        break try_throw;
+                                                    }
                                                 }
                                             } else {
                                                 if (safe_pose[dir1.ordinal()][dir0.ordinal()]) {
@@ -245,8 +267,13 @@ public class Combat {
                                                     if (my_dir != dir0) {
                                                         rc.turn(dir0);
                                                     }
-                                                    Throwing.throwRat();
-                                                    break try_throw;
+                                                    var r_info = rc.senseRobotAtLocation(loc);
+                                                    if (r_info == null || r_info.getTeam() == team) {
+                                                        return false;
+                                                    } else {
+                                                        Throwing.throwRat();
+                                                        break try_throw;
+                                                    }
                                                 }
                                             }
                                         }
@@ -255,18 +282,37 @@ public class Combat {
                             }
                         }
                     } else {
+                        for (int i = n_kings; --i >= 0;) {
+                            var k_info = king_infos[i];
+                            var k_loc = k_info.loc;
+                            for (int j = 9; --j >= 0;) {
+                                var dir0 = directions[j];
+                                if (safe_pose[j][my_dir_ord]) {
+                                    var throw_target = my_loc.add(dir0);
+                                    var mid = throw_target.add(my_dir);
+                                    if (mid.add(dir0).isAdjacentTo(k_loc) && rc.onTheMap(mid) && rc.sensePassability(mid)) {
+                                        if (rc.senseRobotAtLocation(mid) == null || mid.equals(my_loc)) {
+                                            rc.move(dir0);
+                                            rc.throwRat();
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // No need to check existence since these should all be sensible
                         for (int i = n_enemies; --i >= 0; ) {
                             var em_info = em_infos[i];
                             var loc = em_info.loc;
                             var mid = loc.subtract(my_dir);
                             var throw_target = mid.subtract(my_dir);
                             if (throw_target.isAdjacentTo(my_loc)) {
-                                if (rc.canSenseLocation(mid) && rc.sensePassability(mid) && rc.senseRobotAtLocation(mid) == null) {
+                                if (rc.canSenseLocation(mid) && rc.sensePassability(mid) && (rc.senseRobotAtLocation(mid) == null || mid.equals(my_loc))) {
                                     Direction dir1 = my_loc.directionTo(throw_target);
                                     // Check safety
                                     int diff = em_info.health - my_health;
                                     if (diff > 0) {
-                                        if (diff <= 46 && rc.canMove(dir1) && Safety.safe_excluding_higher(dir1.ordinal(), my_dir.ordinal())) {
+                                        if (diff <= 46 && rc.canMove(dir1) && Safety.safe_excluding_higher(dir1.ordinal(), my_dir_ord)) {
                                             // Is safe!
                                             if (dir1 != Direction.CENTER) {
                                                 rc.move(dir1);
@@ -275,7 +321,7 @@ public class Combat {
                                             break;
                                         }
                                     } else {
-                                        if (safe_pose[dir1.ordinal()][my_dir.ordinal()]) {
+                                        if (safe_pose[dir1.ordinal()][my_dir_ord]) {
                                             // Is safe!
                                             if (dir1 != Direction.CENTER) {
                                                 rc.move(dir1);
@@ -334,7 +380,7 @@ public class Combat {
                             var cur_throw_pose = throw_pose[8];
                             dirs_loop: for (int i = 8; --i >= 0;) {
                                 if (cur_throw_pose[i]) {
-                                    switch (i - my_dir.ordinal()) {
+                                    switch (i - my_dir_ord) {
                                         default:
                                             my_dir = directions[i];
                                             rc.turn(my_dir);
@@ -366,20 +412,22 @@ public class Combat {
                             }
                         }
                         for (int i = 8; --i >= 0; ) {
-                            if (!throw_loc[i]) continue;
-
                             if (throw_pose[i][i]) {
                                 my_dir = directions[i];
                                 rc.turn(my_dir);
                                 rc.move(my_dir);
                                 var mid = my_loc.add(my_dir);
-                                if (rc.canSenseLocation(mid) && rc.sensePassability(mid) && rc.senseRobotAtLocation(mid) == null) {
+                                if (rc.sensePassability(mid) && rc.senseRobotAtLocation(mid) == null) {
                                     var wall = mid.add(my_dir);
                                     if (rc.canSenseLocation(wall) && !rc.sensePassability(wall)) {
                                         Throwing.throwRat();
                                     }
                                 }
-                            } else {
+
+                                return false;
+                            }
+
+                            if (throw_loc[i]) {
                                 rc.move(directions[i]);
 
                                 var mid = my_loc.add(my_dir);
@@ -416,7 +464,7 @@ public class Combat {
                                 var cur_throw_pose = throw_pose[i];
                                 dirs_loop: for (int j = 8; --j >= 0;) {
                                     if (cur_throw_pose[i]) {
-                                        switch (j - my_dir.ordinal()) {
+                                        switch (j - my_dir_ord) {
                                             default:
                                                 my_dir = directions[j];
                                                 rc.turn(my_dir);
@@ -437,14 +485,13 @@ public class Combat {
                                         }
                                     }
                                 }
-                            }
 
-                            return false;
+                                return false;
+                            }
                         }
                     } else {
-                        int my_dir_ordinal = my_dir.ordinal();
                         for (int i = 8; --i >= 0;) {
-                            if (throw_pose[i][my_dir_ordinal]) {
+                            if (throw_pose[i][my_dir_ord]) {
                                 rc.move(directions[i]);
                                 var mid = my_loc.add(my_dir);
                                 if (rc.canSenseLocation(mid) && rc.sensePassability(mid) && rc.senseRobotAtLocation(mid) == null) {
@@ -534,7 +581,7 @@ public class Combat {
                         Direction best = null;
                         dirs_loop: for (int i = 9; --i >= 0;) {
                             Direction dir = directions[i];
-                            if (safe_loc[i] && (safe_pose[i][my_dir.ordinal()] || rc.canTurn())) {
+                            if (safe_loc[i] && (safe_pose[i][my_dir_ord] || rc.canTurn())) {
                                 int score = 0;
                                 MapLocation next = my_loc.add(dir);
                                 for (int j = n_enemies; --j >= 0;) {
@@ -555,7 +602,7 @@ public class Combat {
                                 rc.move(best);
                             }
 
-                            if (!safe_dir[my_dir.ordinal()]) {
+                            if (!safe_dir[my_dir_ord]) {
                                 // TODO: pick the best
                                 for (int i = 8; --i >= 0;) {
                                     if (safe_dir[i]) {
@@ -807,7 +854,7 @@ public class Combat {
                                 if (next.isAdjacentTo(e_loc) && !next.equals(e_loc)) {
                                     var dir1 = next.directionTo(e_loc);
                                     int ord1 = dir1.ordinal();
-                                    switch (my_dir.ordinal() - ord1) {
+                                    switch (my_dir_ord - ord1) {
                                         case -1:
                                         case 7:
                                         case 0:
@@ -1095,7 +1142,7 @@ public class Combat {
                                 if (dist == 0) {
                                     // ???
                                 } else {
-                                    switch (next.directionTo(e_loc).ordinal() - my_dir.ordinal()) {
+                                    switch (next.directionTo(e_loc).ordinal() - my_dir_ord) {
                                         case -1:
                                         case 7:
                                         case 0:
@@ -1112,7 +1159,7 @@ public class Combat {
                         } else {
                             score += (10000 - min) << 15;
                         }
-                        if (safe_pose[i][my_dir.ordinal()]) {
+                        if (safe_pose[i][my_dir_ord]) {
                             score |= 1L << 62;
                         }
                         if (score >= best_score) {
@@ -1174,7 +1221,7 @@ public class Combat {
                         rc.move(best);
                     }
                     var safe_dir = safe_pose[best.ordinal()];
-                    if (!safe_dir[my_dir.ordinal()]) {
+                    if (!safe_dir[my_dir_ord]) {
                         for (int i = 8; --i >= 0; ) {
                             if (safe_dir[i]) {
                                 rc.turn(directions[i]);
@@ -1197,7 +1244,7 @@ public class Combat {
                             int dist = next.distanceSquaredTo(e_loc);
                             sum += dist;
                         }
-                        if (safe_pose[i][my_dir.ordinal()]) {
+                        if (safe_pose[i][my_dir_ord]) {
                             sum |= 1 << 30;
                         }
                         if (sum >= best_score) {

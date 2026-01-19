@@ -128,4 +128,9 @@ public class Bug0Greedy implements Nav {
             }
         }
     }
+
+    @Override
+    public void move_ignore_dirt(MapLocation target) throws Exception {
+        move(target);
+    }
 }
