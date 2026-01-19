@@ -402,6 +402,34 @@ public class AttackCat {
     }
     // TODO: umm seems buggy
 
+    public static void passive_attack() throws GameActionException {
+        var loc = cat_loc;
+        if (loc != null) {
+            var rc = Unit.rc;
+            if (rc.canAttack(loc)) {
+                rc.attack(loc);
+                return;
+            }
+
+            loc = loc.add(Direction.NORTH);
+            if (rc.canAttack(loc)) {
+                rc.attack(loc);
+                return;
+            }
+
+            loc = loc.add(Direction.EAST);
+            if (rc.canAttack(loc)) {
+                rc.attack(loc);
+                return;
+            }
+
+            loc = loc.add(Direction.SOUTH);
+            if (rc.canAttack(loc)) {
+                rc.attack(loc);
+            }
+        }
+    }
+
     public static void attack_cat() throws Exception {
         MapLocation home = Unit.closest_king;
         RobotController rc = Unit.rc;

@@ -83,6 +83,9 @@ public class BabyRat {
                 Unit.explore_last_gain = rc.getRoundNum();
                 break movement;
             }
+
+            AttackCat.passive_attack();
+
             if (AttackCat.cat_loc != null && !(rc.isCooperation() && rc.getGlobalCheese() < 500)) {
                 if (rc.isCooperation()) {
                     AttackCat.attack_cat();

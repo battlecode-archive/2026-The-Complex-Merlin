@@ -9,6 +9,8 @@ public class Carrying {
         RobotController rc = Unit.rc;
         rc.carryRat(loc);
         expiry = rc.getRoundNum() + 10;
+        Combat.wall_target = null;
+        Combat.throw_target = null;
     }
 
     public static void carry_maybe(MapLocation loc) throws GameActionException {
@@ -16,6 +18,8 @@ public class Carrying {
         if (rc.canCarryRat(loc)) {
             rc.carryRat(loc);
             expiry = rc.getRoundNum() + 10;
+            Combat.wall_target = null;
+            Combat.throw_target = null;
         }
     }
 
