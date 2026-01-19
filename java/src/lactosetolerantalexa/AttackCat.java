@@ -3,8 +3,8 @@ package lactosetolerantalexa;
 import battlecode.common.*;
 
 public class AttackCat {
-    public static MapLocation cat_loc;
-    public static RobotInfo cat_info;
+    public static MapLocation cat_loc = null;
+    public static RobotInfo cat_info = null;
     public static int last_time_seen = 0;
     public static int fear = 0;
 
@@ -15,7 +15,7 @@ public class AttackCat {
         int cur_turn = rc.getRoundNum();
 
         fear++;
-        if(cur_turn - last_time_seen >= 4) {
+        if(cur_turn - last_time_seen > 6) {
             cat_loc = null;
             cat_info = null;
             fear = 0;
@@ -31,20 +31,20 @@ public class AttackCat {
                 last_time_seen = cur_turn;
             }
         }
-        int hash = rc.readSharedArray(62) - 1;
-        if(hash >= 0) {
-            int x = hash >>> 5 << 1, y = (hash & 31) << 1;
-            MapLocation temp = new MapLocation(x, y);
-            if(loc.distanceSquaredTo(temp) <= 50
-                    && !(cat_loc != null && cat_loc.distanceSquaredTo(temp) <= 10)) {
-                cat_loc = temp;
-                last_time_seen = cur_turn;
-                if(rc.canSenseLocation(cat_loc)) cat_info = rc.senseRobotAtLocation(cat_loc);
-                else cat_info = null;
-            }
-        }
+//        int hash = rc.readSharedArray(62) - 1;
+//        if(hash >= 0) {
+//            int x = hash >>> 5 << 1, y = (hash & 31) << 1;
+//            MapLocation temp = new MapLocation(x, y);
+//            if(loc.distanceSquaredTo(temp) <= 50
+//                    && !(cat_loc != null && cat_loc.distanceSquaredTo(temp) <= 10)) {
+//                cat_loc = temp;
+//                last_time_seen = cur_turn;
+//                if(rc.canSenseLocation(cat_loc)) cat_info = rc.senseRobotAtLocation(cat_loc);
+//                else cat_info = null;
+//            }
+//        }
         if(cat_loc != null) {
-            rc.setIndicatorLine(loc, cat_loc, 0, 255, 255);
+            rc.setIndicatorLine(loc, cat_loc, 255, 0, 255);
         }
     }
 
@@ -78,7 +78,7 @@ public class AttackCat {
         }
 
         if(loc.distanceSquaredTo(closest_king) > cat_loc.distanceSquaredTo(closest_king)
-                && loc.distanceSquaredTo(cat_loc) <= 30 && dist_cat_king <= 30) {
+                && dist_me_cat <= 30 && dist_cat_king <= 50) {
             rc.squeak(1);
         }
         else if(!cat_can_see_me && cat_dir != null && rc.getGlobalCheese() > 1500 && dist_me_cat <= 30) {
@@ -91,7 +91,7 @@ public class AttackCat {
         }
 
         MapLocation target;
-        if(fear > 15) target = Exploration.random_target();
+        if(fear > 10) target = Exploration.random_target();
         else if(Unit.summon_location != null) target = Unit.summon_location;
         else if(Unit.enemy_target != null) target = Unit.enemy_target;
         else if(Unit.new_king_location != null) target = Unit.new_king_location;
@@ -118,7 +118,9 @@ public class AttackCat {
                 }
                 else {
                     score = -1 * cur.distanceSquaredTo(target);
-                    if(dist_cat <= 17) score -= 10000;
+                    if(dist_cat <= 17) {
+                        score += 2 * dist_cat - 10000;
+                    }
                 }
                 if (score > bestscore) {
                     bestscore = score;
@@ -135,8 +137,8 @@ public class AttackCat {
         return false;
     }
 
-    public static boolean coop_cat_strat() {
-        return false;
+    public static boolean coop_cat_strat() throws Exception {
+        return backstab_cat_strat();
     }
 
     public static void king_place_traps() throws GameActionException {

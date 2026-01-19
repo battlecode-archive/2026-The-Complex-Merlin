@@ -94,12 +94,11 @@ public class BabyRat {
                 break movement;
             }
 
-            AttackCat.passive_attack();
-
             if (AttackCat.cat_strat()) {
                 Unit.explore_last_gain = rc.getRoundNum();
                 break movement;
             }
+            AttackCat.passive_attack();
 
             if (Unit.summon_location != null) {
                 if (my_loc.distanceSquaredTo(Unit.summon_location) > 16) Movement.urgent = true;
