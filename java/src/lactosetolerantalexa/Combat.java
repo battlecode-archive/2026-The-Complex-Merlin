@@ -1177,7 +1177,39 @@ public class Combat {
                     }
                 }
             } else {
-                // TODO:
+                int best_score = 0;
+                Direction best = null;
+
+                for (int i = 9; --i >= 0; ) {
+                    var dir = directions[i];
+                    if (rc.canMove(dir)) {
+                        var next = my_loc.add(dir);
+                        int sum = 0;
+                        for (int j = n_enemies; --j >= 0; ) {
+                            var e_loc = em_infos[j].loc;
+                            int dist = next.distanceSquaredTo(e_loc);
+                            sum += dist;
+                        }
+                        if (safe_pose[i][my_dir.ordinal()]) {
+                            sum |= 1 << 30;
+                        }
+                        if (sum >= best_score) {
+                            best = dir;
+                            best_score = sum;
+                        }
+                    }
+                }
+
+                if (best == null) {
+                    throw new Exception("Impos");
+                } else {
+                    if (best_score < (1 << 30)) {
+                        Unit.debug("Nowhere is safe");
+                    }
+                    if (best != Direction.CENTER) {
+                        rc.move(best);
+                    }
+                }
             }
         }
 
