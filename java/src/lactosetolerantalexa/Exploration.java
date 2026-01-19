@@ -10,12 +10,13 @@ public class Exploration {
         RobotController rc = Unit.rc;
         MapLocation loc = rc.getLocation();
         if (Unit.explore_target != null) {
-            if (loc.distanceSquaredTo(Unit.explore_target) <= 3) {
+            if (loc.distanceSquaredTo(Unit.explore_target) <= 2) {
                 Unit.explore_target = null;
             }
         }
 
         if (Unit.explore_target == null) {
+            BabyRat.safe_journey = true;
             if (Economy.dissatisfaction <= 30 &&
                     !(rc.getRoundNum() <= 150 && rc.getGlobalCheese() >= 1500)) {
                 int cnt = 0;

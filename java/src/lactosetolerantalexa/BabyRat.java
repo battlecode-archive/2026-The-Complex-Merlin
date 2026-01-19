@@ -3,12 +3,15 @@ package lactosetolerantalexa;
 import battlecode.common.*;
 
 public class BabyRat {
+    public static boolean safe_journey;
+
     public static void run() throws Exception {
+        if (Unit.enemy_infos.length > 0 || Unit.cat_infos.length > 0) {
+            safe_journey = false;
+        }
+
         RobotController rc = Unit.rc;
         MapLocation my_loc = rc.getLocation();
-        if (rc.canSenseLocation(new MapLocation(18, 14))) {
-            Unit.debug(rc.senseRobotAtLocation(new MapLocation(18, 14)));
-        }
 
         Symmetry.update();
         Communications.read_array();
@@ -51,21 +54,28 @@ public class BabyRat {
         StringBuilder cheeses = Unit.cheeses;
 
         int cheese_limit = 60;
-        cheese_limit += Math.min(100, (rc.getGlobalCheese() - 2500) / 20);
-        cheese_limit -= Math.max(0, (500 - rc.getGlobalCheese()) / 10);
-        cheese_limit += cheeses.length() * 3;
-        if(!rc.isCooperation()) {
-            cheese_limit -= Math.max(0, (int) ((100 - rc.getHealth()) * 0.6));
+        if (safe_journey) {
+            cheese_limit = rc.getRawCheese() + cheeses.length() * 15;
+            if (cheese_limit < 40) {
+                cheese_limit = 40;
+            }
+        } else {
+            cheese_limit += Math.min(100, (rc.getGlobalCheese() - 2500) / 20);
+            cheese_limit -= Math.max(0, (500 - rc.getGlobalCheese()) / 10);
+            cheese_limit += cheeses.length() * 3;
+            if (!rc.isCooperation()) {
+                cheese_limit -= Math.max(0, (int) ((100 - rc.getHealth()) * 0.6));
+            }
+            if (cheese_limit < 20) {
+                cheese_limit = 20;
+            }
+            if (cheese_limit > 200) {
+                cheese_limit = 200;
+            }
         }
         if (!Unit.mines_queue.isEmpty()) {
             cheese_limit = 20;
             Unit.debug("Must go back to squeak queue");
-        }
-        if (cheese_limit < 20) {
-            cheese_limit = 20;
-        }
-        if(cheese_limit > 200) {
-            cheese_limit = 200;
         }
         Unit.go_home = raw_cheese >= cheese_limit || (Unit.cheese_target == null && raw_cheese >= 40);
 

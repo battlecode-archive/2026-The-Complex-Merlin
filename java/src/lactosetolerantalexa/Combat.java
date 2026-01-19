@@ -2,8 +2,6 @@ package lactosetolerantalexa;
 
 import battlecode.common.*;
 
-import java.security.PublicKey;
-
 /**
  * If carrying ally:
  * - You should put them down
@@ -36,7 +34,8 @@ public class Combat {
     public static int danger_expiry = 0, health;
     public static MapLocation carried_loc = null;
     public static StringBuilder ids = new StringBuilder();
-    public static MapLocation wall_target, throw_target, predicted_king;
+    public static MapLocation wall_target, throw_target, predicted_king, prev;
+    public static int idleness;
 
     public static boolean update_is_carried() throws GameActionException {
         RobotController rc = Unit.rc;
@@ -112,6 +111,14 @@ public class Combat {
         RobotController rc = Unit.rc;
 
         Combat.allowed_turn = true;
+
+        var my_loc = rc.getLocation();
+        if (my_loc.equals(prev)) {
+            ++idleness;
+        } else {
+            idleness = 0;
+            prev = my_loc;
+        }
 
         Unit.enemy_infos = Unit.rc.senseNearbyRobots(-1, Unit.rc.getTeam().opponent());
         Combat.compute_em_infos();
