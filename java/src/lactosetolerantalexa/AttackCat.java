@@ -58,7 +58,10 @@ public class AttackCat {
         MapLocation closest_king = Unit.closest_king;
 
         int dist_cat_king = cat_loc.distanceSquaredTo(closest_king);
-        int dist_me_cat = loc.distanceSquaredTo(cat_loc);
+        int dist_me_cat = Math.max(Math.max(loc.distanceSquaredTo(cat_loc),
+                        loc.distanceSquaredTo(cat_loc.add(Direction.NORTH))),
+                Math.max(loc.distanceSquaredTo(cat_loc.add(Direction.EAST)),
+                        loc.distanceSquaredTo(cat_loc.add(Direction.NORTHEAST))));
 
         boolean cat_can_see_me = false;
         Direction cat_to_me = cat_loc.directionTo(loc);
@@ -82,9 +85,45 @@ public class AttackCat {
             rc.squeak(1);
         }
         else if(!cat_can_see_me && cat_dir != null && rc.getGlobalCheese() > 1500 && dist_me_cat <= 30) {
-            MapLocation behind_cat = cat_loc.subtract(cat_dir);
-            if(!Bfs.move(behind_cat)) {
-                Unit.nav.move(behind_cat);
+            if(dist_me_cat <= 14) {
+                Direction best = null;
+                int bestscore = -100000;
+                Direction[] directions = Unit.directions;
+                for (int i = 9; --i >= 0; ) {
+                    Direction dir = directions[i];
+                    if (rc.canMove(dir)) {
+                        MapLocation cur = loc.add(dir);
+                        boolean cat_can_see_cur = false;
+                        Direction cat_to_cur = cat_loc.directionTo(cur);
+                        if(cat_to_cur == cat_dir) cat_can_see_cur = true;
+                        if(cat_to_cur == cat_dir.rotateLeft()) cat_can_see_cur = true;
+                        if(cat_to_cur == cat_dir.rotateRight()) cat_can_see_cur = true;
+                        if(cat_to_cur == cat_dir.rotateLeft().rotateLeft()) cat_can_see_cur = true;
+                        if(cat_to_cur == cat_dir.rotateRight().rotateRight()) cat_can_see_cur = true;
+
+                        int dist_cat = Math.max(Math.max(cur.distanceSquaredTo(cat_loc),
+                                    cur.distanceSquaredTo(cat_loc.add(Direction.NORTH))),
+                            Math.max(cur.distanceSquaredTo(cat_loc.add(Direction.EAST)),
+                                    cur.distanceSquaredTo(cat_loc.add(Direction.NORTHEAST))));
+
+                        int score = -1 * dist_cat;
+                        if(cat_can_see_cur) score -= -10000;
+                        if (score > bestscore) {
+                            bestscore = score;
+                            best = dir;
+                        }
+                    }
+                }
+                if (best != null && best != Direction.CENTER) {
+                    Movement.urgent = true;
+                    Movement.move(best);
+                }
+            }
+            else {
+                MapLocation behind_cat = cat_loc.subtract(cat_dir);
+                if (!Bfs.move(behind_cat)) {
+                    Unit.nav.move(behind_cat);
+                }
             }
             return true;
         }
