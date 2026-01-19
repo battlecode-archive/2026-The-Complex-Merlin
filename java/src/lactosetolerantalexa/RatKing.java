@@ -31,7 +31,6 @@ public class RatKing {
         if (Unit.cat_infos.length > 0) {
             RobotInfo cat_info = Unit.cat_infos[0];
             AttackCat.cat_loc = cat_info.getLocation();
-            Stats.adrenaline = 6;
             if(rc.canTurn()) {
                 rc.turn(rc.getLocation().directionTo(AttackCat.cat_loc));
             }
@@ -83,8 +82,8 @@ public class RatKing {
             urgent_enemy_danger = false;
         }
 
-        if (--Stats.adrenaline >= 0) {
-            if(Unit.ally_infos.length < 6) {
+        if (AttackCat.cat_loc != null) {
+            if(Unit.ally_infos.length < 4) {
                 if (rc.getRoundNum() < 100 || rc.getGlobalCheese() < 200) Communications.write_loc(cat_loc, 62);
                 else if (enemy_infos.length > 0) Spawning.enemy_defence_spawn(closest_enemy);
                 else Spawning.cat_defence_spawn(cat_loc);

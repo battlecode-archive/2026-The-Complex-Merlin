@@ -17,17 +17,9 @@ public class Spawning {
         MapLocation twice_loc = new MapLocation(loc.x << 1, loc.y << 1);
         MapLocation twice_cat = new MapLocation(cat.x << 1 | 1, cat.y << 1 | 1);
 
-        if(rc.isCooperation()) {
-            if (Unit.ally_infos.length >= 12) return;
-            if (Unit.ally_infos.length >= 3
-                    && rc.getRoundNum() - last_spawn <= 3 && twice_loc.distanceSquaredTo(twice_cat) >= 24) return;
-            if(rc.getCurrentRatCost() > 60) return;
-        }
-        else {
-            if (Unit.ally_infos.length >= 4) return;
-            if (Unit.ally_infos.length >= 2
-                    && rc.getRoundNum() - last_spawn <= 3 && twice_loc.distanceSquaredTo(twice_cat) >= 24) return;
-        }
+        if (Unit.ally_infos.length >= 4) return;
+        if (Unit.ally_infos.length >= 2
+                && rc.getRoundNum() - last_spawn <= 2 && twice_loc.distanceSquaredTo(twice_cat) >= 24) return;
 
 
         int bad_range = 18;

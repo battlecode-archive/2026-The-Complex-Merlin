@@ -17,7 +17,7 @@ teamB = "copy"
 maps = DEFAULT + SPRINT_1
 # maps = ["Cage,colony,FootballField,Islands,PickYourSpawn,Ruins,Sawtooth,Snails,TestTube,Towers,WheresYourShovel"]
 maps = ["CombatTest2"]
-seeds = [""] * 50
+seeds = [""] * 8
 
 debug = len(maps) == 1 and len(seeds) == 1
 
