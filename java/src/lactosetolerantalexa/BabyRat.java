@@ -94,11 +94,13 @@ public class BabyRat {
                 break movement;
             }
 
-            if (AttackCat.cat_strat()) {
+            boolean cat_stratted = AttackCat.cat_strat();
+            AttackCat.passive_attack();
+            if(rc.isCooperation()) AttackCat.place_trap_around_cat();
+            if (cat_stratted) {
                 Unit.explore_last_gain = rc.getRoundNum();
                 break movement;
             }
-            AttackCat.passive_attack();
 
             if (Unit.summon_location != null) {
                 if (my_loc.distanceSquaredTo(Unit.summon_location) > 16) Movement.urgent = true;
