@@ -1,6 +1,7 @@
 package lactosetolerantalexa;
 
 import battlecode.common.*;
+import com.fasterxml.jackson.core.JsonStreamContext;
 
 /**
  * If carrying ally:
@@ -624,6 +625,9 @@ public class Combat {
         if (rc.isActionReady()) {
             if (rc.isMovementReady()) {
                 if (rc.canTurn()) {
+                    long best_score = 0;
+                    MapLocation best_e_loc = null;
+                    Direction best_dir0 = null, best_dir1 = null;
                     for (int i = n_enemies; --i >= 0; ) {
                         var em_info = em_infos[i];
                         var e_loc = em_info.loc;
@@ -636,21 +640,44 @@ public class Combat {
                                 switch (ordinal - em_info.dir.ordinal()) {
                                     default:
                                         if (Safety.safe_excluding_higher(8, ordinal, mask)) {
-                                            rc.turn(dir);
-                                            Carrying.carry_maybe(e_loc);
-                                            return false;
+                                            long score = 5L << 31;
+                                            if (dir == my_dir) {
+                                                score |= 1L << 37;
+                                            }
+                                            if (score > best_score) {
+                                                best_dir0 = Direction.CENTER;
+                                                best_e_loc = e_loc;
+                                                best_dir1 = dir;
+                                                best_score = score;
+                                            }
                                         }
 
                                         if (Safety.safe_excluding_higher(8, (ordinal + 1) % 8, mask)) {
-                                            rc.turn(dir.rotateRight());
-                                            Carrying.carry_maybe(e_loc);
-                                            return false;
+                                            long score = 4L << 31;
+                                            var dir1 = dir.rotateRight();
+                                            if (dir1 == my_dir) {
+                                                score |= 1L << 37;
+                                            }
+                                            if (score > best_score) {
+                                                best_dir0 = Direction.CENTER;
+                                                best_e_loc = e_loc;
+                                                best_dir1 = dir1;
+                                                best_score = score;
+                                            }
                                         }
 
                                         if (Safety.safe_excluding_higher(8, (ordinal + 7) % 8, mask)) {
-                                            rc.turn(dir.rotateLeft());
-                                            Carrying.carry_maybe(e_loc);
-                                            return false;
+                                            long score = 4L << 31;
+                                            var dir1 = dir.rotateLeft();
+                                            if (dir1 == my_dir) {
+                                                score |= 1L << 37;
+                                            }
+                                            if (score > best_score) {
+                                                best_dir0 = Direction.CENTER;
+                                                best_e_loc = e_loc;
+                                                best_dir1 = dir1;
+                                                best_score = score;
+                                            }
                                         }
                                     case -5:
                                     case -4:
@@ -669,32 +696,44 @@ public class Combat {
                                         switch (ord1 - em_info.dir.ordinal()) {
                                             default:
                                                 if (Safety.safe_excluding_higher(ord0, ord1, mask)) {
-                                                    rc.move(dir0);
-                                                    if (my_dir != dir1) {
-                                                        rc.turn(dir1);
+                                                    long score = 5L << 31;
+                                                    if (dir0 == dir1 || dir0 == my_dir) {
+                                                        score |= 1L << 36;
                                                     }
-                                                    Carrying.carry_maybe(e_loc);
-                                                    return false;
+                                                    if (score > best_score) {
+                                                        best_dir0 = dir0;
+                                                        best_e_loc = e_loc;
+                                                        best_dir1 = dir1;
+                                                        best_score = score;
+                                                    }
                                                 }
 
                                                 if (Safety.safe_excluding_higher(ord0, (ord1 + 1) % 8, mask)) {
-                                                    rc.move(dir0);
-                                                    dir1 = dir1.rotateRight();
-                                                    if (my_dir != dir1) {
-                                                        rc.turn(dir1);
+                                                    long score = 4L << 31;
+                                                    var cur_dir1 = dir1.rotateRight();
+                                                    if (dir0 == cur_dir1 || dir0 == my_dir) {
+                                                        score |= 1L << 36;
                                                     }
-                                                    Carrying.carry_maybe(e_loc);
-                                                    return false;
+                                                    if (score > best_score) {
+                                                        best_dir0 = dir0;
+                                                        best_e_loc = e_loc;
+                                                        best_dir1 = cur_dir1;
+                                                        best_score = score;
+                                                    }
                                                 }
 
                                                 if (Safety.safe_excluding_higher(ord0, (ord1 + 7) % 8, mask)) {
-                                                    rc.move(dir0);
-                                                    dir1 = dir1.rotateLeft();
-                                                    if (my_dir != dir1) {
-                                                        rc.turn(dir1);
+                                                    long score = 4L << 31;
+                                                    var cur_dir1 = dir1.rotateLeft();
+                                                    if (dir0 == cur_dir1 || dir0 == my_dir) {
+                                                        score |= 1L << 36;
                                                     }
-                                                    Carrying.carry_maybe(e_loc);
-                                                    return false;
+                                                    if (score > best_score) {
+                                                        best_dir0 = dir0;
+                                                        best_e_loc = e_loc;
+                                                        best_dir1 = cur_dir1;
+                                                        best_score = score;
+                                                    }
                                                 }
                                             case -5:
                                             case -4:
@@ -711,21 +750,44 @@ public class Combat {
                             if (my_loc.isAdjacentTo(e_loc)) {
                                 int ordinal = dir.ordinal();
                                 if (Safety.safe_excluding_lower(8, ordinal, mask)) {
-                                    rc.turn(dir);
-                                    Carrying.carry_maybe(e_loc);
-                                    return false;
+                                    long score = 5L << 31;
+                                    if (dir == my_dir) {
+                                        score |= 1L << 37;
+                                    }
+                                    if (score > best_score) {
+                                        best_dir0 = Direction.CENTER;
+                                        best_e_loc = e_loc;
+                                        best_dir1 = dir;
+                                        best_score = score;
+                                    }
                                 }
 
                                 if (Safety.safe_excluding_lower(8, (ordinal + 1) % 8, mask)) {
-                                    rc.turn(dir.rotateRight());
-                                    Carrying.carry_maybe(e_loc);
-                                    return false;
+                                    long score = 4L << 31;
+                                    var dir1 = dir.rotateRight();
+                                    if (dir1 == my_dir) {
+                                        score |= 1L << 37;
+                                    }
+                                    if (score > best_score) {
+                                        best_dir0 = Direction.CENTER;
+                                        best_e_loc = e_loc;
+                                        best_dir1 = dir1;
+                                        best_score = score;
+                                    }
                                 }
 
                                 if (Safety.safe_excluding_lower(8, (ordinal + 7) % 8, mask)) {
-                                    rc.turn(dir.rotateLeft());
-                                    Carrying.carry_maybe(e_loc);
-                                    return false;
+                                    long score = 4L << 31;
+                                    var dir1 = dir.rotateLeft();
+                                    if (dir1 == my_dir) {
+                                        score |= 1L << 37;
+                                    }
+                                    if (score > best_score) {
+                                        best_dir0 = Direction.CENTER;
+                                        best_e_loc = e_loc;
+                                        best_dir1 = dir1;
+                                        best_score = score;
+                                    }
                                 }
                             }
                             for (Direction dir0: new Direction[]{dir, dir.rotateLeft(), dir.rotateRight()}) {
@@ -735,32 +797,44 @@ public class Combat {
                                         Direction dir1 = next.directionTo(e_loc);
                                         int ord0 = dir0.ordinal(), ord1 = dir1.ordinal();
                                         if (Safety.safe_excluding_lower(ord0, ord1, mask)) {
-                                            rc.move(dir0);
-                                            if (my_dir != dir1) {
-                                                rc.turn(dir1);
+                                            long score = 5L << 31;
+                                            if (dir0 == dir1 || dir0 == my_dir) {
+                                                score |= 1L << 36;
                                             }
-                                            Carrying.carry_maybe(e_loc);
-                                            return false;
+                                            if (score > best_score) {
+                                                best_dir0 = dir0;
+                                                best_e_loc = e_loc;
+                                                best_dir1 = dir1;
+                                                best_score = score;
+                                            }
                                         }
 
                                         if (Safety.safe_excluding_lower(ord0, (ord1 + 1) % 8, mask)) {
-                                            rc.move(dir0);
-                                            dir1 = dir1.rotateRight();
-                                            if (my_dir != dir1) {
-                                                rc.turn(dir1);
+                                            long score = 4L << 31;
+                                            var cur_dir1 = dir1.rotateRight();
+                                            if (dir0 == cur_dir1 || dir0 == my_dir) {
+                                                score |= 1L << 36;
                                             }
-                                            Carrying.carry_maybe(e_loc);
-                                            return false;
+                                            if (score > best_score) {
+                                                best_dir0 = dir0;
+                                                best_e_loc = e_loc;
+                                                best_dir1 = cur_dir1;
+                                                best_score = score;
+                                            }
                                         }
 
                                         if (Safety.safe_excluding_lower(ord0, (ord1 + 7) % 8, mask)) {
-                                            rc.move(dir0);
-                                            dir1 = dir1.rotateLeft();
-                                            if (my_dir != dir1) {
-                                                rc.turn(dir1);
+                                            long score = 4L << 31;
+                                            var cur_dir1 = dir1.rotateLeft();
+                                            if (dir0 == cur_dir1 || dir0 == my_dir) {
+                                                score |= 1L << 36;
                                             }
-                                            Carrying.carry_maybe(e_loc);
-                                            return false;
+                                            if (score > best_score) {
+                                                best_dir0 = dir0;
+                                                best_e_loc = e_loc;
+                                                best_dir1 = cur_dir1;
+                                                best_score = score;
+                                            }
                                         }
                                     }
                                 }
@@ -773,21 +847,44 @@ public class Combat {
                                 switch (ordinal - e_ordinal) {
                                     default:
                                         if (Safety.safe_excluding_lower(8, ordinal, mask)) {
-                                            rc.turn(dir);
-                                            Carrying.carry_maybe(e_loc);
-                                            return false;
+                                            long score = 5L << 31;
+                                            if (dir == my_dir) {
+                                                score |= 1L << 37;
+                                            }
+                                            if (score > best_score) {
+                                                best_dir0 = Direction.CENTER;
+                                                best_e_loc = e_loc;
+                                                best_dir1 = dir;
+                                                best_score = score;
+                                            }
                                         }
 
                                         if (Safety.safe_excluding_lower(8, (ordinal + 1) % 8, mask)) {
-                                            rc.turn(dir.rotateRight());
-                                            Carrying.carry_maybe(e_loc);
-                                            return false;
+                                            long score = 4L << 31;
+                                            var dir1 = dir.rotateRight();
+                                            if (dir1 == my_dir) {
+                                                score |= 1L << 37;
+                                            }
+                                            if (score > best_score) {
+                                                best_dir0 = Direction.CENTER;
+                                                best_e_loc = e_loc;
+                                                best_dir1 = dir1;
+                                                best_score = score;
+                                            }
                                         }
 
                                         if (Safety.safe_excluding_lower(8, (ordinal + 7) % 8, mask)) {
-                                            rc.turn(dir.rotateLeft());
-                                            Carrying.carry_maybe(e_loc);
-                                            return false;
+                                            long score = 4L << 31;
+                                            var dir1 = dir.rotateLeft();
+                                            if (dir1 == my_dir) {
+                                                score |= 1L << 37;
+                                            }
+                                            if (score > best_score) {
+                                                best_dir0 = Direction.CENTER;
+                                                best_e_loc = e_loc;
+                                                best_dir1 = dir1;
+                                                best_score = score;
+                                            }
                                         }
                                     case -5:
                                     case -4:
@@ -806,33 +903,44 @@ public class Combat {
                                         switch (ord1 - e_ordinal) {
                                             default:
                                                 if (Safety.safe_excluding_lower(ord0, ord1, mask)) {
-                                                    rc.move(dir0);
-                                                    if (my_dir != dir1) {
-                                                        rc.turn(dir1);
+                                                    long score = 5L << 31;
+                                                    if (dir0 == dir1 || dir0 == my_dir) {
+                                                        score |= 1L << 36;
                                                     }
-                                                    Carrying.carry_maybe(e_loc);
-                                                    return false;
+                                                    if (score > best_score) {
+                                                        best_dir0 = dir0;
+                                                        best_e_loc = e_loc;
+                                                        best_dir1 = dir1;
+                                                        best_score = score;
+                                                    }
                                                 }
 
                                                 if (Safety.safe_excluding_lower(ord0, (ord1 + 1) % 8, mask)) {
-                                                    Unit.debug(Long.toBinaryString(Safety.adj_two_lower));
-                                                    rc.move(dir0);
-                                                    dir1 = dir1.rotateRight();
-                                                    if (my_dir != dir1) {
-                                                        rc.turn(dir1);
+                                                    long score = 4L << 31;
+                                                    var cur_dir1 = dir1.rotateRight();
+                                                    if (dir0 == cur_dir1 || dir0 == my_dir) {
+                                                        score |= 1L << 36;
                                                     }
-                                                    Carrying.carry_maybe(e_loc);
-                                                    return false;
+                                                    if (score > best_score) {
+                                                        best_dir0 = dir0;
+                                                        best_e_loc = e_loc;
+                                                        best_dir1 = cur_dir1;
+                                                        best_score = score;
+                                                    }
                                                 }
 
                                                 if (Safety.safe_excluding_lower(ord0, (ord1 + 7) % 8, mask)) {
-                                                    rc.move(dir0);
-                                                    dir1 = dir1.rotateLeft();
-                                                    if (my_dir != dir1) {
-                                                        rc.turn(dir1);
+                                                    long score = 4L << 31;
+                                                    var cur_dir1 = dir1.rotateLeft();
+                                                    if (dir0 == cur_dir1 || dir0 == my_dir) {
+                                                        score |= 1L << 36;
                                                     }
-                                                    Carrying.carry_maybe(e_loc);
-                                                    return false;
+                                                    if (score > best_score) {
+                                                        best_dir0 = dir0;
+                                                        best_e_loc = e_loc;
+                                                        best_dir1 = cur_dir1;
+                                                        best_score = score;
+                                                    }
                                                 }
                                             case -5:
                                             case -4:
@@ -846,6 +954,20 @@ public class Combat {
                             }
                         }
                     }
+
+                    if (best_e_loc != null) {
+                        if (best_dir0 != Direction.CENTER) {
+                            rc.move(best_dir0);
+                        }
+
+                        if (best_dir1 != my_dir) {
+                            rc.turn(best_dir1);
+                        }
+
+                        Carrying.carry_maybe(best_e_loc);
+
+                        return false;
+                    }
                 } else {
                     // Can move but not turn. Try each direction and see if any are nice.
                     for (int i = 9; --i >= 0;) {
@@ -857,9 +979,7 @@ public class Combat {
                                 var e_loc = em_info.loc;
                                 if (next.isAdjacentTo(e_loc) && !next.equals(e_loc)) {
                                     long mask = Safety.get_mask(e_loc.x - my_loc.x, e_loc.y - my_loc.y);
-                                    var dir1 = next.directionTo(e_loc);
-                                    int ord1 = dir1.ordinal();
-                                    switch (my_dir_ord - ord1) {
+                                    switch (my_dir_ord - next.directionTo(e_loc).ordinal()) {
                                         case -1:
                                         case 7:
                                         case 0:
@@ -867,9 +987,9 @@ public class Combat {
                                         case -7:
                                             int health = em_info.health;
                                             if (health > my_health) {
-                                                switch (ord1 - em_info.dir.ordinal()) {
+                                                switch (my_dir_ord - em_info.dir.ordinal()) {
                                                     default:
-                                                        if (Safety.safe_excluding_higher(dir0.ordinal(), ord1, mask)) {
+                                                        if (Safety.safe_excluding_higher(dir0.ordinal(), my_dir_ord, mask)) {
                                                             rc.move(dir0);
                                                             Carrying.carry_maybe(e_loc);
                                                             return false;
@@ -882,7 +1002,7 @@ public class Combat {
                                                     case 5:
                                                 }
                                             } else {
-                                                switch (ord1 - em_info.dir.ordinal()) {
+                                                switch (my_dir_ord - em_info.dir.ordinal()) {
                                                     case -5:
                                                     case -4:
                                                     case -3:
@@ -892,7 +1012,7 @@ public class Combat {
                                                         continue;
                                                 }
 
-                                                if (Safety.safe_excluding_lower(dir0.ordinal(), ord1, mask)) {
+                                                if (Safety.safe_excluding_lower(dir0.ordinal(), my_dir_ord, mask)) {
                                                     rc.move(dir0);
                                                     Carrying.carry_maybe(e_loc);
                                                     return false;
