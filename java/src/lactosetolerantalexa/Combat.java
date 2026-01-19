@@ -231,6 +231,7 @@ public class Combat {
                             var em_info = em_infos[i];
                             var loc = em_info.loc;
                             var dir = my_loc.directionTo(loc);
+                            long mask = Safety.get_mask(loc.x - my_loc.x, loc.y - my_loc.y);
                             for (Direction dir0 : new Direction[]{dir, dir.rotateLeft(), dir.rotateRight()}) {
                                 var mid = loc.subtract(dir0);
                                 var throw_target = mid.subtract(dir0);
@@ -242,7 +243,7 @@ public class Combat {
                                             Unit.debug("Try", dir1, dir0, "at", loc);
                                             int diff = em_info.health - my_health;
                                             if (diff > 0) {
-                                                if (diff <= 46 && rc.canMove(dir1) && Safety.safe_excluding_higher(dir1.ordinal(), dir0.ordinal())) {
+                                                if (diff <= 46 && rc.canMove(dir1) && Safety.safe_excluding_higher(dir1.ordinal(), dir0.ordinal(), mask)) {
                                                     // Is safe!
                                                     if (dir1 != Direction.CENTER) {
                                                         rc.move(dir1);
@@ -306,13 +307,14 @@ public class Combat {
                             var loc = em_info.loc;
                             var mid = loc.subtract(my_dir);
                             var throw_target = mid.subtract(my_dir);
+                            long mask = Safety.get_mask(loc.x - my_loc.x, loc.y - my_loc.y);
                             if (throw_target.isAdjacentTo(my_loc)) {
                                 if (rc.canSenseLocation(mid) && rc.sensePassability(mid) && (rc.senseRobotAtLocation(mid) == null || mid.equals(my_loc))) {
                                     Direction dir1 = my_loc.directionTo(throw_target);
                                     // Check safety
                                     int diff = em_info.health - my_health;
                                     if (diff > 0) {
-                                        if (diff <= 46 && rc.canMove(dir1) && Safety.safe_excluding_higher(dir1.ordinal(), my_dir_ord)) {
+                                        if (diff <= 46 && rc.canMove(dir1) && Safety.safe_excluding_higher(dir1.ordinal(), my_dir_ord, mask)) {
                                             // Is safe!
                                             if (dir1 != Direction.CENTER) {
                                                 rc.move(dir1);
@@ -626,25 +628,26 @@ public class Combat {
                         var em_info = em_infos[i];
                         var e_loc = em_info.loc;
                         int health = em_info.health;
+                        long mask = Safety.get_mask(e_loc.x - my_loc.x, e_loc.y - my_loc.y);
                         if (health > my_health) {
                             Direction dir = my_loc.directionTo(e_loc);
                             if (my_loc.isAdjacentTo(e_loc)) {
                                 int ordinal = dir.ordinal();
                                 switch (ordinal - em_info.dir.ordinal()) {
                                     default:
-                                        if (Safety.safe_excluding_higher(8, ordinal)) {
+                                        if (Safety.safe_excluding_higher(8, ordinal, mask)) {
                                             rc.turn(dir);
                                             Carrying.carry_maybe(e_loc);
                                             return false;
                                         }
 
-                                        if (Safety.safe_excluding_higher(8, (ordinal + 1) % 8)) {
+                                        if (Safety.safe_excluding_higher(8, (ordinal + 1) % 8, mask)) {
                                             rc.turn(dir.rotateRight());
                                             Carrying.carry_maybe(e_loc);
                                             return false;
                                         }
 
-                                        if (Safety.safe_excluding_higher(8, (ordinal + 7) % 8)) {
+                                        if (Safety.safe_excluding_higher(8, (ordinal + 7) % 8, mask)) {
                                             rc.turn(dir.rotateLeft());
                                             Carrying.carry_maybe(e_loc);
                                             return false;
@@ -665,7 +668,7 @@ public class Combat {
                                         int ord0 = dir0.ordinal(), ord1 = dir1.ordinal();
                                         switch (ord1 - em_info.dir.ordinal()) {
                                             default:
-                                                if (Safety.safe_excluding_higher(ord0, ord1)) {
+                                                if (Safety.safe_excluding_higher(ord0, ord1, mask)) {
                                                     rc.move(dir0);
                                                     if (my_dir != dir1) {
                                                         rc.turn(dir1);
@@ -674,7 +677,7 @@ public class Combat {
                                                     return false;
                                                 }
 
-                                                if (Safety.safe_excluding_higher(ord0, (ord1 + 1) % 8)) {
+                                                if (Safety.safe_excluding_higher(ord0, (ord1 + 1) % 8, mask)) {
                                                     rc.move(dir0);
                                                     dir1 = dir1.rotateRight();
                                                     if (my_dir != dir1) {
@@ -684,7 +687,7 @@ public class Combat {
                                                     return false;
                                                 }
 
-                                                if (Safety.safe_excluding_higher(ord0, (ord1 + 7) % 8)) {
+                                                if (Safety.safe_excluding_higher(ord0, (ord1 + 7) % 8, mask)) {
                                                     rc.move(dir0);
                                                     dir1 = dir1.rotateLeft();
                                                     if (my_dir != dir1) {
@@ -707,19 +710,19 @@ public class Combat {
                             Direction dir = my_loc.directionTo(e_loc);
                             if (my_loc.isAdjacentTo(e_loc)) {
                                 int ordinal = dir.ordinal();
-                                if (Safety.safe_excluding_lower(8, ordinal, true)) {
+                                if (Safety.safe_excluding_lower(8, ordinal, mask)) {
                                     rc.turn(dir);
                                     Carrying.carry_maybe(e_loc);
                                     return false;
                                 }
 
-                                if (Safety.safe_excluding_lower(8, (ordinal + 1) % 8, false)) {
+                                if (Safety.safe_excluding_lower(8, (ordinal + 1) % 8, mask)) {
                                     rc.turn(dir.rotateRight());
                                     Carrying.carry_maybe(e_loc);
                                     return false;
                                 }
 
-                                if (Safety.safe_excluding_lower(8, (ordinal + 7) % 8, false)) {
+                                if (Safety.safe_excluding_lower(8, (ordinal + 7) % 8, mask)) {
                                     rc.turn(dir.rotateLeft());
                                     Carrying.carry_maybe(e_loc);
                                     return false;
@@ -731,7 +734,7 @@ public class Combat {
                                     if (next.isAdjacentTo(e_loc) && !next.equals(e_loc)) {
                                         Direction dir1 = next.directionTo(e_loc);
                                         int ord0 = dir0.ordinal(), ord1 = dir1.ordinal();
-                                        if (Safety.safe_excluding_lower(ord0, ord1, true)) {
+                                        if (Safety.safe_excluding_lower(ord0, ord1, mask)) {
                                             rc.move(dir0);
                                             if (my_dir != dir1) {
                                                 rc.turn(dir1);
@@ -740,7 +743,7 @@ public class Combat {
                                             return false;
                                         }
 
-                                        if (Safety.safe_excluding_lower(ord0, (ord1 + 1) % 8, false)) {
+                                        if (Safety.safe_excluding_lower(ord0, (ord1 + 1) % 8, mask)) {
                                             rc.move(dir0);
                                             dir1 = dir1.rotateRight();
                                             if (my_dir != dir1) {
@@ -750,7 +753,7 @@ public class Combat {
                                             return false;
                                         }
 
-                                        if (Safety.safe_excluding_lower(ord0, (ord1 + 7) % 8, false)) {
+                                        if (Safety.safe_excluding_lower(ord0, (ord1 + 7) % 8, mask)) {
                                             rc.move(dir0);
                                             dir1 = dir1.rotateLeft();
                                             if (my_dir != dir1) {
@@ -769,19 +772,19 @@ public class Combat {
                                 int ordinal = dir.ordinal();
                                 switch (ordinal - e_ordinal) {
                                     default:
-                                        if (Safety.safe_excluding_lower(8, ordinal, true)) {
+                                        if (Safety.safe_excluding_lower(8, ordinal, mask)) {
                                             rc.turn(dir);
                                             Carrying.carry_maybe(e_loc);
                                             return false;
                                         }
 
-                                        if (Safety.safe_excluding_lower(8, (ordinal + 1) % 8, false)) {
+                                        if (Safety.safe_excluding_lower(8, (ordinal + 1) % 8, mask)) {
                                             rc.turn(dir.rotateRight());
                                             Carrying.carry_maybe(e_loc);
                                             return false;
                                         }
 
-                                        if (Safety.safe_excluding_lower(8, (ordinal + 7) % 8, false)) {
+                                        if (Safety.safe_excluding_lower(8, (ordinal + 7) % 8, mask)) {
                                             rc.turn(dir.rotateLeft());
                                             Carrying.carry_maybe(e_loc);
                                             return false;
@@ -802,7 +805,7 @@ public class Combat {
                                         int ord0 = dir0.ordinal(), ord1 = dir1.ordinal();
                                         switch (ord1 - e_ordinal) {
                                             default:
-                                                if (Safety.safe_excluding_lower(ord0, ord1, true)) {
+                                                if (Safety.safe_excluding_lower(ord0, ord1, mask)) {
                                                     rc.move(dir0);
                                                     if (my_dir != dir1) {
                                                         rc.turn(dir1);
@@ -811,7 +814,8 @@ public class Combat {
                                                     return false;
                                                 }
 
-                                                if (Safety.safe_excluding_lower(ord0, (ord1 + 1) % 8, false)) {
+                                                if (Safety.safe_excluding_lower(ord0, (ord1 + 1) % 8, mask)) {
+                                                    Unit.debug(Long.toBinaryString(Safety.adj_two_lower));
                                                     rc.move(dir0);
                                                     dir1 = dir1.rotateRight();
                                                     if (my_dir != dir1) {
@@ -821,7 +825,7 @@ public class Combat {
                                                     return false;
                                                 }
 
-                                                if (Safety.safe_excluding_lower(ord0, (ord1 + 7) % 8, false)) {
+                                                if (Safety.safe_excluding_lower(ord0, (ord1 + 7) % 8, mask)) {
                                                     rc.move(dir0);
                                                     dir1 = dir1.rotateLeft();
                                                     if (my_dir != dir1) {
@@ -852,6 +856,7 @@ public class Combat {
                                 var em_info = em_infos[j];
                                 var e_loc = em_info.loc;
                                 if (next.isAdjacentTo(e_loc) && !next.equals(e_loc)) {
+                                    long mask = Safety.get_mask(e_loc.x - my_loc.x, e_loc.y - my_loc.y);
                                     var dir1 = next.directionTo(e_loc);
                                     int ord1 = dir1.ordinal();
                                     switch (my_dir_ord - ord1) {
@@ -864,7 +869,7 @@ public class Combat {
                                             if (health > my_health) {
                                                 switch (ord1 - em_info.dir.ordinal()) {
                                                     default:
-                                                        if (Safety.safe_excluding_higher(dir0.ordinal(), ord1)) {
+                                                        if (Safety.safe_excluding_higher(dir0.ordinal(), ord1, mask)) {
                                                             rc.move(dir0);
                                                             Carrying.carry_maybe(e_loc);
                                                             return false;
@@ -887,7 +892,7 @@ public class Combat {
                                                         continue;
                                                 }
 
-                                                if (Safety.safe_excluding_lower(dir0.ordinal(), ord1, dir1 == my_dir)) {
+                                                if (Safety.safe_excluding_lower(dir0.ordinal(), ord1, mask)) {
                                                     rc.move(dir0);
                                                     Carrying.carry_maybe(e_loc);
                                                     return false;
@@ -908,22 +913,23 @@ public class Combat {
                             Direction dir = my_loc.directionTo(e_loc);
                             int ordinal = dir.ordinal();
                             int health = em_info.health;
+                            long mask = Safety.get_mask(e_loc.x - my_loc.x, e_loc.y - my_loc.y);
                             if (health > my_health) {
                                 switch (ordinal - em_info.dir.ordinal()) {
                                     default:
-                                        if (Safety.safe_excluding_higher(8, ordinal)) {
+                                        if (Safety.safe_excluding_higher(8, ordinal, mask)) {
                                             rc.turn(dir);
                                             Carrying.carry_maybe(e_loc);
                                             return false;
                                         }
 
-                                        if (Safety.safe_excluding_higher(8, (ordinal + 1) % 8)) {
+                                        if (Safety.safe_excluding_higher(8, (ordinal + 1) % 8, mask)) {
                                             rc.turn(dir.rotateRight());
                                             Carrying.carry_maybe(e_loc);
                                             return false;
                                         }
 
-                                        if (Safety.safe_excluding_higher(8, (ordinal + 7) % 8)) {
+                                        if (Safety.safe_excluding_higher(8, (ordinal + 7) % 8, mask)) {
                                             rc.turn(dir.rotateLeft());
                                             Carrying.carry_maybe(e_loc);
                                             return false;
@@ -946,19 +952,19 @@ public class Combat {
                                         continue;
                                 }
 
-                                if (Safety.safe_excluding_lower(8, ordinal, true)) {
+                                if (Safety.safe_excluding_lower(8, ordinal, mask)) {
                                     rc.turn(dir);
                                     Carrying.carry_maybe(e_loc);
                                     return false;
                                 }
 
-                                if (Safety.safe_excluding_lower(8, (ordinal + 1) % 8, false)) {
+                                if (Safety.safe_excluding_lower(8, (ordinal + 1) % 8, mask)) {
                                     rc.turn(dir.rotateRight());
                                     Carrying.carry_maybe(e_loc);
                                     return false;
                                 }
 
-                                if (Safety.safe_excluding_lower(8, (ordinal + 7) % 8, false)) {
+                                if (Safety.safe_excluding_lower(8, (ordinal + 7) % 8, mask)) {
                                     rc.turn(dir.rotateLeft());
                                     Carrying.carry_maybe(e_loc);
                                     return false;
@@ -975,10 +981,11 @@ public class Combat {
                             Direction dir = my_loc.directionTo(e_loc);
                             int ordinal = dir.ordinal();
                             int health = em_info.health;
+                            long mask = Safety.get_mask(e_loc.x - my_loc.x, e_loc.y - my_loc.y);
                             if (health > my_health) {
                                 switch (ordinal - em_info.dir.ordinal()) {
                                     default:
-                                        if (Safety.safe_excluding_higher(8, ordinal)) {
+                                        if (Safety.safe_excluding_higher(8, ordinal, mask)) {
                                             Carrying.carry(e_loc);
                                             return false;
                                         }
@@ -1000,7 +1007,7 @@ public class Combat {
                                         continue;
                                 }
 
-                                if (Safety.safe_excluding_lower(8, ordinal, dir == my_dir)) {
+                                if (Safety.safe_excluding_lower(8, ordinal, mask)) {
                                     Carrying.carry(e_loc);
                                     return false;
                                 }
@@ -1097,28 +1104,23 @@ public class Combat {
                 }
 
                 // best should not be null
+                int ord = best.ordinal();
+                var safe_dir = safe_pose[ord];
                 if (best != Direction.CENTER) {
-                    Unit.debug("Score:", best_score);
+                    if (safe_dir[ord]) {
+                        rc.turn(best);
+                        my_dir_ord = ord;
+                    }
+
                     rc.move(best);
-                    my_loc = rc.getLocation();
                 }
-                var safe_dir = safe_pose[best.ordinal()];
-                for (int i = n_enemies; --i >= 0;) {
-                    var em_info = em_infos[i];
-                    var e_loc = em_info.loc;
-                    if (my_loc.isAdjacentTo(e_loc) && !my_loc.equals(e_loc)) {
-                        var dir = my_loc.directionTo(e_loc);
-                        int ord = dir.ordinal();
-                        if (safe_dir[ord]) {
-                            rc.turn(dir);
-                        } else if (safe_dir[(ord + 1) % 8]) {
-                            rc.turn(dir.rotateRight());
-                        } else if (safe_dir[(ord + 7) % 8]) {
-                            rc.turn(dir.rotateLeft());
-                        } else {
-                            // Nowhere is safe
+
+                if (!safe_dir[my_dir_ord]) {
+                    for (int i = 8; --i >= 0;) {
+                        if (safe_dir[i]) {
+                            rc.turn(directions[i]);
+                            break;
                         }
-                        break;
                     }
                 }
             } else {
@@ -1217,10 +1219,17 @@ public class Combat {
                     if (best_score < (1 << 30)) {
                         Unit.debug("Nowhere is safe");
                     }
+                    int ord = best.ordinal();
+                    var safe_dir = safe_pose[ord];
                     if (best != Direction.CENTER) {
+                        if (safe_dir[ord]) {
+                            rc.turn(best);
+                            my_dir_ord = ord;
+                        }
+
                         rc.move(best);
                     }
-                    var safe_dir = safe_pose[best.ordinal()];
+
                     if (!safe_dir[my_dir_ord]) {
                         for (int i = 8; --i >= 0; ) {
                             if (safe_dir[i]) {

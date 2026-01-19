@@ -67,12 +67,22 @@ public class Safety {
         Safety.safe_loc = safe_loc;
     }
 
-    public static boolean safe_excluding_higher(int i, int j) throws Exception {
+    public static long get_mask(int dx, int dy) {
+        return switch (dx) { {% for dx in range(-3, 4) %}
+            case {{ dx }} -> switch (dy) { {% for dy in range(-3, 4) %}
+                case {{ dy }} -> ~{{ adj_local(dx, dy) }}L;{% endfor %}
+                default -> ~0L;
+            };{% endfor %}
+            default -> ~0L;
+        };
+    }
+
+    public static boolean safe_excluding_higher(int i, int j, long mask) throws Exception {
         switch (i) { {% for i in range(9) %}
             case {{ i }}:
                 switch (j) { {% for j in range(8) %}
                     case {{ j }}:
-                        return ({{ adj_local(DX[i], DY[i]) }}L & adj_two_higher) == 0 && ({{ BLIND[i][j] }}L & adj_one_lower) == 0;{% endfor %}
+                        return ({{ adj_local(DX[i], DY[i]) }}L & ((adj_one_higher & mask) | adj_two_higher)) == 0 && ({{ BLIND[i][j] }}L & adj_one_lower) == 0;{% endfor %}
                 }{% endfor %}
         }
 
@@ -80,12 +90,12 @@ public class Safety {
         throw new Exception("Impossible");
     }
 
-    public static boolean safe_excluding_lower(int i, int j, boolean direct) throws Exception {
+    public static boolean safe_excluding_lower(int i, int j, long mask) throws Exception {
         switch (i) { {% for i in range(9) %}
             case {{ i }}:
                 switch (j) { {% for j in range(8) %}
                     case {{ j }}:
-                        return ({{ adj_local(DX[i], DY[i]) }}L & adj_one_higher) == 0 && ({{ BLIND[i][j] }}L & {% if j % 2 %}(direct ? adj_one_lower : adj_two_lower){% else %}adj_two_lower{% endif %}) == 0;{% endfor %}
+                        return ({{ adj_local(DX[i], DY[i]) }}L & adj_one_higher) == 0 && ({{ BLIND[i][j] }}L & ((adj_one_lower & mask) | adj_two_lower)) == 0;{% endfor %}
                 }{% endfor %}
         }
         // TODO: if testing is successful remove
