@@ -1297,7 +1297,8 @@ public class Combat {
                 }
 
                 // best should not be null
-                if (best != Direction.CENTER) {
+                // BESTIEST TODO: FIX THIS
+                if (best != Direction.CENTER && rc.canMove(best)) {
                     Unit.debug("Score:", best_score);
                     rc.move(best);
                     my_loc = rc.getLocation();

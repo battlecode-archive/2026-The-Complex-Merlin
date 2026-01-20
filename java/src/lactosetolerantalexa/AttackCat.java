@@ -8,6 +8,7 @@ import java.awt.*;
 public class AttackCat {
     public static MapLocation[] cat_loc = new MapLocation[5];
     public static Direction[] cat_dir = new Direction[5];
+    public static int[] cat_id = new int[5];
     public static int[] last_time_seen = new int[5];
     public static int num_cats = 0;
 
@@ -15,21 +16,30 @@ public class AttackCat {
     public static Direction closest_cat_dir = null;
     public static int fear = 0;
 
-    public static StringBuilder ids = new StringBuilder();
-
     public static void detect_cats() throws GameActionException {
         RobotController rc = Unit.rc;
-        MapLocation loc = rc.getLocation();
         RobotInfo[] cat_infos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
         int cur_turn = rc.getRoundNum();
+
+        for(int i = 4; --i >= 0; ) {
+            if(cur_turn - last_time_seen[i] > 4) {
+                cat_loc[i] = null;
+                cat_dir[i] = null;
+                cat_id[i] = -1;
+            }
+        }
 
         int freeix = 0;
         for(RobotInfo cat : cat_infos) {
             MapLocation cur = cat.getLocation();
             Direction dir = cat.getDirection();
-
-            char id = (char) cat.getID();
-            int idx = ids.indexOf(String.valueOf(id));
+            int id = cat.getID();
+            int idx = -1;
+            for(int i = 0; i < 5; i++) {
+                if(id == cat_id[i]) {
+                    idx = i;
+                }
+            }
             switch (idx) {
                 default:
                     cat_loc[idx] = cur;
@@ -41,38 +51,52 @@ public class AttackCat {
                     if(freeix >= 5) break;
                     cat_loc[freeix] = cur;
                     cat_dir[freeix] = dir;
+                    cat_id[freeix] = id;
                     last_time_seen[freeix] = cur_turn;
             }
         }
 
-        fear++;
-        for(int i = 0; i < 5; i++) {
-            if(cur_turn - last_time_seen[i] > 4) {
-                cat_loc[i] = null;
-                cat_dir[i] = null;
-            }
-        }
-        num_cats = 0;
-        for(int i = 0; i < 5; i++) {
+        for(int i = 4; --i >= 0; ) {
             if(cat_loc[i] != null) {
-                num_cats++;
+                Unit.indicator += "\n";
+                Unit.indicator += "loc: " + cat_loc[i] + "\n";
+                Unit.indicator += "dir: " + cat_dir[i] + "\n";
+                Unit.indicator += "id: " + cat_id[i] + "\n";
+                Unit.indicator += "last seen: " + last_time_seen[i] + "\n";
             }
         }
-        if(num_cats == 0) fear = 0;
 
         int hash = rc.readSharedArray(62) - 1;
-        if(hash >= 0) {
-            int x = hash >>> 5 << 1, y = (hash & 31) << 1;
-            MapLocation temp = new MapLocation(x, y);
-            if(loc.distanceSquaredTo(temp) <= 50) {
-                if(rc.canSenseLocation(temp)) return;
-                freeix = 0;
-                while(freeix < 5 && cat_loc[freeix] != null) freeix++;
-                if(freeix >= 5) return;
-                cat_loc[freeix] = temp;
-                last_time_seen[freeix] = cur_turn;
+        ummm:
+        {
+            if (hash >= 0) {
+                int x = hash >>> 5 << 1, y = (hash & 31) << 1;
+                MapLocation temp = new MapLocation(x, y);
+                if (rc.getLocation().distanceSquaredTo(temp) <= 50) {
+                    if (rc.canSenseLocation(temp)) break ummm;
+                    freeix = 0;
+                    while (freeix < 5 && cat_loc[freeix] != null) freeix++;
+                    if (freeix >= 5) break ummm;
+                    cat_loc[freeix] = temp;
+                    cat_dir[freeix] = null;
+                    cat_id[freeix] = 0;
+                    last_time_seen[freeix] = cur_turn;
+                }
             }
         }
+
+        num_cats = 0;
+        for(int i = 4; --i >= 0; ) {
+            MapLocation cloc = cat_loc[i];
+            if(cloc != null) {
+                num_cats++;
+                if(!rc.canSenseRobotAtLocation(cloc)) {
+                    cat_dir[i] = null;
+                }
+            }
+        }
+        fear++;
+        if(num_cats == 0) fear = 0;
     }
 
     public static boolean king_cat_strat(MapLocation closest_enemy) throws GameActionException {
@@ -358,25 +382,27 @@ public class AttackCat {
 
     public static void place_trap_around_cat() throws GameActionException {
         RobotController rc = Unit.rc;
+
+        int cnt_traps = 0;
+        for (MapInfo map_info : Unit.map_infos) {
+            if (map_info.getTrap().equals(TrapType.CAT_TRAP)) {
+                cnt_traps++;
+            }
+        }
+        if (cnt_traps > 4) return;
+
         for(int i = 0; i < 5; i++) {
             MapLocation loc = cat_loc[i];
+            if (loc == null) continue;
+            if(!rc.canSenseLocation(loc)) cat_dir[i] = null;
             Direction dir = cat_dir[i];
-            if (loc == null) return;
-            if (dir == null) return;
+            if (dir == null) continue;
             int health = rc.senseRobotAtLocation(loc).getHealth();
-            // dir should be null if we can't sense that cat
-            if(health <= 80) return;
+            if(health <= 80) continue;
             int cheese = rc.getGlobalCheese();
-            if (cheese < 200) return;
-            if (cheese < 1000 && rc.getLocation().distanceSquaredTo(Unit.closest_king) > 50) return;
-            int cnt_traps = 0;
-            for (MapInfo map_info : Unit.map_infos) {
-                if (map_info.getTrap().equals(TrapType.CAT_TRAP)) {
-                    cnt_traps++;
-                }
-            }
-            if (cnt_traps > 4) return;
-            if (health - cnt_traps * 100 < 80) return;
+            if (cheese < 200) continue;
+            if (cheese < 1000 && rc.getLocation().distanceSquaredTo(Unit.closest_king) > 50) continue;
+            if (health - cnt_traps * 100 < 80) continue;
             place_trap_around(loc, dir);
             place_trap_around(loc.add(dir), dir);
         }
