@@ -15,6 +15,7 @@ public class BabyRat {
 
         Symmetry.update();
         Communications.read_array();
+        SqueakManager.update();
 
         if(Unit.num_kings > 0) {
             Sensing.update_home();
@@ -89,6 +90,8 @@ public class BabyRat {
 
         movement: {
             if (!Combat.combat()) {
+                AttackCommunication.squeak_em_info();
+
                 // We already moved/acted, so block other lower priorities
                 Unit.explore_last_gain = rc.getRoundNum();
                 break movement;

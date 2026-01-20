@@ -648,11 +648,12 @@ public class Spawning {
         if(rc.isCooperation() && curcost > Math.max(20, Math.min(150, 2 * Math.sqrt(cheese)))) {
             return;
         }
+        Unit.debug("eds");
 
         int closest = 10000;
         MapLocation best = null;
 
-        MapLocation loc = rc.getLocation().translate(3, 2);
+        MapLocation loc = rc.getLocation().translate(2, 2);
         if (rc.canBuildRat(loc)) {
             int cur = loc.distanceSquaredTo(closest_enemy);
             if (cur < closest) {
@@ -697,15 +698,6 @@ public class Spawning {
             }
         }
 
-        loc = loc.add(Direction.SOUTHWEST);
-        if (rc.canBuildRat(loc)) {
-            int cur = loc.distanceSquaredTo(closest_enemy);
-            if (cur < closest) {
-                best = loc;
-                closest = cur;
-            }
-        }
-
         loc = loc.add(Direction.WEST);
         if (rc.canBuildRat(loc)) {
             int cur = loc.distanceSquaredTo(closest_enemy);
@@ -742,15 +734,6 @@ public class Spawning {
             }
         }
 
-        loc = loc.add(Direction.NORTHWEST);
-        if (rc.canBuildRat(loc)) {
-            int cur = loc.distanceSquaredTo(closest_enemy);
-            if (cur < closest) {
-                best = loc;
-                closest = cur;
-            }
-        }
-
         loc = loc.add(Direction.NORTH);
         if (rc.canBuildRat(loc)) {
             int cur = loc.distanceSquaredTo(closest_enemy);
@@ -779,24 +762,6 @@ public class Spawning {
         }
 
         loc = loc.add(Direction.NORTH);
-        if (rc.canBuildRat(loc)) {
-            int cur = loc.distanceSquaredTo(closest_enemy);
-            if (cur < closest) {
-                best = loc;
-                closest = cur;
-            }
-        }
-
-        loc = loc.add(Direction.NORTHEAST);
-        if (rc.canBuildRat(loc)) {
-            int cur = loc.distanceSquaredTo(closest_enemy);
-            if (cur < closest) {
-                best = loc;
-                closest = cur;
-            }
-        }
-
-        loc = loc.add(Direction.EAST);
         if (rc.canBuildRat(loc)) {
             int cur = loc.distanceSquaredTo(closest_enemy);
             if (cur < closest) {
