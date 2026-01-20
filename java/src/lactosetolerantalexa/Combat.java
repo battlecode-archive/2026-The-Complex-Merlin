@@ -296,6 +296,7 @@ public class Combat {
                                         if (rc.senseRobotAtLocation(mid) == null || mid.equals(my_loc)) {
                                             rc.move(dir0);
                                             rc.throwRat();
+                                            return false;
                                         }
                                     }
                                 }
