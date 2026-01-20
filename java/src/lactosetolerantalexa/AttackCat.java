@@ -22,7 +22,7 @@ public class AttackCat {
         int cur_turn = rc.getRoundNum();
 
         for(int i = 4; --i >= 0; ) {
-            if(cur_turn - last_time_seen[i] > 4) {
+            if(cur_turn - last_time_seen[i] > 8) {
                 cat_loc[i] = null;
                 cat_dir[i] = null;
                 cat_id[i] = -1;
@@ -167,7 +167,7 @@ public class AttackCat {
         MapLocation ifnot = (closest_cat_to_king_dir == null ? closest_cat_to_king_loc 
             : closest_cat_to_king_loc.add(closest_cat_to_king_dir));
         if(ifsqueak.distanceSquaredTo(closest_king) > ifnot.distanceSquaredTo(closest_king)
-                && dist_me_cat <= 30 && dist_cat_king <= 50) {
+                && dist_me_cat <= 18 && dist_cat_king <= 40) {
             rc.squeak(1);
         }
         else if(!cat_can_see(loc) && closest_cat_dir != null && rc.getGlobalCheese() > 2000 && dist_me_cat <= 30) {
@@ -249,25 +249,25 @@ public class AttackCat {
                         if (dist_cat > 20) score -= 10000;
                         if (dist_cat <= 15) score -= 10000;
                     } else {
-                        score = -1 * cur.distanceSquaredTo(target);
-                        if (dist_cat <= 17) score += 10 * dist_cat - 10000;
-                        if (dist_cat <= 5) score -= 50000;
-                        if(closest_cat_dir != null) {
-                            int dist_next_cat = 10000;
-                            for(int j = 0; j < 5; j++) {
-                                MapLocation cloc = cat_loc[j];
-                                Direction cdir = cat_dir[j];
-                                if(cloc == null || cdir == null) continue;
-                                MapLocation next_cat = cloc.add(cdir);
-                                dist_next_cat = Math.min(dist_next_cat, Math.max(Math.max(cur.distanceSquaredTo(next_cat),
-                                                cur.distanceSquaredTo(next_cat.add(Direction.NORTH))),
-                                        Math.max(cur.distanceSquaredTo(next_cat.add(Direction.EAST)),
-                                                cur.distanceSquaredTo(next_cat.add(Direction.NORTHEAST)))));
-
-                            }
-                            if(dist_next_cat <= 5) score -= 50000;
-                        }
+                        score = dist_cat - 2 * cur.distanceSquaredTo(target);
+                        if (dist_cat <= 17) score -= 10000;
                     }
+                }
+                if (dist_cat <= 5) score -= 50000;
+                if(closest_cat_dir != null) {
+                    int dist_next_cat = 10000;
+                    for(int j = 0; j < 5; j++) {
+                        MapLocation cloc = cat_loc[j];
+                        Direction cdir = cat_dir[j];
+                        if(cloc == null || cdir == null) continue;
+                        MapLocation next_cat = cloc.add(cdir);
+                        dist_next_cat = Math.min(dist_next_cat, Math.max(Math.max(cur.distanceSquaredTo(next_cat),
+                                        cur.distanceSquaredTo(next_cat.add(Direction.NORTH))),
+                                Math.max(cur.distanceSquaredTo(next_cat.add(Direction.EAST)),
+                                        cur.distanceSquaredTo(next_cat.add(Direction.NORTHEAST)))));
+
+                    }
+                    if(dist_next_cat <= 5) score -= 50000;
                 }
                 if (score > bestscore) {
                     bestscore = score;
