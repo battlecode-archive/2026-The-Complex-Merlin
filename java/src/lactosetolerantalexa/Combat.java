@@ -55,12 +55,16 @@ public class Combat {
         }
     }
 
-    public static void compute_em_infos() throws GameActionException {
+    public static void compute_em_infos(boolean sense) throws GameActionException {
         var rc = Unit.rc;
-        MapLocation my_loc = Unit.rc.getLocation();
-        RobotInfo[] enemy_infos = Unit.enemy_infos;
-        EnemyMicroInfo[] em_infos = Combat.em_infos, king_infos = Combat.king_infos;
-        StringBuilder ids = Combat.ids;
+        var my_loc = Unit.rc.getLocation();
+        if (sense) {
+            Unit.enemy_infos = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
+        }
+        var enemy_infos = Unit.enemy_infos;
+        var em_infos = Combat.em_infos;
+        var king_infos = Combat.king_infos;
+        var ids = Combat.ids;
         int n_enemies = Combat.n_enemies, n_kings = 0;
 
         for (int i = enemy_infos.length; --i >= 0;) {
@@ -121,8 +125,8 @@ public class Combat {
             prev = my_loc;
         }
 
-        Unit.enemy_infos = Unit.rc.senseNearbyRobots(-1, Unit.rc.getTeam().opponent());
-        Combat.compute_em_infos();
+        AttackCommunication.read_squeaks();
+        Combat.compute_em_infos(true);
     }
 
     public static boolean combat() throws Exception {

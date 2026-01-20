@@ -13,6 +13,12 @@ public class EnemyMicroInfo {
         health = r_info.getHealth();
     }
 
+    public EnemyMicroInfo(MapLocation loc, Direction dir, int health) {
+        this.loc = loc;
+        this.dir = dir;
+        this.health = health;
+    }
+
     public void attack() throws GameActionException {
         RobotController rc = Unit.rc;
         if (rc.canAttack(loc)) {

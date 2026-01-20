@@ -134,7 +134,7 @@ public class Communications {
                 ++c;
                 msg = msg << 10 | c;
             }
-            rc.squeak(msg << 2);
+            SqueakManager.squeak(msg << 2);
         }
     }
 
@@ -148,16 +148,19 @@ public class Communications {
             if (DEVS_FIX_THIS_PLS.indexOf(String.valueOf(c)) != -1) continue;
             DEVS_FIX_THIS_PLS.append(c);
             int info = msg.getBytes();
-            for (info >>= 2; info > 0; info >>>= 10) {
-                if (mines.length() == 55) return;
-                int hash = info & 1023;
-                c = (char) hash;
-                --c;
-                int idx = mines.indexOf(String.valueOf(c));
-                if (idx == -1) {
-                    rc.writeSharedArray(mines.length(), hash);
-                    mines.append(c);
-                }
+            switch (info & 3) {
+                case 0:
+                    for (info >>= 2; info > 0; info >>>= 10) {
+                        if (mines.length() == 55) return;
+                        int hash = info & 1023;
+                        c = (char) hash;
+                        --c;
+                        int idx = mines.indexOf(String.valueOf(c));
+                        if (idx == -1) {
+                            rc.writeSharedArray(mines.length(), hash);
+                            mines.append(c);
+                        }
+                    }
             }
         }
     }
