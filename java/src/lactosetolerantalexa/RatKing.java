@@ -26,18 +26,6 @@ public class RatKing {
 
         rc.writeSharedArray(61, 0);
 
-        Unit.cat_infos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
-        rc.writeSharedArray(62, 0);
-        if (Unit.cat_infos.length > 0) {
-            RobotInfo cat_info = Unit.cat_infos[0];
-            AttackCat.cat_loc = cat_info.getLocation();
-            Stats.adrenaline = 3;
-            if(rc.canTurn()) {
-                rc.turn(rc.getLocation().directionTo(AttackCat.cat_loc));
-            }
-        }
-        MapLocation cat_loc = AttackCat.cat_loc;
-
         if(!MoreKings.right_time()) {
             rc.writeSharedArray(60, 0);
         }
@@ -83,36 +71,9 @@ public class RatKing {
             urgent_enemy_danger = false;
         }
 
-        if (Stats.adrenaline-->0) {
-            if(Unit.ally_infos.length < 4) {
-                if (rc.getRoundNum() < 100 || rc.getGlobalCheese() < 200) Communications.write_loc(cat_loc, 62);
-                else if (enemy_infos.length > 0) Spawning.enemy_defence_spawn(closest_enemy);
-                else Spawning.cat_defence_spawn(cat_loc);
-            }
+       AttackCat.detect_cats();
+        if (AttackCat.king_cat_strat(closest_enemy)) {
 
-            Direction best = null;
-            int bestscore = 0;
-
-            for (int i = 8; --i >= 0; ) {
-                Direction dir = directions[i];
-                if (rc.canMove(dir)) {
-                    MapLocation cur = loc.add(dir);
-                    if (rc.onTheMap(cur.add(dir).add(dir))) {
-                        int score = 0;
-                        for(RobotInfo enemy_info : enemy_infos) {
-                            score += enemy_info.getLocation().distanceSquaredTo(loc);
-                        }
-                        if (cat_loc != null) score += 2 * cur.distanceSquaredTo(cat_loc);
-                        if(score > bestscore) {
-                            bestscore = score;
-                            best = dir;
-                        }
-                    }
-                }
-            }
-            if (best != null) {
-                Movement.move(best);
-            }
         }
         else if(urgent_enemy_danger) {
             Direction best = null;
@@ -130,7 +91,6 @@ public class RatKing {
                         for(RobotInfo enemy_info : enemy_infos) {
                             score += enemy_info.getLocation().distanceSquaredTo(loc);
                         }
-                        if (cat_loc != null) score += 2 * cur.distanceSquaredTo(cat_loc);
                         if(score > bestscore) {
                             bestscore = score;
                             best = dir;
