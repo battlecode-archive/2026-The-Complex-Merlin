@@ -84,7 +84,7 @@ public class AttackCat {
                 && dist_me_cat <= 30 && dist_cat_king <= 50) {
             rc.squeak(1);
         }
-        else if(!cat_can_see_me && cat_dir != null && rc.getGlobalCheese() > 1500 && dist_me_cat <= 30) {
+        else if(!cat_can_see_me && cat_dir != null && rc.getGlobalCheese() > 2000 && dist_me_cat <= 30) {
             if(dist_me_cat <= 14) {
                 Direction best = null;
                 int bestscore = -100000;
@@ -137,7 +137,7 @@ public class AttackCat {
         else { Exploration.find_target(); target = Unit.explore_target; }
 
         Direction best = null;
-        int bestscore = -100000;
+        int bestscore = -1000000;
         Direction[] directions = Unit.directions;
         for (int i = 8; --i >= 0; ) {
             Direction dir = directions[i];
@@ -159,14 +159,14 @@ public class AttackCat {
                             score = -1 * dist_cat;
                         }
                     }
-                    else if(rc.getGlobalCheese() >= 1000) {
+                    else if(rc.getGlobalCheese() >= 1500) {
                         score = -1 * dist_cat;
                     }
                     // if we have enough cheese, should try to put traps in front of the cat
                     else {
                         score = -1 * cur.distanceSquaredTo(target);
                     }
-                    if (dist_cat <= 2) score -= 10000;
+                    if (dist_cat <= 5) score -= 10000;
                 }
                 else {
                     if (dist_cat_king <= 30) {
@@ -175,8 +175,15 @@ public class AttackCat {
                         if (dist_cat <= 15) score -= 10000;
                     } else {
                         score = -1 * cur.distanceSquaredTo(target);
-                        if (dist_cat <= 17) {
-                            score += 2 * dist_cat - 10000;
+                        if (dist_cat <= 17) score += 10 * dist_cat - 10000;
+                        if (dist_cat <= 5) score -= 50000;
+                        if(cat_dir != null) {
+                            MapLocation next_cat = cat_loc.add(cat_dir);
+                            int dist_next_cat = Math.max(Math.max(cur.distanceSquaredTo(next_cat),
+                                            cur.distanceSquaredTo(next_cat.add(Direction.NORTH))),
+                                    Math.max(cur.distanceSquaredTo(next_cat.add(Direction.EAST)),
+                                            cur.distanceSquaredTo(next_cat.add(Direction.NORTHEAST))));
+                            if(dist_next_cat <= 5) score -= 50000;
                         }
                     }
                 }
