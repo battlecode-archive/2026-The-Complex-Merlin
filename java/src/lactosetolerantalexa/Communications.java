@@ -13,7 +13,6 @@ public class Communications {
             if (hash > 0) {
                 int bit = hash & 1;
                 if (bit == king_parity[i]) {
-                    // King died
                     rc.writeSharedArray(i + 55, 0);
                 } else {
                     king_parity[i] = bit;
@@ -100,6 +99,9 @@ public class Communications {
 
             king_parity[i] = -1;
             kings[i] = null;
+            if(rc.getType() == UnitType.RAT_KING) {
+                rc.writeSharedArray(55 + i, 0);
+            }
         }
 
         int hash = rc.readSharedArray(60) - 1;

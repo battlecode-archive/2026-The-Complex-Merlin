@@ -44,6 +44,7 @@ public class BabyRat {
         }
 
         MoreKings.build_king_if_good();
+        if(rc.getType() == UnitType.RAT_KING) return;
 
         Bfs.compute_reach();
 

@@ -96,10 +96,13 @@ public class Combat {
             var e_loc = em_info.loc;
             var remove = !e_loc.isWithinDistanceSquared(my_loc, 20);
             if (!remove && rc.canSenseLocation(e_loc)) {
-                var r_info = rc.senseRobotAtLocation(e_loc);
-                // TODO: change when devs fix bug
-                remove = r_info == null || ids.charAt(i) + 10000 != r_info.getID()
-                    || e_loc.equals(my_loc) || e_loc.isWithinDistanceSquared(my_loc, 2) && rc.canMove(my_loc.directionTo(e_loc));
+                // TODO: this is weird
+                if(!rc.canSenseRobotAtLocation(e_loc)) remove = true;
+                else {
+                    var r_info = rc.senseRobotAtLocation(e_loc);
+                    remove = r_info == null || ids.charAt(i) + 10000 != r_info.getID()
+                            || e_loc.equals(my_loc) || e_loc.isWithinDistanceSquared(my_loc, 2) && rc.canMove(my_loc.directionTo(e_loc));
+                }
             }
 
             if (remove) {
