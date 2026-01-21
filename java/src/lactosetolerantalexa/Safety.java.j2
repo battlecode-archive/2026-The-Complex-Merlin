@@ -3,11 +3,6 @@ package lactosetolerantalexa;
 import battlecode.common.*;
 
 public class Safety {
-    public static final long[][] BLIND = { {% for i in range(9) %}
-        { {% for j in range(8) %}
-            {{ BLIND[i][j] }}L,{% endfor %}
-        },{% endfor %}
-    };
     public static long pass, adj_one_lower, adj_two_lower, adj_one_higher, adj_two_higher;
     public static boolean[][] safe_pose;
     public static boolean[] safe_loc;
