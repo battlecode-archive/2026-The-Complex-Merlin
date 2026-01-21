@@ -68,6 +68,7 @@ public class Combat {
         int n_enemies = Combat.n_enemies, n_kings = 0;
 
         for (int i = enemy_infos.length; --i >= 0;) {
+            if(n_enemies >= 30) break;
             var enemy_info = enemy_infos[i];
             switch (enemy_info.getType()) {
                 case RAT_KING:
@@ -76,7 +77,7 @@ public class Combat {
                     break;
                 case BABY_RAT:
                     // TODO: why does checking reachability make our bot so bad??
-                    char id = (char) enemy_info.getID();
+                    char id = (char) (enemy_info.getID() - 10000);
                     int idx = ids.indexOf(String.valueOf(id));
                     switch (idx) {
                         default:
@@ -97,7 +98,8 @@ public class Combat {
             if (!remove && rc.canSenseLocation(e_loc)) {
                 var r_info = rc.senseRobotAtLocation(e_loc);
                 // TODO: change when devs fix bug
-                remove = r_info == null || ids.charAt(i) != r_info.getID() || e_loc.equals(my_loc) || e_loc.isWithinDistanceSquared(my_loc, 2) && rc.canMove(my_loc.directionTo(e_loc));
+                remove = r_info == null || ids.charAt(i) + 10000 != r_info.getID()
+                    || e_loc.equals(my_loc) || e_loc.isWithinDistanceSquared(my_loc, 2) && rc.canMove(my_loc.directionTo(e_loc));
             }
 
             if (remove) {
@@ -107,6 +109,13 @@ public class Combat {
                 ids.deleteCharAt(n_enemies);
             }
         }
+
+        assert(ids.length() == n_enemies);
+        Unit.indicator += "\n";
+        for(int i = 0; i < n_enemies; i++) {
+            Unit.indicator += ((int)ids.charAt(i)) + " ";
+        }
+        Unit.indicator += "\n";
 
         Combat.n_enemies = n_enemies;
         Combat.n_kings = n_kings;
@@ -1231,7 +1240,8 @@ public class Combat {
                 // best should not be null
                 int ord = best.ordinal();
                 var safe_dir = safe_pose[ord];
-                if (best != Direction.CENTER) {
+                // BESTIEST TODO: fix this! :(
+                if (best != Direction.CENTER && rc.canMove(best)) {
                     if (safe_dir[ord]) {
                         rc.turn(best);
                         my_dir_ord = ord;
@@ -1297,7 +1307,8 @@ public class Combat {
                 }
 
                 // best should not be null
-                if (best != Direction.CENTER) {
+                // BESTIEST TODO: FIX THIS
+                if (best != Direction.CENTER && rc.canMove(best)) {
                     Unit.debug("Score:", best_score);
                     rc.move(best);
                     my_loc = rc.getLocation();

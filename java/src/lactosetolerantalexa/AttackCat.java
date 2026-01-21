@@ -1,90 +1,176 @@
 package lactosetolerantalexa;
 
 import battlecode.common.*;
+import scala.collection.MapLike$class;
 
 import java.awt.*;
 
 public class AttackCat {
-    public static MapLocation cat_loc = null;
-    public static RobotInfo cat_info = null;
-    public static int last_time_seen = 0;
+    public static MapLocation[] cat_loc = new MapLocation[5];
+    public static Direction[] cat_dir = new Direction[5];
+    public static int[] cat_id = new int[5];
+    public static int[] last_time_seen = new int[5];
+    public static int num_cats = 0;
+
+    public static MapLocation closest_cat_loc = null;
+    public static Direction closest_cat_dir = null;
     public static int fear = 0;
 
     public static void detect_cats() throws GameActionException {
         RobotController rc = Unit.rc;
-        MapLocation loc = rc.getLocation();
         RobotInfo[] cat_infos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
         int cur_turn = rc.getRoundNum();
 
-        fear++;
-        if(cur_turn - last_time_seen > 4) {
-            cat_loc = null;
-            cat_info = null;
-            fear = 0;
+        for(int i = 4; --i >= 0; ) {
+            if(cur_turn - last_time_seen[i] > 8) {
+                cat_loc[i] = null;
+                cat_dir[i] = null;
+                cat_id[i] = -1;
+            }
         }
-        int mindist = 10000;
+
+        int freeix = 0;
         for(RobotInfo cat : cat_infos) {
             MapLocation cur = cat.getLocation();
-            int dist = cur.distanceSquaredTo(loc);
-            if(dist < mindist) {
-                mindist = dist;
-                cat_loc = cur;
-                cat_info = cat;
-                last_time_seen = cur_turn;
+            Direction dir = cat.getDirection();
+            int id = cat.getID();
+            int idx = -1;
+            for(int i = 0; i < 5; i++) {
+                if(id == cat_id[i]) {
+                    idx = i;
+                }
+            }
+            switch (idx) {
+                default:
+                    cat_loc[idx] = cur;
+                    cat_dir[idx] = dir;
+                    last_time_seen[idx] = cur_turn;
+                    break;
+                case -1:
+                    while(freeix < 5 && cat_loc[freeix] != null) freeix++;
+                    if(freeix >= 5) break;
+                    cat_loc[freeix] = cur;
+                    cat_dir[freeix] = dir;
+                    cat_id[freeix] = id;
+                    last_time_seen[freeix] = cur_turn;
             }
         }
+
+        for(int i = 4; --i >= 0; ) {
+            if(cat_loc[i] != null) {
+                Unit.indicator += "\n";
+                Unit.indicator += "loc: " + cat_loc[i] + "\n";
+                Unit.indicator += "dir: " + cat_dir[i] + "\n";
+                Unit.indicator += "id: " + cat_id[i] + "\n";
+                Unit.indicator += "last seen: " + last_time_seen[i] + "\n";
+            }
+        }
+
         int hash = rc.readSharedArray(62) - 1;
-        if(hash >= 0) {
-            int x = hash >>> 5 << 1, y = (hash & 31) << 1;
-            MapLocation temp = new MapLocation(x, y);
-            if(loc.distanceSquaredTo(temp) <= 50
-                    && !(cat_loc != null && cat_loc.distanceSquaredTo(temp) <= 10)) {
-                cat_loc = temp;
-                last_time_seen = cur_turn;
-                if(rc.canSenseLocation(cat_loc)) cat_info = rc.senseRobotAtLocation(cat_loc);
-                else cat_info = null;
+        ummm:
+        {
+            if (hash >= 0) {
+                int x = hash >>> 5 << 1, y = (hash & 31) << 1;
+                MapLocation temp = new MapLocation(x, y);
+                if (rc.getLocation().distanceSquaredTo(temp) <= 50) {
+                    if (rc.canSenseLocation(temp)) break ummm;
+                    freeix = 0;
+                    while (freeix < 5 && cat_loc[freeix] != null) freeix++;
+                    if (freeix >= 5) break ummm;
+                    cat_loc[freeix] = temp;
+                    cat_dir[freeix] = null;
+                    cat_id[freeix] = 0;
+                    last_time_seen[freeix] = cur_turn;
+                }
             }
         }
-        if(cat_loc != null) {
-            rc.setIndicatorLine(loc, cat_loc, 255, 0, 255);
+
+        num_cats = 0;
+        for(int i = 4; --i >= 0; ) {
+            MapLocation cloc = cat_loc[i];
+            if(cloc != null) {
+                num_cats++;
+                if(!rc.canSenseRobotAtLocation(cloc)) {
+                    cat_dir[i] = null;
+                }
+            }
         }
+        fear++;
+        if(num_cats == 0) fear = 0;
+    }
+
+    public static boolean king_cat_strat(MapLocation closest_enemy) throws GameActionException {
+        if(num_cats == 0) return false;
+
+        RobotController rc = Unit.rc;
+        MapLocation loc = rc.getLocation();
+
+        if(Unit.ally_infos.length < 4) {
+            distancetoclosestcat(loc);
+            MapLocation closest_cat_loc = AttackCat.closest_cat_loc;
+            if (rc.getRoundNum() < 100 || rc.getGlobalCheese() < 200) Communications.write_loc(closest_cat_loc, 62);
+            else if (Unit.enemy_infos.length > 0) Spawning.enemy_defence_spawn(closest_enemy);
+            else Spawning.cat_defence_spawn(closest_cat_loc);
+        }
+
+        Direction best = null;
+        int bestscore = 0;
+        for (int i = 8; --i >= 0; ) {
+            Direction dir = Unit.directions[i];
+            if (rc.canMove(dir)) {
+                MapLocation cur = loc.add(dir);
+                if (rc.onTheMap(cur.add(dir).add(dir))) {
+                    int score = 0;
+                    for(RobotInfo enemy_info : Unit.enemy_infos) {
+                        score += enemy_info.getLocation().distanceSquaredTo(loc);
+                    }
+                    score += 10 * distancetoclosestcat(cur);
+                    if(score > bestscore) {
+                        bestscore = score;
+                        best = dir;
+                    }
+                }
+            }
+        }
+        if (best != null) {
+            Movement.move(best);
+            return true;
+        }
+        return false;
     }
 
     public static boolean cat_strat() throws Exception {
-        if(cat_loc == null) return false;
+        if(num_cats == 0) return false;
 
         RobotController rc = Unit.rc;
         MapLocation loc = rc.getLocation();
         MapLocation closest_king = Unit.closest_king;
 
-        int dist_cat_king = cat_loc.distanceSquaredTo(closest_king);
-        int dist_me_cat = Math.max(Math.max(loc.distanceSquaredTo(cat_loc),
-                        loc.distanceSquaredTo(cat_loc.add(Direction.NORTH))),
-                Math.max(loc.distanceSquaredTo(cat_loc.add(Direction.EAST)),
-                        loc.distanceSquaredTo(cat_loc.add(Direction.NORTHEAST))));
-
-        boolean cat_can_see_me = false;
-        Direction cat_to_me = cat_loc.directionTo(loc);
-        Direction cat_dir = null;
-        if(cat_info == null) {
-            cat_can_see_me = false;
+        MapLocation closest_cat_to_king_loc = null;
+        Direction closest_cat_to_king_dir = null;
+        int dist_cat_king = 10000;
+        for(int i = 0; i < 5; i++) {
+            MapLocation cloc = cat_loc[i];
+            if(cloc == null) continue;
+            MapLocation temp = cloc;
+            if(temp == null) continue;
+            int dist = temp.distanceSquaredTo(closest_king);
+            if(dist < dist_cat_king) {
+                dist_cat_king = dist;
+                closest_cat_to_king_loc = cloc;
+                closest_cat_to_king_dir = cat_dir[i];
+            }
         }
-        else {
-            cat_dir = cat_info.getDirection();
-            if(cat_to_me == cat_dir) cat_can_see_me = true;
-            if(cat_to_me == cat_dir.rotateLeft()) cat_can_see_me = true;
-            if(cat_to_me == cat_dir.rotateRight()) cat_can_see_me = true;
-            if(cat_to_me == cat_dir.rotateLeft().rotateLeft()) cat_can_see_me = true;
-            if(cat_to_me == cat_dir.rotateRight().rotateRight()) cat_can_see_me = true;
-        }
+        int dist_me_cat = distancetoclosestcat(loc);
 
-        MapLocation ifsqueak = cat_loc.add(cat_loc.directionTo(loc));
-        MapLocation ifnot = (cat_dir == null ? cat_loc : cat_loc.add(cat_dir));
+        MapLocation ifsqueak = closest_cat_to_king_loc.add(closest_cat_to_king_loc.directionTo(loc));
+        MapLocation ifnot = (closest_cat_to_king_dir == null ? closest_cat_to_king_loc 
+            : closest_cat_to_king_loc.add(closest_cat_to_king_dir));
         if(ifsqueak.distanceSquaredTo(closest_king) > ifnot.distanceSquaredTo(closest_king)
-                && dist_me_cat <= 30 && dist_cat_king <= 50) {
+                && dist_me_cat <= 18 && dist_cat_king <= 40) {
             rc.squeak(1);
         }
-        else if(!cat_can_see_me && cat_dir != null && rc.getGlobalCheese() > 1500 && dist_me_cat <= 30) {
+        else if(!cat_can_see(loc) && closest_cat_dir != null && rc.getGlobalCheese() > 2000 && dist_me_cat <= 30) {
             if(dist_me_cat <= 14) {
                 Direction best = null;
                 int bestscore = -100000;
@@ -93,21 +179,14 @@ public class AttackCat {
                     Direction dir = directions[i];
                     if (rc.canMove(dir)) {
                         MapLocation cur = loc.add(dir);
-                        boolean cat_can_see_cur = false;
-                        Direction cat_to_cur = cat_loc.directionTo(cur);
-                        if(cat_to_cur == cat_dir) cat_can_see_cur = true;
-                        if(cat_to_cur == cat_dir.rotateLeft()) cat_can_see_cur = true;
-                        if(cat_to_cur == cat_dir.rotateRight()) cat_can_see_cur = true;
-                        if(cat_to_cur == cat_dir.rotateLeft().rotateLeft()) cat_can_see_cur = true;
-                        if(cat_to_cur == cat_dir.rotateRight().rotateRight()) cat_can_see_cur = true;
 
-                        int dist_cat = Math.max(Math.max(cur.distanceSquaredTo(cat_loc),
-                                    cur.distanceSquaredTo(cat_loc.add(Direction.NORTH))),
-                            Math.max(cur.distanceSquaredTo(cat_loc.add(Direction.EAST)),
-                                    cur.distanceSquaredTo(cat_loc.add(Direction.NORTHEAST))));
+                        int dist_cat = Math.max(Math.max(cur.distanceSquaredTo(closest_cat_loc),
+                                    cur.distanceSquaredTo(closest_cat_loc.add(Direction.NORTH))),
+                            Math.max(cur.distanceSquaredTo(closest_cat_loc.add(Direction.EAST)),
+                                    cur.distanceSquaredTo(closest_cat_loc.add(Direction.NORTHEAST))));
 
                         int score = -1 * dist_cat;
-                        if(cat_can_see_cur) score -= -10000;
+                        if(cat_can_see(cur)) score -= -10000;
                         if (score > bestscore) {
                             bestscore = score;
                             best = dir;
@@ -120,7 +199,7 @@ public class AttackCat {
                 }
             }
             else {
-                MapLocation behind_cat = cat_loc.subtract(cat_dir);
+                MapLocation behind_cat = closest_cat_loc.subtract(closest_cat_dir);
                 if (!Bfs.move(behind_cat)) {
                     Unit.nav.move(behind_cat);
                 }
@@ -131,23 +210,19 @@ public class AttackCat {
         MapLocation target;
         if(fear > 10) target = Exploration.random_target();
         else if(Unit.summon_location != null) target = Unit.summon_location;
-        else if(Unit.enemy_target != null) target = Unit.enemy_target;
         else if(Unit.new_king_location != null) target = Unit.new_king_location;
         else if(Unit.go_home) target = Unit.closest_king;
         else { Exploration.find_target(); target = Unit.explore_target; }
 
         Direction best = null;
-        int bestscore = -100000;
+        int bestscore = -1000000;
         Direction[] directions = Unit.directions;
         for (int i = 8; --i >= 0; ) {
             Direction dir = directions[i];
             if (rc.canMove(dir)) {
                 MapLocation cur = loc.add(dir);
                 int dist_king = cur.distanceSquaredTo(closest_king);
-                int dist_cat = Math.max(Math.max(cur.distanceSquaredTo(cat_loc),
-                                cur.distanceSquaredTo(cat_loc.add(Direction.NORTH))),
-                        Math.max(cur.distanceSquaredTo(cat_loc.add(Direction.EAST)),
-                                cur.distanceSquaredTo(cat_loc.add(Direction.NORTHEAST))));
+                int dist_cat = distancetoclosestcat(cur);
                 int score;
                 if(rc.isCooperation()) {
                     if (dist_cat_king <= 30) {
@@ -159,14 +234,14 @@ public class AttackCat {
                             score = -1 * dist_cat;
                         }
                     }
-                    else if(rc.getGlobalCheese() >= 1000) {
+                    else if(rc.getGlobalCheese() >= 1500) {
                         score = -1 * dist_cat;
                     }
                     // if we have enough cheese, should try to put traps in front of the cat
                     else {
                         score = -1 * cur.distanceSquaredTo(target);
                     }
-                    if (dist_cat <= 2) score -= 10000;
+                    if (dist_cat <= 5) score -= 10000;
                 }
                 else {
                     if (dist_cat_king <= 30) {
@@ -174,11 +249,25 @@ public class AttackCat {
                         if (dist_cat > 20) score -= 10000;
                         if (dist_cat <= 15) score -= 10000;
                     } else {
-                        score = -1 * cur.distanceSquaredTo(target);
-                        if (dist_cat <= 17) {
-                            score += 2 * dist_cat - 10000;
-                        }
+                        score = dist_cat - 2 * cur.distanceSquaredTo(target);
+                        if (dist_cat <= 17) score -= 10000;
                     }
+                }
+                if (dist_cat <= 5) score -= 50000;
+                if(closest_cat_dir != null) {
+                    int dist_next_cat = 10000;
+                    for(int j = 0; j < 5; j++) {
+                        MapLocation cloc = cat_loc[j];
+                        Direction cdir = cat_dir[j];
+                        if(cloc == null || cdir == null) continue;
+                        MapLocation next_cat = cloc.add(cdir);
+                        dist_next_cat = Math.min(dist_next_cat, Math.max(Math.max(cur.distanceSquaredTo(next_cat),
+                                        cur.distanceSquaredTo(next_cat.add(Direction.NORTH))),
+                                Math.max(cur.distanceSquaredTo(next_cat.add(Direction.EAST)),
+                                        cur.distanceSquaredTo(next_cat.add(Direction.NORTHEAST)))));
+
+                    }
+                    if(dist_next_cat <= 5) score -= 50000;
                 }
                 if (score > bestscore) {
                     bestscore = score;
@@ -193,6 +282,44 @@ public class AttackCat {
         }
 
         return false;
+    }
+
+    private static boolean cat_can_see(MapLocation loc) {
+        boolean cat_can_see_me = false;
+        for(int i = 0; i < 5; i++) {
+            MapLocation cloc = cat_loc[i];
+            if(cloc == null) continue;
+            Direction dir = cat_dir[i];
+            Direction cat_to_me = cloc.directionTo(loc);
+            if (cat_dir[i] == null) {
+                cat_can_see_me = false;
+            } else {
+                if (cat_to_me == dir) cat_can_see_me = true;
+                if (cat_to_me == dir.rotateLeft()) cat_can_see_me = true;
+                if (cat_to_me == dir.rotateRight()) cat_can_see_me = true;
+                if (cat_to_me == dir.rotateLeft().rotateLeft()) cat_can_see_me = true;
+                if (cat_to_me == dir.rotateRight().rotateRight()) cat_can_see_me = true;
+            }
+        }
+        return cat_can_see_me;
+    }
+
+    private static int distancetoclosestcat(MapLocation cur) {
+        int dist_cat = 10000;
+        for(int j = 0; j < 5; j++) {
+            MapLocation cloc = cat_loc[j];
+            if(cloc == null) continue;
+            int dist = Math.max(Math.max(cur.distanceSquaredTo(cloc),
+                            cur.distanceSquaredTo(cloc.add(Direction.NORTH))),
+                    Math.max(cur.distanceSquaredTo(cloc.add(Direction.EAST)),
+                            cur.distanceSquaredTo(cloc.add(Direction.NORTHEAST))));
+            if(dist < dist_cat) {
+                dist_cat = dist;
+                closest_cat_loc = cloc;
+                closest_cat_dir = cat_dir[j];
+            }
+        }
+        return dist_cat;
     }
 
     public static void king_place_traps() throws GameActionException {
@@ -254,24 +381,31 @@ public class AttackCat {
     }
 
     public static void place_trap_around_cat() throws GameActionException {
-        if(cat_loc == null) return;
-        if(cat_info == null) return;
-        if(cat_info.getHealth() < 80) return;
         RobotController rc = Unit.rc;
-        int cheese = rc.getGlobalCheese();
-        if(cheese < 200) return;
-        if(cheese < 1000 && rc.getLocation().distanceSquaredTo(Unit.closest_king) > 50) return;
+
         int cnt_traps = 0;
-        for(MapInfo map_info : Unit.map_infos) {
-            if(map_info.getTrap().equals(TrapType.CAT_TRAP)) {
+        for (MapInfo map_info : Unit.map_infos) {
+            if (map_info.getTrap().equals(TrapType.CAT_TRAP)) {
                 cnt_traps++;
             }
         }
-        if(cnt_traps > 4) return;
-        if(cat_info.getHealth() - cnt_traps * 100 < 80) return;
-        Direction dir = cat_info.getDirection();
-        place_trap_around(cat_loc, dir);
-        place_trap_around(cat_loc.add(dir), dir);
+        if (cnt_traps > 4) return;
+
+        for(int i = 0; i < 5; i++) {
+            MapLocation loc = cat_loc[i];
+            if (loc == null) continue;
+            if(!rc.canSenseLocation(loc)) cat_dir[i] = null;
+            Direction dir = cat_dir[i];
+            if (dir == null) continue;
+            int health = rc.senseRobotAtLocation(loc).getHealth();
+            if(health <= 80) continue;
+            int cheese = rc.getGlobalCheese();
+            if (cheese < 200) continue;
+            if (cheese < 1000 && rc.getLocation().distanceSquaredTo(Unit.closest_king) > 50) continue;
+            if (health - cnt_traps * 100 < 80) continue;
+            place_trap_around(loc, dir);
+            place_trap_around(loc.add(dir), dir);
+        }
     }
 
     public static void place_trap_around(MapLocation loc, Direction dir) throws GameActionException {
@@ -489,28 +623,30 @@ public class AttackCat {
 
     public static void passive_attack() throws GameActionException {
         var rc = Unit.rc;
-        var loc = cat_loc;
-        if (loc != null) {
-            if (rc.canAttack(loc)) {
-                rc.attack(loc);
-                return;
-            }
+        for (int i = 0; i < 5; i++) {
+            var loc = cat_loc[i];
+            if (loc != null) {
+                if (rc.canAttack(loc)) {
+                    rc.attack(loc);
+                    return;
+                }
 
-            loc = loc.add(Direction.NORTH);
-            if (rc.canAttack(loc)) {
-                rc.attack(loc);
-                return;
-            }
+                loc = loc.add(Direction.NORTH);
+                if (rc.canAttack(loc)) {
+                    rc.attack(loc);
+                    return;
+                }
 
-            loc = loc.add(Direction.EAST);
-            if (rc.canAttack(loc)) {
-                rc.attack(loc);
-                return;
-            }
+                loc = loc.add(Direction.EAST);
+                if (rc.canAttack(loc)) {
+                    rc.attack(loc);
+                    return;
+                }
 
-            loc = loc.add(Direction.SOUTH);
-            if (rc.canAttack(loc)) {
-                rc.attack(loc);
+                loc = loc.add(Direction.SOUTH);
+                if (rc.canAttack(loc)) {
+                    rc.attack(loc);
+                }
             }
         }
     }

@@ -131,7 +131,7 @@ public class KingMicro {
     public static void hunt_cheese() throws Exception {
         RobotController rc = Unit.rc;
         MapLocation loc = rc.getLocation();
-        if (!rc.isMovementReady() || Endgame.active()) return;
+        if (!rc.isMovementReady()) return;
 
         MapInfo[] map_infos = rc.senseNearbyMapInfos();
         MapLocation closest_cheese = null;

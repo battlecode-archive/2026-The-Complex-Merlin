@@ -34,6 +34,8 @@ public class BabyRat {
         Unit.closest_king = closest_king;
         if(closest_king == null) return;
 
+        AttackCat.detect_cats();
+
         Communications.broadcast_queue();
         Symmetry.update_mines();
 
@@ -64,6 +66,9 @@ public class BabyRat {
             if (cheese_limit < 40) {
                 cheese_limit = 40;
             }
+            if(cheese_limit > 500) {
+                cheese_limit = 500;
+            }
         } else {
             cheese_limit += Math.min(100, (rc.getGlobalCheese() - 2500) / 20);
             cheese_limit -= Math.max(0, (500 - rc.getGlobalCheese()) / 10);
@@ -89,8 +94,6 @@ public class BabyRat {
         int new_king_radius = (int)(scale * (float)(16 + turns_trying * turns_trying));
         if(rc.getRoundNum() > 1900) new_king_radius = (int)(scale * (float)(64 + 4 * turns_trying * turns_trying));
         if(rc.getRoundNum() > 1950) new_king_radius = 10000;
-
-        AttackCat.detect_cats();
 
         movement: {
             if (!Combat.combat()) {
