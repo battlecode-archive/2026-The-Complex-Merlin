@@ -31,7 +31,6 @@ public class KingCombat {
 
         if (best != null) {
             rc.attack(best);
-            System.out.println("ATTACK");
         }
     }
 }

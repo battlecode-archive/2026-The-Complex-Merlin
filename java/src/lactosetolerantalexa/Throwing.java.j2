@@ -6,7 +6,7 @@ public class Throwing {
     public static boolean[][] throw_pose;
     public static boolean[] throw_loc;
 
-    public static void throwRat() throws GameActionException {
+    public static void throw_rat_and_update() throws GameActionException {
         var rc = Unit.rc;
         var e_info = rc.getCarrying();
         Unit.debug("Throw", e_info);
@@ -23,6 +23,10 @@ public class Throwing {
             throw_loc[ord] = false;
             throw_pose[ord] = new boolean[8];
         }
+    }
+
+    public static void throw_rat() throws GameActionException {
+        Unit.rc.throwRat();
     }
 
     public static void compute_throw_locs() throws Exception {

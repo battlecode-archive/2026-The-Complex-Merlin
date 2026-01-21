@@ -100,6 +100,7 @@ def render_templates():
     env.globals["SENSIBLE"] = SENSIBLE
     env.globals["sensible_has_dx"] = lambda i, dx: any(d[0] == dx for d in SENSIBLE[i])
     env.globals["len"] = len
+    env.globals["str"] = str
 
     # Example data you might want to use in your templates
     context = {}

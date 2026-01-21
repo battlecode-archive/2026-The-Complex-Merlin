@@ -125,6 +125,6 @@ public class Unit {
         String s = "";
         for (Object oi : o) s += oi + " ";
         indicator += "\n" + s;
-        System.out.println(s);
+//        System.out.println(s);
     }
 }

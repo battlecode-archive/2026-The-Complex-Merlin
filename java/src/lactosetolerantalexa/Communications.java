@@ -181,21 +181,16 @@ public class Communications {
 
         ChunkManager.first = first;
         ChunkManager.second = second;
-        System.out.println(first + " " + second);
         for (int i = 45; i < 50; ++i) {
             long group = first & 1023;
-            System.out.println(Long.toBinaryString(group));
             if (group != rc.readSharedArray(i)) {
-                System.out.println("Write");
                 rc.writeSharedArray(i, (int) group);
             }
             first >>= 10;
         }
         for (int i = 50; i < 55; ++i) {
             long group = second & 1023;
-            System.out.println(Long.toBinaryString(group));
             if (group != rc.readSharedArray(i)) {
-                System.out.println("Write");
                 rc.writeSharedArray(i, (int) group);
             }
             second >>= 10;

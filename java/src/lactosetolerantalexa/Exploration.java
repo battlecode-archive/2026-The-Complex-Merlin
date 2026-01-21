@@ -108,14 +108,13 @@ public class Exploration {
                 int hash = queue.charAt(i);
                 queue.deleteCharAt(i);
                 int x = hash >>> 5 << 1, y = (hash & 31) << 1;
-                System.out.println("Dequeue " + x + " " + y);
                 if (Unit.seen[y].charAt(x) == '0') {
                     return new MapLocation(x, y);
                 }
             }
         }
 
-        System.out.println("Queue empty");
+        Unit.debug("Queue empty");
 
 //        RobotController rc = Unit.rc;
 //        MapLocation loc = rc.getLocation();

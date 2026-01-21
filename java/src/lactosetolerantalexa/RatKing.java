@@ -141,8 +141,10 @@ public class RatKing {
                         boolean blocked = false;
                         for (int j = 9; --j >= 0; ) {
                             Direction dir = directions[j];
-                            MapInfo cur_info = rc.senseMapInfo(cur.add(dir));
-                            RobotInfo cur_robot = rc.senseRobotAtLocation(cur.add(dir));
+                            var adj = cur.add(dir);
+                            if (!rc.onTheMap(adj)) break;
+                            MapInfo cur_info = rc.senseMapInfo(adj);
+                            RobotInfo cur_robot = rc.senseRobotAtLocation(adj);
                             if (!cur_info.isPassable() || cur_robot == null || cur_robot.getType() == UnitType.RAT_KING) {
                                 blocked = true;
                                 break;

@@ -1,7 +1,6 @@
 package lactosetolerantalexa;
 
 import battlecode.common.*;
-import com.fasterxml.jackson.core.JsonStreamContext;
 
 /**
  * If carrying ally:
@@ -156,7 +155,17 @@ public class Combat {
         var king_infos = Combat.king_infos;
 
         RobotInfo carrying = rc.getCarrying();
-        if ((carrying == null || carrying.getTeam() == rc.getTeam()) && n_enemies == 0) return true;
+        if (n_enemies == 0) {
+            if (carrying != null && carrying.getTeam() != team) {
+                if (rc.getRoundNum() + 3 >= Carrying.expiry && predicted_king != null) {
+                    Movement.urgent = true;
+                    Unit.nav.move(predicted_king);
+                    return false;
+                }
+            } else {
+                return true;
+            }
+        }
 
         Safety.update(rc, my_loc.x, my_loc.y);
         var safe_pose = Safety.safe_pose;
@@ -171,18 +180,92 @@ public class Combat {
                 // Try and put them down
                 int furthest = 0;
                 Direction best = null;
-                for (int i = 8; --i >= 0;) {
-                    Direction dir = directions[i];
-                    if (rc.canDropRat(dir)) {
-                        MapLocation next = my_loc.add(dir);
-                        int score = 0;
-                        for (int j = n_enemies; --j >= 0; ) {
-                            score += em_infos[j].loc.distanceSquaredTo(next);
-                        }
-                        if (score > furthest) {
-                            best = dir;
-                            furthest = score;
-                        }
+                if (rc.canDropRat(Direction.NORTH)) {
+                    MapLocation next = my_loc.add(Direction.NORTH);
+                    int score = 0;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        score += em_infos[j].loc.distanceSquaredTo(next);
+                    }
+                    if (score > furthest) {
+                        best = Direction.NORTH;
+                        furthest = score;
+                    }
+                }
+                if (rc.canDropRat(Direction.NORTHEAST)) {
+                    MapLocation next = my_loc.add(Direction.NORTHEAST);
+                    int score = 0;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        score += em_infos[j].loc.distanceSquaredTo(next);
+                    }
+                    if (score > furthest) {
+                        best = Direction.NORTHEAST;
+                        furthest = score;
+                    }
+                }
+                if (rc.canDropRat(Direction.EAST)) {
+                    MapLocation next = my_loc.add(Direction.EAST);
+                    int score = 0;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        score += em_infos[j].loc.distanceSquaredTo(next);
+                    }
+                    if (score > furthest) {
+                        best = Direction.EAST;
+                        furthest = score;
+                    }
+                }
+                if (rc.canDropRat(Direction.SOUTHEAST)) {
+                    MapLocation next = my_loc.add(Direction.SOUTHEAST);
+                    int score = 0;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        score += em_infos[j].loc.distanceSquaredTo(next);
+                    }
+                    if (score > furthest) {
+                        best = Direction.SOUTHEAST;
+                        furthest = score;
+                    }
+                }
+                if (rc.canDropRat(Direction.SOUTH)) {
+                    MapLocation next = my_loc.add(Direction.SOUTH);
+                    int score = 0;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        score += em_infos[j].loc.distanceSquaredTo(next);
+                    }
+                    if (score > furthest) {
+                        best = Direction.SOUTH;
+                        furthest = score;
+                    }
+                }
+                if (rc.canDropRat(Direction.SOUTHWEST)) {
+                    MapLocation next = my_loc.add(Direction.SOUTHWEST);
+                    int score = 0;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        score += em_infos[j].loc.distanceSquaredTo(next);
+                    }
+                    if (score > furthest) {
+                        best = Direction.SOUTHWEST;
+                        furthest = score;
+                    }
+                }
+                if (rc.canDropRat(Direction.WEST)) {
+                    MapLocation next = my_loc.add(Direction.WEST);
+                    int score = 0;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        score += em_infos[j].loc.distanceSquaredTo(next);
+                    }
+                    if (score > furthest) {
+                        best = Direction.WEST;
+                        furthest = score;
+                    }
+                }
+                if (rc.canDropRat(Direction.NORTHWEST)) {
+                    MapLocation next = my_loc.add(Direction.NORTHWEST);
+                    int score = 0;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        score += em_infos[j].loc.distanceSquaredTo(next);
+                    }
+                    if (score > furthest) {
+                        best = Direction.NORTHWEST;
+                        furthest = score;
                     }
                 }
 
@@ -190,9 +273,7 @@ public class Combat {
                     Carrying.drop(best);
                 }
             } else {
-                Unit.debug("Carrying enemy");
                 if (rc.isActionReady()) {
-                    Unit.debug("Try throw at enemy");
                     if (rc.canTurn()) try_throw: {
                         for (int i = n_kings; --i >= 0;) {
                             var k_info = king_infos[i];
@@ -218,7 +299,7 @@ public class Combat {
                                                     if (my_dir != dir) {
                                                         rc.turn(dir);
                                                     }
-                                                    rc.throwRat();
+                                                    Throwing.throw_rat_and_update();
                                                     return false;
                                                 }
                                             }
@@ -235,7 +316,7 @@ public class Combat {
                                                     if (my_dir != dir1) {
                                                         rc.turn(dir1);
                                                     }
-                                                    rc.throwRat();
+                                                    Throwing.throw_rat_and_update();
                                                     return false;
                                                 }
                                             }
@@ -249,49 +330,142 @@ public class Combat {
                             var loc = em_info.loc;
                             var dir = my_loc.directionTo(loc);
                             long mask = Safety.get_mask(loc.x - my_loc.x, loc.y - my_loc.y);
-                            for (Direction dir0 : new Direction[]{dir, dir.rotateLeft(), dir.rotateRight()}) {
-                                var mid = loc.subtract(dir0);
-                                var throw_target = mid.subtract(dir0);
-                                if (throw_target.isAdjacentTo(my_loc)) {
-                                    if (rc.canSenseLocation(mid) && rc.sensePassability(mid)) {
-                                        if (rc.senseRobotAtLocation(mid) == null || mid.equals(my_loc)) {
-                                            Direction dir1 = my_loc.directionTo(throw_target);
-                                            // Check safety
-                                            Unit.debug("Try", dir1, dir0, "at", loc);
-                                            int diff = em_info.health - my_health;
-                                            if (diff > 0) {
-                                                if (diff <= 46 && rc.canMove(dir1) && Safety.safe_excluding_higher(dir1.ordinal(), dir0.ordinal(), mask)) {
-                                                    // Is safe!
-                                                    if (dir1 != Direction.CENTER) {
-                                                        rc.move(dir1);
-                                                    }
-                                                    if (my_dir != dir0) {
-                                                        rc.turn(dir0);
-                                                    }
-                                                    var r_info = rc.senseRobotAtLocation(loc);
-                                                    if (r_info == null || r_info.getTeam() == team) {
-                                                        return false;
-                                                    } else {
-                                                        Throwing.throwRat();
-                                                        break try_throw;
-                                                    }
+                            Direction dir0;
+                            MapLocation mid, throw_target;
+                            mid = loc.subtract(dir);
+                            throw_target = mid.subtract(dir);
+                            if (throw_target.isAdjacentTo(my_loc)) {
+                                if (rc.canSenseLocation(mid) && rc.sensePassability(mid)) {
+                                    if (rc.senseRobotAtLocation(mid) == null || mid.equals(my_loc)) {
+                                        Direction dir1 = my_loc.directionTo(throw_target);
+                                        // Check safety
+                                        int diff = em_info.health - my_health;
+                                        if (diff > 0) {
+                                            if (diff <= 46 && rc.canMove(dir1) && Safety.safe_excluding_higher(dir1.ordinal(), dir.ordinal(), mask)) {
+                                                // Is safe!
+                                                if (dir1 != Direction.CENTER) {
+                                                    rc.move(dir1);
                                                 }
-                                            } else {
-                                                if (safe_pose[dir1.ordinal()][dir0.ordinal()]) {
-                                                    // Is safe!
-                                                    if (dir1 != Direction.CENTER) {
-                                                        rc.move(dir1);
-                                                    }
-                                                    if (my_dir != dir0) {
-                                                        rc.turn(dir0);
-                                                    }
-                                                    var r_info = rc.senseRobotAtLocation(loc);
-                                                    if (r_info == null || r_info.getTeam() == team) {
-                                                        return false;
-                                                    } else {
-                                                        Throwing.throwRat();
-                                                        break try_throw;
-                                                    }
+                                                if (my_dir != dir) {
+                                                    rc.turn(dir);
+                                                }
+                                                var r_info = rc.senseRobotAtLocation(loc);
+                                                if (r_info == null || r_info.getTeam() == team) {
+                                                    return false;
+                                                } else {
+                                                    Throwing.throw_rat_and_update();
+                                                    break try_throw;
+                                                }
+                                            }
+                                        } else {
+                                            if (safe_pose[dir1.ordinal()][dir.ordinal()]) {
+                                                // Is safe!
+                                                if (dir1 != Direction.CENTER) {
+                                                    rc.move(dir1);
+                                                }
+                                                if (my_dir != dir) {
+                                                    rc.turn(dir);
+                                                }
+                                                var r_info = rc.senseRobotAtLocation(loc);
+                                                if (r_info == null || r_info.getTeam() == team) {
+                                                    return false;
+                                                } else {
+                                                    Throwing.throw_rat_and_update();
+                                                    break try_throw;
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            dir0 = dir.rotateLeft();
+                            mid = loc.subtract(dir0);
+                            throw_target = mid.subtract(dir0);
+                            if (throw_target.isAdjacentTo(my_loc)) {
+                                if (rc.canSenseLocation(mid) && rc.sensePassability(mid)) {
+                                    if (rc.senseRobotAtLocation(mid) == null || mid.equals(my_loc)) {
+                                        Direction dir1 = my_loc.directionTo(throw_target);
+                                        // Check safety
+                                        int diff = em_info.health - my_health;
+                                        if (diff > 0) {
+                                            if (diff <= 46 && rc.canMove(dir1) && Safety.safe_excluding_higher(dir1.ordinal(), dir0.ordinal(), mask)) {
+                                                // Is safe!
+                                                if (dir1 != Direction.CENTER) {
+                                                    rc.move(dir1);
+                                                }
+                                                if (my_dir != dir0) {
+                                                    rc.turn(dir0);
+                                                }
+                                                var r_info = rc.senseRobotAtLocation(loc);
+                                                if (r_info == null || r_info.getTeam() == team) {
+                                                    return false;
+                                                } else {
+                                                    Throwing.throw_rat_and_update();
+                                                    break try_throw;
+                                                }
+                                            }
+                                        } else {
+                                            if (safe_pose[dir1.ordinal()][dir0.ordinal()]) {
+                                                // Is safe!
+                                                if (dir1 != Direction.CENTER) {
+                                                    rc.move(dir1);
+                                                }
+                                                if (my_dir != dir0) {
+                                                    rc.turn(dir0);
+                                                }
+                                                var r_info = rc.senseRobotAtLocation(loc);
+                                                if (r_info == null || r_info.getTeam() == team) {
+                                                    return false;
+                                                } else {
+                                                    Throwing.throw_rat_and_update();
+                                                    break try_throw;
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            dir0 = dir.rotateRight();
+                            mid = loc.subtract(dir0);
+                            throw_target = mid.subtract(dir0);
+                            if (throw_target.isAdjacentTo(my_loc)) {
+                                if (rc.canSenseLocation(mid) && rc.sensePassability(mid)) {
+                                    if (rc.senseRobotAtLocation(mid) == null || mid.equals(my_loc)) {
+                                        Direction dir1 = my_loc.directionTo(throw_target);
+                                        // Check safety
+                                        int diff = em_info.health - my_health;
+                                        if (diff > 0) {
+                                            if (diff <= 46 && rc.canMove(dir1) && Safety.safe_excluding_higher(dir1.ordinal(), dir0.ordinal(), mask)) {
+                                                // Is safe!
+                                                if (dir1 != Direction.CENTER) {
+                                                    rc.move(dir1);
+                                                }
+                                                if (my_dir != dir0) {
+                                                    rc.turn(dir0);
+                                                }
+                                                var r_info = rc.senseRobotAtLocation(loc);
+                                                if (r_info == null || r_info.getTeam() == team) {
+                                                    return false;
+                                                } else {
+                                                    Throwing.throw_rat_and_update();
+                                                    break try_throw;
+                                                }
+                                            }
+                                        } else {
+                                            if (safe_pose[dir1.ordinal()][dir0.ordinal()]) {
+                                                // Is safe!
+                                                if (dir1 != Direction.CENTER) {
+                                                    rc.move(dir1);
+                                                }
+                                                if (my_dir != dir0) {
+                                                    rc.turn(dir0);
+                                                }
+                                                var r_info = rc.senseRobotAtLocation(loc);
+                                                if (r_info == null || r_info.getTeam() == team) {
+                                                    return false;
+                                                } else {
+                                                    Throwing.throw_rat_and_update();
+                                                    break try_throw;
                                                 }
                                             }
                                         }
@@ -303,17 +477,91 @@ public class Combat {
                         for (int i = n_kings; --i >= 0;) {
                             var k_info = king_infos[i];
                             var k_loc = k_info.loc;
-                            for (int j = 9; --j >= 0;) {
-                                var dir0 = directions[j];
-                                if (safe_pose[j][my_dir_ord]) {
-                                    var throw_target = my_loc.add(dir0);
-                                    var mid = throw_target.add(my_dir);
-                                    if (mid.add(dir0).isAdjacentTo(k_loc) && rc.onTheMap(mid) && rc.sensePassability(mid)) {
-                                        if (rc.senseRobotAtLocation(mid) == null || mid.equals(my_loc)) {
-                                            rc.move(dir0);
-                                            rc.throwRat();
-                                            return false;
-                                        }
+                            var MID = my_loc.add(my_dir);
+                            var HIT = MID.add(my_dir);
+                            if (safe_pose[8][my_dir_ord]) {
+                                if (HIT.isAdjacentTo(k_loc) && rc.sensePassability(MID) && rc.senseRobotAtLocation(MID) == null) {
+                                    Throwing.throw_rat();
+                                    return false;
+                                }
+                            }
+                            if (safe_pose[0][my_dir_ord]) {
+                                if (HIT.add(Direction.NORTH).isAdjacentTo(k_loc)) {
+                                    var mid = MID.add(Direction.NORTH);
+                                    if (rc.sensePassability(mid) && (rc.senseRobotAtLocation(mid) == null || mid.equals(my_loc))) {
+                                        rc.move(Direction.NORTH);
+                                        Throwing.throw_rat();
+                                        return false;
+                                    }
+                                }
+                            }
+                            if (safe_pose[1][my_dir_ord]) {
+                                if (HIT.add(Direction.NORTHEAST).isAdjacentTo(k_loc)) {
+                                    var mid = MID.add(Direction.NORTHEAST);
+                                    if (rc.sensePassability(mid) && (rc.senseRobotAtLocation(mid) == null || mid.equals(my_loc))) {
+                                        rc.move(Direction.NORTHEAST);
+                                        Throwing.throw_rat();
+                                        return false;
+                                    }
+                                }
+                            }
+                            if (safe_pose[2][my_dir_ord]) {
+                                if (HIT.add(Direction.EAST).isAdjacentTo(k_loc)) {
+                                    var mid = MID.add(Direction.EAST);
+                                    if (rc.sensePassability(mid) && (rc.senseRobotAtLocation(mid) == null || mid.equals(my_loc))) {
+                                        rc.move(Direction.EAST);
+                                        Throwing.throw_rat();
+                                        return false;
+                                    }
+                                }
+                            }
+                            if (safe_pose[3][my_dir_ord]) {
+                                if (HIT.add(Direction.SOUTHEAST).isAdjacentTo(k_loc)) {
+                                    var mid = MID.add(Direction.SOUTHEAST);
+                                    if (rc.sensePassability(mid) && (rc.senseRobotAtLocation(mid) == null || mid.equals(my_loc))) {
+                                        rc.move(Direction.SOUTHEAST);
+                                        Throwing.throw_rat();
+                                        return false;
+                                    }
+                                }
+                            }
+                            if (safe_pose[4][my_dir_ord]) {
+                                if (HIT.add(Direction.SOUTH).isAdjacentTo(k_loc)) {
+                                    var mid = MID.add(Direction.SOUTH);
+                                    if (rc.sensePassability(mid) && (rc.senseRobotAtLocation(mid) == null || mid.equals(my_loc))) {
+                                        rc.move(Direction.SOUTH);
+                                        Throwing.throw_rat();
+                                        return false;
+                                    }
+                                }
+                            }
+                            if (safe_pose[5][my_dir_ord]) {
+                                if (HIT.add(Direction.SOUTHWEST).isAdjacentTo(k_loc)) {
+                                    var mid = MID.add(Direction.SOUTHWEST);
+                                    if (rc.sensePassability(mid) && (rc.senseRobotAtLocation(mid) == null || mid.equals(my_loc))) {
+                                        rc.move(Direction.SOUTHWEST);
+                                        Throwing.throw_rat();
+                                        return false;
+                                    }
+                                }
+                            }
+                            if (safe_pose[6][my_dir_ord]) {
+                                if (HIT.add(Direction.WEST).isAdjacentTo(k_loc)) {
+                                    var mid = MID.add(Direction.WEST);
+                                    if (rc.sensePassability(mid) && (rc.senseRobotAtLocation(mid) == null || mid.equals(my_loc))) {
+                                        rc.move(Direction.WEST);
+                                        Throwing.throw_rat();
+                                        return false;
+                                    }
+                                }
+                            }
+                            if (safe_pose[7][my_dir_ord]) {
+                                if (HIT.add(Direction.NORTHWEST).isAdjacentTo(k_loc)) {
+                                    var mid = MID.add(Direction.NORTHWEST);
+                                    if (rc.sensePassability(mid) && (rc.senseRobotAtLocation(mid) == null || mid.equals(my_loc))) {
+                                        rc.move(Direction.NORTHWEST);
+                                        Throwing.throw_rat();
+                                        return false;
                                     }
                                 }
                             }
@@ -337,7 +585,7 @@ public class Combat {
                                             if (dir1 != Direction.CENTER) {
                                                 rc.move(dir1);
                                             }
-                                            Throwing.throwRat();
+                                            Throwing.throw_rat_and_update();
                                             break;
                                         }
                                     } else {
@@ -346,7 +594,7 @@ public class Combat {
                                             if (dir1 != Direction.CENTER) {
                                                 rc.move(dir1);
                                             }
-                                            Throwing.throwRat();
+                                            Throwing.throw_rat_and_update();
                                             break;
                                         }
                                     }
@@ -360,16 +608,15 @@ public class Combat {
 
                 // TODO: turn towards enemies you can't see
                 if (rc.getRoundNum() + 3 >= Carrying.expiry || (predicted_king == null && n_enemies == 0)) {
-                    Unit.debug("Must find wall, expiry at", Carrying.expiry);
                     if (!rc.isActionReady()) return false;
 
                     // Find wall
-                    if (throw_loc[8]) {
+                    if (throw_loc[8]) find_wall: {
                         var mid = my_loc.add(my_dir);
                         var wall = mid.add(my_dir);
                         if (rc.onTheMap(wall) && rc.canSenseLocation(wall) && !rc.sensePassability(wall)) {
                             if (rc.canSenseLocation(mid) && rc.sensePassability(mid) && rc.senseRobotAtLocation(mid) == null) {
-                                Throwing.throwRat();
+                                Throwing.throw_rat();
                                 return false;
                             }
                         }
@@ -381,7 +628,7 @@ public class Combat {
                             if (rc.onTheMap(wall) && rc.canSenseLocation(wall) && !rc.sensePassability(wall)) {
                                 if (rc.canSenseLocation(mid) && rc.sensePassability(mid) && rc.senseRobotAtLocation(mid) == null) {
                                     rc.turn(dir);
-                                    Throwing.throwRat();
+                                    Throwing.throw_rat();
                                     return false;
                                 }
                             }
@@ -392,33 +639,178 @@ public class Combat {
                             if (rc.onTheMap(wall) && rc.canSenseLocation(wall) && !rc.sensePassability(wall)) {
                                 if (rc.canSenseLocation(mid) && rc.sensePassability(mid) && rc.senseRobotAtLocation(mid) == null) {
                                     rc.turn(dir);
-                                    Throwing.throwRat();
+                                    Throwing.throw_rat();
                                     return false;
                                 }
                             }
 
-                            var cur_throw_pose = throw_pose[8];
-                            dirs_loop: for (int i = 8; --i >= 0;) {
-                                if (cur_throw_pose[i]) {
-                                    switch (i - my_dir_ord) {
-                                        default:
-                                            my_dir = directions[i];
-                                            rc.turn(my_dir);
-                                            mid = my_loc.add(my_dir);
-                                            wall = mid.add(my_dir);
-                                            if (rc.canSenseLocation(wall) && !rc.sensePassability(wall)) {
-                                                if (rc.canSenseLocation(mid) && rc.sensePassability(mid) && rc.senseRobotAtLocation(mid) == null) {
-                                                    Throwing.throwRat();
-                                                    return false;
-                                                }
+                            var throw_dir = throw_pose[8];
+                            if (throw_dir[0]) {
+                                switch (-my_dir_ord) {
+                                    default:
+                                        my_dir = Direction.NORTH;
+                                        rc.turn(my_dir);
+                                        mid = my_loc.add(my_dir);
+                                        wall = mid.add(my_dir);
+                                        if (rc.onTheMap(wall) && !rc.sensePassability(wall)) {
+                                            if (rc.canThrowRat()) {
+                                                Throwing.throw_rat();
+                                                return false;
                                             }
-                                            break dirs_loop;
-                                        case -1:
-                                        case 7:
-                                        case 0:
-                                        case 1:
-                                        case -7:
-                                    }
+                                        }
+                                        break find_wall;
+                                    case -1:
+                                    case 7:
+                                    case 0:
+                                    case 1:
+                                    case -7:
+                                }
+                            }
+                            if (throw_dir[1]) {
+                                switch (1 - my_dir_ord) {
+                                    default:
+                                        my_dir = Direction.NORTHEAST;
+                                        rc.turn(my_dir);
+                                        mid = my_loc.add(my_dir);
+                                        wall = mid.add(my_dir);
+                                        if (rc.onTheMap(wall) && !rc.sensePassability(wall)) {
+                                            if (rc.canThrowRat()) {
+                                                Throwing.throw_rat();
+                                                return false;
+                                            }
+                                        }
+                                        break find_wall;
+                                    case -1:
+                                    case 7:
+                                    case 0:
+                                    case 1:
+                                    case -7:
+                                }
+                            }
+                            if (throw_dir[2]) {
+                                switch (2 - my_dir_ord) {
+                                    default:
+                                        my_dir = Direction.EAST;
+                                        rc.turn(my_dir);
+                                        mid = my_loc.add(my_dir);
+                                        wall = mid.add(my_dir);
+                                        if (rc.onTheMap(wall) && !rc.sensePassability(wall)) {
+                                            if (rc.canThrowRat()) {
+                                                Throwing.throw_rat();
+                                                return false;
+                                            }
+                                        }
+                                        break find_wall;
+                                    case -1:
+                                    case 7:
+                                    case 0:
+                                    case 1:
+                                    case -7:
+                                }
+                            }
+                            if (throw_dir[3]) {
+                                switch (3 - my_dir_ord) {
+                                    default:
+                                        my_dir = Direction.SOUTHEAST;
+                                        rc.turn(my_dir);
+                                        mid = my_loc.add(my_dir);
+                                        wall = mid.add(my_dir);
+                                        if (rc.onTheMap(wall) && !rc.sensePassability(wall)) {
+                                            if (rc.canThrowRat()) {
+                                                Throwing.throw_rat();
+                                                return false;
+                                            }
+                                        }
+                                        break find_wall;
+                                    case -1:
+                                    case 7:
+                                    case 0:
+                                    case 1:
+                                    case -7:
+                                }
+                            }
+                            if (throw_dir[4]) {
+                                switch (4 - my_dir_ord) {
+                                    default:
+                                        my_dir = Direction.SOUTH;
+                                        rc.turn(my_dir);
+                                        mid = my_loc.add(my_dir);
+                                        wall = mid.add(my_dir);
+                                        if (rc.onTheMap(wall) && !rc.sensePassability(wall)) {
+                                            if (rc.canThrowRat()) {
+                                                Throwing.throw_rat();
+                                                return false;
+                                            }
+                                        }
+                                        break find_wall;
+                                    case -1:
+                                    case 7:
+                                    case 0:
+                                    case 1:
+                                    case -7:
+                                }
+                            }
+                            if (throw_dir[5]) {
+                                switch (5 - my_dir_ord) {
+                                    default:
+                                        my_dir = Direction.SOUTHWEST;
+                                        rc.turn(my_dir);
+                                        mid = my_loc.add(my_dir);
+                                        wall = mid.add(my_dir);
+                                        if (rc.onTheMap(wall) && !rc.sensePassability(wall)) {
+                                            if (rc.canThrowRat()) {
+                                                Throwing.throw_rat();
+                                                return false;
+                                            }
+                                        }
+                                        break find_wall;
+                                    case -1:
+                                    case 7:
+                                    case 0:
+                                    case 1:
+                                    case -7:
+                                }
+                            }
+                            if (throw_dir[6]) {
+                                switch (6 - my_dir_ord) {
+                                    default:
+                                        my_dir = Direction.WEST;
+                                        rc.turn(my_dir);
+                                        mid = my_loc.add(my_dir);
+                                        wall = mid.add(my_dir);
+                                        if (rc.onTheMap(wall) && !rc.sensePassability(wall)) {
+                                            if (rc.canThrowRat()) {
+                                                Throwing.throw_rat();
+                                                return false;
+                                            }
+                                        }
+                                        break find_wall;
+                                    case -1:
+                                    case 7:
+                                    case 0:
+                                    case 1:
+                                    case -7:
+                                }
+                            }
+                            if (throw_dir[7]) {
+                                switch (7 - my_dir_ord) {
+                                    default:
+                                        my_dir = Direction.NORTHWEST;
+                                        rc.turn(my_dir);
+                                        mid = my_loc.add(my_dir);
+                                        wall = mid.add(my_dir);
+                                        if (rc.onTheMap(wall) && !rc.sensePassability(wall)) {
+                                            if (rc.canThrowRat()) {
+                                                Throwing.throw_rat();
+                                                return false;
+                                            }
+                                        }
+                                        break find_wall;
+                                    case -1:
+                                    case 7:
+                                    case 0:
+                                    case 1:
+                                    case -7:
                                 }
                             }
                         }
@@ -426,46 +818,126 @@ public class Combat {
 
                     if (rc.canTurn()) {
                         if (!rc.isMovementReady()) throw new Exception("Impossib");
-                        for (int i = 9; --i >= 0;) {
-                            if (throw_loc[i] && !rc.canMove(directions[i])) {
-                                throw new Exception("Impossible");
-                            }
-                        }
-                        for (int i = 8; --i >= 0; ) {
-                            if (throw_pose[i][i]) {
-                                my_dir = directions[i];
-                                rc.turn(my_dir);
-                                rc.move(my_dir);
-                                var mid = my_loc.add(my_dir);
-                                if (rc.sensePassability(mid) && rc.senseRobotAtLocation(mid) == null) {
-                                    var wall = mid.add(my_dir);
-                                    if (rc.canSenseLocation(wall) && !rc.sensePassability(wall)) {
-                                        Throwing.throwRat();
-                                    }
+                        
+                        if (throw_pose[0][0]) {
+                            rc.turn(Direction.NORTH);
+                            rc.move(Direction.NORTH);
+                            if (rc.canThrowRat()) {
+                                var wall = my_loc.translate(0, 2);
+                                if (rc.onTheMap(wall) && !rc.sensePassability(wall)) {
+                                    Throwing.throw_rat();
                                 }
-
-                                return false;
                             }
 
+                            return false;
+                        }
+                        if (throw_pose[1][1]) {
+                            rc.turn(Direction.NORTHEAST);
+                            rc.move(Direction.NORTHEAST);
+                            if (rc.canThrowRat()) {
+                                var wall = my_loc.translate(2, 2);
+                                if (rc.onTheMap(wall) && !rc.sensePassability(wall)) {
+                                    Throwing.throw_rat();
+                                }
+                            }
+
+                            return false;
+                        }
+                        if (throw_pose[2][2]) {
+                            rc.turn(Direction.EAST);
+                            rc.move(Direction.EAST);
+                            if (rc.canThrowRat()) {
+                                var wall = my_loc.translate(2, 0);
+                                if (rc.onTheMap(wall) && !rc.sensePassability(wall)) {
+                                    Throwing.throw_rat();
+                                }
+                            }
+
+                            return false;
+                        }
+                        if (throw_pose[3][3]) {
+                            rc.turn(Direction.SOUTHEAST);
+                            rc.move(Direction.SOUTHEAST);
+                            if (rc.canThrowRat()) {
+                                var wall = my_loc.translate(2, -2);
+                                if (rc.onTheMap(wall) && !rc.sensePassability(wall)) {
+                                    Throwing.throw_rat();
+                                }
+                            }
+
+                            return false;
+                        }
+                        if (throw_pose[4][4]) {
+                            rc.turn(Direction.SOUTH);
+                            rc.move(Direction.SOUTH);
+                            if (rc.canThrowRat()) {
+                                var wall = my_loc.translate(0, -2);
+                                if (rc.onTheMap(wall) && !rc.sensePassability(wall)) {
+                                    Throwing.throw_rat();
+                                }
+                            }
+
+                            return false;
+                        }
+                        if (throw_pose[5][5]) {
+                            rc.turn(Direction.SOUTHWEST);
+                            rc.move(Direction.SOUTHWEST);
+                            if (rc.canThrowRat()) {
+                                var wall = my_loc.translate(-2, -2);
+                                if (rc.onTheMap(wall) && !rc.sensePassability(wall)) {
+                                    Throwing.throw_rat();
+                                }
+                            }
+
+                            return false;
+                        }
+                        if (throw_pose[6][6]) {
+                            rc.turn(Direction.WEST);
+                            rc.move(Direction.WEST);
+                            if (rc.canThrowRat()) {
+                                var wall = my_loc.translate(-2, 0);
+                                if (rc.onTheMap(wall) && !rc.sensePassability(wall)) {
+                                    Throwing.throw_rat();
+                                }
+                            }
+
+                            return false;
+                        }
+                        if (throw_pose[7][7]) {
+                            rc.turn(Direction.NORTHWEST);
+                            rc.move(Direction.NORTHWEST);
+                            if (rc.canThrowRat()) {
+                                var wall = my_loc.translate(-2, 2);
+                                if (rc.onTheMap(wall) && !rc.sensePassability(wall)) {
+                                    Throwing.throw_rat();
+                                }
+                            }
+
+                            return false;
+                        }
+
+                        for (int i = 8; --i >= 0;) {
                             if (throw_loc[i]) {
-                                rc.move(directions[i]);
+                                var dir = directions[i];
+                                rc.move(dir);
+                                my_loc = my_loc.add(dir);
 
                                 var mid = my_loc.add(my_dir);
                                 var wall = mid.add(my_dir);
                                 if (rc.onTheMap(wall) && rc.canSenseLocation(wall) && !rc.sensePassability(wall)) {
                                     if (rc.canSenseLocation(mid) && rc.sensePassability(mid) && rc.senseRobotAtLocation(mid) == null) {
-                                        Throwing.throwRat();
+                                        Throwing.throw_rat();
                                         return false;
                                     }
                                 }
 
-                                var dir = my_dir.rotateLeft();
+                                dir = my_dir.rotateLeft();
                                 mid = my_loc.add(dir);
                                 wall = mid.add(dir);
                                 if (rc.onTheMap(wall) && rc.canSenseLocation(wall) && !rc.sensePassability(wall)) {
                                     if (rc.canSenseLocation(mid) && rc.sensePassability(mid) && rc.senseRobotAtLocation(mid) == null) {
                                         rc.turn(dir);
-                                        Throwing.throwRat();
+                                        Throwing.throw_rat();
                                         return false;
                                     }
                                 }
@@ -476,54 +948,216 @@ public class Combat {
                                 if (rc.onTheMap(wall) && rc.canSenseLocation(wall) && !rc.sensePassability(wall)) {
                                     if (rc.canSenseLocation(mid) && rc.sensePassability(mid) && rc.senseRobotAtLocation(mid) == null) {
                                         rc.turn(dir);
-                                        Throwing.throwRat();
+                                        Throwing.throw_rat();
                                         return false;
                                     }
                                 }
 
-                                var cur_throw_pose = throw_pose[i];
-                                dirs_loop: for (int j = 8; --j >= 0;) {
-                                    if (cur_throw_pose[i]) {
-                                        switch (j - my_dir_ord) {
-                                            default:
-                                                my_dir = directions[j];
-                                                rc.turn(my_dir);
-                                                mid = my_loc.add(my_dir);
-                                                wall = mid.add(my_dir);
-                                                if (rc.canSenseLocation(wall) && !rc.sensePassability(wall)) {
-                                                    if (rc.canSenseLocation(mid) && rc.sensePassability(mid) && rc.senseRobotAtLocation(mid) == null) {
-                                                        Throwing.throwRat();
-                                                        return false;
-                                                    }
-                                                }
-                                                break dirs_loop;
-                                            case -1:
-                                            case 7:
-                                            case 0:
-                                            case 1:
-                                            case -7:
-                                        }
+                                var throw_dir = throw_pose[i];
+                                if (throw_dir[0]) {
+                                    switch (0 - my_dir_ord) {
+                                        default:
+                                            my_dir = Direction.NORTH;
+                                            rc.turn(my_dir);
+                                            wall = my_loc.translate(0, 2);
+                                            if (!rc.sensePassability(wall) && rc.canThrowRat()) {
+                                                Throwing.throw_rat();
+                                            }
+                                            return false;
+                                        case -1:
+                                        case 7:
+                                        case 0:
+                                        case 1:
+                                        case -7:
+                                    }
+                                }
+                                if (throw_dir[1]) {
+                                    switch (1 - my_dir_ord) {
+                                        default:
+                                            my_dir = Direction.NORTHEAST;
+                                            rc.turn(my_dir);
+                                            wall = my_loc.translate(2, 2);
+                                            if (!rc.sensePassability(wall) && rc.canThrowRat()) {
+                                                Throwing.throw_rat();
+                                            }
+                                            return false;
+                                        case -1:
+                                        case 7:
+                                        case 0:
+                                        case 1:
+                                        case -7:
+                                    }
+                                }
+                                if (throw_dir[2]) {
+                                    switch (2 - my_dir_ord) {
+                                        default:
+                                            my_dir = Direction.EAST;
+                                            rc.turn(my_dir);
+                                            wall = my_loc.translate(2, 0);
+                                            if (!rc.sensePassability(wall) && rc.canThrowRat()) {
+                                                Throwing.throw_rat();
+                                            }
+                                            return false;
+                                        case -1:
+                                        case 7:
+                                        case 0:
+                                        case 1:
+                                        case -7:
+                                    }
+                                }
+                                if (throw_dir[3]) {
+                                    switch (3 - my_dir_ord) {
+                                        default:
+                                            my_dir = Direction.SOUTHEAST;
+                                            rc.turn(my_dir);
+                                            wall = my_loc.translate(2, -2);
+                                            if (!rc.sensePassability(wall) && rc.canThrowRat()) {
+                                                Throwing.throw_rat();
+                                            }
+                                            return false;
+                                        case -1:
+                                        case 7:
+                                        case 0:
+                                        case 1:
+                                        case -7:
+                                    }
+                                }
+                                if (throw_dir[4]) {
+                                    switch (4 - my_dir_ord) {
+                                        default:
+                                            my_dir = Direction.SOUTH;
+                                            rc.turn(my_dir);
+                                            wall = my_loc.translate(0, -2);
+                                            if (!rc.sensePassability(wall) && rc.canThrowRat()) {
+                                                Throwing.throw_rat();
+                                            }
+                                            return false;
+                                        case -1:
+                                        case 7:
+                                        case 0:
+                                        case 1:
+                                        case -7:
+                                    }
+                                }
+                                if (throw_dir[5]) {
+                                    switch (5 - my_dir_ord) {
+                                        default:
+                                            my_dir = Direction.SOUTHWEST;
+                                            rc.turn(my_dir);
+                                            wall = my_loc.translate(-2, -2);
+                                            if (!rc.sensePassability(wall) && rc.canThrowRat()) {
+                                                Throwing.throw_rat();
+                                            }
+                                            return false;
+                                        case -1:
+                                        case 7:
+                                        case 0:
+                                        case 1:
+                                        case -7:
+                                    }
+                                }
+                                if (throw_dir[6]) {
+                                    switch (6 - my_dir_ord) {
+                                        default:
+                                            my_dir = Direction.WEST;
+                                            rc.turn(my_dir);
+                                            wall = my_loc.translate(-2, 0);
+                                            if (!rc.sensePassability(wall) && rc.canThrowRat()) {
+                                                Throwing.throw_rat();
+                                            }
+                                            return false;
+                                        case -1:
+                                        case 7:
+                                        case 0:
+                                        case 1:
+                                        case -7:
+                                    }
+                                }
+                                if (throw_dir[7]) {
+                                    switch (7 - my_dir_ord) {
+                                        default:
+                                            my_dir = Direction.NORTHWEST;
+                                            rc.turn(my_dir);
+                                            wall = my_loc.translate(-2, 2);
+                                            if (!rc.sensePassability(wall) && rc.canThrowRat()) {
+                                                Throwing.throw_rat();
+                                            }
+                                            return false;
+                                        case -1:
+                                        case 7:
+                                        case 0:
+                                        case 1:
+                                        case -7:
                                     }
                                 }
 
                                 return false;
                             }
                         }
-                    } else {
-                        for (int i = 8; --i >= 0;) {
-                            if (throw_pose[i][my_dir_ord]) {
-                                rc.move(directions[i]);
-                                var mid = my_loc.add(my_dir);
-                                if (rc.canSenseLocation(mid) && rc.sensePassability(mid) && rc.senseRobotAtLocation(mid) == null) {
-                                    var wall = mid.add(my_dir);
-                                    if (rc.canSenseLocation(wall) && !rc.sensePassability(wall)) {
-                                        Throwing.throwRat();
-                                        return false;
-                                    }
-                                }
-
-                                return false;
+                    } else { 
+                        if (throw_pose[0][my_dir_ord]) {
+                            rc.move(Direction.NORTH);
+                            my_loc = my_loc.add(Direction.NORTH);
+                            if (rc.canThrowRat() && !rc.sensePassability(my_loc.add(my_dir).add(my_dir))) {
+                                Throwing.throw_rat();
                             }
+                            return false;
+                        }
+                        if (throw_pose[1][my_dir_ord]) {
+                            rc.move(Direction.NORTHEAST);
+                            my_loc = my_loc.add(Direction.NORTHEAST);
+                            if (rc.canThrowRat() && !rc.sensePassability(my_loc.add(my_dir).add(my_dir))) {
+                                Throwing.throw_rat();
+                            }
+                            return false;
+                        }
+                        if (throw_pose[2][my_dir_ord]) {
+                            rc.move(Direction.EAST);
+                            my_loc = my_loc.add(Direction.EAST);
+                            if (rc.canThrowRat() && !rc.sensePassability(my_loc.add(my_dir).add(my_dir))) {
+                                Throwing.throw_rat();
+                            }
+                            return false;
+                        }
+                        if (throw_pose[3][my_dir_ord]) {
+                            rc.move(Direction.SOUTHEAST);
+                            my_loc = my_loc.add(Direction.SOUTHEAST);
+                            if (rc.canThrowRat() && !rc.sensePassability(my_loc.add(my_dir).add(my_dir))) {
+                                Throwing.throw_rat();
+                            }
+                            return false;
+                        }
+                        if (throw_pose[4][my_dir_ord]) {
+                            rc.move(Direction.SOUTH);
+                            my_loc = my_loc.add(Direction.SOUTH);
+                            if (rc.canThrowRat() && !rc.sensePassability(my_loc.add(my_dir).add(my_dir))) {
+                                Throwing.throw_rat();
+                            }
+                            return false;
+                        }
+                        if (throw_pose[5][my_dir_ord]) {
+                            rc.move(Direction.SOUTHWEST);
+                            my_loc = my_loc.add(Direction.SOUTHWEST);
+                            if (rc.canThrowRat() && !rc.sensePassability(my_loc.add(my_dir).add(my_dir))) {
+                                Throwing.throw_rat();
+                            }
+                            return false;
+                        }
+                        if (throw_pose[6][my_dir_ord]) {
+                            rc.move(Direction.WEST);
+                            my_loc = my_loc.add(Direction.WEST);
+                            if (rc.canThrowRat() && !rc.sensePassability(my_loc.add(my_dir).add(my_dir))) {
+                                Throwing.throw_rat();
+                            }
+                            return false;
+                        }
+                        if (throw_pose[7][my_dir_ord]) {
+                            rc.move(Direction.NORTHWEST);
+                            my_loc = my_loc.add(Direction.NORTHWEST);
+                            if (rc.canThrowRat() && !rc.sensePassability(my_loc.add(my_dir).add(my_dir))) {
+                                Throwing.throw_rat();
+                            }
+                            return false;
                         }
                     }
 
@@ -533,34 +1167,86 @@ public class Combat {
                             MapLocation best = null;
                             int closest = 10000;
                             var pass = Unit.pass;
-                            for (int i = 8; --i >= 0;) {
-                                var dir = directions[i];
-                                var throw_target = wall_target.subtract(dir).subtract(dir);
-                                if (rc.onTheMap(throw_target) && pass[throw_target.y].charAt(throw_target.x) == '1') {
-                                    int dist = my_loc.distanceSquaredTo(throw_target);
-                                    if (dist < closest) {
-                                        best = throw_target;
-                                        closest = dist;
-                                    }
+                            MapLocation throw_target;
+                            throw_target = wall_target.subtract(Direction.NORTH).subtract(Direction.NORTH);
+                            if (rc.onTheMap(throw_target) && pass[throw_target.y].charAt(throw_target.x) == '1') {
+                                int dist = my_loc.distanceSquaredTo(throw_target);
+                                if (dist < closest) {
+                                    best = throw_target;
+                                    closest = dist;
+                                }
+                            }
+                            throw_target = wall_target.subtract(Direction.NORTHEAST).subtract(Direction.NORTHEAST);
+                            if (rc.onTheMap(throw_target) && pass[throw_target.y].charAt(throw_target.x) == '1') {
+                                int dist = my_loc.distanceSquaredTo(throw_target);
+                                if (dist < closest) {
+                                    best = throw_target;
+                                    closest = dist;
+                                }
+                            }
+                            throw_target = wall_target.subtract(Direction.EAST).subtract(Direction.EAST);
+                            if (rc.onTheMap(throw_target) && pass[throw_target.y].charAt(throw_target.x) == '1') {
+                                int dist = my_loc.distanceSquaredTo(throw_target);
+                                if (dist < closest) {
+                                    best = throw_target;
+                                    closest = dist;
+                                }
+                            }
+                            throw_target = wall_target.subtract(Direction.SOUTHEAST).subtract(Direction.SOUTHEAST);
+                            if (rc.onTheMap(throw_target) && pass[throw_target.y].charAt(throw_target.x) == '1') {
+                                int dist = my_loc.distanceSquaredTo(throw_target);
+                                if (dist < closest) {
+                                    best = throw_target;
+                                    closest = dist;
+                                }
+                            }
+                            throw_target = wall_target.subtract(Direction.SOUTH).subtract(Direction.SOUTH);
+                            if (rc.onTheMap(throw_target) && pass[throw_target.y].charAt(throw_target.x) == '1') {
+                                int dist = my_loc.distanceSquaredTo(throw_target);
+                                if (dist < closest) {
+                                    best = throw_target;
+                                    closest = dist;
+                                }
+                            }
+                            throw_target = wall_target.subtract(Direction.SOUTHWEST).subtract(Direction.SOUTHWEST);
+                            if (rc.onTheMap(throw_target) && pass[throw_target.y].charAt(throw_target.x) == '1') {
+                                int dist = my_loc.distanceSquaredTo(throw_target);
+                                if (dist < closest) {
+                                    best = throw_target;
+                                    closest = dist;
+                                }
+                            }
+                            throw_target = wall_target.subtract(Direction.WEST).subtract(Direction.WEST);
+                            if (rc.onTheMap(throw_target) && pass[throw_target.y].charAt(throw_target.x) == '1') {
+                                int dist = my_loc.distanceSquaredTo(throw_target);
+                                if (dist < closest) {
+                                    best = throw_target;
+                                    closest = dist;
+                                }
+                            }
+                            throw_target = wall_target.subtract(Direction.NORTHWEST).subtract(Direction.NORTHWEST);
+                            if (rc.onTheMap(throw_target) && pass[throw_target.y].charAt(throw_target.x) == '1') {
+                                int dist = my_loc.distanceSquaredTo(throw_target);
+                                if (dist < closest) {
+                                    best = throw_target;
+                                    closest = dist;
                                 }
                             }
 
-                            throw_target = best;
+                            Combat.throw_target = best;
                         }
                     }
 
                     if (throw_target != null) {
                         Movement.urgent = true;
-                        if (!Bfs.move(throw_target)) {
-                            Unit.nav.move(throw_target);
-                        }
+                        Bfs.move(throw_target);
                     } else if (rc.isActionReady()) {
                         // Just yeet them
                         var next = my_loc.add(my_dir);
                         if (rc.onTheMap(next) && rc.sensePassability(next) && rc.senseRobotAtLocation(next) == null) {
                             next = next.add(my_dir);
-                            if (!rc.onTheMap(next) || (rc.sensePassability(next) && rc.senseRobotAtLocation(next) == null)) {
-                                Throwing.throwRat();
+                            if (!rc.onTheMap(next) || rc.senseRobotAtLocation(next) == null) {
+                                Throwing.throw_rat();
                                 return false;
                             }
                         }
@@ -570,9 +1256,9 @@ public class Combat {
                             next = my_loc.add(dir);
                             if (rc.onTheMap(next) && rc.sensePassability(next) && rc.senseRobotAtLocation(next) == null) {
                                 next = next.add(dir);
-                                if (!rc.onTheMap(next) || (rc.sensePassability(next) && rc.senseRobotAtLocation(next) == null)) {
+                                if (!rc.onTheMap(next) || rc.senseRobotAtLocation(next) == null) {
                                     rc.turn(dir);
-                                    Throwing.throwRat();
+                                    Throwing.throw_rat();
                                     return false;
                                 }
                             }
@@ -581,9 +1267,9 @@ public class Combat {
                             next = my_loc.add(dir);
                             if (rc.onTheMap(next) && rc.sensePassability(next) && rc.senseRobotAtLocation(next) == null) {
                                 next = next.add(dir);
-                                if (!rc.onTheMap(next) || (rc.sensePassability(next) && rc.senseRobotAtLocation(next) == null)) {
+                                if (!rc.onTheMap(next) || rc.senseRobotAtLocation(next) == null) {
                                     rc.turn(dir);
-                                    Throwing.throwRat();
+                                    Throwing.throw_rat();
                                     return false;
                                 }
                             }
@@ -592,25 +1278,144 @@ public class Combat {
 
                     return false;
                 } else {
-                    // Move towards enemy
                     if (n_enemies == 0) {
                         Movement.urgent = true;
                         Unit.nav.move(predicted_king);
                     } else {
+                        // Move towards enemy
                         int closest = 1000000;
                         Direction best = null;
-                        dirs_loop: for (int i = 9; --i >= 0;) {
-                            Direction dir = directions[i];
-                            if (safe_loc[i] && (safe_pose[i][my_dir_ord] || rc.canTurn())) {
+                        try_dir: {
+                            if (safe_loc[0] && (safe_pose[0][my_dir_ord] || rc.canTurn())) {
                                 int score = 0;
-                                MapLocation next = my_loc.add(dir);
+                                MapLocation next = my_loc.add(Direction.NORTH);
                                 for (int j = n_enemies; --j >= 0;) {
                                     int dist = em_infos[j].loc.distanceSquaredTo(next);
-                                    if (dist < 8) continue dirs_loop;
+                                    if (dist <= 8) break try_dir;
                                     score += dist;
                                 }
                                 if (score < closest) {
-                                    best = dir;
+                                    best = Direction.NORTH;
+                                    closest = score;
+                                }
+                            }
+                        }
+                        try_dir: {
+                            if (safe_loc[1] && (safe_pose[1][my_dir_ord] || rc.canTurn())) {
+                                int score = 0;
+                                MapLocation next = my_loc.add(Direction.NORTHEAST);
+                                for (int j = n_enemies; --j >= 0;) {
+                                    int dist = em_infos[j].loc.distanceSquaredTo(next);
+                                    if (dist <= 8) break try_dir;
+                                    score += dist;
+                                }
+                                if (score < closest) {
+                                    best = Direction.NORTHEAST;
+                                    closest = score;
+                                }
+                            }
+                        }
+                        try_dir: {
+                            if (safe_loc[2] && (safe_pose[2][my_dir_ord] || rc.canTurn())) {
+                                int score = 0;
+                                MapLocation next = my_loc.add(Direction.EAST);
+                                for (int j = n_enemies; --j >= 0;) {
+                                    int dist = em_infos[j].loc.distanceSquaredTo(next);
+                                    if (dist <= 8) break try_dir;
+                                    score += dist;
+                                }
+                                if (score < closest) {
+                                    best = Direction.EAST;
+                                    closest = score;
+                                }
+                            }
+                        }
+                        try_dir: {
+                            if (safe_loc[3] && (safe_pose[3][my_dir_ord] || rc.canTurn())) {
+                                int score = 0;
+                                MapLocation next = my_loc.add(Direction.SOUTHEAST);
+                                for (int j = n_enemies; --j >= 0;) {
+                                    int dist = em_infos[j].loc.distanceSquaredTo(next);
+                                    if (dist <= 8) break try_dir;
+                                    score += dist;
+                                }
+                                if (score < closest) {
+                                    best = Direction.SOUTHEAST;
+                                    closest = score;
+                                }
+                            }
+                        }
+                        try_dir: {
+                            if (safe_loc[4] && (safe_pose[4][my_dir_ord] || rc.canTurn())) {
+                                int score = 0;
+                                MapLocation next = my_loc.add(Direction.SOUTH);
+                                for (int j = n_enemies; --j >= 0;) {
+                                    int dist = em_infos[j].loc.distanceSquaredTo(next);
+                                    if (dist <= 8) break try_dir;
+                                    score += dist;
+                                }
+                                if (score < closest) {
+                                    best = Direction.SOUTH;
+                                    closest = score;
+                                }
+                            }
+                        }
+                        try_dir: {
+                            if (safe_loc[5] && (safe_pose[5][my_dir_ord] || rc.canTurn())) {
+                                int score = 0;
+                                MapLocation next = my_loc.add(Direction.SOUTHWEST);
+                                for (int j = n_enemies; --j >= 0;) {
+                                    int dist = em_infos[j].loc.distanceSquaredTo(next);
+                                    if (dist <= 8) break try_dir;
+                                    score += dist;
+                                }
+                                if (score < closest) {
+                                    best = Direction.SOUTHWEST;
+                                    closest = score;
+                                }
+                            }
+                        }
+                        try_dir: {
+                            if (safe_loc[6] && (safe_pose[6][my_dir_ord] || rc.canTurn())) {
+                                int score = 0;
+                                MapLocation next = my_loc.add(Direction.WEST);
+                                for (int j = n_enemies; --j >= 0;) {
+                                    int dist = em_infos[j].loc.distanceSquaredTo(next);
+                                    if (dist <= 8) break try_dir;
+                                    score += dist;
+                                }
+                                if (score < closest) {
+                                    best = Direction.WEST;
+                                    closest = score;
+                                }
+                            }
+                        }
+                        try_dir: {
+                            if (safe_loc[7] && (safe_pose[7][my_dir_ord] || rc.canTurn())) {
+                                int score = 0;
+                                MapLocation next = my_loc.add(Direction.NORTHWEST);
+                                for (int j = n_enemies; --j >= 0;) {
+                                    int dist = em_infos[j].loc.distanceSquaredTo(next);
+                                    if (dist <= 8) break try_dir;
+                                    score += dist;
+                                }
+                                if (score < closest) {
+                                    best = Direction.NORTHWEST;
+                                    closest = score;
+                                }
+                            }
+                        }
+                        try_dir: {
+                            if (safe_loc[8] && (safe_pose[8][my_dir_ord] || rc.canTurn())) {
+                                int score = 0;
+                                MapLocation next = my_loc.add(Direction.CENTER);
+                                for (int j = n_enemies; --j >= 0;) {
+                                    int dist = em_infos[j].loc.distanceSquaredTo(next);
+                                    if (dist <= 8) break try_dir;
+                                    score += dist;
+                                }
+                                if (score < closest) {
+                                    best = Direction.CENTER;
                                     closest = score;
                                 }
                             }
@@ -624,12 +1429,14 @@ public class Combat {
 
                             if (!safe_dir[my_dir_ord]) {
                                 // TODO: pick the best
-                                for (int i = 8; --i >= 0;) {
-                                    if (safe_dir[i]) {
-                                        rc.turn(directions[i]);
-                                        break;
-                                    }
-                                }
+                                if (safe_dir[0]) rc.turn(Direction.NORTH);
+                                else if (safe_dir[1]) rc.turn(Direction.NORTHEAST);
+                                else if (safe_dir[2]) rc.turn(Direction.EAST);
+                                else if (safe_dir[3]) rc.turn(Direction.SOUTHEAST);
+                                else if (safe_dir[4]) rc.turn(Direction.SOUTH);
+                                else if (safe_dir[5]) rc.turn(Direction.SOUTHWEST);
+                                else if (safe_dir[6]) rc.turn(Direction.WEST);
+                                else if (safe_dir[7]) rc.turn(Direction.NORTHWEST);
                             }
                         }
                     }
@@ -648,6 +1455,7 @@ public class Combat {
                     for (int i = n_enemies; --i >= 0; ) {
                         var em_info = em_infos[i];
                         var e_loc = em_info.loc;
+                        if (my_loc.distanceSquaredTo(e_loc) > 8) continue;
                         int health = em_info.health;
                         long mask = Safety.get_mask(e_loc.x - my_loc.x, e_loc.y - my_loc.y);
                         if (health > my_health) {
@@ -704,61 +1512,174 @@ public class Combat {
                                     case 5:
                                 }
                             }
-                            for (Direction dir0: new Direction[]{dir, dir.rotateLeft(), dir.rotateRight()}) {
-                                if (rc.canMove(dir0)) {
-                                    var next = my_loc.add(dir0);
-                                    if (next.isAdjacentTo(e_loc) && !next.equals(e_loc)) {
-                                        Direction dir1 = next.directionTo(e_loc);
-                                        int ord0 = dir0.ordinal(), ord1 = dir1.ordinal();
-                                        switch (ord1 - em_info.dir.ordinal()) {
-                                            default:
-                                                if (Safety.safe_excluding_higher(ord0, ord1, mask)) {
-                                                    long score = 5L << 31;
-                                                    if (dir0 == dir1 || dir0 == my_dir) {
-                                                        score |= 1L << 36;
-                                                    }
-                                                    if (score > best_score) {
-                                                        best_dir0 = dir0;
-                                                        best_e_loc = e_loc;
-                                                        best_dir1 = dir1;
-                                                        best_score = score;
-                                                    }
+                            Direction dir0;
+                            if (rc.canMove(dir)) {
+                                var next = my_loc.add(dir);
+                                if (next.isAdjacentTo(e_loc) && !next.equals(e_loc)) {
+                                    Direction dir1 = next.directionTo(e_loc);
+                                    int ord0 = dir.ordinal(), ord1 = dir1.ordinal();
+                                    switch (ord1 - em_info.dir.ordinal()) {
+                                        default:
+                                            if (Safety.safe_excluding_higher(ord0, ord1, mask)) {
+                                                long score = 5L << 31;
+                                                if (dir == dir1 || dir == my_dir) {
+                                                    score |= 1L << 36;
                                                 }
+                                                if (score > best_score) {
+                                                    best_dir0 = dir;
+                                                    best_e_loc = e_loc;
+                                                    best_dir1 = dir1;
+                                                    best_score = score;
+                                                }
+                                            }
 
-                                                if (Safety.safe_excluding_higher(ord0, (ord1 + 1) % 8, mask)) {
-                                                    long score = 4L << 31;
-                                                    var cur_dir1 = dir1.rotateRight();
-                                                    if (dir0 == cur_dir1 || dir0 == my_dir) {
-                                                        score |= 1L << 36;
-                                                    }
-                                                    if (score > best_score) {
-                                                        best_dir0 = dir0;
-                                                        best_e_loc = e_loc;
-                                                        best_dir1 = cur_dir1;
-                                                        best_score = score;
-                                                    }
+                                            if (Safety.safe_excluding_higher(ord0, (ord1 + 1) % 8, mask)) {
+                                                long score = 4L << 31;
+                                                var cur_dir1 = dir1.rotateRight();
+                                                if (dir == cur_dir1 || dir == my_dir) {
+                                                    score |= 1L << 36;
                                                 }
+                                                if (score > best_score) {
+                                                    best_dir0 = dir;
+                                                    best_e_loc = e_loc;
+                                                    best_dir1 = cur_dir1;
+                                                    best_score = score;
+                                                }
+                                            }
 
-                                                if (Safety.safe_excluding_higher(ord0, (ord1 + 7) % 8, mask)) {
-                                                    long score = 4L << 31;
-                                                    var cur_dir1 = dir1.rotateLeft();
-                                                    if (dir0 == cur_dir1 || dir0 == my_dir) {
-                                                        score |= 1L << 36;
-                                                    }
-                                                    if (score > best_score) {
-                                                        best_dir0 = dir0;
-                                                        best_e_loc = e_loc;
-                                                        best_dir1 = cur_dir1;
-                                                        best_score = score;
-                                                    }
+                                            if (Safety.safe_excluding_higher(ord0, (ord1 + 7) % 8, mask)) {
+                                                long score = 4L << 31;
+                                                var cur_dir1 = dir1.rotateLeft();
+                                                if (dir == cur_dir1 || dir == my_dir) {
+                                                    score |= 1L << 36;
                                                 }
-                                            case -5:
-                                            case -4:
-                                            case -3:
-                                            case 3:
-                                            case 4:
-                                            case 5:
-                                        }
+                                                if (score > best_score) {
+                                                    best_dir0 = dir;
+                                                    best_e_loc = e_loc;
+                                                    best_dir1 = cur_dir1;
+                                                    best_score = score;
+                                                }
+                                            }
+                                        case -5:
+                                        case -4:
+                                        case -3:
+                                        case 3:
+                                        case 4:
+                                        case 5:
+                                    }
+                                }
+                            }
+                            dir0 = dir.rotateLeft();
+                            if (rc.canMove(dir0)) {
+                                var next = my_loc.add(dir0);
+                                if (next.isAdjacentTo(e_loc) && !next.equals(e_loc)) {
+                                    Direction dir1 = next.directionTo(e_loc);
+                                    int ord0 = dir0.ordinal(), ord1 = dir1.ordinal();
+                                    switch (ord1 - em_info.dir.ordinal()) {
+                                        default:
+                                            if (Safety.safe_excluding_higher(ord0, ord1, mask)) {
+                                                long score = 5L << 31;
+                                                if (dir0 == dir1 || dir0 == my_dir) {
+                                                    score |= 1L << 36;
+                                                }
+                                                if (score > best_score) {
+                                                    best_dir0 = dir0;
+                                                    best_e_loc = e_loc;
+                                                    best_dir1 = dir1;
+                                                    best_score = score;
+                                                }
+                                            }
+
+                                            if (Safety.safe_excluding_higher(ord0, (ord1 + 1) % 8, mask)) {
+                                                long score = 4L << 31;
+                                                var cur_dir1 = dir1.rotateRight();
+                                                if (dir0 == cur_dir1 || dir0 == my_dir) {
+                                                    score |= 1L << 36;
+                                                }
+                                                if (score > best_score) {
+                                                    best_dir0 = dir0;
+                                                    best_e_loc = e_loc;
+                                                    best_dir1 = cur_dir1;
+                                                    best_score = score;
+                                                }
+                                            }
+
+                                            if (Safety.safe_excluding_higher(ord0, (ord1 + 7) % 8, mask)) {
+                                                long score = 4L << 31;
+                                                var cur_dir1 = dir1.rotateLeft();
+                                                if (dir0 == cur_dir1 || dir0 == my_dir) {
+                                                    score |= 1L << 36;
+                                                }
+                                                if (score > best_score) {
+                                                    best_dir0 = dir0;
+                                                    best_e_loc = e_loc;
+                                                    best_dir1 = cur_dir1;
+                                                    best_score = score;
+                                                }
+                                            }
+                                        case -5:
+                                        case -4:
+                                        case -3:
+                                        case 3:
+                                        case 4:
+                                        case 5:
+                                    }
+                                }
+                            }
+                            dir0 = dir.rotateRight();
+                            if (rc.canMove(dir0)) {
+                                var next = my_loc.add(dir0);
+                                if (next.isAdjacentTo(e_loc) && !next.equals(e_loc)) {
+                                    Direction dir1 = next.directionTo(e_loc);
+                                    int ord0 = dir0.ordinal(), ord1 = dir1.ordinal();
+                                    switch (ord1 - em_info.dir.ordinal()) {
+                                        default:
+                                            if (Safety.safe_excluding_higher(ord0, ord1, mask)) {
+                                                long score = 5L << 31;
+                                                if (dir0 == dir1 || dir0 == my_dir) {
+                                                    score |= 1L << 36;
+                                                }
+                                                if (score > best_score) {
+                                                    best_dir0 = dir0;
+                                                    best_e_loc = e_loc;
+                                                    best_dir1 = dir1;
+                                                    best_score = score;
+                                                }
+                                            }
+
+                                            if (Safety.safe_excluding_higher(ord0, (ord1 + 1) % 8, mask)) {
+                                                long score = 4L << 31;
+                                                var cur_dir1 = dir1.rotateRight();
+                                                if (dir0 == cur_dir1 || dir0 == my_dir) {
+                                                    score |= 1L << 36;
+                                                }
+                                                if (score > best_score) {
+                                                    best_dir0 = dir0;
+                                                    best_e_loc = e_loc;
+                                                    best_dir1 = cur_dir1;
+                                                    best_score = score;
+                                                }
+                                            }
+
+                                            if (Safety.safe_excluding_higher(ord0, (ord1 + 7) % 8, mask)) {
+                                                long score = 4L << 31;
+                                                var cur_dir1 = dir1.rotateLeft();
+                                                if (dir0 == cur_dir1 || dir0 == my_dir) {
+                                                    score |= 1L << 36;
+                                                }
+                                                if (score > best_score) {
+                                                    best_dir0 = dir0;
+                                                    best_e_loc = e_loc;
+                                                    best_dir1 = cur_dir1;
+                                                    best_score = score;
+                                                }
+                                            }
+                                        case -5:
+                                        case -4:
+                                        case -3:
+                                        case 3:
+                                        case 4:
+                                        case 5:
                                     }
                                 }
                             }
@@ -807,51 +1728,146 @@ public class Combat {
                                     }
                                 }
                             }
-                            for (Direction dir0: new Direction[]{dir, dir.rotateLeft(), dir.rotateRight()}) {
-                                if (rc.canMove(dir0)) {
-                                    var next = my_loc.add(dir0);
-                                    if (next.isAdjacentTo(e_loc) && !next.equals(e_loc)) {
-                                        Direction dir1 = next.directionTo(e_loc);
-                                        int ord0 = dir0.ordinal(), ord1 = dir1.ordinal();
-                                        if (Safety.safe_excluding_lower(ord0, ord1, mask)) {
-                                            long score = 5L << 31;
-                                            if (dir0 == dir1 || dir0 == my_dir) {
-                                                score |= 1L << 36;
-                                            }
-                                            if (score > best_score) {
-                                                best_dir0 = dir0;
-                                                best_e_loc = e_loc;
-                                                best_dir1 = dir1;
-                                                best_score = score;
-                                            }
+                            Direction dir0;
+                            if (rc.canMove(dir)) {
+                                var next = my_loc.add(dir);
+                                if (next.isAdjacentTo(e_loc) && !next.equals(e_loc)) {
+                                    Direction dir1 = next.directionTo(e_loc);
+                                    int ord0 = dir.ordinal(), ord1 = dir1.ordinal();
+                                    if (Safety.safe_excluding_lower(ord0, ord1, mask)) {
+                                        long score = 5L << 31;
+                                        if (dir == dir1 || dir == my_dir) {
+                                            score |= 1L << 36;
                                         }
-
-                                        if (Safety.safe_excluding_lower(ord0, (ord1 + 1) % 8, mask)) {
-                                            long score = 4L << 31;
-                                            var cur_dir1 = dir1.rotateRight();
-                                            if (dir0 == cur_dir1 || dir0 == my_dir) {
-                                                score |= 1L << 36;
-                                            }
-                                            if (score > best_score) {
-                                                best_dir0 = dir0;
-                                                best_e_loc = e_loc;
-                                                best_dir1 = cur_dir1;
-                                                best_score = score;
-                                            }
+                                        if (score > best_score) {
+                                            best_dir0 = dir;
+                                            best_e_loc = e_loc;
+                                            best_dir1 = dir1;
+                                            best_score = score;
                                         }
+                                    }
 
-                                        if (Safety.safe_excluding_lower(ord0, (ord1 + 7) % 8, mask)) {
-                                            long score = 4L << 31;
-                                            var cur_dir1 = dir1.rotateLeft();
-                                            if (dir0 == cur_dir1 || dir0 == my_dir) {
-                                                score |= 1L << 36;
-                                            }
-                                            if (score > best_score) {
-                                                best_dir0 = dir0;
-                                                best_e_loc = e_loc;
-                                                best_dir1 = cur_dir1;
-                                                best_score = score;
-                                            }
+                                    if (Safety.safe_excluding_lower(ord0, (ord1 + 1) % 8, mask)) {
+                                        long score = 4L << 31;
+                                        var cur_dir1 = dir1.rotateRight();
+                                        if (dir == cur_dir1 || dir == my_dir) {
+                                            score |= 1L << 36;
+                                        }
+                                        if (score > best_score) {
+                                            best_dir0 = dir;
+                                            best_e_loc = e_loc;
+                                            best_dir1 = cur_dir1;
+                                            best_score = score;
+                                        }
+                                    }
+
+                                    if (Safety.safe_excluding_lower(ord0, (ord1 + 7) % 8, mask)) {
+                                        long score = 4L << 31;
+                                        var cur_dir1 = dir1.rotateLeft();
+                                        if (dir == cur_dir1 || dir == my_dir) {
+                                            score |= 1L << 36;
+                                        }
+                                        if (score > best_score) {
+                                            best_dir0 = dir;
+                                            best_e_loc = e_loc;
+                                            best_dir1 = cur_dir1;
+                                            best_score = score;
+                                        }
+                                    }
+                                }
+                            }
+                            dir0 = dir.rotateLeft();
+                            if (rc.canMove(dir0)) {
+                                var next = my_loc.add(dir0);
+                                if (next.isAdjacentTo(e_loc) && !next.equals(e_loc)) {
+                                    Direction dir1 = next.directionTo(e_loc);
+                                    int ord0 = dir0.ordinal(), ord1 = dir1.ordinal();
+                                    if (Safety.safe_excluding_lower(ord0, ord1, mask)) {
+                                        long score = 5L << 31;
+                                        if (dir0 == dir1 || dir0 == my_dir) {
+                                            score |= 1L << 36;
+                                        }
+                                        if (score > best_score) {
+                                            best_dir0 = dir0;
+                                            best_e_loc = e_loc;
+                                            best_dir1 = dir1;
+                                            best_score = score;
+                                        }
+                                    }
+
+                                    if (Safety.safe_excluding_lower(ord0, (ord1 + 1) % 8, mask)) {
+                                        long score = 4L << 31;
+                                        var cur_dir1 = dir1.rotateRight();
+                                        if (dir0 == cur_dir1 || dir0 == my_dir) {
+                                            score |= 1L << 36;
+                                        }
+                                        if (score > best_score) {
+                                            best_dir0 = dir0;
+                                            best_e_loc = e_loc;
+                                            best_dir1 = cur_dir1;
+                                            best_score = score;
+                                        }
+                                    }
+
+                                    if (Safety.safe_excluding_lower(ord0, (ord1 + 7) % 8, mask)) {
+                                        long score = 4L << 31;
+                                        var cur_dir1 = dir1.rotateLeft();
+                                        if (dir0 == cur_dir1 || dir0 == my_dir) {
+                                            score |= 1L << 36;
+                                        }
+                                        if (score > best_score) {
+                                            best_dir0 = dir0;
+                                            best_e_loc = e_loc;
+                                            best_dir1 = cur_dir1;
+                                            best_score = score;
+                                        }
+                                    }
+                                }
+                            }
+                            dir0 = dir.rotateRight();
+                            if (rc.canMove(dir0)) {
+                                var next = my_loc.add(dir0);
+                                if (next.isAdjacentTo(e_loc) && !next.equals(e_loc)) {
+                                    Direction dir1 = next.directionTo(e_loc);
+                                    int ord0 = dir0.ordinal(), ord1 = dir1.ordinal();
+                                    if (Safety.safe_excluding_lower(ord0, ord1, mask)) {
+                                        long score = 5L << 31;
+                                        if (dir0 == dir1 || dir0 == my_dir) {
+                                            score |= 1L << 36;
+                                        }
+                                        if (score > best_score) {
+                                            best_dir0 = dir0;
+                                            best_e_loc = e_loc;
+                                            best_dir1 = dir1;
+                                            best_score = score;
+                                        }
+                                    }
+
+                                    if (Safety.safe_excluding_lower(ord0, (ord1 + 1) % 8, mask)) {
+                                        long score = 4L << 31;
+                                        var cur_dir1 = dir1.rotateRight();
+                                        if (dir0 == cur_dir1 || dir0 == my_dir) {
+                                            score |= 1L << 36;
+                                        }
+                                        if (score > best_score) {
+                                            best_dir0 = dir0;
+                                            best_e_loc = e_loc;
+                                            best_dir1 = cur_dir1;
+                                            best_score = score;
+                                        }
+                                    }
+
+                                    if (Safety.safe_excluding_lower(ord0, (ord1 + 7) % 8, mask)) {
+                                        long score = 4L << 31;
+                                        var cur_dir1 = dir1.rotateLeft();
+                                        if (dir0 == cur_dir1 || dir0 == my_dir) {
+                                            score |= 1L << 36;
+                                        }
+                                        if (score > best_score) {
+                                            best_dir0 = dir0;
+                                            best_e_loc = e_loc;
+                                            best_dir1 = cur_dir1;
+                                            best_score = score;
                                         }
                                     }
                                 }
@@ -911,61 +1927,174 @@ public class Combat {
                                     case 5:
                                 }
                             }
-                            for (Direction dir0: new Direction[]{dir, dir.rotateLeft(), dir.rotateRight()}) {
-                                if (rc.canMove(dir0)) {
-                                    var next = my_loc.add(dir0);
-                                    if (next.isAdjacentTo(e_loc) && !next.equals(e_loc)) {
-                                        Direction dir1 = next.directionTo(e_loc);
-                                        int ord0 = dir0.ordinal(), ord1 = dir1.ordinal();
-                                        switch (ord1 - e_ordinal) {
-                                            default:
-                                                if (Safety.safe_excluding_lower(ord0, ord1, mask)) {
-                                                    long score = 5L << 31;
-                                                    if (dir0 == dir1 || dir0 == my_dir) {
-                                                        score |= 1L << 36;
-                                                    }
-                                                    if (score > best_score) {
-                                                        best_dir0 = dir0;
-                                                        best_e_loc = e_loc;
-                                                        best_dir1 = dir1;
-                                                        best_score = score;
-                                                    }
+                            Direction dir0;
+                            if (rc.canMove(dir)) {
+                                var next = my_loc.add(dir);
+                                if (next.isAdjacentTo(e_loc) && !next.equals(e_loc)) {
+                                    Direction dir1 = next.directionTo(e_loc);
+                                    int ord0 = dir.ordinal(), ord1 = dir1.ordinal();
+                                    switch (ord1 - e_ordinal) {
+                                        default:
+                                            if (Safety.safe_excluding_lower(ord0, ord1, mask)) {
+                                                long score = 5L << 31;
+                                                if (dir == dir1 || dir == my_dir) {
+                                                    score |= 1L << 36;
                                                 }
+                                                if (score > best_score) {
+                                                    best_dir0 = dir;
+                                                    best_e_loc = e_loc;
+                                                    best_dir1 = dir1;
+                                                    best_score = score;
+                                                }
+                                            }
 
-                                                if (Safety.safe_excluding_lower(ord0, (ord1 + 1) % 8, mask)) {
-                                                    long score = 4L << 31;
-                                                    var cur_dir1 = dir1.rotateRight();
-                                                    if (dir0 == cur_dir1 || dir0 == my_dir) {
-                                                        score |= 1L << 36;
-                                                    }
-                                                    if (score > best_score) {
-                                                        best_dir0 = dir0;
-                                                        best_e_loc = e_loc;
-                                                        best_dir1 = cur_dir1;
-                                                        best_score = score;
-                                                    }
+                                            if (Safety.safe_excluding_lower(ord0, (ord1 + 1) % 8, mask)) {
+                                                long score = 4L << 31;
+                                                var cur_dir1 = dir1.rotateRight();
+                                                if (dir == cur_dir1 || dir == my_dir) {
+                                                    score |= 1L << 36;
                                                 }
+                                                if (score > best_score) {
+                                                    best_dir0 = dir;
+                                                    best_e_loc = e_loc;
+                                                    best_dir1 = cur_dir1;
+                                                    best_score = score;
+                                                }
+                                            }
 
-                                                if (Safety.safe_excluding_lower(ord0, (ord1 + 7) % 8, mask)) {
-                                                    long score = 4L << 31;
-                                                    var cur_dir1 = dir1.rotateLeft();
-                                                    if (dir0 == cur_dir1 || dir0 == my_dir) {
-                                                        score |= 1L << 36;
-                                                    }
-                                                    if (score > best_score) {
-                                                        best_dir0 = dir0;
-                                                        best_e_loc = e_loc;
-                                                        best_dir1 = cur_dir1;
-                                                        best_score = score;
-                                                    }
+                                            if (Safety.safe_excluding_lower(ord0, (ord1 + 7) % 8, mask)) {
+                                                long score = 4L << 31;
+                                                var cur_dir1 = dir1.rotateLeft();
+                                                if (dir == cur_dir1 || dir == my_dir) {
+                                                    score |= 1L << 36;
                                                 }
-                                            case -5:
-                                            case -4:
-                                            case -3:
-                                            case 3:
-                                            case 4:
-                                            case 5:
-                                        }
+                                                if (score > best_score) {
+                                                    best_dir0 = dir;
+                                                    best_e_loc = e_loc;
+                                                    best_dir1 = cur_dir1;
+                                                    best_score = score;
+                                                }
+                                            }
+                                        case -5:
+                                        case -4:
+                                        case -3:
+                                        case 3:
+                                        case 4:
+                                        case 5:
+                                    }
+                                }
+                            }
+                            dir0 = dir.rotateLeft();
+                            if (rc.canMove(dir0)) {
+                                var next = my_loc.add(dir0);
+                                if (next.isAdjacentTo(e_loc) && !next.equals(e_loc)) {
+                                    Direction dir1 = next.directionTo(e_loc);
+                                    int ord0 = dir0.ordinal(), ord1 = dir1.ordinal();
+                                    switch (ord1 - e_ordinal) {
+                                        default:
+                                            if (Safety.safe_excluding_lower(ord0, ord1, mask)) {
+                                                long score = 5L << 31;
+                                                if (dir0 == dir1 || dir0 == my_dir) {
+                                                    score |= 1L << 36;
+                                                }
+                                                if (score > best_score) {
+                                                    best_dir0 = dir0;
+                                                    best_e_loc = e_loc;
+                                                    best_dir1 = dir1;
+                                                    best_score = score;
+                                                }
+                                            }
+
+                                            if (Safety.safe_excluding_lower(ord0, (ord1 + 1) % 8, mask)) {
+                                                long score = 4L << 31;
+                                                var cur_dir1 = dir1.rotateRight();
+                                                if (dir0 == cur_dir1 || dir0 == my_dir) {
+                                                    score |= 1L << 36;
+                                                }
+                                                if (score > best_score) {
+                                                    best_dir0 = dir0;
+                                                    best_e_loc = e_loc;
+                                                    best_dir1 = cur_dir1;
+                                                    best_score = score;
+                                                }
+                                            }
+
+                                            if (Safety.safe_excluding_lower(ord0, (ord1 + 7) % 8, mask)) {
+                                                long score = 4L << 31;
+                                                var cur_dir1 = dir1.rotateLeft();
+                                                if (dir0 == cur_dir1 || dir0 == my_dir) {
+                                                    score |= 1L << 36;
+                                                }
+                                                if (score > best_score) {
+                                                    best_dir0 = dir0;
+                                                    best_e_loc = e_loc;
+                                                    best_dir1 = cur_dir1;
+                                                    best_score = score;
+                                                }
+                                            }
+                                        case -5:
+                                        case -4:
+                                        case -3:
+                                        case 3:
+                                        case 4:
+                                        case 5:
+                                    }
+                                }
+                            }
+                            dir0 = dir.rotateRight();
+                            if (rc.canMove(dir0)) {
+                                var next = my_loc.add(dir0);
+                                if (next.isAdjacentTo(e_loc) && !next.equals(e_loc)) {
+                                    Direction dir1 = next.directionTo(e_loc);
+                                    int ord0 = dir0.ordinal(), ord1 = dir1.ordinal();
+                                    switch (ord1 - e_ordinal) {
+                                        default:
+                                            if (Safety.safe_excluding_lower(ord0, ord1, mask)) {
+                                                long score = 5L << 31;
+                                                if (dir0 == dir1 || dir0 == my_dir) {
+                                                    score |= 1L << 36;
+                                                }
+                                                if (score > best_score) {
+                                                    best_dir0 = dir0;
+                                                    best_e_loc = e_loc;
+                                                    best_dir1 = dir1;
+                                                    best_score = score;
+                                                }
+                                            }
+
+                                            if (Safety.safe_excluding_lower(ord0, (ord1 + 1) % 8, mask)) {
+                                                long score = 4L << 31;
+                                                var cur_dir1 = dir1.rotateRight();
+                                                if (dir0 == cur_dir1 || dir0 == my_dir) {
+                                                    score |= 1L << 36;
+                                                }
+                                                if (score > best_score) {
+                                                    best_dir0 = dir0;
+                                                    best_e_loc = e_loc;
+                                                    best_dir1 = cur_dir1;
+                                                    best_score = score;
+                                                }
+                                            }
+
+                                            if (Safety.safe_excluding_lower(ord0, (ord1 + 7) % 8, mask)) {
+                                                long score = 4L << 31;
+                                                var cur_dir1 = dir1.rotateLeft();
+                                                if (dir0 == cur_dir1 || dir0 == my_dir) {
+                                                    score |= 1L << 36;
+                                                }
+                                                if (score > best_score) {
+                                                    best_dir0 = dir0;
+                                                    best_e_loc = e_loc;
+                                                    best_dir1 = cur_dir1;
+                                                    best_score = score;
+                                                }
+                                            }
+                                        case -5:
+                                        case -4:
+                                        case -3:
+                                        case 3:
+                                        case 4:
+                                        case 5:
                                     }
                                 }
                             }
@@ -1041,100 +2170,100 @@ public class Combat {
                         }
                     }
                 }
-            } else {
-                if (rc.canTurn()) {
-                    for (int i = n_enemies; --i >= 0; ) {
-                        var em_info = em_infos[i];
-                        var e_loc = em_info.loc;
-                        if (e_loc.isAdjacentTo(my_loc)) {
-                            Direction dir = my_loc.directionTo(e_loc);
-                            int ordinal = dir.ordinal();
-                            int health = em_info.health;
-                            long mask = Safety.get_mask(e_loc.x - my_loc.x, e_loc.y - my_loc.y);
-                            if (health > my_health) {
-                                switch (ordinal - em_info.dir.ordinal()) {
-                                    default:
-                                        if (Safety.safe_excluding_higher(8, ordinal, mask)) {
-                                            rc.turn(dir);
-                                            Carrying.carry_maybe(e_loc);
-                                            return false;
-                                        }
+            } else if (rc.canTurn()) {
+                for (int i = n_enemies; --i >= 0; ) {
+                    var em_info = em_infos[i];
+                    var e_loc = em_info.loc;
+                    if (e_loc.isAdjacentTo(my_loc)) {
+                        Direction dir = my_loc.directionTo(e_loc);
+                        int ordinal = dir.ordinal();
+                        int health = em_info.health;
+                        long mask = Safety.get_mask(e_loc.x - my_loc.x, e_loc.y - my_loc.y);
+                        if (health > my_health) {
+                            switch (ordinal - em_info.dir.ordinal()) {
+                                default:
+                                    if (Safety.safe_excluding_higher(8, ordinal, mask)) {
+                                        rc.turn(dir);
+                                        Carrying.carry_maybe(e_loc);
+                                        return false;
+                                    }
 
-                                        if (Safety.safe_excluding_higher(8, (ordinal + 1) % 8, mask)) {
-                                            rc.turn(dir.rotateRight());
-                                            Carrying.carry_maybe(e_loc);
-                                            return false;
-                                        }
+                                    if (Safety.safe_excluding_higher(8, (ordinal + 1) % 8, mask)) {
+                                        rc.turn(dir.rotateRight());
+                                        Carrying.carry_maybe(e_loc);
+                                        return false;
+                                    }
 
-                                        if (Safety.safe_excluding_higher(8, (ordinal + 7) % 8, mask)) {
-                                            rc.turn(dir.rotateLeft());
-                                            Carrying.carry_maybe(e_loc);
-                                            return false;
-                                        }
-                                    case -5:
-                                    case -4:
-                                    case -3:
-                                    case 3:
-                                    case 4:
-                                    case 5:
-                                }
-                            } else {
-                                switch (dir.ordinal() - em_info.dir.ordinal()) {
-                                    case -5:
-                                    case -4:
-                                    case -3:
-                                    case 3:
-                                    case 4:
-                                    case 5:
-                                        continue;
-                                }
+                                    if (Safety.safe_excluding_higher(8, (ordinal + 7) % 8, mask)) {
+                                        rc.turn(dir.rotateLeft());
+                                        Carrying.carry_maybe(e_loc);
+                                        return false;
+                                    }
+                                case -5:
+                                case -4:
+                                case -3:
+                                case 3:
+                                case 4:
+                                case 5:
+                            }
+                        } else {
+                            switch (ordinal - em_info.dir.ordinal()) {
+                                case -5:
+                                case -4:
+                                case -3:
+                                case 3:
+                                case 4:
+                                case 5:
+                                    continue;
+                            }
 
-                                if (Safety.safe_excluding_lower(8, ordinal, mask)) {
-                                    rc.turn(dir);
-                                    Carrying.carry_maybe(e_loc);
-                                    return false;
-                                }
+                            if (Safety.safe_excluding_lower(8, ordinal, mask)) {
+                                rc.turn(dir);
+                                Carrying.carry_maybe(e_loc);
+                                return false;
+                            }
 
-                                if (Safety.safe_excluding_lower(8, (ordinal + 1) % 8, mask)) {
-                                    rc.turn(dir.rotateRight());
-                                    Carrying.carry_maybe(e_loc);
-                                    return false;
-                                }
+                            if (Safety.safe_excluding_lower(8, (ordinal + 1) % 8, mask)) {
+                                rc.turn(dir.rotateRight());
+                                Carrying.carry_maybe(e_loc);
+                                return false;
+                            }
 
-                                if (Safety.safe_excluding_lower(8, (ordinal + 7) % 8, mask)) {
-                                    rc.turn(dir.rotateLeft());
-                                    Carrying.carry_maybe(e_loc);
-                                    return false;
-                                }
+                            if (Safety.safe_excluding_lower(8, (ordinal + 7) % 8, mask)) {
+                                rc.turn(dir.rotateLeft());
+                                Carrying.carry_maybe(e_loc);
+                                return false;
                             }
                         }
                     }
-                } else {
-                    // Can't turn or move. Try carry someone in front of us.
-                    for (int i = n_enemies; --i >= 0;) {
-                        var em_info = em_infos[i];
-                        var e_loc = em_info.loc;
-                        if (rc.canCarryRat(e_loc)) {
-                            Direction dir = my_loc.directionTo(e_loc);
-                            int ordinal = dir.ordinal();
-                            int health = em_info.health;
-                            long mask = Safety.get_mask(e_loc.x - my_loc.x, e_loc.y - my_loc.y);
-                            if (health > my_health) {
+                }
+            } else {
+                // Can't turn or move. Try carry someone in front of us.
+                for (int i = n_enemies; --i >= 0;) {
+                    var em_info = em_infos[i];
+                    var e_loc = em_info.loc;
+                    if (rc.canCarryRat(e_loc)) {
+                        Direction dir = my_loc.directionTo(e_loc);
+                        int ordinal = dir.ordinal();
+                        int health = em_info.health;
+                        long mask = Safety.get_mask(e_loc.x - my_loc.x, e_loc.y - my_loc.y);
+                        if (health > my_health) {
+                            switch (ordinal - em_info.dir.ordinal()) {
+                                default:
+                                    if (Safety.safe_excluding_higher(8, ordinal, mask)) {
+                                        Carrying.carry(e_loc);
+                                        return false;
+                                    }
+                                case -5:
+                                case -4:
+                                case -3:
+                                case 3:
+                                case 4:
+                                case 5:
+                            }
+                        } else {
+                            if (health == my_health) {
                                 switch (ordinal - em_info.dir.ordinal()) {
-                                    default:
-                                        if (Safety.safe_excluding_higher(8, ordinal, mask)) {
-                                            Carrying.carry(e_loc);
-                                            return false;
-                                        }
-                                    case -5:
-                                    case -4:
-                                    case -3:
-                                    case 3:
-                                    case 4:
-                                    case 5:
-                                }
-                            } else {
-                                switch (dir.ordinal() - em_info.dir.ordinal()) {
                                     case -5:
                                     case -4:
                                     case -3:
@@ -1143,11 +2272,11 @@ public class Combat {
                                     case 5:
                                         continue;
                                 }
+                            }
 
-                                if (Safety.safe_excluding_lower(8, ordinal, mask)) {
-                                    Carrying.carry(e_loc);
-                                    return false;
-                                }
+                            if (Safety.safe_excluding_lower(8, ordinal, mask)) {
+                                Carrying.carry(e_loc);
+                                return false;
                             }
                         }
                     }
@@ -1155,29 +2284,551 @@ public class Combat {
             }
         }
 
-        attack_enemy();
+        if (rc.isActionReady()) {
+            EnemyMicroInfo best = null;
+            int best_score = 0;
+            switch (n_enemies) { 
+                case 30: {
+                    var em_info = em_infos[29];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > best_score) {
+                            best_score = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 29: {
+                    var em_info = em_infos[28];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > best_score) {
+                            best_score = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 28: {
+                    var em_info = em_infos[27];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > best_score) {
+                            best_score = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 27: {
+                    var em_info = em_infos[26];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > best_score) {
+                            best_score = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 26: {
+                    var em_info = em_infos[25];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > best_score) {
+                            best_score = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 25: {
+                    var em_info = em_infos[24];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > best_score) {
+                            best_score = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 24: {
+                    var em_info = em_infos[23];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > best_score) {
+                            best_score = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 23: {
+                    var em_info = em_infos[22];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > best_score) {
+                            best_score = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 22: {
+                    var em_info = em_infos[21];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > best_score) {
+                            best_score = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 21: {
+                    var em_info = em_infos[20];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > best_score) {
+                            best_score = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 20: {
+                    var em_info = em_infos[19];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > best_score) {
+                            best_score = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 19: {
+                    var em_info = em_infos[18];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > best_score) {
+                            best_score = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 18: {
+                    var em_info = em_infos[17];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > best_score) {
+                            best_score = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 17: {
+                    var em_info = em_infos[16];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > best_score) {
+                            best_score = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 16: {
+                    var em_info = em_infos[15];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > best_score) {
+                            best_score = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 15: {
+                    var em_info = em_infos[14];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > best_score) {
+                            best_score = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 14: {
+                    var em_info = em_infos[13];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > best_score) {
+                            best_score = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 13: {
+                    var em_info = em_infos[12];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > best_score) {
+                            best_score = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 12: {
+                    var em_info = em_infos[11];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > best_score) {
+                            best_score = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 11: {
+                    var em_info = em_infos[10];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > best_score) {
+                            best_score = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 10: {
+                    var em_info = em_infos[9];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > best_score) {
+                            best_score = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 9: {
+                    var em_info = em_infos[8];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > best_score) {
+                            best_score = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 8: {
+                    var em_info = em_infos[7];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > best_score) {
+                            best_score = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 7: {
+                    var em_info = em_infos[6];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > best_score) {
+                            best_score = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 6: {
+                    var em_info = em_infos[5];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > best_score) {
+                            best_score = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 5: {
+                    var em_info = em_infos[4];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > best_score) {
+                            best_score = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 4: {
+                    var em_info = em_infos[3];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > best_score) {
+                            best_score = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 3: {
+                    var em_info = em_infos[2];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > best_score) {
+                            best_score = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 2: {
+                    var em_info = em_infos[1];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > best_score) {
+                            best_score = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 1: {
+                    var em_info = em_infos[0];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > best_score) {
+                            best_score = score;
+                            best = em_info;
+                        }
+                    }
+                }
+            }
+            if (best != null) {
+                best.attack();
+            }
+        }
 
         if (rc.canTurn()) see_unseen: {
-            for (int i = n_enemies; --i >= 0;) {
-                if (rc.canSenseLocation(em_infos[i].loc)) {
-                    break see_unseen;
-                }
+            switch (n_enemies) { 
+                case 30:
+                    if (rc.canSenseLocation(em_infos[29].loc)) {
+                        break see_unseen;
+                    }
+                case 29:
+                    if (rc.canSenseLocation(em_infos[28].loc)) {
+                        break see_unseen;
+                    }
+                case 28:
+                    if (rc.canSenseLocation(em_infos[27].loc)) {
+                        break see_unseen;
+                    }
+                case 27:
+                    if (rc.canSenseLocation(em_infos[26].loc)) {
+                        break see_unseen;
+                    }
+                case 26:
+                    if (rc.canSenseLocation(em_infos[25].loc)) {
+                        break see_unseen;
+                    }
+                case 25:
+                    if (rc.canSenseLocation(em_infos[24].loc)) {
+                        break see_unseen;
+                    }
+                case 24:
+                    if (rc.canSenseLocation(em_infos[23].loc)) {
+                        break see_unseen;
+                    }
+                case 23:
+                    if (rc.canSenseLocation(em_infos[22].loc)) {
+                        break see_unseen;
+                    }
+                case 22:
+                    if (rc.canSenseLocation(em_infos[21].loc)) {
+                        break see_unseen;
+                    }
+                case 21:
+                    if (rc.canSenseLocation(em_infos[20].loc)) {
+                        break see_unseen;
+                    }
+                case 20:
+                    if (rc.canSenseLocation(em_infos[19].loc)) {
+                        break see_unseen;
+                    }
+                case 19:
+                    if (rc.canSenseLocation(em_infos[18].loc)) {
+                        break see_unseen;
+                    }
+                case 18:
+                    if (rc.canSenseLocation(em_infos[17].loc)) {
+                        break see_unseen;
+                    }
+                case 17:
+                    if (rc.canSenseLocation(em_infos[16].loc)) {
+                        break see_unseen;
+                    }
+                case 16:
+                    if (rc.canSenseLocation(em_infos[15].loc)) {
+                        break see_unseen;
+                    }
+                case 15:
+                    if (rc.canSenseLocation(em_infos[14].loc)) {
+                        break see_unseen;
+                    }
+                case 14:
+                    if (rc.canSenseLocation(em_infos[13].loc)) {
+                        break see_unseen;
+                    }
+                case 13:
+                    if (rc.canSenseLocation(em_infos[12].loc)) {
+                        break see_unseen;
+                    }
+                case 12:
+                    if (rc.canSenseLocation(em_infos[11].loc)) {
+                        break see_unseen;
+                    }
+                case 11:
+                    if (rc.canSenseLocation(em_infos[10].loc)) {
+                        break see_unseen;
+                    }
+                case 10:
+                    if (rc.canSenseLocation(em_infos[9].loc)) {
+                        break see_unseen;
+                    }
+                case 9:
+                    if (rc.canSenseLocation(em_infos[8].loc)) {
+                        break see_unseen;
+                    }
+                case 8:
+                    if (rc.canSenseLocation(em_infos[7].loc)) {
+                        break see_unseen;
+                    }
+                case 7:
+                    if (rc.canSenseLocation(em_infos[6].loc)) {
+                        break see_unseen;
+                    }
+                case 6:
+                    if (rc.canSenseLocation(em_infos[5].loc)) {
+                        break see_unseen;
+                    }
+                case 5:
+                    if (rc.canSenseLocation(em_infos[4].loc)) {
+                        break see_unseen;
+                    }
+                case 4:
+                    if (rc.canSenseLocation(em_infos[3].loc)) {
+                        break see_unseen;
+                    }
+                case 3:
+                    if (rc.canSenseLocation(em_infos[2].loc)) {
+                        break see_unseen;
+                    }
+                case 2:
+                    if (rc.canSenseLocation(em_infos[1].loc)) {
+                        break see_unseen;
+                    }
+                case 1:
+                    if (rc.canSenseLocation(em_infos[0].loc)) {
+                        break see_unseen;
+                    }
             }
 
             Direction best = null;
-            int max = 0;
-            for (int i = 8; --i >= 0;) {
-                var dir = directions[i];
-                int count = 0;
-                for (int j = n_enemies; --j >= 0;) {
-                    if (my_loc.isWithinDistanceSquared(em_infos[j].loc, 20, dir, 90)) {
-                        ++count;
-                    }
+            int max = 0, count;
+            count = 0;
+            for (int j = n_enemies; --j >= 0;) {
+                if (my_loc.isWithinDistanceSquared(em_infos[j].loc, 20, Direction.NORTH, 90)) {
+                    ++count;
                 }
-                if (count > max) {
-                    best = dir;
-                    max = count;
+            }
+            if (count > max) {
+                best = Direction.NORTH;
+                max = count;
+            }
+            count = 0;
+            for (int j = n_enemies; --j >= 0;) {
+                if (my_loc.isWithinDistanceSquared(em_infos[j].loc, 20, Direction.NORTHEAST, 90)) {
+                    ++count;
                 }
+            }
+            if (count > max) {
+                best = Direction.NORTHEAST;
+                max = count;
+            }
+            count = 0;
+            for (int j = n_enemies; --j >= 0;) {
+                if (my_loc.isWithinDistanceSquared(em_infos[j].loc, 20, Direction.EAST, 90)) {
+                    ++count;
+                }
+            }
+            if (count > max) {
+                best = Direction.EAST;
+                max = count;
+            }
+            count = 0;
+            for (int j = n_enemies; --j >= 0;) {
+                if (my_loc.isWithinDistanceSquared(em_infos[j].loc, 20, Direction.SOUTHEAST, 90)) {
+                    ++count;
+                }
+            }
+            if (count > max) {
+                best = Direction.SOUTHEAST;
+                max = count;
+            }
+            count = 0;
+            for (int j = n_enemies; --j >= 0;) {
+                if (my_loc.isWithinDistanceSquared(em_infos[j].loc, 20, Direction.SOUTH, 90)) {
+                    ++count;
+                }
+            }
+            if (count > max) {
+                best = Direction.SOUTH;
+                max = count;
+            }
+            count = 0;
+            for (int j = n_enemies; --j >= 0;) {
+                if (my_loc.isWithinDistanceSquared(em_infos[j].loc, 20, Direction.SOUTHWEST, 90)) {
+                    ++count;
+                }
+            }
+            if (count > max) {
+                best = Direction.SOUTHWEST;
+                max = count;
+            }
+            count = 0;
+            for (int j = n_enemies; --j >= 0;) {
+                if (my_loc.isWithinDistanceSquared(em_infos[j].loc, 20, Direction.WEST, 90)) {
+                    ++count;
+                }
+            }
+            if (count > max) {
+                best = Direction.WEST;
+                max = count;
+            }
+            count = 0;
+            for (int j = n_enemies; --j >= 0;) {
+                if (my_loc.isWithinDistanceSquared(em_infos[j].loc, 20, Direction.NORTHWEST, 90)) {
+                    ++count;
+                }
+            }
+            if (count > max) {
+                best = Direction.NORTHWEST;
+                max = count;
             }
 
             // best should not be null
@@ -1190,43 +2841,320 @@ public class Combat {
             if (rc.canTurn()) {
                 long best_score = 0;
                 Direction best = null;
-
-                for (int i = 9; --i >= 0; ) {
-                    var dir = directions[i];
-                    if (rc.canMove(dir)) {
-                        var next = my_loc.add(dir);
-                        boolean adj = false;
-                        int sum = 0, min = 10000;
-                        for (int j = n_enemies; --j >= 0; ) {
-                            var e_loc = em_infos[j].loc;
-                            int dist = next.distanceSquaredTo(e_loc);
-                            if (dist < min) {
-                                min = dist;
-                            }
-                            sum += dist;
-                            if (dist <= 2) {
-                                if (dist == 0) {
-                                    // ???
-                                } else {
-                                    var ord = next.directionTo(e_loc).ordinal();
-                                    var safe_dir = safe_pose[i];
-                                    adj |= safe_dir[ord] || safe_dir[(ord + 1) % 8] || safe_dir[(ord + 7) % 8];
-                                }
+                
+                if (rc.canMove(Direction.NORTH)) {
+                    var next = my_loc.add(Direction.NORTH);
+                    boolean adj = false;
+                    int sum = 0, min = 10000;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        var e_loc = em_infos[j].loc;
+                        int dist = next.distanceSquaredTo(e_loc);
+                        if (dist < min) {
+                            min = dist;
+                        }
+                        sum += dist;
+                        if (dist <= 2) {
+                            if (dist == 0) {
+                                // ???
+                            } else {
+                                var ord = next.directionTo(e_loc).ordinal();
+                                var safe_dir = safe_pose[0];
+                                adj |= safe_dir[ord] || safe_dir[(ord + 1) % 8] || safe_dir[(ord + 7) % 8];
                             }
                         }
-                        long score = sum;
-                        if (adj) {
-                            score += 1L << 61;
-                        } else {
-                            score += (10000 - min) << 15;
+                    }
+                    long score = sum;
+                    if (adj) {
+                        score += 1L << 61;
+                    } else {
+                        score += (10000 - min) << 15;
+                    }
+                    if (safe_loc[0]) {
+                        score |= 1L << 62;
+                    }
+                    if (score >= best_score) {
+                        best = Direction.NORTH;
+                        best_score = score;
+                    }
+                }
+                if (rc.canMove(Direction.NORTHEAST)) {
+                    var next = my_loc.add(Direction.NORTHEAST);
+                    boolean adj = false;
+                    int sum = 0, min = 10000;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        var e_loc = em_infos[j].loc;
+                        int dist = next.distanceSquaredTo(e_loc);
+                        if (dist < min) {
+                            min = dist;
                         }
-                        if (safe_loc[i]) {
-                            score |= 1L << 62;
+                        sum += dist;
+                        if (dist <= 2) {
+                            if (dist == 0) {
+                                // ???
+                            } else {
+                                var ord = next.directionTo(e_loc).ordinal();
+                                var safe_dir = safe_pose[1];
+                                adj |= safe_dir[ord] || safe_dir[(ord + 1) % 8] || safe_dir[(ord + 7) % 8];
+                            }
                         }
-                        if (score >= best_score) {
-                            best = dir;
-                            best_score = score;
+                    }
+                    long score = sum;
+                    if (adj) {
+                        score += 1L << 61;
+                    } else {
+                        score += (10000 - min) << 15;
+                    }
+                    if (safe_loc[1]) {
+                        score |= 1L << 62;
+                    }
+                    if (score >= best_score) {
+                        best = Direction.NORTHEAST;
+                        best_score = score;
+                    }
+                }
+                if (rc.canMove(Direction.EAST)) {
+                    var next = my_loc.add(Direction.EAST);
+                    boolean adj = false;
+                    int sum = 0, min = 10000;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        var e_loc = em_infos[j].loc;
+                        int dist = next.distanceSquaredTo(e_loc);
+                        if (dist < min) {
+                            min = dist;
                         }
+                        sum += dist;
+                        if (dist <= 2) {
+                            if (dist == 0) {
+                                // ???
+                            } else {
+                                var ord = next.directionTo(e_loc).ordinal();
+                                var safe_dir = safe_pose[2];
+                                adj |= safe_dir[ord] || safe_dir[(ord + 1) % 8] || safe_dir[(ord + 7) % 8];
+                            }
+                        }
+                    }
+                    long score = sum;
+                    if (adj) {
+                        score += 1L << 61;
+                    } else {
+                        score += (10000 - min) << 15;
+                    }
+                    if (safe_loc[2]) {
+                        score |= 1L << 62;
+                    }
+                    if (score >= best_score) {
+                        best = Direction.EAST;
+                        best_score = score;
+                    }
+                }
+                if (rc.canMove(Direction.SOUTHEAST)) {
+                    var next = my_loc.add(Direction.SOUTHEAST);
+                    boolean adj = false;
+                    int sum = 0, min = 10000;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        var e_loc = em_infos[j].loc;
+                        int dist = next.distanceSquaredTo(e_loc);
+                        if (dist < min) {
+                            min = dist;
+                        }
+                        sum += dist;
+                        if (dist <= 2) {
+                            if (dist == 0) {
+                                // ???
+                            } else {
+                                var ord = next.directionTo(e_loc).ordinal();
+                                var safe_dir = safe_pose[3];
+                                adj |= safe_dir[ord] || safe_dir[(ord + 1) % 8] || safe_dir[(ord + 7) % 8];
+                            }
+                        }
+                    }
+                    long score = sum;
+                    if (adj) {
+                        score += 1L << 61;
+                    } else {
+                        score += (10000 - min) << 15;
+                    }
+                    if (safe_loc[3]) {
+                        score |= 1L << 62;
+                    }
+                    if (score >= best_score) {
+                        best = Direction.SOUTHEAST;
+                        best_score = score;
+                    }
+                }
+                if (rc.canMove(Direction.SOUTH)) {
+                    var next = my_loc.add(Direction.SOUTH);
+                    boolean adj = false;
+                    int sum = 0, min = 10000;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        var e_loc = em_infos[j].loc;
+                        int dist = next.distanceSquaredTo(e_loc);
+                        if (dist < min) {
+                            min = dist;
+                        }
+                        sum += dist;
+                        if (dist <= 2) {
+                            if (dist == 0) {
+                                // ???
+                            } else {
+                                var ord = next.directionTo(e_loc).ordinal();
+                                var safe_dir = safe_pose[4];
+                                adj |= safe_dir[ord] || safe_dir[(ord + 1) % 8] || safe_dir[(ord + 7) % 8];
+                            }
+                        }
+                    }
+                    long score = sum;
+                    if (adj) {
+                        score += 1L << 61;
+                    } else {
+                        score += (10000 - min) << 15;
+                    }
+                    if (safe_loc[4]) {
+                        score |= 1L << 62;
+                    }
+                    if (score >= best_score) {
+                        best = Direction.SOUTH;
+                        best_score = score;
+                    }
+                }
+                if (rc.canMove(Direction.SOUTHWEST)) {
+                    var next = my_loc.add(Direction.SOUTHWEST);
+                    boolean adj = false;
+                    int sum = 0, min = 10000;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        var e_loc = em_infos[j].loc;
+                        int dist = next.distanceSquaredTo(e_loc);
+                        if (dist < min) {
+                            min = dist;
+                        }
+                        sum += dist;
+                        if (dist <= 2) {
+                            if (dist == 0) {
+                                // ???
+                            } else {
+                                var ord = next.directionTo(e_loc).ordinal();
+                                var safe_dir = safe_pose[5];
+                                adj |= safe_dir[ord] || safe_dir[(ord + 1) % 8] || safe_dir[(ord + 7) % 8];
+                            }
+                        }
+                    }
+                    long score = sum;
+                    if (adj) {
+                        score += 1L << 61;
+                    } else {
+                        score += (10000 - min) << 15;
+                    }
+                    if (safe_loc[5]) {
+                        score |= 1L << 62;
+                    }
+                    if (score >= best_score) {
+                        best = Direction.SOUTHWEST;
+                        best_score = score;
+                    }
+                }
+                if (rc.canMove(Direction.WEST)) {
+                    var next = my_loc.add(Direction.WEST);
+                    boolean adj = false;
+                    int sum = 0, min = 10000;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        var e_loc = em_infos[j].loc;
+                        int dist = next.distanceSquaredTo(e_loc);
+                        if (dist < min) {
+                            min = dist;
+                        }
+                        sum += dist;
+                        if (dist <= 2) {
+                            if (dist == 0) {
+                                // ???
+                            } else {
+                                var ord = next.directionTo(e_loc).ordinal();
+                                var safe_dir = safe_pose[6];
+                                adj |= safe_dir[ord] || safe_dir[(ord + 1) % 8] || safe_dir[(ord + 7) % 8];
+                            }
+                        }
+                    }
+                    long score = sum;
+                    if (adj) {
+                        score += 1L << 61;
+                    } else {
+                        score += (10000 - min) << 15;
+                    }
+                    if (safe_loc[6]) {
+                        score |= 1L << 62;
+                    }
+                    if (score >= best_score) {
+                        best = Direction.WEST;
+                        best_score = score;
+                    }
+                }
+                if (rc.canMove(Direction.NORTHWEST)) {
+                    var next = my_loc.add(Direction.NORTHWEST);
+                    boolean adj = false;
+                    int sum = 0, min = 10000;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        var e_loc = em_infos[j].loc;
+                        int dist = next.distanceSquaredTo(e_loc);
+                        if (dist < min) {
+                            min = dist;
+                        }
+                        sum += dist;
+                        if (dist <= 2) {
+                            if (dist == 0) {
+                                // ???
+                            } else {
+                                var ord = next.directionTo(e_loc).ordinal();
+                                var safe_dir = safe_pose[7];
+                                adj |= safe_dir[ord] || safe_dir[(ord + 1) % 8] || safe_dir[(ord + 7) % 8];
+                            }
+                        }
+                    }
+                    long score = sum;
+                    if (adj) {
+                        score += 1L << 61;
+                    } else {
+                        score += (10000 - min) << 15;
+                    }
+                    if (safe_loc[7]) {
+                        score |= 1L << 62;
+                    }
+                    if (score >= best_score) {
+                        best = Direction.NORTHWEST;
+                        best_score = score;
+                    }
+                }
+                {
+                    var next = my_loc.add(Direction.CENTER);
+                    boolean adj = false;
+                    int sum = 0, min = 10000;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        var e_loc = em_infos[j].loc;
+                        int dist = next.distanceSquaredTo(e_loc);
+                        if (dist < min) {
+                            min = dist;
+                        }
+                        sum += dist;
+                        if (dist <= 2) {
+                            if (dist == 0) {
+                                // ???
+                            } else {
+                                var ord = next.directionTo(e_loc).ordinal();
+                                var safe_dir = safe_pose[8];
+                                adj |= safe_dir[ord] || safe_dir[(ord + 1) % 8] || safe_dir[(ord + 7) % 8];
+                            }
+                        }
+                    }
+                    long score = sum;
+                    if (adj) {
+                        score += 1L << 61;
+                    } else {
+                        score += (10000 - min) << 15;
+                    }
+                    if (safe_loc[8]) {
+                        score |= 1L << 62;
+                    }
+                    if (score >= best_score) {
+                        best = Direction.CENTER;
+                        best_score = score;
                     }
                 }
 
@@ -1244,58 +3172,378 @@ public class Combat {
                 }
 
                 if (!safe_dir[my_dir_ord]) {
-                    for (int i = 8; --i >= 0;) {
-                        if (safe_dir[i]) {
-                            rc.turn(directions[i]);
-                            break;
-                        }
-                    }
+                    // TODO: pick the best
+                    if (safe_dir[0]) rc.turn(Direction.NORTH);
+                    else if (safe_dir[1]) rc.turn(Direction.NORTHEAST);
+                    else if (safe_dir[2]) rc.turn(Direction.EAST);
+                    else if (safe_dir[3]) rc.turn(Direction.SOUTHEAST);
+                    else if (safe_dir[4]) rc.turn(Direction.SOUTH);
+                    else if (safe_dir[5]) rc.turn(Direction.SOUTHWEST);
+                    else if (safe_dir[6]) rc.turn(Direction.WEST);
+                    else if (safe_dir[7]) rc.turn(Direction.NORTHWEST);
                 }
             } else {
                 long best_score = 0;
                 Direction best = null;
-
-                for (int i = 9; --i >= 0; ) {
-                    var dir = directions[i];
-                    if (rc.canMove(dir)) {
-                        var next = my_loc.add(dir);
-                        boolean adj = false;
-                        int sum = 0, min = 10000;
-                        for (int j = n_enemies; --j >= 0; ) {
-                            var e_loc = em_infos[j].loc;
-                            int dist = next.distanceSquaredTo(e_loc);
-                            if (dist < min) {
-                                min = dist;
-                            }
-                            sum += dist;
-                            if (dist <= 2) {
-                                if (dist == 0) {
-                                    // ???
-                                } else {
-                                    switch (next.directionTo(e_loc).ordinal() - my_dir_ord) {
-                                        case -1:
-                                        case 7:
-                                        case 0:
-                                        case 1:
-                                        case -7:
-                                            adj = true;
-                                    }
+                
+                if (rc.canMove(Direction.NORTH)) {
+                    var next = my_loc.add(Direction.NORTH);
+                    boolean adj = false;
+                    int sum = 0, min = 10000;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        var e_loc = em_infos[j].loc;
+                        int dist = next.distanceSquaredTo(e_loc);
+                        if (dist < min) {
+                            min = dist;
+                        }
+                        sum += dist;
+                        if (dist <= 2) {
+                            if (dist == 0) {
+                                // ???
+                            } else {
+                                switch (next.directionTo(e_loc).ordinal() - my_dir_ord) {
+                                    case -1:
+                                    case 7:
+                                    case 0:
+                                    case 1:
+                                    case -7:
+                                        adj = true;
                                 }
                             }
                         }
-                        long score = sum;
-                        if (adj) {
-                            score += 1L << 61;
-                        } else {
-                            score += (10000 - min) << 15;
+                    }
+                    long score = sum;
+                    if (adj) {
+                        score += 1L << 61;
+                    } else {
+                        score += (10000 - min) << 15;
+                    }
+                    if (safe_pose[0][my_dir_ord]) {
+                        score |= 1L << 62;
+                    }
+                    if (score >= best_score) {
+                        best = Direction.NORTH;
+                        best_score = score;
+                    }
+                }
+                if (rc.canMove(Direction.NORTHEAST)) {
+                    var next = my_loc.add(Direction.NORTHEAST);
+                    boolean adj = false;
+                    int sum = 0, min = 10000;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        var e_loc = em_infos[j].loc;
+                        int dist = next.distanceSquaredTo(e_loc);
+                        if (dist < min) {
+                            min = dist;
                         }
-                        if (safe_pose[i][my_dir_ord]) {
-                            score |= 1L << 62;
+                        sum += dist;
+                        if (dist <= 2) {
+                            if (dist == 0) {
+                                // ???
+                            } else {
+                                switch (next.directionTo(e_loc).ordinal() - my_dir_ord) {
+                                    case -1:
+                                    case 7:
+                                    case 0:
+                                    case 1:
+                                    case -7:
+                                        adj = true;
+                                }
+                            }
                         }
-                        if (score >= best_score) {
-                            best = dir;
-                            best_score = score;
+                    }
+                    long score = sum;
+                    if (adj) {
+                        score += 1L << 61;
+                    } else {
+                        score += (10000 - min) << 15;
+                    }
+                    if (safe_pose[1][my_dir_ord]) {
+                        score |= 1L << 62;
+                    }
+                    if (score >= best_score) {
+                        best = Direction.NORTHEAST;
+                        best_score = score;
+                    }
+                }
+                if (rc.canMove(Direction.EAST)) {
+                    var next = my_loc.add(Direction.EAST);
+                    boolean adj = false;
+                    int sum = 0, min = 10000;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        var e_loc = em_infos[j].loc;
+                        int dist = next.distanceSquaredTo(e_loc);
+                        if (dist < min) {
+                            min = dist;
                         }
+                        sum += dist;
+                        if (dist <= 2) {
+                            if (dist == 0) {
+                                // ???
+                            } else {
+                                switch (next.directionTo(e_loc).ordinal() - my_dir_ord) {
+                                    case -1:
+                                    case 7:
+                                    case 0:
+                                    case 1:
+                                    case -7:
+                                        adj = true;
+                                }
+                            }
+                        }
+                    }
+                    long score = sum;
+                    if (adj) {
+                        score += 1L << 61;
+                    } else {
+                        score += (10000 - min) << 15;
+                    }
+                    if (safe_pose[2][my_dir_ord]) {
+                        score |= 1L << 62;
+                    }
+                    if (score >= best_score) {
+                        best = Direction.EAST;
+                        best_score = score;
+                    }
+                }
+                if (rc.canMove(Direction.SOUTHEAST)) {
+                    var next = my_loc.add(Direction.SOUTHEAST);
+                    boolean adj = false;
+                    int sum = 0, min = 10000;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        var e_loc = em_infos[j].loc;
+                        int dist = next.distanceSquaredTo(e_loc);
+                        if (dist < min) {
+                            min = dist;
+                        }
+                        sum += dist;
+                        if (dist <= 2) {
+                            if (dist == 0) {
+                                // ???
+                            } else {
+                                switch (next.directionTo(e_loc).ordinal() - my_dir_ord) {
+                                    case -1:
+                                    case 7:
+                                    case 0:
+                                    case 1:
+                                    case -7:
+                                        adj = true;
+                                }
+                            }
+                        }
+                    }
+                    long score = sum;
+                    if (adj) {
+                        score += 1L << 61;
+                    } else {
+                        score += (10000 - min) << 15;
+                    }
+                    if (safe_pose[3][my_dir_ord]) {
+                        score |= 1L << 62;
+                    }
+                    if (score >= best_score) {
+                        best = Direction.SOUTHEAST;
+                        best_score = score;
+                    }
+                }
+                if (rc.canMove(Direction.SOUTH)) {
+                    var next = my_loc.add(Direction.SOUTH);
+                    boolean adj = false;
+                    int sum = 0, min = 10000;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        var e_loc = em_infos[j].loc;
+                        int dist = next.distanceSquaredTo(e_loc);
+                        if (dist < min) {
+                            min = dist;
+                        }
+                        sum += dist;
+                        if (dist <= 2) {
+                            if (dist == 0) {
+                                // ???
+                            } else {
+                                switch (next.directionTo(e_loc).ordinal() - my_dir_ord) {
+                                    case -1:
+                                    case 7:
+                                    case 0:
+                                    case 1:
+                                    case -7:
+                                        adj = true;
+                                }
+                            }
+                        }
+                    }
+                    long score = sum;
+                    if (adj) {
+                        score += 1L << 61;
+                    } else {
+                        score += (10000 - min) << 15;
+                    }
+                    if (safe_pose[4][my_dir_ord]) {
+                        score |= 1L << 62;
+                    }
+                    if (score >= best_score) {
+                        best = Direction.SOUTH;
+                        best_score = score;
+                    }
+                }
+                if (rc.canMove(Direction.SOUTHWEST)) {
+                    var next = my_loc.add(Direction.SOUTHWEST);
+                    boolean adj = false;
+                    int sum = 0, min = 10000;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        var e_loc = em_infos[j].loc;
+                        int dist = next.distanceSquaredTo(e_loc);
+                        if (dist < min) {
+                            min = dist;
+                        }
+                        sum += dist;
+                        if (dist <= 2) {
+                            if (dist == 0) {
+                                // ???
+                            } else {
+                                switch (next.directionTo(e_loc).ordinal() - my_dir_ord) {
+                                    case -1:
+                                    case 7:
+                                    case 0:
+                                    case 1:
+                                    case -7:
+                                        adj = true;
+                                }
+                            }
+                        }
+                    }
+                    long score = sum;
+                    if (adj) {
+                        score += 1L << 61;
+                    } else {
+                        score += (10000 - min) << 15;
+                    }
+                    if (safe_pose[5][my_dir_ord]) {
+                        score |= 1L << 62;
+                    }
+                    if (score >= best_score) {
+                        best = Direction.SOUTHWEST;
+                        best_score = score;
+                    }
+                }
+                if (rc.canMove(Direction.WEST)) {
+                    var next = my_loc.add(Direction.WEST);
+                    boolean adj = false;
+                    int sum = 0, min = 10000;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        var e_loc = em_infos[j].loc;
+                        int dist = next.distanceSquaredTo(e_loc);
+                        if (dist < min) {
+                            min = dist;
+                        }
+                        sum += dist;
+                        if (dist <= 2) {
+                            if (dist == 0) {
+                                // ???
+                            } else {
+                                switch (next.directionTo(e_loc).ordinal() - my_dir_ord) {
+                                    case -1:
+                                    case 7:
+                                    case 0:
+                                    case 1:
+                                    case -7:
+                                        adj = true;
+                                }
+                            }
+                        }
+                    }
+                    long score = sum;
+                    if (adj) {
+                        score += 1L << 61;
+                    } else {
+                        score += (10000 - min) << 15;
+                    }
+                    if (safe_pose[6][my_dir_ord]) {
+                        score |= 1L << 62;
+                    }
+                    if (score >= best_score) {
+                        best = Direction.WEST;
+                        best_score = score;
+                    }
+                }
+                if (rc.canMove(Direction.NORTHWEST)) {
+                    var next = my_loc.add(Direction.NORTHWEST);
+                    boolean adj = false;
+                    int sum = 0, min = 10000;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        var e_loc = em_infos[j].loc;
+                        int dist = next.distanceSquaredTo(e_loc);
+                        if (dist < min) {
+                            min = dist;
+                        }
+                        sum += dist;
+                        if (dist <= 2) {
+                            if (dist == 0) {
+                                // ???
+                            } else {
+                                switch (next.directionTo(e_loc).ordinal() - my_dir_ord) {
+                                    case -1:
+                                    case 7:
+                                    case 0:
+                                    case 1:
+                                    case -7:
+                                        adj = true;
+                                }
+                            }
+                        }
+                    }
+                    long score = sum;
+                    if (adj) {
+                        score += 1L << 61;
+                    } else {
+                        score += (10000 - min) << 15;
+                    }
+                    if (safe_pose[7][my_dir_ord]) {
+                        score |= 1L << 62;
+                    }
+                    if (score >= best_score) {
+                        best = Direction.NORTHWEST;
+                        best_score = score;
+                    }
+                }
+                {
+                    var next = my_loc.add(Direction.CENTER);
+                    boolean adj = false;
+                    int sum = 0, min = 10000;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        var e_loc = em_infos[j].loc;
+                        int dist = next.distanceSquaredTo(e_loc);
+                        if (dist < min) {
+                            min = dist;
+                        }
+                        sum += dist;
+                        if (dist <= 2) {
+                            if (dist == 0) {
+                                // ???
+                            } else {
+                                switch (next.directionTo(e_loc).ordinal() - my_dir_ord) {
+                                    case -1:
+                                    case 7:
+                                    case 0:
+                                    case 1:
+                                    case -7:
+                                        adj = true;
+                                }
+                            }
+                        }
+                    }
+                    long score = sum;
+                    if (adj) {
+                        score += 1L << 61;
+                    } else {
+                        score += (10000 - min) << 15;
+                    }
+                    if (safe_pose[8][my_dir_ord]) {
+                        score |= 1L << 62;
+                    }
+                    if (score >= best_score) {
+                        best = Direction.CENTER;
+                        best_score = score;
                     }
                 }
 
@@ -1308,29 +3556,490 @@ public class Combat {
                 }
             }
 
-            attack_enemy();
+            EnemyMicroInfo best = null;
+            int bestscore = 0;
+            switch (n_enemies) { 
+                case 30: {
+                    var em_info = em_infos[29];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > bestscore) {
+                            bestscore = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 29: {
+                    var em_info = em_infos[28];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > bestscore) {
+                            bestscore = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 28: {
+                    var em_info = em_infos[27];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > bestscore) {
+                            bestscore = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 27: {
+                    var em_info = em_infos[26];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > bestscore) {
+                            bestscore = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 26: {
+                    var em_info = em_infos[25];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > bestscore) {
+                            bestscore = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 25: {
+                    var em_info = em_infos[24];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > bestscore) {
+                            bestscore = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 24: {
+                    var em_info = em_infos[23];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > bestscore) {
+                            bestscore = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 23: {
+                    var em_info = em_infos[22];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > bestscore) {
+                            bestscore = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 22: {
+                    var em_info = em_infos[21];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > bestscore) {
+                            bestscore = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 21: {
+                    var em_info = em_infos[20];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > bestscore) {
+                            bestscore = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 20: {
+                    var em_info = em_infos[19];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > bestscore) {
+                            bestscore = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 19: {
+                    var em_info = em_infos[18];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > bestscore) {
+                            bestscore = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 18: {
+                    var em_info = em_infos[17];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > bestscore) {
+                            bestscore = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 17: {
+                    var em_info = em_infos[16];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > bestscore) {
+                            bestscore = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 16: {
+                    var em_info = em_infos[15];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > bestscore) {
+                            bestscore = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 15: {
+                    var em_info = em_infos[14];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > bestscore) {
+                            bestscore = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 14: {
+                    var em_info = em_infos[13];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > bestscore) {
+                            bestscore = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 13: {
+                    var em_info = em_infos[12];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > bestscore) {
+                            bestscore = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 12: {
+                    var em_info = em_infos[11];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > bestscore) {
+                            bestscore = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 11: {
+                    var em_info = em_infos[10];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > bestscore) {
+                            bestscore = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 10: {
+                    var em_info = em_infos[9];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > bestscore) {
+                            bestscore = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 9: {
+                    var em_info = em_infos[8];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > bestscore) {
+                            bestscore = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 8: {
+                    var em_info = em_infos[7];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > bestscore) {
+                            bestscore = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 7: {
+                    var em_info = em_infos[6];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > bestscore) {
+                            bestscore = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 6: {
+                    var em_info = em_infos[5];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > bestscore) {
+                            bestscore = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 5: {
+                    var em_info = em_infos[4];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > bestscore) {
+                            bestscore = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 4: {
+                    var em_info = em_infos[3];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > bestscore) {
+                            bestscore = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 3: {
+                    var em_info = em_infos[2];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > bestscore) {
+                            bestscore = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 2: {
+                    var em_info = em_infos[1];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > bestscore) {
+                            bestscore = score;
+                            best = em_info;
+                        }
+                    }
+                }
+                case 1: {
+                    var em_info = em_infos[0];
+                    var e_loc = em_info.loc;
+                    if (rc.canAttack(e_loc)) {
+                        int score = em_info.health;
+                        if (score > bestscore) {
+                            bestscore = score;
+                            best = em_info;
+                        }
+                    }
+                }
+            }
+            if (best != null) {
+                best.attack();
+            }
         } else {
             if (rc.canTurn()) {
                 int best_score = 0;
                 Direction best = null;
-
-                for (int i = 9; --i >= 0; ) {
-                    var dir = directions[i];
-                    if (rc.canMove(dir)) {
-                        var next = my_loc.add(dir);
-                        int sum = 0;
-                        for (int j = n_enemies; --j >= 0; ) {
-                            var e_loc = em_infos[j].loc;
-                            int dist = next.distanceSquaredTo(e_loc);
-                            sum += dist;
-                        }
-                        if (safe_loc[i]) {
-                            sum |= 1 << 30;
-                        }
-                        if (sum >= best_score) {
-                            best = dir;
-                            best_score = sum;
-                        }
+                
+                if (rc.canMove(Direction.NORTH)) {
+                    var next = my_loc.add(Direction.NORTH);
+                    int sum = 0;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        var e_loc = em_infos[j].loc;
+                        int dist = next.distanceSquaredTo(e_loc);
+                        sum += dist;
+                    }
+                    if (safe_loc[0]) {
+                        sum |= 1 << 30;
+                    }
+                    if (sum >= best_score) {
+                        best = Direction.NORTH;
+                        best_score = sum;
+                    }
+                }
+                if (rc.canMove(Direction.NORTHEAST)) {
+                    var next = my_loc.add(Direction.NORTHEAST);
+                    int sum = 0;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        var e_loc = em_infos[j].loc;
+                        int dist = next.distanceSquaredTo(e_loc);
+                        sum += dist;
+                    }
+                    if (safe_loc[1]) {
+                        sum |= 1 << 30;
+                    }
+                    if (sum >= best_score) {
+                        best = Direction.NORTHEAST;
+                        best_score = sum;
+                    }
+                }
+                if (rc.canMove(Direction.EAST)) {
+                    var next = my_loc.add(Direction.EAST);
+                    int sum = 0;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        var e_loc = em_infos[j].loc;
+                        int dist = next.distanceSquaredTo(e_loc);
+                        sum += dist;
+                    }
+                    if (safe_loc[2]) {
+                        sum |= 1 << 30;
+                    }
+                    if (sum >= best_score) {
+                        best = Direction.EAST;
+                        best_score = sum;
+                    }
+                }
+                if (rc.canMove(Direction.SOUTHEAST)) {
+                    var next = my_loc.add(Direction.SOUTHEAST);
+                    int sum = 0;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        var e_loc = em_infos[j].loc;
+                        int dist = next.distanceSquaredTo(e_loc);
+                        sum += dist;
+                    }
+                    if (safe_loc[3]) {
+                        sum |= 1 << 30;
+                    }
+                    if (sum >= best_score) {
+                        best = Direction.SOUTHEAST;
+                        best_score = sum;
+                    }
+                }
+                if (rc.canMove(Direction.SOUTH)) {
+                    var next = my_loc.add(Direction.SOUTH);
+                    int sum = 0;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        var e_loc = em_infos[j].loc;
+                        int dist = next.distanceSquaredTo(e_loc);
+                        sum += dist;
+                    }
+                    if (safe_loc[4]) {
+                        sum |= 1 << 30;
+                    }
+                    if (sum >= best_score) {
+                        best = Direction.SOUTH;
+                        best_score = sum;
+                    }
+                }
+                if (rc.canMove(Direction.SOUTHWEST)) {
+                    var next = my_loc.add(Direction.SOUTHWEST);
+                    int sum = 0;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        var e_loc = em_infos[j].loc;
+                        int dist = next.distanceSquaredTo(e_loc);
+                        sum += dist;
+                    }
+                    if (safe_loc[5]) {
+                        sum |= 1 << 30;
+                    }
+                    if (sum >= best_score) {
+                        best = Direction.SOUTHWEST;
+                        best_score = sum;
+                    }
+                }
+                if (rc.canMove(Direction.WEST)) {
+                    var next = my_loc.add(Direction.WEST);
+                    int sum = 0;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        var e_loc = em_infos[j].loc;
+                        int dist = next.distanceSquaredTo(e_loc);
+                        sum += dist;
+                    }
+                    if (safe_loc[6]) {
+                        sum |= 1 << 30;
+                    }
+                    if (sum >= best_score) {
+                        best = Direction.WEST;
+                        best_score = sum;
+                    }
+                }
+                if (rc.canMove(Direction.NORTHWEST)) {
+                    var next = my_loc.add(Direction.NORTHWEST);
+                    int sum = 0;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        var e_loc = em_infos[j].loc;
+                        int dist = next.distanceSquaredTo(e_loc);
+                        sum += dist;
+                    }
+                    if (safe_loc[7]) {
+                        sum |= 1 << 30;
+                    }
+                    if (sum >= best_score) {
+                        best = Direction.NORTHWEST;
+                        best_score = sum;
+                    }
+                }
+                {
+                    var next = my_loc.add(Direction.CENTER);
+                    int sum = 0;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        var e_loc = em_infos[j].loc;
+                        int dist = next.distanceSquaredTo(e_loc);
+                        sum += dist;
+                    }
+                    if (safe_loc[8]) {
+                        sum |= 1 << 30;
+                    }
+                    if (sum >= best_score) {
+                        best = Direction.CENTER;
+                        best_score = sum;
                     }
                 }
 
@@ -1352,35 +4061,163 @@ public class Combat {
                     }
 
                     if (!safe_dir[my_dir_ord]) {
-                        for (int i = 8; --i >= 0; ) {
-                            if (safe_dir[i]) {
-                                rc.turn(directions[i]);
-                                break;
-                            }
-                        }
+                        // TODO: pick the best
+                        if (safe_dir[0]) rc.turn(Direction.NORTH);
+                        else if (safe_dir[1]) rc.turn(Direction.NORTHEAST);
+                        else if (safe_dir[2]) rc.turn(Direction.EAST);
+                        else if (safe_dir[3]) rc.turn(Direction.SOUTHEAST);
+                        else if (safe_dir[4]) rc.turn(Direction.SOUTH);
+                        else if (safe_dir[5]) rc.turn(Direction.SOUTHWEST);
+                        else if (safe_dir[6]) rc.turn(Direction.WEST);
+                        else if (safe_dir[7]) rc.turn(Direction.NORTHWEST);
                     }
                 }
             } else {
                 int best_score = 0;
                 Direction best = null;
-
-                for (int i = 9; --i >= 0; ) {
-                    var dir = directions[i];
-                    if (rc.canMove(dir)) {
-                        var next = my_loc.add(dir);
-                        int sum = 0;
-                        for (int j = n_enemies; --j >= 0; ) {
-                            var e_loc = em_infos[j].loc;
-                            int dist = next.distanceSquaredTo(e_loc);
-                            sum += dist;
-                        }
-                        if (safe_pose[i][my_dir_ord]) {
-                            sum |= 1 << 30;
-                        }
-                        if (sum >= best_score) {
-                            best = dir;
-                            best_score = sum;
-                        }
+                
+                if (rc.canMove(Direction.NORTH)) {
+                    var next = my_loc.add(Direction.NORTH);
+                    int sum = 0;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        var e_loc = em_infos[j].loc;
+                        int dist = next.distanceSquaredTo(e_loc);
+                        sum += dist;
+                    }
+                    if (safe_pose[0][my_dir_ord]) {
+                        sum |= 1 << 30;
+                    }
+                    if (sum >= best_score) {
+                        best = Direction.NORTH;
+                        best_score = sum;
+                    }
+                }
+                if (rc.canMove(Direction.NORTHEAST)) {
+                    var next = my_loc.add(Direction.NORTHEAST);
+                    int sum = 0;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        var e_loc = em_infos[j].loc;
+                        int dist = next.distanceSquaredTo(e_loc);
+                        sum += dist;
+                    }
+                    if (safe_pose[1][my_dir_ord]) {
+                        sum |= 1 << 30;
+                    }
+                    if (sum >= best_score) {
+                        best = Direction.NORTHEAST;
+                        best_score = sum;
+                    }
+                }
+                if (rc.canMove(Direction.EAST)) {
+                    var next = my_loc.add(Direction.EAST);
+                    int sum = 0;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        var e_loc = em_infos[j].loc;
+                        int dist = next.distanceSquaredTo(e_loc);
+                        sum += dist;
+                    }
+                    if (safe_pose[2][my_dir_ord]) {
+                        sum |= 1 << 30;
+                    }
+                    if (sum >= best_score) {
+                        best = Direction.EAST;
+                        best_score = sum;
+                    }
+                }
+                if (rc.canMove(Direction.SOUTHEAST)) {
+                    var next = my_loc.add(Direction.SOUTHEAST);
+                    int sum = 0;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        var e_loc = em_infos[j].loc;
+                        int dist = next.distanceSquaredTo(e_loc);
+                        sum += dist;
+                    }
+                    if (safe_pose[3][my_dir_ord]) {
+                        sum |= 1 << 30;
+                    }
+                    if (sum >= best_score) {
+                        best = Direction.SOUTHEAST;
+                        best_score = sum;
+                    }
+                }
+                if (rc.canMove(Direction.SOUTH)) {
+                    var next = my_loc.add(Direction.SOUTH);
+                    int sum = 0;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        var e_loc = em_infos[j].loc;
+                        int dist = next.distanceSquaredTo(e_loc);
+                        sum += dist;
+                    }
+                    if (safe_pose[4][my_dir_ord]) {
+                        sum |= 1 << 30;
+                    }
+                    if (sum >= best_score) {
+                        best = Direction.SOUTH;
+                        best_score = sum;
+                    }
+                }
+                if (rc.canMove(Direction.SOUTHWEST)) {
+                    var next = my_loc.add(Direction.SOUTHWEST);
+                    int sum = 0;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        var e_loc = em_infos[j].loc;
+                        int dist = next.distanceSquaredTo(e_loc);
+                        sum += dist;
+                    }
+                    if (safe_pose[5][my_dir_ord]) {
+                        sum |= 1 << 30;
+                    }
+                    if (sum >= best_score) {
+                        best = Direction.SOUTHWEST;
+                        best_score = sum;
+                    }
+                }
+                if (rc.canMove(Direction.WEST)) {
+                    var next = my_loc.add(Direction.WEST);
+                    int sum = 0;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        var e_loc = em_infos[j].loc;
+                        int dist = next.distanceSquaredTo(e_loc);
+                        sum += dist;
+                    }
+                    if (safe_pose[6][my_dir_ord]) {
+                        sum |= 1 << 30;
+                    }
+                    if (sum >= best_score) {
+                        best = Direction.WEST;
+                        best_score = sum;
+                    }
+                }
+                if (rc.canMove(Direction.NORTHWEST)) {
+                    var next = my_loc.add(Direction.NORTHWEST);
+                    int sum = 0;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        var e_loc = em_infos[j].loc;
+                        int dist = next.distanceSquaredTo(e_loc);
+                        sum += dist;
+                    }
+                    if (safe_pose[7][my_dir_ord]) {
+                        sum |= 1 << 30;
+                    }
+                    if (sum >= best_score) {
+                        best = Direction.NORTHWEST;
+                        best_score = sum;
+                    }
+                }
+                {
+                    var next = my_loc.add(Direction.CENTER);
+                    int sum = 0;
+                    for (int j = n_enemies; --j >= 0; ) {
+                        var e_loc = em_infos[j].loc;
+                        int dist = next.distanceSquaredTo(e_loc);
+                        sum += dist;
+                    }
+                    if (safe_pose[8][my_dir_ord]) {
+                        sum |= 1 << 30;
+                    }
+                    if (sum >= best_score) {
+                        best = Direction.CENTER;
+                        best_score = sum;
                     }
                 }
 
@@ -1398,29 +4235,5 @@ public class Combat {
         }
 
         return false;
-    }
-
-    public static void attack_enemy() throws GameActionException {
-        RobotController rc = Unit.rc;
-        EnemyMicroInfo best = null;
-        int bestscore = 0;
-        for (int i = n_enemies; --i >= 0;) {
-            var em_info = em_infos[i];
-            var e_loc = em_info.loc;
-            if (rc.canAttack(e_loc)) {
-                int score = em_info.health;
-                if(score > bestscore) {
-                    bestscore = score;
-                    best = em_info;
-                }
-            }
-        }
-        if(best != null) {
-            best.attack();
-        }
-    }
-
-    public static void life_support() {
-        // TODO
     }
 }
