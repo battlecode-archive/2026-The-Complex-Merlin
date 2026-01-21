@@ -3,6 +3,8 @@ package lactosetolerantalexa;
 import battlecode.common.*;
 
 public class KingMicro {
+    public static StringBuilder banned = new StringBuilder();
+
     public static void do_micro() throws GameActionException  {
         RobotController rc = Unit.rc;
         if (!rc.isMovementReady()) return;
@@ -71,41 +73,29 @@ public class KingMicro {
         if (!rc.isMovementReady() || Endgame.active()) return;
 
         boolean[] can_move = new boolean[9];
-        long r0 = Bfs.king_pass0;
 
-        if ((r0 & 0b10000000000000000000000000000000000000L) > 0) {
-            can_move[5] = rc.canMove(Direction.SOUTHWEST);
+        var my_loc = rc.getLocation();
+        char hash = (char) (my_loc.x << 6 | my_loc.y);
+        var banned = KingMicro.banned;
+        if (banned.indexOf(String.valueOf(hash)) == -1) {
+            if (Bfs.check_king_bad()) {
+                banned.append(hash);
+            } else {
+                can_move[8] = true;
+            }
         }
 
-        if ((r0 & 0b1000000000000000000000000000000000000000L) > 0) {
-            can_move[3] = rc.canMove(Direction.SOUTHEAST);
+        var directions = Unit.directions;
+        for (int i = 8; --i >= 0;) {
+            var dir = directions[i];
+            if (rc.canMove(dir)) {
+                var loc = my_loc.add(dir);
+                hash = (char) (loc.x << 6 | loc.y);
+                if (banned.indexOf(String.valueOf(hash)) == -1) {
+                    can_move[i] = true;
+                }
+            }
         }
-
-        if ((r0 & 0b100000000000000000000000000000000000000000000000000000000000L) > 0) {
-            can_move[1] = rc.canMove(Direction.NORTHEAST);
-        }
-
-        if ((r0 & 0b1000000000000000000000000000000000000000000000000000000000L) > 0) {
-            can_move[7] = rc.canMove(Direction.NORTHWEST);
-        }
-
-        if ((r0 & 0b100000000000000000000000000000000000000L) > 0) {
-            can_move[4] = rc.canMove(Direction.SOUTH);
-        }
-
-        if ((r0 & 0b100000000000000000000000000000000000000000000000L) > 0) {
-            can_move[6] = rc.canMove(Direction.WEST);
-        }
-
-        if ((r0 & 0b10000000000000000000000000000000000000000000000000L) > 0) {
-            can_move[2] = rc.canMove(Direction.EAST);
-        }
-
-        if ((r0 & 0b10000000000000000000000000000000000000000000000000000000000L) > 0) {
-            can_move[0] = rc.canMove(Direction.NORTH);
-        }
-
-        can_move[8] = (r0 & 0b1000000000000000000000000000000000000000000000000L) > 0;
 
         RobotInfo[] ally_infos = Unit.ally_infos;
         Direction[] dirs = new Direction[ally_infos.length];
@@ -126,7 +116,7 @@ public class KingMicro {
             rc.move(dirs[Rng.xss() % sz]);
         } else if (!can_move[8]) {
             dirs = new Direction[8];
-            Direction[] directions = Unit.directions;
+            directions = Unit.directions;
             for (int i = 8; --i >= 0;) {
                 if (can_move[i]) {
                     dirs[sz++] = directions[i];
@@ -141,7 +131,7 @@ public class KingMicro {
     public static void hunt_cheese() throws Exception {
         RobotController rc = Unit.rc;
         MapLocation loc = rc.getLocation();
-        if (!rc.isMovementReady() || Endgame.active()) return;
+        if (!rc.isMovementReady()) return;
 
         MapInfo[] map_infos = rc.senseNearbyMapInfos();
         MapLocation closest_cheese = null;

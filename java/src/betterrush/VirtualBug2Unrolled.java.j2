@@ -1,37 +1,5 @@
-{% set name = [
-                  "NORTH",
-                  "NORTHEAST",
-                  "EAST",
-                  "SOUTHEAST",
-                  "SOUTH",
-                  "SOUTHWEST",
-                  "WEST",
-                  "NORTHWEST"
-              ] %}
-{% set DX = [
-                0,
-                1,
-                1,
-                1,
-                0,
-                -1,
-                -1,
-                -1,
-                0
-            ] %}
-{% set DY = [
-                1,
-                1,
-                0,
-                -1,
-                -1,
-                -1,
-                0,
-                1,
-                0
-            ] %}
 package lactosetolerantalexa;
-
+{% set name = ["NORTH", "NORTHEAST", "EAST", "SOUTHEAST", "SOUTH", "SOUTHWEST", "WEST", "NORTHWEST", "CENTER"] %}{% set DX = [0, 1, 1, 1, 0, -1, -1, -1, 0] %}{% set DY = [1, 1, 0, -1, -1, -1, 0, 1, 0] %}
 import battlecode.common.*;
 
 public class VirtualBug2Unrolled implements Nav{
@@ -49,11 +17,16 @@ public class VirtualBug2Unrolled implements Nav{
     public void reset() {
         System.out.println("Lol reset");
         target = null;
-    }
+    }{% for tag in ["", "_ignore_dirt"] %}
 
     @Override
-    public void move(MapLocation target) throws Exception {
-        RobotController rc = Unit.rc;
+    public void move{{ tag }}(MapLocation target) throws Exception {
+        RobotController rc = Unit.rc;{% if not tag %}
+        if (rc.getRoundNum() <= 2000) {
+            move_ignore_dirt(target);
+            return;
+        }{% endif %}
+
         MapLocation my_loc = rc.getLocation();
 
         if (!target.equals(this.target)) {
@@ -78,11 +51,11 @@ public class VirtualBug2Unrolled implements Nav{
 //            System.out.println("Target " + target + " not on map??");
         }
 
-        MapLocation unknown = simulate(6);
+        MapLocation unknown = simulate{{ tag }}(6);
         Unit.debug("unk", unknown);
         if (unknown != null && my_loc.distanceSquaredTo(unknown) <= 20) {
             if (rc.canTurn()) {
-                if (Clock.getBytecodesLeft() >= 5000) {
+                if (Clock.getBytecodesLeft() >= 6500) {
                     Direction opt = my_loc.directionTo(unknown), cur = rc.getDirection();
 
                     Unit.debug("opt", opt);
@@ -96,10 +69,8 @@ public class VirtualBug2Unrolled implements Nav{
                     rc.turn(opt);
                     Sensing.sense(true);
                     Bfs.compute_pass();
-                    long[] r = Bfs.compute_reach(Bfs.pass0, Bfs.pass1);
-                    Bfs.reach0 = r[0];
-                    Bfs.reach1 = r[1];
-                    simulate(5);
+                    Bfs.compute_reach();
+                    simulate{{ tag }}(5);
                 }
             }
         }
@@ -122,14 +93,14 @@ public class VirtualBug2Unrolled implements Nav{
                 break;
             }
 
-            if (Bfs.move(cur, true)) {
+            if (Bfs.move{{ tag }}(cur, true)) {
                 last_reach = len - 1 - i;
                 return;
             }
         }
 
         while (last_reach + 1 < len) {
-            if (locs[last_reach].equals(my_loc) || Bfs.can_reach(locs[last_reach + 1])) {
+            if (locs[last_reach].equals(my_loc) || Bfs.can_reach{{ tag }}(locs[last_reach + 1])) {
                 ++last_reach;
             } else {
                 break;
@@ -137,7 +108,7 @@ public class VirtualBug2Unrolled implements Nav{
         }
 
         for (int t = 10; --t >= 0 && last_reach > 0;) {
-            if (Bfs.can_reach(locs[last_reach])) {
+            if (Bfs.can_reach{{ tag }}(locs[last_reach])) {
                 break;
             } else {
                 if (locs[last_reach - 1].equals(my_loc)) {
@@ -150,7 +121,7 @@ public class VirtualBug2Unrolled implements Nav{
 
         MapLocation cur = locs[last_reach];
         rc.setIndicatorDot(cur, 255, 0, 0);
-        if (!Bfs.move(cur)) {
+        if (!Bfs.move{{ tag }}(cur)) {
             // Ggs
             backup.move(cur);
             Unit.debug("ggs" + rc.getDirection());
@@ -163,7 +134,7 @@ public class VirtualBug2Unrolled implements Nav{
      * @param t number of steps
      * @return the unseen cell blocking further progress, if any
      */
-    public MapLocation simulate(int t) throws Exception {
+    public MapLocation simulate{{ tag }}(int t) throws Exception {
         RobotController rc = Unit.rc;
         MapLocation[] locs = this.locs;
         StringBuilder path = this.path;
@@ -174,7 +145,7 @@ public class VirtualBug2Unrolled implements Nav{
             int len = this.len;
             MapLocation loc = locs[len - 1];
             rc.setIndicatorDot(loc, 0, t * 50, 0);
-            if (loc.isAdjacentTo(target)) break;
+            if (loc.equals(target)) break;
 
             int idx = path.length();
             if (idx >= 8) {
@@ -194,7 +165,8 @@ public class VirtualBug2Unrolled implements Nav{
                 switch (pass[next.y].charAt(next.x)) {
                     case '0': return next;
                     default: can_move = false;
-                    case '1':
+                    case '1':{% if tag == "_ignore_dirt" %}
+                    case '2':{% endif %}
                 }
             }
 
@@ -211,10 +183,10 @@ public class VirtualBug2Unrolled implements Nav{
                     start = loc;
                     if (Clock.getBytecodesLeft() >= 3000) {
                         // Running eight steps of lookahead in both directions uses <2000 bytecode
-                        int left_score = lookahead_left();
+                        int left_score = lookahead_left{{ tag }}();
                         MapLocation left_end = end;
 
-                        int right_score = lookahead_right();
+                        int right_score = lookahead_right{{ tag }}();
                         MapLocation right_end = end;
                         Unit.debug(left_score, left_end, "vs", right_score, right_end);
 
@@ -284,13 +256,14 @@ public class VirtualBug2Unrolled implements Nav{
                             switch (pass[y].charAt(x)) {
                                 case '0':
                                     return loc.add(Direction.{{name[(i - j + 8) % 8]}});
-                                case '1':
+                                case '1':{% if tag == "_ignore_dirt" %}
+                                case '2':{% endif %}
                                     if (close_enough && prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
                                         this.start = null;
                                         if (can_move) {
                                             locs[len] = loc.add(dir);
                                         } else {
-                                            return simulate(t + 1);
+                                            return simulate{{ tag }}(t + 1);
                                         }
                                     } else {
                                         locs[len] = loc.add(Direction.{{name[(i - j + 8) % 8]}});
@@ -311,13 +284,14 @@ public class VirtualBug2Unrolled implements Nav{
                             switch (pass[y].charAt(x)) {
                                 case '0':
                                     return loc.add(Direction.{{name[(i + j + 8) % 8]}});
-                                case '1':
+                                case '1':{% if tag == "_ignore_dirt" %}
+                                case '2':{% endif %}
                                     if (close_enough && prod * (dx * (y - y0) - (x - x0) * dy) <= 0) {
                                         this.start = null;
                                         if (can_move) {
                                             locs[len] = loc.add(dir);
                                         } else {
-                                            return simulate(t + 1);
+                                            return simulate{{ tag }}(t + 1);
                                         }
                                     } else {
                                         locs[len] = loc.add(Direction.{{name[(i + j + 8) % 8]}});
@@ -336,7 +310,7 @@ public class VirtualBug2Unrolled implements Nav{
         return null;
     }
 
-    public int lookahead_left() throws Exception {
+    public int lookahead_left{{ tag }}() throws Exception {
         RobotController rc = Unit.rc;
         MapLocation loc = locs[len - 1], start = this.start, target = this.target;
         StringBuilder[] pass = Unit.pass;
@@ -351,8 +325,8 @@ public class VirtualBug2Unrolled implements Nav{
 
         for (int t = 8; --t >= 0;) {
             rc.setIndicatorDot(loc, 255, 150, 0);
-            if (loc.isAdjacentTo(target)) return t;
             end = loc;
+            if (loc.isAdjacentTo(target)) return t;
 
             Direction dir = loc.directionTo(target);
             MapLocation next = loc.add(dir);
@@ -361,7 +335,8 @@ public class VirtualBug2Unrolled implements Nav{
                 switch (pass[next.y].charAt(next.x)) {
                     case '0': return -1;
                     default: can_move = false;
-                    case '1':
+                    case '1':{% if tag == "_ignore_dirt" %}
+                    case '2':{% endif %}
                 }
             }
 
@@ -380,7 +355,8 @@ public class VirtualBug2Unrolled implements Nav{
                         switch (pass[y].charAt(x)) {
                             case '0':
                                 return -1;
-                            case '1':
+                            case '1':{% if tag == "_ignore_dirt" %}
+                            case '2':{% endif %}
                                 int cur_prod = a * x + b * y + c;
                                 if (close_enough) {
                                     if (prod * cur_prod <= 0) {
@@ -400,7 +376,7 @@ public class VirtualBug2Unrolled implements Nav{
         return -1;
     }
 
-    public int lookahead_right() throws Exception {
+    public int lookahead_right{{ tag }}() throws Exception {
         RobotController rc = Unit.rc;
         MapLocation loc = locs[len - 1], start = this.start, target = this.target;
         StringBuilder[] pass = Unit.pass;
@@ -415,8 +391,8 @@ public class VirtualBug2Unrolled implements Nav{
 
         for (int t = 8; --t >= 0;) {
             rc.setIndicatorDot(loc, 0, 0, 255);
-            if (loc.isAdjacentTo(target)) return t;
             end = loc;
+            if (loc.isAdjacentTo(target)) return t;
 
             Direction dir = loc.directionTo(target);
             MapLocation next = loc.add(dir);
@@ -425,7 +401,8 @@ public class VirtualBug2Unrolled implements Nav{
                 switch (pass[next.y].charAt(next.x)) {
                     case '0': return -1;
                     default: can_move = false;
-                    case '1':
+                    case '1':{% if tag == "_ignore_dirt" %}
+                    case '2':{% endif %}
                 }
             }
 
@@ -443,7 +420,8 @@ public class VirtualBug2Unrolled implements Nav{
                         switch (pass[y].charAt(x)) {
                             case '0':
                                 return -1;
-                            case '1':
+                            case '1':{% if tag == "_ignore_dirt" %}
+                            case '2':{% endif %}
                                 int cur_prod = a * x + b * y + c;
                                 if (close_enough) {
                                     if (prod * cur_prod <= 0) {
@@ -461,5 +439,5 @@ public class VirtualBug2Unrolled implements Nav{
         }
         
         return -1;
-    }
+    }{% endfor %}
 }

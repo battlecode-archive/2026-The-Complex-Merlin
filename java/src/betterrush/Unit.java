@@ -25,7 +25,7 @@ public class Unit {
     public static StringBuilder cheeses = new StringBuilder();
 
     public static StringBuilder mines = new StringBuilder(), mines_queue = new StringBuilder();
-    public static int[] mines_visit_time = new int[100];
+    public static int[] mines_visit_time = new int[55];
 
     public static int cost_when_born;
     public static int born_turn;
@@ -38,13 +38,21 @@ public class Unit {
 
     public static int[] log_num = {0, 1, 2, 5, 10, 17, 26, 37, 50, 65, 101};
 
+    public static MapLocation summon_location;
+
+    public static boolean i_will_die_for_the_greater_good = false;
+
+    public static boolean go_home = false;
+
     public static int seen_by_cat_counter = 0;
 
     Unit(RobotController rc) throws Exception {
         Unit.rc = rc;
         Rng.seed();
-        W = rc.getMapWidth();
-        H = rc.getMapHeight();
+        int W = rc.getMapWidth();
+        int H = rc.getMapHeight();
+        Unit.W = W;
+        Unit.H = H;
         centre = new MapLocation(W / 2, H / 2);
         pass = new StringBuilder[H + 1];
         seen = new StringBuilder[H];
@@ -61,16 +69,11 @@ public class Unit {
 
         if (rc.getType() == UnitType.BABY_RAT) {
             cost_when_born = rc.getCurrentRatCost();
-            if (cost_when_born <= 10) explore_target = new MapLocation(W / 2, H / 2);
+            explore_target = Exploration.initial_target(rc.getRoundNum() - 2);
         }
 
         Unit.born_turn = rc.getRoundNum();
         Symmetry.init();
-        MapLocation loc = rc.getLocation();
-        int x = loc.x, y = loc.y;
-        Exploration.queue.append((char) (((W - 1 - x) >>> 1) << 5 | (H - 1 - y) >>> 1));
-        Exploration.queue.append((char) ((x >>> 1) << 5 | (H - 1 - y) >>> 1));
-        Exploration.queue.append((char) (((W - 1 - x) >>> 1) << 5 | y >>> 1));
     }
 
 
@@ -79,7 +82,6 @@ public class Unit {
 
         Sensing.sense(false);
         Stats.update();
-        Symmetry.update();
         Bfs.compute_pass();
 
         if (rc.getType() == UnitType.RAT_KING) {
@@ -109,7 +111,7 @@ public class Unit {
                 if (rc.getRoundNum() != round) {
                     System.out.println("OVERFLOW " + round + " -> " + rc.getRoundNum());
                     rc.setTimelineMarker("OVERFLOW " + rc.getType() + " " + rc.getLocation(), 255, 255, 0);
-                    rc.resign();
+//                    rc.resign();
                 }
                 rc.setIndicatorString(indicator);
                 indicator = "";
@@ -119,7 +121,9 @@ public class Unit {
     }
 
     public static void debug(Object... o) {
-        indicator += "\n";
-        for (Object oi : o) indicator += oi + " ";
+        String s = "";
+        for (Object oi : o) s += oi + " ";
+        indicator += "\n" + s;
+        System.out.println(s);
     }
 }

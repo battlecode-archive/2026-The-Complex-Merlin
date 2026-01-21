@@ -1,0 +1,701 @@
+package lactosetolerantalexa;
+{% set name = ["NORTH", "NORTHEAST", "EAST", "SOUTHEAST", "SOUTH", "SOUTHWEST", "WEST", "NORTHWEST", "CENTER"] %}{% set DX = [0, 1, 1, 1, 0, -1, -1, -1, 0] %}{% set DY = [1, 1, 0, -1, -1, -1, 0, 1, 0] %}{% set mask = [0b10000000000000000000000000000000000000000000000000000000000, 0b100000000000000000000000000000000000000000000000000000000000, 0b10000000000000000000000000000000000000000000000000, 0b1000000000000000000000000000000000000000, 0b100000000000000000000000000000000000000, 0b10000000000000000000000000000000000000, 0b100000000000000000000000000000000000000000000000, 0b1000000000000000000000000000000000000000000000000000000000] %}
+import battlecode.common.*;
+
+public class Bfs {
+    public static long pass0, pass1, reach0, reach1;
+    public static long pass_ignore_dirt0, pass_ignore_dirt1, reach_ignore_dirt0, reach_ignore_dirt1;
+    public static long ally0, ally1, enemy0, enemy1, cat0, cat1, king_pass0, king_pass1;
+    public static boolean clear;
+
+    public static long[] compute_mask(StringBuilder locs) {
+        MapLocation loc = Unit.rc.getLocation();
+        int x0 = loc.x, y0 = loc.y;
+
+        long m0 = 0, m1 = 0;
+        for (int i = locs.length(); --i >= 0;) {
+            int hash = locs.charAt(i);
+            int x = hash >>> 6, y = hash & 63;
+            int dx = x - x0, dy = y - y0;
+            if (dy <= 1) {
+                if (dy >= -4 && dx >= -4 && dx <= 4) {
+                    m0 |= 1L << (dx + dy * 10 + 48);
+                }
+            } else {
+                if (dy <= 4 && dx >= -4 && dx <= 4) {
+                    m1 |= 1L << (dx + dy * 10 - 16);
+                }
+            }
+        }
+
+        return new long[]{m0, m1};
+    }
+
+    public static long[] compute_adj_mask(StringBuilder locs) {
+        MapLocation loc = Unit.rc.getLocation();
+        int x0 = loc.x, y0 = loc.y;
+
+        long m0 = 0, m1 = 0;
+        for (int i = locs.length(); --i >= 0;) {
+            int hash = locs.charAt(i);
+            int x = hash >>> 6, y = hash & 63;
+            int dx = x - x0, dy = y - y0;
+            if (dy <= 1) {
+                if (dy >= -4 && dx >= -4 && dx <= 4) {
+                    m0 |= 1L << (dx + dy * 10 + 48);
+                }
+            } else {
+                if (dy <= 4 && dx >= -4 && dx <= 4) {
+                    m1 |= 1L << (dx + dy * 10 - 16);
+                }
+            }
+        }
+
+        m0 |= (m0 << 1) | (m0 >>> 1);
+        m1 |= (m1 << 1) | (m1 >>> 1);
+        m0 |= (m0 >>> 10) | (m1 << 54);
+        m1 = (m1 >>> 10 | m1 | m1 << 10 | m0 >>> 54);
+        m0 = (m0 << 10 | m0);
+
+        return new long[]{m0, m1};
+    }
+
+    /**
+     * ~800 bytecode
+     */
+    public static void compute_pass() {
+        RobotController rc = Unit.rc;
+        StringBuilder[] pass = Unit.pass;
+        MapLocation loc = rc.getLocation();
+        int x = loc.x, y = loc.y;
+        long pass0 = 0, pass1 = 0, pass_ignore_dirt0 = 0, pass_ignore_dirt1 = 0;
+        int a9 = 0b111111111, shift = x + 59 - Unit.W;
+        String s;
+        if (shift >= 0) {
+            switch (y) {
+                default:
+                    s = pass[y - 4].toString().replace('3', '0');
+                    pass0 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) >>> shift & a9) << 4;
+                    pass_ignore_dirt0 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) >>> shift & a9) << 4;
+                case 3:
+                    s = pass[y - 3].toString().replace('3', '0');
+                    pass0 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) >>> shift & a9) << 14;
+                    pass_ignore_dirt0 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) >>> shift & a9) << 14;
+                case 2:
+                    s = pass[y - 2].toString().replace('3', '0');
+                    pass0 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) >>> shift & a9) << 24;
+                    pass_ignore_dirt0 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) >>> shift & a9) << 24;
+                case 1:
+                    s = pass[y - 1].toString().replace('3', '0');
+                    pass0 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) >>> shift & a9) << 34;
+                    pass_ignore_dirt0 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) >>> shift & a9) << 34;
+                case 0:
+                    s = pass[y].toString().replace('3', '0');
+                    pass0 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) >>> shift & a9) << 44;
+                    pass_ignore_dirt0 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) >>> shift & a9) << 44;
+            }
+            switch (Unit.H - y) {
+                default:
+                    s = pass[y + 4].toString().replace('3', '0');
+                    pass1 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) >> shift & a9) << 20;
+                    pass_ignore_dirt1 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) >> shift & a9) << 20;
+                case 4:
+                    s = pass[y + 3].toString().replace('3', '0');
+                    pass1 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) >> shift & a9) << 10;
+                    pass_ignore_dirt1 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) >> shift & a9) << 10;
+                case 3:
+                    s = pass[y + 2].toString().replace('3', '0');
+                    pass1 |= Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) >>> shift & a9;
+                    pass_ignore_dirt1 |= Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) >>> shift & a9;
+                case 2:
+                    s = pass[y + 1].toString().replace('3', '0');
+                    pass0 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) >>> shift & a9) << 54;
+                    pass_ignore_dirt0 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) >>> shift & a9) << 54;
+                case 1:
+            }
+        } else {
+            shift *= -1;
+            switch (y) {
+                default:
+                    s = pass[y - 4].toString().replace('3', '0');
+                    pass0 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) << shift & a9) << 4;
+                    pass_ignore_dirt0 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) << shift & a9) << 4;
+                case 3:
+                    s = pass[y - 3].toString().replace('3', '0');
+                    pass0 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) << shift & a9) << 14;
+                    pass_ignore_dirt0 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) << shift & a9) << 14;
+                case 2:
+                    s = pass[y - 2].toString().replace('3', '0');
+                    pass0 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) << shift & a9) << 24;
+                    pass_ignore_dirt0 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) << shift & a9) << 24;
+                case 1:
+                    s = pass[y - 1].toString().replace('3', '0');
+                    pass0 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) << shift & a9) << 34;
+                    pass_ignore_dirt0 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) << shift & a9) << 34;
+                case 0:
+                    s = pass[y].toString().replace('3', '0');
+                    pass0 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) << shift & a9) << 44;
+                    pass_ignore_dirt0 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) << shift & a9) << 44;
+            }
+            switch (Unit.H - y) {
+                default:
+                    s = pass[y + 4].toString().replace('3', '0');
+                    pass1 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) >> shift & a9) << 20;
+                    pass_ignore_dirt1 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) >> shift & a9) << 20;
+                case 4:
+                    s = pass[y + 3].toString().replace('3', '0');
+                    pass1 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) >> shift & a9) << 10;
+                    pass_ignore_dirt1 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) >> shift & a9) << 10;
+                case 3:
+                    s = pass[y + 2].toString().replace('3', '0');
+                    pass1 |= Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) << shift & a9;
+                    pass_ignore_dirt1 |= Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) << shift & a9;
+                case 2:
+                    s = pass[y + 1].toString().replace('3', '0');
+                    pass0 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) << shift & a9) << 54;
+                    pass_ignore_dirt0 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) << shift & a9) << 54;
+                case 1:
+            }
+        }
+
+        final long ADJ = 0b111000000011100000001110000000000000000000000000000000000000L;
+        clear = (pass0 & ADJ) == ADJ;
+
+        if (rc.getType() == UnitType.RAT_KING) {
+            long king_pass0 = ~pass0 & 0x7fdff7fdff7fdff0L, king_pass1 = ~pass1 & 0x1ff7fdffL;
+
+            king_pass0 |= (king_pass0 << 1) | (king_pass0 >>> 1);
+            king_pass1 |= (king_pass1 << 1) | (king_pass1 >>> 1);
+            king_pass0 |= (king_pass0 >>> 10) | (king_pass1 << 54);
+            king_pass1 = (king_pass1 >>> 10 | king_pass1 | king_pass1 << 10 | king_pass0 >>> 54) & 0x1ff7fdffL;
+            king_pass0 = (king_pass0 << 10 | king_pass0) & 0x7fdff7fdff7fdff0L;
+
+            long temp0 = (king_pass0 << 1) | (king_pass0 >>> 1);
+            long temp1 = (king_pass1 << 1) | (king_pass1 >>> 1);
+            king_pass0 |= (king_pass0 >>> 10) | (king_pass1 << 54);
+            king_pass1 = ~(king_pass1 >>> 10 | king_pass1 | king_pass1 << 10 | king_pass0 >>> 54 | temp1) & 0x1ff7fdffL;
+            king_pass0 = ~(king_pass0 << 10 | king_pass0 | temp0) & 0x7fdff7fdff7fdff0L;
+
+            Bfs.king_pass0 = king_pass0;
+            Bfs.king_pass1 = king_pass1;
+        }
+
+        RobotInfo[] ally_infos = Unit.ally_infos;
+        long ally0 = 0, ally1 = 0;
+        for (int i = 0; i < ally_infos.length; ++i) {
+            RobotInfo ally_info = ally_infos[i];
+
+            MapLocation cur = ally_info.getLocation();
+            int dx = cur.x - loc.x, dy = cur.y - loc.y;
+            if (dy <= 1) {
+                if (dy >= -4 && dx >= -4 && dx <= 4) {
+                    ally0 |= 1L << (dx + dy * 10 + 48);
+                }
+            } else {
+                if (dy <= 4 && dx >= -4 && dx <= 4) {
+                    ally1 |= 1L << (dx + dy * 10 - 16);
+                }
+            }
+
+            if (ally_info.getType() == UnitType.RAT_KING) {
+                ++dy;
+                if (dy <= 1) {
+                    if (dy >= -4 && dx >= -4 && dx <= 4) {
+                        ally0 |= 1L << (dx + dy * 10 + 48);
+                    }
+                } else {
+                    if (dy <= 4 && dx >= -4 && dx <= 4) {
+                        ally1 |= 1L << (dx + dy * 10 - 16);
+                    }
+                }
+
+                ++dx;
+                if (dy <= 1) {
+                    if (dy >= -4 && dx >= -4 && dx <= 4) {
+                        ally0 |= 1L << (dx + dy * 10 + 48);
+                    }
+                } else {
+                    if (dy <= 4 && dx >= -4 && dx <= 4) {
+                        ally1 |= 1L << (dx + dy * 10 - 16);
+                    }
+                }
+
+                --dy;
+                if (dy <= 1) {
+                    if (dy >= -4 && dx >= -4 && dx <= 4) {
+                        ally0 |= 1L << (dx + dy * 10 + 48);
+                    }
+                } else {
+                    if (dy <= 4 && dx >= -4 && dx <= 4) {
+                        ally1 |= 1L << (dx + dy * 10 - 16);
+                    }
+                }
+
+                --dy;
+                if (dy <= 1) {
+                    if (dy >= -4 && dx >= -4 && dx <= 4) {
+                        ally0 |= 1L << (dx + dy * 10 + 48);
+                    }
+                } else {
+                    if (dy <= 4 && dx >= -4 && dx <= 4) {
+                        ally1 |= 1L << (dx + dy * 10 - 16);
+                    }
+                }
+
+                --dx;
+                if (dy <= 1) {
+                    if (dy >= -4 && dx >= -4 && dx <= 4) {
+                        ally0 |= 1L << (dx + dy * 10 + 48);
+                    }
+                } else {
+                    if (dy <= 4 && dx >= -4 && dx <= 4) {
+                        ally1 |= 1L << (dx + dy * 10 - 16);
+                    }
+                }
+
+                --dx;
+                if (dy <= 1) {
+                    if (dy >= -4 && dx >= -4 && dx <= 4) {
+                        ally0 |= 1L << (dx + dy * 10 + 48);
+                    }
+                } else {
+                    if (dy <= 4 && dx >= -4 && dx <= 4) {
+                        ally1 |= 1L << (dx + dy * 10 - 16);
+                    }
+                }
+
+                ++dy;
+                if (dy <= 1) {
+                    if (dy >= -4 && dx >= -4 && dx <= 4) {
+                        ally0 |= 1L << (dx + dy * 10 + 48);
+                    }
+                } else {
+                    if (dy <= 4 && dx >= -4 && dx <= 4) {
+                        ally1 |= 1L << (dx + dy * 10 - 16);
+                    }
+                }
+
+                ++dy;
+                if (dy <= 1) {
+                    if (dy >= -4 && dx >= -4 && dx <= 4) {
+                        ally0 |= 1L << (dx + dy * 10 + 48);
+                    }
+                } else {
+                    if (dy <= 4 && dx >= -4 && dx <= 4) {
+                        ally1 |= 1L << (dx + dy * 10 - 16);
+                    }
+                }
+            }
+        }
+        Bfs.ally0 = ally0;
+        Bfs.ally1 = ally1;
+
+        RobotInfo[] enemy_infos = Unit.enemy_infos;
+        long enemy0 = 0, enemy1 = 0;
+        for (int i = 0; i < enemy_infos.length; ++i) {
+            RobotInfo enemy_info = enemy_infos[i];
+
+            MapLocation cur = enemy_info.getLocation();
+            int dx = cur.x - loc.x, dy = cur.y - loc.y;
+            if (dy <= 1) {
+                if (dy >= -4 && dx >= -4 && dx <= 4) {
+                    enemy0 |= 1L << (dx + dy * 10 + 48);
+                }
+            } else {
+                if (dy <= 4 && dx >= -4 && dx <= 4) {
+                    enemy1 |= 1L << (dx + dy * 10 - 16);
+                }
+            }
+
+            if (enemy_info.getType() == UnitType.RAT_KING) {
+                ++dy;
+                if (dy <= 1) {
+                    if (dy >= -4 && dx >= -4 && dx <= 4) {
+                        enemy0 |= 1L << (dx + dy * 10 + 48);
+                    }
+                } else {
+                    if (dy <= 4 && dx >= -4 && dx <= 4) {
+                        enemy1 |= 1L << (dx + dy * 10 - 16);
+                    }
+                }
+
+                ++dx;
+                if (dy <= 1) {
+                    if (dy >= -4 && dx >= -4 && dx <= 4) {
+                        enemy0 |= 1L << (dx + dy * 10 + 48);
+                    }
+                } else {
+                    if (dy <= 4 && dx >= -4 && dx <= 4) {
+                        enemy1 |= 1L << (dx + dy * 10 - 16);
+                    }
+                }
+
+                --dy;
+                if (dy <= 1) {
+                    if (dy >= -4 && dx >= -4 && dx <= 4) {
+                        enemy0 |= 1L << (dx + dy * 10 + 48);
+                    }
+                } else {
+                    if (dy <= 4 && dx >= -4 && dx <= 4) {
+                        enemy1 |= 1L << (dx + dy * 10 - 16);
+                    }
+                }
+
+                --dy;
+                if (dy <= 1) {
+                    if (dy >= -4 && dx >= -4 && dx <= 4) {
+                        enemy0 |= 1L << (dx + dy * 10 + 48);
+                    }
+                } else {
+                    if (dy <= 4 && dx >= -4 && dx <= 4) {
+                        enemy1 |= 1L << (dx + dy * 10 - 16);
+                    }
+                }
+
+                --dx;
+                if (dy <= 1) {
+                    if (dy >= -4 && dx >= -4 && dx <= 4) {
+                        enemy0 |= 1L << (dx + dy * 10 + 48);
+                    }
+                } else {
+                    if (dy <= 4 && dx >= -4 && dx <= 4) {
+                        enemy1 |= 1L << (dx + dy * 10 - 16);
+                    }
+                }
+
+                --dx;
+                if (dy <= 1) {
+                    if (dy >= -4 && dx >= -4 && dx <= 4) {
+                        enemy0 |= 1L << (dx + dy * 10 + 48);
+                    }
+                } else {
+                    if (dy <= 4 && dx >= -4 && dx <= 4) {
+                        enemy1 |= 1L << (dx + dy * 10 - 16);
+                    }
+                }
+
+                ++dy;
+                if (dy <= 1) {
+                    if (dy >= -4 && dx >= -4 && dx <= 4) {
+                        enemy0 |= 1L << (dx + dy * 10 + 48);
+                    }
+                } else {
+                    if (dy <= 4 && dx >= -4 && dx <= 4) {
+                        enemy1 |= 1L << (dx + dy * 10 - 16);
+                    }
+                }
+
+                ++dy;
+                if (dy <= 1) {
+                    if (dy >= -4 && dx >= -4 && dx <= 4) {
+                        enemy0 |= 1L << (dx + dy * 10 + 48);
+                    }
+                } else {
+                    if (dy <= 4 && dx >= -4 && dx <= 4) {
+                        enemy1 |= 1L << (dx + dy * 10 - 16);
+                    }
+                }
+            }
+        }
+        Bfs.enemy0 = enemy0;
+        Bfs.enemy1 = enemy1;
+
+        RobotInfo[] cat_infos = Unit.cat_infos;
+        long cat0 = 0, cat1 = 0;
+        for (int i = 0; i < cat_infos.length; ++i) {
+            RobotInfo cat_info = cat_infos[i];
+
+            MapLocation cur = cat_info.getLocation();
+            int dx = cur.x - loc.x, dy = cur.y - loc.y;
+            if (dy <= 1) {
+                if (dy >= -4 && dx >= -4 && dx <= 4) {
+                    cat0 |= 1L << (dx + dy * 10 + 48);
+                }
+            } else {
+                if (dy <= 4 && dx >= -4 && dx <= 4) {
+                    cat1 |= 1L << (dx + dy * 10 - 16);
+                }
+            }
+            ++dy;
+            if (dy <= 1) {
+                if (dy >= -4 && dx >= -4 && dx <= 4) {
+                    cat0 |= 1L << (dx + dy * 10 + 48);
+                }
+            } else {
+                if (dy <= 4 && dx >= -4 && dx <= 4) {
+                    cat1 |= 1L << (dx + dy * 10 - 16);
+                }
+            }
+
+            ++dx;
+            if (dy <= 1) {
+                if (dy >= -4 && dx >= -4 && dx <= 4) {
+                    cat0 |= 1L << (dx + dy * 10 + 48);
+                }
+            } else {
+                if (dy <= 4 && dx >= -4 && dx <= 4) {
+                    cat1 |= 1L << (dx + dy * 10 - 16);
+                }
+            }
+
+            --dy;
+            if (dy <= 1) {
+                if (dy >= -4 && dx >= -4 && dx <= 4) {
+                    cat0 |= 1L << (dx + dy * 10 + 48);
+                }
+            } else {
+                if (dy <= 4 && dx >= -4 && dx <= 4) {
+                    cat1 |= 1L << (dx + dy * 10 - 16);
+                }
+            }
+        }
+        Bfs.cat0 = cat0;
+        Bfs.cat1 = cat1;
+
+        if (rc.isMovementReady()) {
+            long adj_robot = 0;{% for i in range(8) %}
+            if (!rc.canMove(Direction.{{ name[i] }})) {
+                adj_robot |= {{ mask[i] }}L;
+            }{% endfor %}
+            pass_ignore_dirt0 &= ~(pass0 & adj_robot);
+            pass0 &= ~adj_robot;
+        }
+
+        Bfs.pass0 = pass0 & ~ally0 & ~enemy0 & ~cat0;
+        Bfs.pass1 = pass1 & ~ally1 & ~enemy1 & ~cat1;
+        Bfs.pass_ignore_dirt0 = pass_ignore_dirt0 & ~ally0 & ~enemy0 & ~cat0;
+        Bfs.pass_ignore_dirt1 = pass_ignore_dirt1 & ~ally1 & ~enemy1 & ~cat1;
+    }
+
+    /**
+     * ~800 bytecode
+     */
+    public static void compute_reach() {
+{% for tag in ["", "_ignore_dirt"] %}{% set r = "reach" + tag %}        long {{ r }}0 = 1L << 48, {{ r }}1 = 0, pass{{ tag }}0 = Bfs.pass{{ tag }}0, pass{{ tag }}1 = Bfs.pass{{ tag }}1;
+
+{% for i in range(15) %}        {{ r }}0 |= ({{ r }}0 << 1) | ({{ r }}0 >>> 1);
+        {{ r }}1 |= ({{ r }}1 << 1) | ({{ r }}1 >>> 1);
+        {{ r }}0 |= ({{ r }}0 >>> 10) | ({{ r }}1 << 54);
+        {{ r }}1 = ({{ r }}1 >>> 10 | {{ r }}1 | {{ r }}1 << 10 | {{ r }}0 >>> 54) & pass{{ tag }}1;
+        {{ r }}0 = ({{ r }}0 << 10 | {{ r }}0) & pass{{ tag }}0;
+
+{% endfor %}        Bfs.{{ r }}0 = {{ r }}0;
+        Bfs.{{ r }}1 = {{ r }}1;
+{% endfor %}    }
+{% for tag in ["", "_ignore_dirt"] %}
+    public static boolean can_reach{{ tag }}(MapLocation target) {
+        MapLocation loc = Unit.rc.getLocation();
+        int dx = target.x - loc.x, dy = target.y - loc.y;
+
+        if (dy <= 1) {
+            if (dy >= -4 && dx >= -4 && dx <= 4) {
+                return (reach{{ tag }}0 >> (dx + dy * 10 + 48) & 1) > 0;
+            }
+        } else {
+            if (dy <= 4 && dx >= -4 && dx <= 4) {
+                return (reach{{ tag }}1 >> (dx + dy * 10 - 16) & 1) > 0;
+            }
+        }
+
+        return false;
+    }
+
+    public static boolean move{{ tag }}(MapLocation target) throws Exception {
+        return move{{ tag }}(target, false);
+    }
+
+    public static boolean move{{ tag }}(MapLocation target, boolean greedy) throws Exception {
+        MapLocation loc = Unit.rc.getLocation();
+        int dx = target.x - loc.x, dy = target.y - loc.y;
+
+        if (dy <= 1) {
+            if (dy >= -4 && dx >= -4 && dx <= 4) {
+                return move{{ tag }}(1L << (dx + dy * 10 + 48), 0, greedy);
+            }
+        } else {
+            if (dy <= 4 && dx >= -4 && dx <= 4) {
+                return move{{ tag }}(0, 1L << (dx + dy * 10 - 16), greedy);
+            }
+        }
+
+        return false;
+    }
+
+    public static boolean move_to_adj{{ tag }}(MapLocation target) throws Exception {
+        MapLocation loc = Unit.rc.getLocation();
+        int dx = target.x - loc.x, dy = target.y - loc.y;
+
+        if (dy <= 1) {
+            if (dy >= -4 && dx >= -4 && dx <= 4) {
+                long r0 = 1L << (dx + dy * 10 + 48), r1 = 0;
+                r0 |= r0 << 1 | r0 >> 1;
+                r1 |= r1 << 1 | r1 >> 1;
+                r0 |= (r0 >>> 10) | (r1 << 54);
+                r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach{{ tag }}1;
+                r0 = (r0 << 10 | r0) & reach{{ tag }}0;
+
+                return move{{ tag }}(r0, r1, false);
+            }
+        } else {
+            if (dy <= 4 && dx >= -4 && dx <= 4) {
+                long r0 = 0, r1 = 1L << (dx + dy * 10 - 16);
+                r0 |= r0 << 1 | r0 >> 1;
+                r1 |= r1 << 1 | r1 >> 1;
+                r0 |= (r0 >>> 10) | (r1 << 54);
+                r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach{{ tag }}1;
+                r0 = (r0 << 10 | r0) & reach{{ tag }}0;
+
+                return move{{ tag }}(r0, r1, false);
+            }
+        }
+
+        return false;
+    }
+
+    public static void move_adj{{ tag }}(long r0, boolean greedy) throws Exception {
+        if ((r0 & 0b1000000000000000000000000000000000000000000000000L) > 0) return;
+
+        RobotController rc = Unit.rc;
+        Direction my_dir = rc.getDirection();{% if tag == "_ignore_dirt" %}
+        MapLocation loc = rc.getLocation();
+        StringBuilder[] pass = Unit.pass;{% endif %}
+
+        long score = 0;
+        Direction best = null;
+
+        if (rc.canTurn()) { {% for i in range(8) %}
+            if ((r0 & {{ mask[i] }}L) > 0) {
+                if (rc.canMove(Direction.{{ name[i] }})) {
+                    long cur = {{ 4 if i % 2 else 3 }}L << 31 | Rng.mcg();
+                    switch (my_dir) {
+                        case Direction.{{ name[(i + 6) % 8] }}:
+                        case Direction.{{ name[(i + 2) % 8] }}:
+                            cur += 3L << 33;
+                            break;
+                        case Direction.{{ name[(i + 7) % 8] }}:
+                        case Direction.{{ name[(i + 1) % 8] }}:
+                            cur += 2L << 33;
+                            break;
+                        case Direction.{{ name[i] }}:
+                            cur += 1L << 33;
+                    }
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.{{ name [i] }};
+                    }
+                }{% if tag == "_ignore_dirt" %} else {
+                    int x = loc.x, y = loc.y;
+                    {% if DX[i] > 0 %}++x; {% endif %}{% if DX[i] < 0 %}--x; {% endif %}{% if DY[i] > 0 %}++y; {% endif %}{% if DY[i] < 0 %}--y; {% endif %}
+                    if (x >= 0 && y >= 0) {
+                        if (pass[y].charAt(x) == '2') {
+                            long cur = {{ 2 if i % 2 else 1 }}L << 31 | Rng.mcg();
+                            if (cur >= score) {
+                                score = cur;
+                                best = Direction.{{ name [i] }};
+                            }
+                        }
+                    }
+                }{% endif %}
+            }{% endfor %}
+        } else { {% for i in range(8) %}
+            if ((r0 & {{ mask[i] }}L) > 0) {
+                if (rc.canMove(Direction.{{ name[i] }})) {
+                    long cur = {{ 4 if i % 2 else 3 }}L << 31 | Rng.mcg();
+                    switch (my_dir) {
+                        case Direction.{{ name[i] }}:
+                            cur += 1L << 33;
+                    }
+                    if (cur >= score) {
+                        score = cur;
+                        best = Direction.{{ name [i] }};
+                    }
+                }{% if tag == "_ignore_dirt" %} else {
+                    int x = loc.x, y = loc.y;
+                    {% if DX[i] > 0 %}++x; {% endif %}{% if DX[i] < 0 %}--x; {% endif %}{% if DY[i] > 0 %}++y; {% endif %}{% if DY[i] < 0 %}--y; {% endif %}
+                    if (x >= 0 && y >= 0) {
+                        if (pass[y].charAt(x) == '2') {
+                            long cur = {{ 2 if i % 2 else 1 }}L << 31 | Rng.mcg();
+                            if (cur >= score) {
+                                score = cur;
+                                best = Direction.{{ name [i] }};
+                            }
+                        }
+                    }
+                }{% endif %}
+            }{% endfor %}
+        }
+
+        if (best != null) {
+            Movement.move{{ tag }}(best);
+        }
+    }
+{% endfor %}
+    public static boolean move(long r0, long r1, boolean greedy) throws Exception {
+        if ((r0 & 0b1000000000000000000000000000000000000000000000000L) > 0) return true;
+
+        long reach0 = Bfs.reach0, reach1 = Bfs.reach1;
+        r0 &= reach0;
+        r1 &= reach1;
+        if ((r0 | r1) == 0) return false;
+        final long ADJ = 0b111000000011100000001110000000000000000000000000000000000000L;
+
+{% for i in range(16) %}{% if i %}        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+
+{% endif %}        if ((r0 & ADJ) > 0) {
+            move_adj(r0, greedy);
+            return true;
+        }
+
+{% endfor %}        throw new Exception("No shortest path");
+    }
+
+    public static boolean move_ignore_dirt(long r0, long r1, boolean greedy) throws Exception {
+        if ((r0 & 0b1000000000000000000000000000000000000000000000000L) > 0) return true;
+
+        long reach0 = Bfs.reach0, reach1 = Bfs.reach1, reach_ignore_dirt0 = Bfs.reach_ignore_dirt0, reach_ignore_dirt1 = Bfs.reach_ignore_dirt1;
+        long rid0 = r0 & reach_ignore_dirt0, rid1 = r1 & reach_ignore_dirt1;
+        if ((rid0 | rid1) == 0) return false;
+        r0 &= reach0;
+        r1 &= reach1;
+        final long ADJ = 0b111000000011100000001110000000000000000000000000000000000000L;
+{% for i in range(16) %}{% if i %}
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+        r0 = (r0 << 10 | r0) & reach0;
+{% endif %}
+        if ((r0 & ADJ) > 0) {
+            move_adj(r0, greedy);
+            return true;
+        }
+{% if i %}
+        rid0 |= rid0 << 1 | rid0 >> 1;
+        rid1 |= rid1 << 1 | rid1 >> 1;
+        rid0 |= (rid0 >>> 10) | (rid1 << 54);
+        rid1 = (rid1 >>> 10 | rid1 | rid1 << 10 | rid0 >>> 54) & reach_ignore_dirt1;
+        rid0 = (rid0 << 10 | rid0) & reach_ignore_dirt0;
+{% endif %}
+        if ((rid0 & ADJ) > 0) {
+            r0 |= r0 << 1 | r0 >> 1;
+            r1 |= r1 << 1 | r1 >> 1;
+            r0 |= (r0 >>> 10) | (r1 << 54);
+            r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & reach1;
+            r0 = (r0 << 10 | r0) & reach0;
+
+            if ((r0 & ADJ) > 0) {
+                move_adj(r0, greedy);
+                return true;
+            }
+
+            move_adj_ignore_dirt(rid0, greedy);
+            return true;
+        }
+{% endfor %}
+        throw new Exception("No shortest path");
+    }
+}

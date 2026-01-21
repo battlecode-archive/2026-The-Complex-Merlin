@@ -2,621 +2,1228 @@ package betterrush;
 
 import battlecode.common.*;
 
+/**
+ * If carrying ally:
+ * - You should put them down
+ * If carrying enemy:
+ * - If you can move to a location where you can throw at a known enemy and not be picked up by anyone, do that
+ * - If there is an enemy you remember but can't see and you can move to a location where you can throw at them, turn first and check again
+ * - If there is an enemy you remember but can't see but you can't move to a location where you can throw, turn towards them
+ * - If you only have ~5 turns left of carrying nav to wall and throw
+ * - Otherwise walk in the general direction of enemy
+ * For each enemy you can see:
+ * - If you have more health than them, try move to an adj safe pose
+ * For each enemy you can see:
+ * - Try move to an adj safe pose where they can't see you
+ * If we can carry an enemy, do so
+ * If we can attack an enemy, do so
+ * If we can act:
+ * - Move to a safe loc
+ * - If we can't reach anyone, minimise distance to closest
+ * - Tiebreak: maximise sum of enemy distances
+ * - Attack
+ * Else:
+ * - Move to a safe loc that maximises sum of enemy distances
+ */
+
 public class Combat {
-    public static void handle_throwing() throws Exception {
+    public static boolean allowed_turn;
+    public static EnemyMicroInfo[] em_infos = new EnemyMicroInfo[30], king_infos = new EnemyMicroInfo[5];
+    public static int n_enemies, n_kings;
+    public static MapLocation danger;
+    public static int danger_expiry = 0, health;
+    public static MapLocation carried_loc = null;
+    public static StringBuilder ids = new StringBuilder();
+    public static MapLocation wall_target, throw_target, predicted_king, prev;
+    public static int idleness;
+
+    public static boolean update_is_carried() throws GameActionException {
         RobotController rc = Unit.rc;
-        RobotInfo carrying = rc.getCarrying();
-        if (carrying == null || carrying.getTeam() == rc.getTeam()) return;
-
-        MapLocation loc = rc.getLocation();
-        Direction my_dir = rc.getDirection();
-        Unit.debug("Throw target " + Unit.throw_target);
-        Unit.debug("Wall target " + Unit.wall_target);
-
-        Team team = rc.getTeam();
-        StringBuilder[] pass = Unit.pass;
-        MapLocation best = null;
-        long score = 1L << 31;
-        for (Direction cur: Unit.directions) {
-            MapLocation mid = loc.add(cur);
-            if (rc.onTheMap(mid)) {
-                if (pass[mid.y].charAt(mid.x) == '1') {
-                    MapLocation wall = mid.add(cur);
-                    if (!rc.onTheMap(wall) || pass[wall.y].charAt(wall.x) >= '2') {
-                        long cur_score = 0;
-                        RobotInfo occupant;
-                        switch (cur.ordinal() - my_dir.ordinal()) {
-                            case 0:
-                                occupant = rc.senseRobotAtLocation(mid);
-                                if (occupant == null) {
-                                    cur_score = 7L << 31;
-                                } else if (occupant.getCarryingRobot() == null || occupant.getTeam() != team) {
-                                    cur_score = 5L << 31;
-                                }
-                                break;
-                            case 2:
-                            case -2:
-                            case 6:
-                            case -6:
-                                cur_score = 4L << 31;
-                                break;
-                            case 1:
-                            case -1:
-                            case 7:
-                            case -7:
-                                occupant = rc.senseRobotAtLocation(mid);
-                                if (occupant == null) {
-                                    cur_score = 6L << 31;
-                                } else if (occupant.getCarryingRobot() == null || occupant.getTeam() != team) {
-                                    cur_score = 3L << 31;
-                                }
-                                break;
-                            case 3:
-                            case -3:
-                            case 5:
-                            case -5:
-                                cur_score = 2L << 31;
-                                break;
-                            case 4:
-                            case -4:
-                                cur_score = 1L << 31;
-                        }
-                        cur_score |= Rng.mcg();
-                        if (cur_score >= score) {
-                            best = wall;
-                            score = cur_score;
-                        }
-                    }
-                }
-            }
-        }
-
-        if (best != null) {
-            Unit.throw_target = loc;
-            Unit.wall_target = best;
-            Unit.debug("Reconsidered " + best);
-        }
-
-        MapLocation throw_target = Unit.throw_target, wall_target = Unit.wall_target;
-        if (wall_target == null) {
-            Direction should = loc.directionTo(Unit.closest_king).opposite();
-            if (my_dir != should && rc.canTurn()) {
-                rc.turn(should);
-                my_dir = should;
-            }
-            if (my_dir == should) {
-                if (rc.canThrowRat()) {
-                    rc.throwRat();
-                    Unit.debug("Throw away from king");
-                    return;
-                }
-            }
+        if (rc.isBeingCarried()) {
+            carried_loc = rc.getLocation();
+            Unit.debug("CARRIED", carried_loc);
+            return true;
         } else {
-            Unit.debug("Nav to throw");
-            if (!loc.equals(throw_target)) {
-                boolean[] good_dir = Throwing.good_dir;
-                int i = my_dir.ordinal();
-                if (good_dir[i]) {
-                    if (rc.canMove(my_dir)) {
-                        rc.move(my_dir);
+            int health = rc.getHealth();
+            int diff = Combat.health - health;
+            if (diff > 40 && diff < 50) {
+                carried_loc = rc.getLocation();
+            }
+            Combat.health = health;
+            return rc.isBeingThrown();
+        }
+    }
+
+    public static void compute_em_infos() throws GameActionException {
+        var rc = Unit.rc;
+        MapLocation my_loc = Unit.rc.getLocation();
+        RobotInfo[] enemy_infos = Unit.enemy_infos;
+        EnemyMicroInfo[] em_infos = Combat.em_infos, king_infos = Combat.king_infos;
+        StringBuilder ids = Combat.ids;
+        int n_enemies = Combat.n_enemies, n_kings = 0;
+
+        for (int i = enemy_infos.length; --i >= 0;) {
+            var enemy_info = enemy_infos[i];
+            switch (enemy_info.getType()) {
+                case RAT_KING:
+                    king_infos[n_kings++] = new EnemyMicroInfo(enemy_info);
+                    predicted_king = enemy_info.getLocation();
+                    break;
+                case BABY_RAT:
+                    // TODO: why does checking reachability make our bot so bad??
+                    char id = (char) enemy_info.getID();
+                    int idx = ids.indexOf(String.valueOf(id));
+                    switch (idx) {
+                        default:
+                            em_infos[idx] = new EnemyMicroInfo(enemy_info);
+                            break;
+                        case -1:
+                            em_infos[n_enemies++] = new EnemyMicroInfo(enemy_info);
+                            ids.append(id);
                     }
-                } else if (rc.canTurn()) {
-                    if (throw_target != null) {
-                    boolean[][] good_dir_dir = Throwing.good_dir_dir;
-                        if (loc.isAdjacentTo(throw_target)) {
-                            Direction dir = loc.directionTo(throw_target);
-                            int j = dir.ordinal();
-                            if (good_dir_dir[j][j]) {
-                                rc.turn(dir);
-                                if (rc.canMove(dir)) {
-                                    rc.move(dir);
+            }
+        }
+
+        // Check all remembered enemies still exist, if possible
+        for (int i = n_enemies; --i >= 0;) {
+            var em_info = em_infos[i];
+            var e_loc = em_info.loc;
+            var remove = !e_loc.isWithinDistanceSquared(my_loc, 20);
+            if (!remove && rc.canSenseLocation(e_loc)) {
+                var r_info = rc.senseRobotAtLocation(e_loc);
+                // TODO: change when devs fix bug
+                remove = r_info == null || ids.charAt(i) != r_info.getID() || e_loc.equals(my_loc) || e_loc.isWithinDistanceSquared(my_loc, 2) && rc.canMove(my_loc.directionTo(e_loc));
+            }
+
+            if (remove) {
+                --n_enemies;
+                em_infos[i] = em_infos[n_enemies];
+                ids.setCharAt(i, ids.charAt(n_enemies));
+                ids.deleteCharAt(n_enemies);
+            }
+        }
+
+        Combat.n_enemies = n_enemies;
+        Combat.n_kings = n_kings;
+    }
+
+    public static void update() throws Exception {
+        RobotController rc = Unit.rc;
+
+        Combat.allowed_turn = true;
+
+        var my_loc = rc.getLocation();
+        if (my_loc.equals(prev)) {
+            ++idleness;
+        } else {
+            idleness = 0;
+            prev = my_loc;
+        }
+
+        Unit.enemy_infos = Unit.rc.senseNearbyRobots(-1, Unit.rc.getTeam().opponent());
+        Combat.compute_em_infos();
+    }
+
+    public static boolean is_visible(MapLocation loc, MapLocation from, Direction dir) throws Exception {
+        int x0 = loc.x, y0 = loc.y, x1 = from.x, y1 = from.y;
+        switch (dir) {
+            case NORTH: {
+                int dx = x0 - x1;
+                if (dx < 0) dx *= -1;
+                return dx <= y0 - y1;
+            }
+            case NORTHEAST:
+                return x0 >= x1 && y0 >= y1;
+            case EAST: {
+                int dy = y0 - y1;
+                if (dy < 0) dy *= -1;
+                return dy <= x0 - x1;
+            }
+            case SOUTHEAST:
+                return x0 >= x1 && y0 <= y1;
+            case SOUTH: {
+                int dx = x0 - x1;
+                if (dx < 0) dx *= -1;
+                return dx <= y1 - y0;
+            }
+            case SOUTHWEST:
+                return x0 <= x1 && y0 <= y1;
+            case WEST: {
+                int dy = y0 - y1;
+                if (dy < 0) dy *= -1;
+                return dy <= x1 - x0;
+            }
+            case NORTHWEST:
+                return x0 <= x1 && y0 >= y1;
+            default:
+                throw new Exception("Weird direction");
+        }
+    }
+
+    public static boolean combat() throws Exception {
+        RobotController rc = Unit.rc;
+        Team team = rc.getTeam();
+        Direction[] directions = Unit.directions;
+        int my_health = rc.getHealth();
+        MapLocation my_loc = rc.getLocation();
+        Direction my_dir = rc.getDirection();
+        int n_enemies = Combat.n_enemies;
+        var em_infos = Combat.em_infos;
+
+        RobotInfo carrying = rc.getCarrying();
+        if ((carrying == null || carrying.getTeam() == rc.getTeam()) && n_enemies == 0) return true;
+
+        Safety.update(rc, my_loc.x, my_loc.y);
+        var safe_pose = Safety.safe_pose;
+        var safe_loc = Safety.safe_loc;
+
+        Throwing.compute_throw_locs();
+        var throw_pose = Throwing.throw_pose;
+        var throw_loc = Throwing.throw_loc;
+
+        if (carrying != null) {
+            if (carrying.getTeam() == team) {
+                // Try and put them down
+                int furthest = 0;
+                Direction best = null;
+                for (int i = 8; --i >= 0;) {
+                    Direction dir = directions[i];
+                    if (rc.canDropRat(dir)) {
+                        MapLocation next = my_loc.add(dir);
+                        int score = 0;
+                        for (int j = n_enemies; --j >= 0; ) {
+                            score += em_infos[j].loc.distanceSquaredTo(next);
+                        }
+                        if (score > furthest) {
+                            best = dir;
+                            furthest = score;
+                        }
+                    }
+                }
+
+                if (best != null) {
+                    Carrying.drop(best);
+                }
+            } else {
+                Unit.debug("Carrying enemy");
+                if (rc.isActionReady()) {
+                    Unit.debug("Try throw at enemy");
+                    if (rc.canTurn()) {
+                        try_throw: for (int i = n_enemies; --i >= 0; ) {
+                            var em_info = em_infos[i];
+                            var loc = em_info.loc;
+                            var dir = my_loc.directionTo(loc);
+                            for (Direction dir0 : new Direction[]{dir, dir.rotateLeft(), dir.rotateRight()}) {
+                                var mid = loc.subtract(dir0);
+                                var throw_target = mid.subtract(dir0);
+                                if (throw_target.isAdjacentTo(my_loc)) {
+                                    if (rc.canSenseLocation(mid) && rc.sensePassability(mid)) {
+                                        var rinfo = rc.senseRobotAtLocation(mid);
+                                        if (rinfo == null) {
+                                            Direction dir1 = my_loc.directionTo(throw_target);
+                                            // Check safety
+                                            Unit.debug("Try", dir1, dir0);
+                                            int diff = em_info.health - my_health;
+                                            if (diff > 0) {
+                                                if (diff <= 46 && rc.canMove(dir1) && Safety.safe_excluding_higher(dir1.ordinal(), dir0.ordinal())) {
+                                                    // Is safe!
+                                                    if (dir1 != Direction.CENTER) {
+                                                        rc.move(dir1);
+                                                    }
+                                                    if (my_dir != dir0) {
+                                                        rc.turn(dir0);
+                                                    }
+                                                    Throwing.throwRat();
+                                                    break try_throw;
+                                                }
+                                            } else {
+                                                if (safe_pose[dir1.ordinal()][dir0.ordinal()]) {
+                                                    // Is safe!
+                                                    if (dir1 != Direction.CENTER) {
+                                                        rc.move(dir1);
+                                                    }
+                                                    if (my_dir != dir0) {
+                                                        rc.turn(dir0);
+                                                    }
+                                                    Throwing.throwRat();
+                                                    break try_throw;
+                                                }
+                                            }
+                                        }
+                                    }
                                 }
-                            } else if (good_dir[j]) {
-                                if (rc.canMove(dir)) {
-                                    rc.move(dir);
+                            }
+                        }
+                    } else {
+                        for (int i = n_enemies; --i >= 0; ) {
+                            var em_info = em_infos[i];
+                            var loc = em_info.loc;
+                            var mid = loc.subtract(my_dir);
+                            var throw_target = mid.subtract(my_dir);
+                            if (throw_target.isAdjacentTo(my_loc)) {
+                                if (rc.canSenseLocation(mid) && rc.sensePassability(mid) && rc.senseRobotAtLocation(mid) == null) {
+                                    Direction dir1 = my_loc.directionTo(throw_target);
+                                    // Check safety
+                                    int diff = em_info.health - my_health;
+                                    if (diff > 0) {
+                                        if (diff <= 46 && rc.canMove(dir1) && Safety.safe_excluding_higher(dir1.ordinal(), my_dir.ordinal())) {
+                                            // Is safe!
+                                            if (dir1 != Direction.CENTER) {
+                                                rc.move(dir1);
+                                            }
+                                            Throwing.throwRat();
+                                            break;
+                                        }
+                                    } else {
+                                        if (safe_pose[dir1.ordinal()][my_dir.ordinal()]) {
+                                            // Is safe!
+                                            if (dir1 != Direction.CENTER) {
+                                                rc.move(dir1);
+                                            }
+                                            Throwing.throwRat();
+                                            break;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (!rc.isMovementReady()) return false;
+
+                // TODO: turn towards enemies you can't see
+                if (rc.getRoundNum() + 3 >= Carrying.expiry || (predicted_king == null && n_enemies == 0)) {
+                    Unit.debug("Must find wall, expiry at", Carrying.expiry);
+                    if (!rc.isActionReady()) return false;
+
+                    // Find wall
+                    if (throw_loc[8]) {
+                        var mid = my_loc.add(my_dir);
+                        var wall = mid.add(my_dir);
+                        if (rc.onTheMap(wall) && rc.canSenseLocation(wall) && !rc.sensePassability(wall)) {
+                            if (rc.canSenseLocation(mid) && rc.sensePassability(mid) && rc.senseRobotAtLocation(mid) == null) {
+                                Throwing.throwRat();
+                                return false;
+                            }
+                        }
+
+                        if (rc.canTurn()) {
+                            var dir = my_dir.rotateLeft();
+                            mid = my_loc.add(dir);
+                            wall = mid.add(dir);
+                            if (rc.onTheMap(wall) && rc.canSenseLocation(wall) && !rc.sensePassability(wall)) {
+                                if (rc.canSenseLocation(mid) && rc.sensePassability(mid) && rc.senseRobotAtLocation(mid) == null) {
+                                    rc.turn(dir);
+                                    Throwing.throwRat();
+                                    return false;
+                                }
+                            }
+
+                            dir = my_dir.rotateRight();
+                            mid = my_loc.add(dir);
+                            wall = mid.add(dir);
+                            if (rc.onTheMap(wall) && rc.canSenseLocation(wall) && !rc.sensePassability(wall)) {
+                                if (rc.canSenseLocation(mid) && rc.sensePassability(mid) && rc.senseRobotAtLocation(mid) == null) {
+                                    rc.turn(dir);
+                                    Throwing.throwRat();
+                                    return false;
+                                }
+                            }
+
+                            var cur_throw_pose = throw_pose[8];
+                            dirs_loop: for (int i = 8; --i >= 0;) {
+                                if (cur_throw_pose[i]) {
+                                    switch (i - my_dir.ordinal()) {
+                                        default:
+                                            my_dir = directions[i];
+                                            rc.turn(my_dir);
+                                            mid = my_loc.add(my_dir);
+                                            wall = mid.add(my_dir);
+                                            if (rc.canSenseLocation(wall) && !rc.sensePassability(wall)) {
+                                                if (rc.canSenseLocation(mid) && rc.sensePassability(mid) && rc.senseRobotAtLocation(mid) == null) {
+                                                    Throwing.throwRat();
+                                                    return false;
+                                                }
+                                            }
+                                            break dirs_loop;
+                                        case -1:
+                                        case 7:
+                                        case 0:
+                                        case 1:
+                                        case -7:
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    if (rc.canTurn()) {
+                        if (!rc.isMovementReady()) throw new Exception("Impossib");
+                        for (int i = 9; --i >= 0;) {
+                            if (throw_loc[i] && !rc.canMove(directions[i])) {
+                                throw new Exception("Impossible");
+                            }
+                        }
+                        for (int i = 8; --i >= 0; ) {
+                            if (!throw_loc[i]) continue;
+
+                            if (throw_pose[i][i]) {
+                                my_dir = directions[i];
+                                rc.turn(my_dir);
+                                rc.move(my_dir);
+                                var mid = my_loc.add(my_dir);
+                                if (rc.canSenseLocation(mid) && rc.sensePassability(mid) && rc.senseRobotAtLocation(mid) == null) {
+                                    var wall = mid.add(my_dir);
+                                    if (rc.canSenseLocation(wall) && !rc.sensePassability(wall)) {
+                                        Throwing.throwRat();
+                                    }
+                                }
+                            } else {
+                                rc.move(directions[i]);
+
+                                var mid = my_loc.add(my_dir);
+                                var wall = mid.add(my_dir);
+                                if (rc.onTheMap(wall) && rc.canSenseLocation(wall) && !rc.sensePassability(wall)) {
+                                    if (rc.canSenseLocation(mid) && rc.sensePassability(mid) && rc.senseRobotAtLocation(mid) == null) {
+                                        Throwing.throwRat();
+                                        return false;
+                                    }
+                                }
+
+                                var dir = my_dir.rotateLeft();
+                                mid = my_loc.add(dir);
+                                wall = mid.add(dir);
+                                if (rc.onTheMap(wall) && rc.canSenseLocation(wall) && !rc.sensePassability(wall)) {
+                                    if (rc.canSenseLocation(mid) && rc.sensePassability(mid) && rc.senseRobotAtLocation(mid) == null) {
+                                        rc.turn(dir);
+                                        Throwing.throwRat();
+                                        return false;
+                                    }
+                                }
+
+                                dir = my_dir.rotateRight();
+                                mid = my_loc.add(dir);
+                                wall = mid.add(dir);
+                                if (rc.onTheMap(wall) && rc.canSenseLocation(wall) && !rc.sensePassability(wall)) {
+                                    if (rc.canSenseLocation(mid) && rc.sensePassability(mid) && rc.senseRobotAtLocation(mid) == null) {
+                                        rc.turn(dir);
+                                        Throwing.throwRat();
+                                        return false;
+                                    }
+                                }
+
+                                var cur_throw_pose = throw_pose[i];
+                                dirs_loop: for (int j = 8; --j >= 0;) {
+                                    if (cur_throw_pose[i]) {
+                                        switch (j - my_dir.ordinal()) {
+                                            default:
+                                                my_dir = directions[j];
+                                                rc.turn(my_dir);
+                                                mid = my_loc.add(my_dir);
+                                                wall = mid.add(my_dir);
+                                                if (rc.canSenseLocation(wall) && !rc.sensePassability(wall)) {
+                                                    if (rc.canSenseLocation(mid) && rc.sensePassability(mid) && rc.senseRobotAtLocation(mid) == null) {
+                                                        Throwing.throwRat();
+                                                        return false;
+                                                    }
+                                                }
+                                                break dirs_loop;
+                                            case -1:
+                                            case 7:
+                                            case 0:
+                                            case 1:
+                                            case -7:
+                                        }
+                                    }
+                                }
+                            }
+
+                            return false;
+                        }
+                    } else {
+                        int my_dir_ordinal = my_dir.ordinal();
+                        for (int i = 8; --i >= 0;) {
+                            if (throw_pose[i][my_dir_ordinal]) {
+                                rc.move(directions[i]);
+                                var mid = my_loc.add(my_dir);
+                                if (rc.canSenseLocation(mid) && rc.sensePassability(mid) && rc.senseRobotAtLocation(mid) == null) {
+                                    var wall = mid.add(my_dir);
+                                    if (rc.canSenseLocation(wall) && !rc.sensePassability(wall)) {
+                                        Throwing.throwRat();
+                                        return false;
+                                    }
+                                }
+
+                                return false;
+                            }
+                        }
+                    }
+
+                    if (wall_target == null) {
+                        wall_target = WallFinder.find_wall();
+                        if (wall_target != null) {
+                            MapLocation best = null;
+                            int closest = 10000;
+                            var pass = Unit.pass;
+                            for (int i = 8; --i >= 0;) {
+                                var dir = directions[i];
+                                var throw_target = wall_target.subtract(dir).subtract(dir);
+                                if (rc.onTheMap(throw_target) && pass[throw_target.y].charAt(throw_target.x) == '1') {
+                                    int dist = my_loc.distanceSquaredTo(throw_target);
+                                    if (dist < closest) {
+                                        best = throw_target;
+                                        closest = dist;
+                                    }
+                                }
+                            }
+
+                            throw_target = best;
+                        }
+                    }
+
+                    if (throw_target != null) {
+                        Movement.urgent = true;
+                        if (!Bfs.move(throw_target)) {
+                            Unit.nav.move(throw_target);
+                        }
+                    } else if (rc.isActionReady()) {
+                        // Just yeet them
+                        var next = my_loc.add(my_dir);
+                        if (rc.onTheMap(next) && rc.sensePassability(next) && rc.senseRobotAtLocation(next) == null) {
+                            next = next.add(my_dir);
+                            if (!rc.onTheMap(next) || (rc.sensePassability(next) && rc.senseRobotAtLocation(next) == null)) {
+                                Throwing.throwRat();
+                                return false;
+                            }
+                        }
+
+                        if (rc.canTurn()) {
+                            var dir = my_dir.rotateLeft();
+                            next = my_loc.add(dir);
+                            if (rc.onTheMap(next) && rc.sensePassability(next) && rc.senseRobotAtLocation(next) == null) {
+                                next = next.add(dir);
+                                if (!rc.onTheMap(next) || (rc.sensePassability(next) && rc.senseRobotAtLocation(next) == null)) {
+                                    rc.turn(dir);
+                                    Throwing.throwRat();
+                                    return false;
+                                }
+                            }
+
+                            dir = my_dir.rotateRight();
+                            next = my_loc.add(dir);
+                            if (rc.onTheMap(next) && rc.sensePassability(next) && rc.senseRobotAtLocation(next) == null) {
+                                next = next.add(dir);
+                                if (!rc.onTheMap(next) || (rc.sensePassability(next) && rc.senseRobotAtLocation(next) == null)) {
+                                    rc.turn(dir);
+                                    Throwing.throwRat();
+                                    return false;
+                                }
+                            }
+                        }
+                    }
+
+                    return false;
+                } else {
+                    // Move towards enemy
+                    if (n_enemies == 0) {
+                        Movement.urgent = true;
+                        Unit.nav.move(predicted_king);
+                    } else {
+                        int closest = 1000000;
+                        Direction best = null;
+                        dirs_loop: for (int i = 9; --i >= 0;) {
+                            Direction dir = directions[i];
+                            if (safe_loc[i] && (safe_pose[i][my_dir.ordinal()] || rc.canTurn())) {
+                                int score = 0;
+                                MapLocation next = my_loc.add(dir);
+                                for (int j = n_enemies; --j >= 0;) {
+                                    int dist = em_infos[j].loc.distanceSquaredTo(next);
+                                    if (dist < 8) continue dirs_loop;
+                                    score += dist;
+                                }
+                                if (score < closest) {
+                                    best = dir;
+                                    closest = score;
+                                }
+                            }
+                        }
+
+                        if (best != null) {
+                            var safe_dir = safe_pose[best.ordinal()];
+                            if (best != Direction.CENTER) {
+                                rc.move(best);
+                            }
+
+                            if (!safe_dir[my_dir.ordinal()]) {
+                                // TODO: pick the best
+                                for (int i = 8; --i >= 0;) {
+                                    if (safe_dir[i]) {
+                                        rc.turn(directions[i]);
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (n_enemies == 0) return false;
+
+        if (rc.isActionReady()) {
+            if (rc.isMovementReady()) {
+                if (rc.canTurn()) {
+                    for (int i = n_enemies; --i >= 0; ) {
+                        var em_info = em_infos[i];
+                        var e_loc = em_info.loc;
+                        int health = em_info.health;
+                        if (health > my_health) {
+                            Direction dir = my_loc.directionTo(e_loc);
+                            if (my_loc.isAdjacentTo(e_loc)) {
+                                int ordinal = dir.ordinal();
+                                switch (ordinal - em_info.dir.ordinal()) {
+                                    default:
+                                        if (Safety.safe_excluding_higher(8, ordinal)) {
+                                            rc.turn(dir);
+                                            Carrying.carry_maybe(e_loc);
+                                            return false;
+                                        }
+
+                                        if (Safety.safe_excluding_higher(8, (ordinal + 1) % 8)) {
+                                            rc.turn(dir.rotateRight());
+                                            Carrying.carry_maybe(e_loc);
+                                            return false;
+                                        }
+
+                                        if (Safety.safe_excluding_higher(8, (ordinal + 7) % 8)) {
+                                            rc.turn(dir.rotateLeft());
+                                            Carrying.carry_maybe(e_loc);
+                                            return false;
+                                        }
+                                    case -5:
+                                    case -4:
+                                    case -3:
+                                    case 3:
+                                    case 4:
+                                    case 5:
+                                }
+                            }
+                            for (Direction dir0: new Direction[]{dir, dir.rotateLeft(), dir.rotateRight()}) {
+                                if (rc.canMove(dir0)) {
+                                    var next = my_loc.add(dir0);
+                                    if (next.isAdjacentTo(e_loc) && !next.equals(e_loc)) {
+                                        Direction dir1 = next.directionTo(e_loc);
+                                        int ord0 = dir0.ordinal(), ord1 = dir1.ordinal();
+                                        switch (ord1 - em_info.dir.ordinal()) {
+                                            default:
+                                                if (Safety.safe_excluding_higher(ord0, ord1)) {
+                                                    rc.move(dir0);
+                                                    if (my_dir != dir1) {
+                                                        rc.turn(dir1);
+                                                    }
+                                                    Carrying.carry_maybe(e_loc);
+                                                    return false;
+                                                }
+
+                                                if (Safety.safe_excluding_higher(ord0, (ord1 + 1) % 8)) {
+                                                    rc.move(dir0);
+                                                    dir1 = dir1.rotateRight();
+                                                    if (my_dir != dir1) {
+                                                        rc.turn(dir1);
+                                                    }
+                                                    Carrying.carry_maybe(e_loc);
+                                                    return false;
+                                                }
+
+                                                if (Safety.safe_excluding_higher(ord0, (ord1 + 7) % 8)) {
+                                                    rc.move(dir0);
+                                                    dir1 = dir1.rotateLeft();
+                                                    if (my_dir != dir1) {
+                                                        rc.turn(dir1);
+                                                    }
+                                                    Carrying.carry_maybe(e_loc);
+                                                    return false;
+                                                }
+                                            case -5:
+                                            case -4:
+                                            case -3:
+                                            case 3:
+                                            case 4:
+                                            case 5:
+                                        }
+                                    }
+                                }
+                            }
+                        } else if (health < my_health) {
+                            Direction dir = my_loc.directionTo(e_loc);
+                            if (my_loc.isAdjacentTo(e_loc)) {
+                                int ordinal = dir.ordinal();
+                                if (Safety.safe_excluding_lower(8, ordinal, true)) {
+                                    rc.turn(dir);
+                                    Carrying.carry_maybe(e_loc);
+                                    return false;
+                                }
+
+                                if (Safety.safe_excluding_lower(8, (ordinal + 1) % 8, false)) {
+                                    rc.turn(dir.rotateRight());
+                                    Carrying.carry_maybe(e_loc);
+                                    return false;
+                                }
+
+                                if (Safety.safe_excluding_lower(8, (ordinal + 7) % 8, false)) {
+                                    rc.turn(dir.rotateLeft());
+                                    Carrying.carry_maybe(e_loc);
+                                    return false;
+                                }
+                            }
+                            for (Direction dir0: new Direction[]{dir, dir.rotateLeft(), dir.rotateRight()}) {
+                                if (rc.canMove(dir0)) {
+                                    var next = my_loc.add(dir0);
+                                    if (next.isAdjacentTo(e_loc) && !next.equals(e_loc)) {
+                                        Direction dir1 = next.directionTo(e_loc);
+                                        int ord0 = dir0.ordinal(), ord1 = dir1.ordinal();
+                                        if (Safety.safe_excluding_lower(ord0, ord1, true)) {
+                                            rc.move(dir0);
+                                            if (my_dir != dir1) {
+                                                rc.turn(dir1);
+                                            }
+                                            Carrying.carry_maybe(e_loc);
+                                            return false;
+                                        }
+
+                                        if (Safety.safe_excluding_lower(ord0, (ord1 + 1) % 8, false)) {
+                                            rc.move(dir0);
+                                            dir1 = dir1.rotateRight();
+                                            if (my_dir != dir1) {
+                                                rc.turn(dir1);
+                                            }
+                                            Carrying.carry_maybe(e_loc);
+                                            return false;
+                                        }
+
+                                        if (Safety.safe_excluding_lower(ord0, (ord1 + 7) % 8, false)) {
+                                            rc.move(dir0);
+                                            dir1 = dir1.rotateLeft();
+                                            if (my_dir != dir1) {
+                                                rc.turn(dir1);
+                                            }
+                                            Carrying.carry_maybe(e_loc);
+                                            return false;
+                                        }
+                                    }
                                 }
                             }
                         } else {
-                            if (!Bfs.move(throw_target)) {
-                                Unit.nav.move(throw_target);
-                            }
-                        }
-                    }
-                }
-            }
+                            Direction dir = my_loc.directionTo(e_loc);
+                            int e_ordinal = em_info.dir.ordinal();
+                            if (my_loc.isAdjacentTo(e_loc)) {
+                                int ordinal = dir.ordinal();
+                                switch (ordinal - e_ordinal) {
+                                    default:
+                                        if (Safety.safe_excluding_lower(8, ordinal, true)) {
+                                            rc.turn(dir);
+                                            Carrying.carry_maybe(e_loc);
+                                            return false;
+                                        }
 
-            int dist = loc.distanceSquaredTo(wall_target);
-            if (dist == 4 || dist == 8) {
-                Unit.throw_target = loc;
-                Direction should = loc.directionTo(wall_target);
-                if (my_dir != should && rc.canTurn()) {
-                    rc.turn(should);
-                    my_dir = should;
-                }
-                if (my_dir == should) {
-                    if (rc.canThrowRat()) {
-                        rc.throwRat();
-                        Unit.debug("Correct dir for " + loc);
-                        return;
-                    }
-                }
-            }
-        }
+                                        if (Safety.safe_excluding_lower(8, (ordinal + 1) % 8, false)) {
+                                            rc.turn(dir.rotateRight());
+                                            Carrying.carry_maybe(e_loc);
+                                            return false;
+                                        }
 
-        if (rc.canThrowRat()) {
-            MapLocation thrown_loc = loc.add(my_dir).add(my_dir);
-            if (rc.getRoundNum() - Unit.enemy_pickup_time >= 10) {
-                rc.throwRat();
-                Unit.debug("Waited too long");
-            } else if ((rc.canSenseLocation(thrown_loc) && !rc.senseMapInfo(thrown_loc).isPassable())) {
-                rc.throwRat();
-                Unit.debug("Wall " + thrown_loc);
-            }
-        }
-    }
-
-    public static void detect_enemies() throws Exception {
-        RobotController rc = Unit.rc;
-        MapLocation enemy_target = Unit.enemy_target;
-        RobotInfo enemy_robotinfo = Unit.enemy_robotinfo;
-        int enemy_chase_start_time = Unit.enemy_chase_start_time;
-        MapLocation danger = Unit.danger;
-
-        RobotInfo[] enemy_infos = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
-        int mindist = 10000;
-        for (RobotInfo enemy_info : enemy_infos) {
-            if (enemy_info.getType() == UnitType.RAT_KING) {
-                enemy_target = enemy_info.getLocation();
-                enemy_robotinfo = enemy_info;
-                enemy_chase_start_time = rc.getRoundNum();
-                break;
-            }
-        }
-
-        if (enemy_target != null && rc.canSenseLocation(enemy_target)) enemy_robotinfo = rc.senseRobotAtLocation(enemy_target);
-
-        Unit.enemy_infos = enemy_infos;
-        Unit.enemy_target = enemy_target;
-        Unit.danger = danger;
-        Unit.enemy_robotinfo = enemy_robotinfo;
-        Unit.enemy_chase_start_time = enemy_chase_start_time;
-    }
-
-    public static boolean try_pick_up_enemy(MapLocation enemy_target, boolean try_hide) throws Exception {
-        RobotController rc = Unit.rc;
-        if (rc.getCarrying() != null) return false;
-        if (!try_hide && !rc.isActionReady()) return false;
-        if (!rc.canSenseLocation(enemy_target)) return false;
-        RobotInfo enemy_info = rc.senseRobotAtLocation(enemy_target);
-        if (enemy_info == null) return false;
-
-        if (!rc.canCarryRat(enemy_target)) movement: {
-            if (rc.isMovementReady()) {
-                MapLocation my_loc = rc.getLocation();
-                Direction my_dir = rc.getDirection();
-
-                if (rc.isActionReady() && enemy_info.getHealth() < rc.getHealth()) {
-                    Unit.debug("Try going straight");
-                    boolean[] good_dir = Throwing.good_dir;
-                    if (good_dir[my_dir.ordinal()]) {
-                        MapLocation next = my_loc.add(my_dir);
-                        if (next.isAdjacentTo(enemy_target)) {
-                            switch (my_dir.ordinal() - next.directionTo(enemy_target).ordinal()) {
-                                case 0:
-                                case 1:
-                                case -1:
-                                    rc.move(my_dir);
-                                    break movement;
-                            }
-                        }
-                    }
-
-                    if (!rc.canTurn()) break movement;
-
-                    Direction[] directions = Unit.directions;
-                    boolean[][] good_dir_dir = Throwing.good_dir_dir;
-                    Direction best = null;
-                    long score = 1L << 31;
-                    for (int i = 8; --i >= 0;) {
-                        Direction dir = directions[i];
-                        MapLocation next = my_loc.add(dir);
-                        if (!next.isAdjacentTo(enemy_target)) continue;
-
-                        Direction dir2 = next.directionTo(enemy_target);
-                        boolean[] cur_good_dir = good_dir_dir[i];
-                        int j = dir2.ordinal();
-                        long cur_score = 0;
-                        switch (i - j) {
-                            case 0:
-                            case 1:
-                            case -1:
-                                if (cur_good_dir[i]) {
-                                    // Turn, move, pick up, throw
-                                    cur_score = 5L << 31;
-                                } else if (good_dir[i]) {
-                                    // Turn, move, pick up, turn, throw
-                                    cur_score = 3L << 31;
+                                        if (Safety.safe_excluding_lower(8, (ordinal + 7) % 8, false)) {
+                                            rc.turn(dir.rotateLeft());
+                                            Carrying.carry_maybe(e_loc);
+                                            return false;
+                                        }
+                                    case -5:
+                                    case -4:
+                                    case -3:
+                                    case 3:
+                                    case 4:
+                                    case 5:
                                 }
-                                break;
-                            default:
-                                if (cur_good_dir[j] || cur_good_dir[(j + 1) % 8] || cur_good_dir[(j + 7) % 8]) {
-                                    // Move, turn, pick up, throw
-                                    cur_score = 4L << 31;
-                                } else if (good_dir[i]) {
-                                    // Move, turn, pick up, turn, throw
-                                    cur_score = 2L << 31;
-                                }
-                        }
-                        cur_score |= Rng.mcg();
-                        if (cur_score >= score) {
-                            best = dir;
-                            score = cur_score;
-                        }
-                    }
-
-                    switch ((int) (score >> 31)) {
-                        case 5:
-                        case 3:
-                            rc.turn(best);
-                            rc.move(best);
-                            break movement;
-                        case 4:
-                        case 2:
-                            rc.move(best);
-                            Direction dir = rc.getLocation().directionTo(enemy_target);
-                            int i = dir.ordinal();
-                            boolean[] cur_good_dir = good_dir_dir[best.ordinal()];
-                            if (cur_good_dir[i]) {
-                                rc.turn(dir);
-                            } else if (cur_good_dir[(i + 1) % 8]) {
-                                rc.turn(dir.rotateRight());
-                            } else if (cur_good_dir[(i + 7) % 8]) {
-                                rc.turn(dir.rotateLeft());
-                            } else {
-                                rc.turn(dir);
                             }
-                            break movement;
-                    }
-                }
+                            for (Direction dir0: new Direction[]{dir, dir.rotateLeft(), dir.rotateRight()}) {
+                                if (rc.canMove(dir0)) {
+                                    var next = my_loc.add(dir0);
+                                    if (next.isAdjacentTo(e_loc) && !next.equals(e_loc)) {
+                                        Direction dir1 = next.directionTo(e_loc);
+                                        int ord0 = dir0.ordinal(), ord1 = dir1.ordinal();
+                                        switch (ord1 - e_ordinal) {
+                                            default:
+                                                if (Safety.safe_excluding_lower(ord0, ord1, true)) {
+                                                    rc.move(dir0);
+                                                    if (my_dir != dir1) {
+                                                        rc.turn(dir1);
+                                                    }
+                                                    Carrying.carry_maybe(e_loc);
+                                                    return false;
+                                                }
 
-                Unit.debug("Try manoeuvre around");
-                long[] good = new long[8];
-                good[my_dir.ordinal()] = 1;
-                good[my_dir.rotateLeft().ordinal()] = 1;
-                good[my_dir.rotateRight().ordinal()] = 1;
+                                                if (Safety.safe_excluding_lower(ord0, (ord1 + 1) % 8, false)) {
+                                                    rc.move(dir0);
+                                                    dir1 = dir1.rotateRight();
+                                                    if (my_dir != dir1) {
+                                                        rc.turn(dir1);
+                                                    }
+                                                    Carrying.carry_maybe(e_loc);
+                                                    return false;
+                                                }
 
-                System.out.println(enemy_target);
-                Direction best = null, face = rc.senseRobotAtLocation(enemy_target).getDirection();
-                long score = 0;
-
-                Direction dir0 = face.rotateLeft().rotateLeft();
-                MapLocation cur = enemy_target.add(dir0);
-                if (my_loc.isAdjacentTo(cur)) {
-                    Direction dir1 = my_loc.directionTo(cur);
-                    if (rc.canMove(dir1)) {
-                        long cur_score = good[dir0.opposite().ordinal()] << 31 | Rng.mcg();
-                        if (cur_score >= score) {
-                            best = dir1;
-                            score = cur_score;
-                        }
-                    }
-                }
-
-                dir0 = dir0.rotateLeft();
-                cur = enemy_target.add(dir0);
-                if (my_loc.isAdjacentTo(cur)) {
-                    Direction dir1 = my_loc.directionTo(cur);
-                    if (rc.canMove(dir1)) {
-                        long cur_score = good[dir0.opposite().ordinal()] << 31 | Rng.mcg();
-                        if (cur_score >= score) {
-                            best = dir1;
-                            score = cur_score;
-                        }
-                    }
-                }
-
-                dir0 = face.rotateRight().rotateRight();
-                cur = enemy_target.add(dir0);
-                if (my_loc.isAdjacentTo(cur)) {
-                    Direction dir1 = my_loc.directionTo(cur);
-                    if (rc.canMove(dir1)) {
-                        long cur_score = good[dir0.opposite().ordinal()] << 31 | Rng.mcg();
-                        if (cur_score >= score) {
-                            best = dir1;
-                            score = cur_score;
-                        }
-                    }
-                }
-
-                dir0 = dir0.rotateRight();
-                cur = enemy_target.add(dir0);
-                if (my_loc.isAdjacentTo(cur)) {
-                    Direction dir1 = my_loc.directionTo(cur);
-                    if (rc.canMove(dir1)) {
-                        long cur_score = good[dir0.opposite().ordinal()] << 31 | Rng.mcg();
-                        if (cur_score >= score) {
-                            best = dir1;
-                            score = cur_score;
-                        }
-                    }
-                }
-
-                if ((score >>> 31) > 0) {
-                    rc.move(best);
-                } else if (best != null && rc.canTurn()) {
-                    rc.move(best);
-                    rc.turn(rc.getLocation().directionTo(enemy_target));
-                }
-            }
-        }
-
-        if (rc.canCarryRat(enemy_target)) {
-            rc.carryRat(enemy_target);
-            Unit.debug("Picked!");
-            Unit.enemy_pickup_time = rc.getRoundNum();
-            MapLocation wall_target = WallFinder.find_wall();
-            Unit.wall_target = wall_target;
-            if (wall_target != null) {
-                Unit.debug("Found wall " + wall_target);
-                MapLocation loc = rc.getLocation(), home = Unit.closest_king;
-                StringBuilder[] pass = Unit.pass;
-                MapLocation best = null;
-                long score = 1L << 60;
-
-                for (int i = 8; --i >= 0;) {
-                    Direction dir = Unit.directions[i];
-                    MapLocation mid = wall_target.add(dir);
-                    MapLocation cur = mid.add(dir);
-                    if (rc.onTheMap(cur)) {
-                        if (pass[cur.y].charAt(cur.x) == '1' && cur.distanceSquaredTo(home) > 2) {
-                            if (pass[mid.y].charAt(mid.x) == '1' && mid.distanceSquaredTo(home) > 2) {
-                                long cur_score = loc.distanceSquaredTo(cur);
-                                cur_score = cur_score << 31 | Rng.mcg();
-                                if (cur_score < score) {
-                                    best = cur;
-                                    score = cur_score;
+                                                if (Safety.safe_excluding_lower(ord0, (ord1 + 7) % 8, false)) {
+                                                    rc.move(dir0);
+                                                    dir1 = dir1.rotateLeft();
+                                                    if (my_dir != dir1) {
+                                                        rc.turn(dir1);
+                                                    }
+                                                    Carrying.carry_maybe(e_loc);
+                                                    return false;
+                                                }
+                                            case -5:
+                                            case -4:
+                                            case -3:
+                                            case 3:
+                                            case 4:
+                                            case 5:
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
-                }
-
-                Unit.throw_target = best;
-                if (best == null) {
-                    Unit.debug(loc + " no good target for " + wall_target);
                 } else {
-                    Unit.debug("selected " + Unit.throw_target);
-                }
+                    // Can move but not turn. Try each direction and see if any are nice.
+                    for (int i = 9; --i >= 0;) {
+                        var dir0 = directions[i];
+                        if (rc.canMove(dir0)) {
+                            var next = my_loc.add(dir0);
+                            for (int j = n_enemies; --j >= 0;) {
+                                var em_info = em_infos[j];
+                                var e_loc = em_info.loc;
+                                if (next.isAdjacentTo(e_loc) && !next.equals(e_loc)) {
+                                    var dir1 = next.directionTo(e_loc);
+                                    int ord1 = dir1.ordinal();
+                                    switch (my_dir.ordinal() - ord1) {
+                                        case -1:
+                                        case 7:
+                                        case 0:
+                                        case 1:
+                                        case -7:
+                                            int health = em_info.health;
+                                            if (health > my_health) {
+                                                switch (ord1 - em_info.dir.ordinal()) {
+                                                    default:
+                                                        if (Safety.safe_excluding_higher(dir0.ordinal(), ord1)) {
+                                                            rc.move(dir0);
+                                                            Carrying.carry_maybe(e_loc);
+                                                            return false;
+                                                        }
+                                                    case -5:
+                                                    case -4:
+                                                    case -3:
+                                                    case 3:
+                                                    case 4:
+                                                    case 5:
+                                                }
+                                            } else {
+                                                switch (ord1 - em_info.dir.ordinal()) {
+                                                    case -5:
+                                                    case -4:
+                                                    case -3:
+                                                    case 3:
+                                                    case 4:
+                                                    case 5:
+                                                        continue;
+                                                }
 
-                if (Unit.throw_target != null) {
-                    if (!Bfs.move(Unit.throw_target)) {
-                        Unit.nav.move(Unit.throw_target);
+                                                if (Safety.safe_excluding_lower(dir0.ordinal(), ord1, dir1 == my_dir)) {
+                                                    rc.move(dir0);
+                                                    Carrying.carry_maybe(e_loc);
+                                                    return false;
+                                                }
+                                            }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
-                Combat.handle_throwing();
             } else {
-                Unit.debug("No wall target");
+                if (rc.canTurn()) {
+                    for (int i = n_enemies; --i >= 0; ) {
+                        var em_info = em_infos[i];
+                        var e_loc = em_info.loc;
+                        if (e_loc.isAdjacentTo(my_loc)) {
+                            Direction dir = my_loc.directionTo(e_loc);
+                            int ordinal = dir.ordinal();
+                            int health = em_info.health;
+                            if (health > my_health) {
+                                switch (ordinal - em_info.dir.ordinal()) {
+                                    default:
+                                        if (Safety.safe_excluding_higher(8, ordinal)) {
+                                            rc.turn(dir);
+                                            Carrying.carry_maybe(e_loc);
+                                            return false;
+                                        }
+
+                                        if (Safety.safe_excluding_higher(8, (ordinal + 1) % 8)) {
+                                            rc.turn(dir.rotateRight());
+                                            Carrying.carry_maybe(e_loc);
+                                            return false;
+                                        }
+
+                                        if (Safety.safe_excluding_higher(8, (ordinal + 7) % 8)) {
+                                            rc.turn(dir.rotateLeft());
+                                            Carrying.carry_maybe(e_loc);
+                                            return false;
+                                        }
+                                    case -5:
+                                    case -4:
+                                    case -3:
+                                    case 3:
+                                    case 4:
+                                    case 5:
+                                }
+                            } else {
+                                switch (dir.ordinal() - em_info.dir.ordinal()) {
+                                    case -5:
+                                    case -4:
+                                    case -3:
+                                    case 3:
+                                    case 4:
+                                    case 5:
+                                        continue;
+                                }
+
+                                if (Safety.safe_excluding_lower(8, ordinal, true)) {
+                                    rc.turn(dir);
+                                    Carrying.carry_maybe(e_loc);
+                                    return false;
+                                }
+
+                                if (Safety.safe_excluding_lower(8, (ordinal + 1) % 8, false)) {
+                                    rc.turn(dir.rotateRight());
+                                    Carrying.carry_maybe(e_loc);
+                                    return false;
+                                }
+
+                                if (Safety.safe_excluding_lower(8, (ordinal + 7) % 8, false)) {
+                                    rc.turn(dir.rotateLeft());
+                                    Carrying.carry_maybe(e_loc);
+                                    return false;
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    // Can't turn or move. Try carry someone in front of us.
+                    for (int i = n_enemies; --i >= 0;) {
+                        var em_info = em_infos[i];
+                        var e_loc = em_info.loc;
+                        if (rc.canCarryRat(e_loc)) {
+                            Direction dir = my_loc.directionTo(e_loc);
+                            int ordinal = dir.ordinal();
+                            int health = em_info.health;
+                            if (health > my_health) {
+                                switch (ordinal - em_info.dir.ordinal()) {
+                                    default:
+                                        if (Safety.safe_excluding_higher(8, ordinal)) {
+                                            Carrying.carry(e_loc);
+                                            return false;
+                                        }
+                                    case -5:
+                                    case -4:
+                                    case -3:
+                                    case 3:
+                                    case 4:
+                                    case 5:
+                                }
+                            } else {
+                                switch (dir.ordinal() - em_info.dir.ordinal()) {
+                                    case -5:
+                                    case -4:
+                                    case -3:
+                                    case 3:
+                                    case 4:
+                                    case 5:
+                                        continue;
+                                }
+
+                                if (Safety.safe_excluding_lower(8, ordinal, dir == my_dir)) {
+                                    Carrying.carry(e_loc);
+                                    return false;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (rc.isActionReady()) {
+            // TODO: select best
+            for (int i = n_enemies; --i >= 0;) {
+                var em_info = em_infos[i];
+                var e_loc = em_info.loc;
+                if (rc.canAttack(e_loc)) {
+                    em_info.attack();
+                    break;
+                }
+            }
+        }
+
+        if (rc.canTurn()) see_unseen: {
+            for (int i = n_enemies; --i >= 0;) {
+                if (rc.canSenseLocation(em_infos[i].loc)) {
+                    break see_unseen;
+                }
             }
 
-            return true;
+            Direction best = null;
+            int max = 0;
+            for (int i = 8; --i >= 0;) {
+                var dir = directions[i];
+                int count = 0;
+                for (int j = n_enemies; --j >= 0;) {
+                    if (my_loc.isWithinDistanceSquared(em_infos[j].loc, 20, dir, 90)) {
+                        ++count;
+                    }
+                }
+                if (count > max) {
+                    best = dir;
+                    max = count;
+                }
+            }
+
+            // best should not be null
+            rc.turn(best);
+        }
+
+        if (!rc.isMovementReady()) return false;
+
+        if (rc.isActionReady()) {
+            if (rc.canTurn()) {
+                long best_score = 0;
+                Direction best = null;
+
+                for (int i = 9; --i >= 0; ) {
+                    var dir = directions[i];
+                    if (rc.canMove(dir)) {
+                        var next = my_loc.add(dir);
+                        boolean adj = false;
+                        int sum = 0, min = 10000;
+                        for (int j = n_enemies; --j >= 0; ) {
+                            var e_loc = em_infos[j].loc;
+                            int dist = next.distanceSquaredTo(e_loc);
+                            if (dist < min) {
+                                min = dist;
+                            }
+                            sum += dist;
+                            if (dist <= 2) {
+                                if (dist == 0) {
+                                    // ???
+                                } else {
+                                    var ord = next.directionTo(e_loc).ordinal();
+                                    var safe_dir = safe_pose[i];
+                                    adj |= safe_dir[ord] || safe_dir[(ord + 1) % 8] || safe_dir[(ord + 7) % 8];
+                                }
+                            }
+                        }
+                        long score = sum;
+                        if (adj) {
+                            score += 1L << 61;
+                        } else {
+                            score += (10000 - min) << 15;
+                        }
+                        if (safe_loc[i]) {
+                            score |= 1L << 62;
+                        }
+                        if (score >= best_score) {
+                            best = dir;
+                            best_score = score;
+                        }
+                    }
+                }
+
+                // best should not be null
+                if (best != Direction.CENTER) {
+                    Unit.debug("Score:", best_score);
+                    rc.move(best);
+                    my_loc = rc.getLocation();
+                }
+                var safe_dir = safe_pose[best.ordinal()];
+                for (int i = n_enemies; --i >= 0;) {
+                    var em_info = em_infos[i];
+                    var e_loc = em_info.loc;
+                    if (my_loc.isAdjacentTo(e_loc) && !my_loc.equals(e_loc)) {
+                        var dir = my_loc.directionTo(e_loc);
+                        int ord = dir.ordinal();
+                        if (safe_dir[ord]) {
+                            rc.turn(dir);
+                        } else if (safe_dir[(ord + 1) % 8]) {
+                            rc.turn(dir.rotateRight());
+                        } else if (safe_dir[(ord + 7) % 8]) {
+                            rc.turn(dir.rotateLeft());
+                        } else {
+                            // Nowhere is safe
+                        }
+                        break;
+                    }
+                }
+            } else {
+                long best_score = 0;
+                Direction best = null;
+
+                for (int i = 9; --i >= 0; ) {
+                    var dir = directions[i];
+                    if (rc.canMove(dir)) {
+                        var next = my_loc.add(dir);
+                        boolean adj = false;
+                        int sum = 0, min = 10000;
+                        for (int j = n_enemies; --j >= 0; ) {
+                            var e_loc = em_infos[j].loc;
+                            int dist = next.distanceSquaredTo(e_loc);
+                            if (dist < min) {
+                                min = dist;
+                            }
+                            sum += dist;
+                            if (dist <= 2) {
+                                if (dist == 0) {
+                                    // ???
+                                } else {
+                                    switch (next.directionTo(e_loc).ordinal() - my_dir.ordinal()) {
+                                        case -1:
+                                        case 7:
+                                        case 0:
+                                        case 1:
+                                        case -7:
+                                            adj = true;
+                                    }
+                                }
+                            }
+                        }
+                        long score = sum;
+                        if (adj) {
+                            score += 1L << 61;
+                        } else {
+                            score += (10000 - min) << 15;
+                        }
+                        if (safe_pose[i][my_dir.ordinal()]) {
+                            score |= 1L << 62;
+                        }
+                        if (score >= best_score) {
+                            best = dir;
+                            best_score = score;
+                        }
+                    }
+                }
+
+                // best should not be null
+                if (best != Direction.CENTER) {
+                    Unit.debug("Score:", best_score);
+                    rc.move(best);
+                    my_loc = rc.getLocation();
+                }
+            }
+
+            // TODO: select best
+            for (int i = n_enemies; --i >= 0;) {
+                var em_info = em_infos[i];
+                var e_loc = em_info.loc;
+                if (rc.canAttack(e_loc)) {
+                    em_info.attack();
+                    break;
+                }
+            }
+        } else {
+            if (rc.canTurn()) {
+                int best_score = 0;
+                Direction best = null;
+
+                for (int i = 9; --i >= 0; ) {
+                    var dir = directions[i];
+                    if (rc.canMove(dir)) {
+                        var next = my_loc.add(dir);
+                        int sum = 0;
+                        for (int j = n_enemies; --j >= 0; ) {
+                            var e_loc = em_infos[j].loc;
+                            int dist = next.distanceSquaredTo(e_loc);
+                            sum += dist;
+                        }
+                        if (safe_loc[i]) {
+                            sum |= 1 << 30;
+                        }
+                        if (sum >= best_score) {
+                            best = dir;
+                            best_score = sum;
+                        }
+                    }
+                }
+
+                if (best == null) {
+                    throw new Exception("Impos");
+                } else {
+                    if (best_score < (1 << 30)) {
+                        Unit.debug("Nowhere is safe");
+                    }
+                    if (best != Direction.CENTER) {
+                        rc.move(best);
+                    }
+                    var safe_dir = safe_pose[best.ordinal()];
+                    if (!safe_dir[my_dir.ordinal()]) {
+                        for (int i = 8; --i >= 0; ) {
+                            if (safe_dir[i]) {
+                                rc.turn(directions[i]);
+                                break;
+                            }
+                        }
+                    }
+                }
+            } else {
+                int best_score = 0;
+                Direction best = null;
+
+                for (int i = 9; --i >= 0; ) {
+                    var dir = directions[i];
+                    if (rc.canMove(dir)) {
+                        var next = my_loc.add(dir);
+                        int sum = 0;
+                        for (int j = n_enemies; --j >= 0; ) {
+                            var e_loc = em_infos[j].loc;
+                            int dist = next.distanceSquaredTo(e_loc);
+                            sum += dist;
+                        }
+                        if (safe_pose[i][my_dir.ordinal()]) {
+                            sum |= 1 << 30;
+                        }
+                        if (sum >= best_score) {
+                            best = dir;
+                            best_score = sum;
+                        }
+                    }
+                }
+
+                if (best == null) {
+                    throw new Exception("Impos");
+                } else {
+                    if (best_score < (1 << 30)) {
+                        Unit.debug("Nowhere is safe");
+                    }
+                    if (best != Direction.CENTER) {
+                        rc.move(best);
+                    }
+                }
+            }
         }
 
         return false;
     }
 
-    public static int cheese_score(int num_enemy_cheese) {
-        RobotController rc = Unit.rc;
-        int raw_cheese = rc.getRawCheese(), global_cheese = rc.getGlobalCheese();
-        return Math.min(2 * (raw_cheese + num_enemy_cheese + Math.min(40, Unit.cost_when_born)), global_cheese / 10);
-    }
-
-    public static void attack(MapLocation target) throws Exception {
-        RobotController rc = Unit.rc;
-        MapLocation loc = rc.getLocation();
-
-        try_pick_up_enemy(target, false);
-
-        RobotInfo[] enemy_infos = Unit.enemy_infos;
-        MapLocation best = null;
-        double bestscore = 0;
-        Unit.debug("Try trap " + target);
-        for(MapInfo map_info : Unit.map_infos) {
-            MapLocation temp = map_info.getMapLocation();
-            if(rc.canPlaceRatTrap(temp)) {
-                double score = 0;
-                for(RobotInfo enemy_info : enemy_infos) {
-                    MapLocation e_loc = enemy_info.getLocation();
-                    Direction e_dir = enemy_info.getDirection();
-                    int val = enemy_info.getRawCheeseAmount() + 15;
-                    if (temp.isAdjacentTo(e_loc)) {
-                        int diff = e_dir.ordinal() - e_loc.directionTo(temp).ordinal();
-                        switch (diff) {
-                            case 0:
-                                score += val;
-                                break;
-                            case 1:
-                            case -1:
-                            case 7:
-                            case -7:
-                                score += 0.9 * val;
-                                break;
-                            case 2:
-                            case -2:
-                            case 6:
-                            case -6:
-                                score += 0.6 * val;
-                                break;
-                            case 3:
-                            case -3:
-                            case 5:
-                            case -5:
-                                score += 0.2 * val;
-                        }
-                    } else {
-                        MapLocation next = e_loc.add(e_dir);
-                        if (next.isAdjacentTo(temp)) {
-                            int diff = e_dir.ordinal() - next.directionTo(temp).ordinal();
-                            switch (diff) {
-                                case 0:
-                                    score += 0.6 * val;
-                                    break;
-                                case 1:
-                                case -1:
-                                case 7:
-                                case -7:
-                                    score += 0.4 * val;
-                                    break;
-                                case 2:
-                                case -2:
-                                case 6:
-                                case -6:
-                                    score += 0.2 * val;
-                            }
-                        }
-                    }
-                }
-                if(score > bestscore) {
-                    bestscore = score;
-                    best = temp;
-                }
-            }
-        }
-        if(bestscore + rc.getRawCheese() >= 32 && best != null) {
-            rc.placeRatTrap(best);
-        }
-
-        RobotInfo enemy_info = null;
-        if(rc.canSenseLocation(target)) {
-            enemy_info = rc.senseRobotAtLocation(target);
-            if (enemy_info != null && enemy_info.type == UnitType.RAT_KING) {
-                if (rc.getLocation().distanceSquaredTo(enemy_info.getLocation()) <= 8) {
-                    MapLocation cur = rc.getLocation().add(rc.getLocation().directionTo(enemy_info.getLocation()));
-                    if (rc.canTurn()) {
-                        rc.turn(rc.getLocation().directionTo(cur));
-                    }
-                    if (rc.canAttack(cur)) {
-                        rc.attack(cur);
-                    }
-                }
-            }
-        }
-        int cheese_score = cheese_score(enemy_info == null ? 0 : enemy_info.getRawCheeseAmount());
-        if (rc.canAttack(target)) {
-            int[] log_num = Unit.log_num;
-            for (int i = log_num.length - 1; i >= 0; i--) {
-                if (cheese_score >= log_num[i]
-                        && rc.getRawCheese() + rc.getGlobalCheese() >= log_num[i]) {
-                    rc.attack(target, log_num[i]);
-                    break;
-                }
-            }
-        }
-    }
-
-    public static void attack_danger() throws Exception {
-        RobotController rc = Unit.rc;
-        MapLocation danger = Unit.danger;
-        Unit.debug("Attack danger at " + danger);
-        MapLocation loc = rc.getLocation();
-
-        if (rc.canSenseLocation(danger)) {
-            if (try_pick_up_enemy(danger, true)) return;
-
-            if (rc.isMovementReady() && rc.isActionReady()) try_move: {
-                RobotInfo danger_info = rc.senseRobotAtLocation(danger);
-                if (danger_info.getHealth() - 10 <= rc.getHealth()) {
-                    Direction dir = loc.directionTo(danger), my_dir = rc.getDirection();
-                    if (loc.add(dir).add(dir).equals(danger)) {
-                        if ((dir.ordinal() & 1) > 0) {
-                            if (rc.canMove(dir)) {
-                                if (my_dir.equals(dir)) {
-                                    rc.move(dir);
-                                    break try_move;
-                                } else {
-                                    if (rc.canTurn()) {
-                                        rc.turn(dir);
-                                        rc.move(dir);
-                                        break try_move;
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    if (loc.isAdjacentTo(danger)) {
-                        dir = loc.directionTo(danger);
-                        if ((dir.ordinal() & 1) > 0) {
-                            if (my_dir.equals(dir)) {
-                                attack(danger);
-                                return;
-                            } else if (rc.canTurn()) {
-                                rc.turn(dir);
-                                attack(danger);
-                                return;
-                            }
-                        }
-                    }
-
-                    if (rc.canTurn()) {
-                        Direction[] directions = Unit.directions, candidates = new Direction[8];
-                        int sz = 0;
-
-                        for (int i = 8; --i >= 0; ) {
-                            dir = directions[i];
-                            if (rc.canMove(dir)) {
-                                MapLocation next = loc.add(dir);
-                                if (next.isAdjacentTo(danger)) {
-                                    if ((next.directionTo(danger).ordinal() & 1) > 0) {
-                                        candidates[sz++] = dir;
-                                    }
-                                }
-                            }
-                        }
-
-                        if (sz > 0) {
-                            rc.move(candidates[Rng.xss() % sz]);
-                            loc = rc.getLocation();
-                            rc.turn(loc.directionTo(danger));
-                        }
-                    }
-                }
-            }
-
-            attack(danger);
-        }
-
-        Direction best = null;
-        long cur_dist = loc.distanceSquaredTo(danger), score = 0;
-        Direction[] directions = Unit.directions;
-        for (int i = 8; --i >= 0; ) {
-            Direction dir = directions[i];
-            if (rc.canMove(dir)) {
-                MapLocation cur = loc.add(dir);
-                long dist = cur.distanceSquaredTo(danger);
-                if (dist > cur_dist) {
-                    dist = dist << 31 | Rng.xss();
-                    if (dist > score) {
-                        best = dir;
-                        score = dist;
-                    }
-                }
-            }
-        }
-
-        if (best != null) {
-            Movement.urgent = cur_dist > 2;
-            Movement.move(best);
-        }
-    }
-
-    public static void attack_enemy() throws Exception {
-        RobotController rc = Unit.rc;
-        MapLocation enemy_target = Unit.enemy_target;
-
-        if (!Bfs.move(enemy_target)) {
-            Unit.nav.move(enemy_target);
-        }
-
-        attack(enemy_target);
+    public static void life_support() {
+        // TODO
     }
 }

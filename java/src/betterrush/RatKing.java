@@ -5,17 +5,29 @@ import battlecode.common.*;
 public class RatKing {
     public static void run() throws Exception {
         RobotController rc = Unit.rc;
+        MapLocation loc = rc.getLocation();
+
+        Unit.debug("Cheese: " + rc.getGlobalCheese());
 
         if (rc.getRoundNum() == 1) {
             Unit.king_index = 0;
             Unit.num_kings = 1;
         }
 
+        Symmetry.update_king();
         Communications.check_dead_kings();
         Communications.read_array();
         Communications.read_squeaks();
 
+        if(Unit.i_will_die_for_the_greater_good && Unit.num_kings > 1) {
+            rc.disintegrate();
+        }
+        Unit.i_will_die_for_the_greater_good = false;
+
+        rc.writeSharedArray(61, 0);
+
         Unit.cat_infos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
+        rc.writeSharedArray(62, 0);
         if (Unit.cat_infos.length > 0) {
             RobotInfo cat_info = Unit.cat_infos[0];
             AttackCat.cat_loc = cat_info.getLocation();
@@ -31,7 +43,6 @@ public class RatKing {
         }
 
         RobotInfo[] enemy_infos = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
-        MapLocation loc = rc.getLocation();
 
         Unit.ally_infos = rc.senseNearbyRobots(-1, rc.getTeam());
         RobotInfo[] ally_infos = Unit.ally_infos;
@@ -73,16 +84,35 @@ public class RatKing {
         }
 
         if (--Stats.adrenaline >= 0) {
-            int x = cat_loc.x, y = cat_loc.y;
-            ++x;
-            ++y;
-            int hash = (x >>> 1 << 5) | (y >>> 1);
-            rc.writeSharedArray(63, hash);
+            if(Unit.ally_infos.length < 6) {
+                if (rc.getRoundNum() < 100 || rc.getGlobalCheese() < 200) Communications.write_loc(cat_loc, 62);
+                else if (enemy_infos.length > 0) Spawning.enemy_defence_spawn(closest_enemy);
+                else Spawning.cat_defence_spawn(cat_loc);
+            }
 
-            if(enemy_infos.length > 0) Spawning.enemy_defence_spawn(closest_enemy);
-            else Spawning.econ_spawn();
+            Direction best = null;
+            int bestscore = 0;
 
-            KingMicro.do_micro();
+            for (int i = 8; --i >= 0; ) {
+                Direction dir = directions[i];
+                if (rc.canMove(dir)) {
+                    MapLocation cur = loc.add(dir);
+                    if (rc.onTheMap(cur.add(dir).add(dir))) {
+                        int score = 0;
+                        for(RobotInfo enemy_info : enemy_infos) {
+                            score += enemy_info.getLocation().distanceSquaredTo(loc);
+                        }
+                        if (cat_loc != null) score += 2 * cur.distanceSquaredTo(cat_loc);
+                        if(score > bestscore) {
+                            bestscore = score;
+                            best = dir;
+                        }
+                    }
+                }
+            }
+            if (best != null) {
+                Movement.move(best);
+            }
         }
         else if(urgent_enemy_danger) {
             Direction best = null;
@@ -112,46 +142,28 @@ public class RatKing {
                 Movement.move(best);
             }
 
-            Spawning.enemy_defence_spawn(closest_enemy);
+            if((rc.getRoundNum() < 100 || rc.getGlobalCheese() < 200) && rc.getCurrentRatCost() >= 40) {
+                Communications.write_loc(closest_enemy, 61);
+            }
+            else {
+                Spawning.enemy_defence_spawn(closest_enemy);
+            }
 
             if(rc.canAttack(closest_enemy, 2)) {
                 rc.attack(closest_enemy, 2);
             }
         } else {
             if(rc.getGlobalCheese() <= 80) {
-                MapInfo[] map_infos = rc.senseNearbyMapInfos();
-                MapLocation closest_cheese = null;
-                int closest_dist = 10000;
-                for(MapInfo map_info : map_infos) {
-                    if(map_info.getCheeseAmount() > 0) {
-                        MapLocation cur = map_info.getMapLocation();
-                        int dist = cur.distanceSquaredTo(loc);
-                        if(dist < closest_dist) {
-                            closest_dist = dist;
-                            closest_cheese = cur;
-                        }
-                    }
-                }
-                if(closest_cheese == null) {
-                    for (int i = 0; i < Unit.mines.length(); i++) {
-                        int hash = Unit.mines.charAt(i);
-                        int x = hash >>> 5 << 1;
-                        int y = (hash & 31) << 1;
-                        MapLocation cur = new MapLocation(x, y);
-                        int dist = cur.distanceSquaredTo(loc);
-                        if(dist < closest_dist) {
-                            closest_dist = dist;
-                            closest_cheese = cur;
-                        }
-                    }
-                }
-                int turns_left_to_live = rc.getGlobalCheese() / 2;
-                if(closest_cheese != null && Math.sqrt(closest_cheese.distanceSquaredTo(loc) * 4) < turns_left_to_live) {
-                    Unit.nav.move(closest_cheese);
-                }
+                KingMicro.do_micro();
+
+                KingMicro.hunt_cheese();
             }
 
-            if(MoreKings.right_time()) {
+            if(rc.getHealth() < 75 && rc.getCurrentRatCost() >= 30 && rc.getGlobalCheese() > 200) {
+                Unit.i_will_die_for_the_greater_good = true;
+            }
+
+            if(MoreKings.right_time() || Unit.i_will_die_for_the_greater_good) {
                 MapLocation temp = MoreKings.furthest_mine();
                 if(Unit.new_king_location != null) temp = Unit.new_king_location;
                 boolean fails = false;
@@ -172,7 +184,7 @@ public class RatKing {
                             Direction dir = directions[j];
                             MapInfo cur_info = rc.senseMapInfo(cur.add(dir));
                             RobotInfo cur_robot = rc.senseRobotAtLocation(cur.add(dir));
-                            if (!cur_info.isPassable() || cur_robot.getType() == UnitType.RAT_KING) {
+                            if (!cur_info.isPassable() || cur_robot == null || cur_robot.getType() == UnitType.RAT_KING) {
                                 blocked = true;
                                 break;
                             }
@@ -193,7 +205,7 @@ public class RatKing {
                 rc.writeSharedArray(60, 0);
             }
 
-            if(rc.getRoundNum() > 1900) {
+            if(rc.getRoundNum() > 1900 || Unit.i_will_die_for_the_greater_good) {
                 MapLocation closest_mine = null;
                 int mindist = 10000;
                 for (int i = 0; i < Unit.mines.length(); i++) {
@@ -238,6 +250,8 @@ public class RatKing {
             Terraform.unstuck_king();
         }
 
+        KingCombat.attack_enemies();
+
         for (int i = 9; --i >= 0;) {
             MapLocation cur = loc.add(Unit.directions[i]);
             if (rc.canPickUpCheese(cur)) {
@@ -249,6 +263,6 @@ public class RatKing {
             AttackCat.king_place_traps();
         }
 
-        Communications.write_loc();
+        Communications.write_king_loc();
     }
 }

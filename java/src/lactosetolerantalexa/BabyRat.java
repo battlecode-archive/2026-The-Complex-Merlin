@@ -3,12 +3,19 @@ package lactosetolerantalexa;
 import battlecode.common.*;
 
 public class BabyRat {
+    public static boolean safe_journey;
+
     public static void run() throws Exception {
+        if (Unit.enemy_infos.length > 0 || Unit.cat_infos.length > 0) {
+            safe_journey = false;
+        }
+
         RobotController rc = Unit.rc;
         MapLocation my_loc = rc.getLocation();
 
         Symmetry.update();
         Communications.read_array();
+        SqueakManager.update();
 
         if(Unit.num_kings > 0) {
             Sensing.update_home();
@@ -27,14 +34,21 @@ public class BabyRat {
         Unit.closest_king = closest_king;
         if(closest_king == null) return;
 
+        AttackCat.detect_cats();
+
         Communications.broadcast_queue();
         Symmetry.update_mines();
+
+        ChunkManager.update_from_array();
+        ChunkManager.update();
+        ChunkManager.squeak_queue();
 
         if (Combat.update_is_carried()) {
             return;
         }
 
         MoreKings.build_king_if_good();
+        if(rc.getType() == UnitType.RAT_KING) return;
 
         Bfs.compute_reach();
 
@@ -48,21 +62,31 @@ public class BabyRat {
         StringBuilder cheeses = Unit.cheeses;
 
         int cheese_limit = 60;
-        cheese_limit += Math.min(100, (rc.getGlobalCheese() - 2500) / 20);
-        cheese_limit -= Math.max(0, (500 - rc.getGlobalCheese()) / 10);
-        cheese_limit += cheeses.length() * 3;
-        if(!rc.isCooperation()) {
-            cheese_limit -= Math.max(0, (int) ((100 - rc.getHealth()) * 0.6));
+        if (safe_journey) {
+            cheese_limit = rc.getRawCheese() + cheeses.length() * 15;
+            if (cheese_limit < 40) {
+                cheese_limit = 40;
+            }
+            if(cheese_limit > 500) {
+                cheese_limit = 500;
+            }
+        } else {
+            cheese_limit += Math.min(100, (rc.getGlobalCheese() - 2500) / 20);
+            cheese_limit -= Math.max(0, (500 - rc.getGlobalCheese()) / 10);
+            cheese_limit += cheeses.length() * 3;
+            if (!rc.isCooperation()) {
+                cheese_limit -= Math.max(0, (int) ((100 - rc.getHealth()) * 0.6));
+            }
+            if (cheese_limit < 20) {
+                cheese_limit = 20;
+            }
+            if (cheese_limit > 200) {
+                cheese_limit = 200;
+            }
         }
         if (!Unit.mines_queue.isEmpty()) {
             cheese_limit = 20;
             Unit.debug("Must go back to squeak queue");
-        }
-        if (cheese_limit < 20) {
-            cheese_limit = 20;
-        }
-        if(cheese_limit > 200) {
-            cheese_limit = 200;
         }
         Unit.go_home = raw_cheese >= cheese_limit || (Unit.cheese_target == null && raw_cheese >= 40);
 
@@ -72,20 +96,20 @@ public class BabyRat {
         if(rc.getRoundNum() > 1900) new_king_radius = (int)(scale * (float)(64 + 4 * turns_trying * turns_trying));
         if(rc.getRoundNum() > 1950) new_king_radius = 10000;
 
-        AttackCat.detect_cats();
-
         movement: {
             if (!Combat.combat()) {
+                AttackCommunication.squeak_em_info();
+
                 // We already moved/acted, so block other lower priorities
                 Unit.explore_last_gain = rc.getRoundNum();
                 break movement;
             }
-            if (AttackCat.cat_loc != null && !(rc.isCooperation() && rc.getGlobalCheese() < 500)) {
-                if (rc.isCooperation()) {
-                    AttackCat.attack_cat();
-                } else {
-                    AttackCat.flee_cat();
-                }
+
+            boolean cat_stratted = AttackCat.cat_strat();
+            AttackCat.passive_attack();
+            if(rc.isCooperation()) AttackCat.place_trap_around_cat();
+            if (cat_stratted) {
+                Unit.explore_last_gain = rc.getRoundNum();
                 break movement;
             }
 

@@ -1,6 +1,5 @@
 package betterrush;
 
-import battlecode.common.Direction;
 import battlecode.common.GameActionException;
 import battlecode.common.MapLocation;
 import battlecode.common.RobotController;
@@ -89,25 +88,25 @@ public class Terraform {
     }
 
     public static void clear_surroundings() throws GameActionException {
-        RobotController rc = Unit.rc;
-        if (!rc.isActionReady()) return;
-        if (Stats.cortisol <= 30) {
-            if (rc.getGlobalCheese() <= 3300) return;
-        }
-
-        MapLocation loc = rc.getLocation();
-        MapLocation[] locs = new MapLocation[9];
-        Direction[] directions = Unit.directions;
-        int sz = 0;
-        for (int i = 9; --i >= 0;) {
-            MapLocation cur = loc.add(directions[i]);
-            if (rc.canRemoveDirt(cur)) {
-                locs[sz++] = cur;
-            }
-        }
-
-        if (sz > 0) {
-            rc.removeDirt(locs[Rng.xss() % sz]);
-        }
+//        RobotController rc = Unit.rc;
+//        if (!rc.isActionReady()) return;
+//        if (Stats.cortisol <= 30) {
+//            if (rc.getGlobalCheese() <= 3300) return;
+//        }
+//
+//        MapLocation loc = rc.getLocation();
+//        MapLocation[] locs = new MapLocation[9];
+//        Direction[] directions = Unit.directions;
+//        int sz = 0;
+//        for (int i = 9; --i >= 0;) {
+//            MapLocation cur = loc.add(directions[i]);
+//            if (rc.canRemoveDirt(cur)) {
+//                locs[sz++] = cur;
+//            }
+//        }
+//
+//        if (sz > 0) {
+//            rc.removeDirt(locs[Rng.xss() % sz]);
+//        }
     }
 }

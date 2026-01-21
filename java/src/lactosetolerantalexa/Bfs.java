@@ -3,10 +3,734 @@ package lactosetolerantalexa;
 import battlecode.common.*;
 
 public class Bfs {
-    public static long pass0, pass1, reach0, reach1;
+    public static long pass0, pass1, raw_pass0, raw_pass1, reach0, reach1;
     public static long pass_ignore_dirt0, pass_ignore_dirt1, reach_ignore_dirt0, reach_ignore_dirt1;
     public static long ally0, ally1, enemy0, enemy1, cat0, cat1, king_pass0, king_pass1;
     public static boolean clear;
+
+    public static boolean check_king_bad() {
+        var ally_infos = Unit.ally_infos;
+
+        long pass0 = Bfs.raw_pass0 & ~0xe0380e000000000L, pass1 = Bfs.raw_pass1;
+        var loc = Unit.rc.getLocation();
+        int x = loc.x, y = loc.y;
+        long r0 = 0, r1 = 0;
+        int cnt = 0;
+        for (int i = ally_infos.length; --i >= 0;) {
+            loc = ally_infos[i].getLocation();
+            switch (loc.x - x) { 
+                case -4:
+                    switch (loc.y - y) { 
+                        case -4:
+                            r0 = 0x10L;
+                            break;
+                        case -3:
+                            r0 = 0x4000L;
+                            break;
+                        case -2:
+                            r0 = 0x1000000L;
+                            break;
+                        case -1:
+                            r0 = 0x400000000L;
+                            break;
+                        case 0:
+                            r0 = 0x100000000000L;
+                            break;
+                        case 1:
+                            r0 = 0x40000000000000L;
+                            break;
+                        case 2:
+                            r1 = 0x1L;
+                            break;
+                        case 3:
+                            r1 = 0x400L;
+                            break;
+                        case 4:
+                            r1 = 0x100000L;
+                            break;
+                        default:
+                            continue;
+                    }
+                    break;
+                case -3:
+                    switch (loc.y - y) { 
+                        case -4:
+                            r0 = 0x20L;
+                            break;
+                        case -3:
+                            r0 = 0x8000L;
+                            break;
+                        case -2:
+                            r0 = 0x2000000L;
+                            break;
+                        case -1:
+                            r0 = 0x800000000L;
+                            break;
+                        case 0:
+                            r0 = 0x200000000000L;
+                            break;
+                        case 1:
+                            r0 = 0x80000000000000L;
+                            break;
+                        case 2:
+                            r1 = 0x2L;
+                            break;
+                        case 3:
+                            r1 = 0x800L;
+                            break;
+                        case 4:
+                            r1 = 0x200000L;
+                            break;
+                        default:
+                            continue;
+                    }
+                    break;
+                case -2:
+                    switch (loc.y - y) { 
+                        case -4:
+                            r0 = 0x40L;
+                            break;
+                        case -3:
+                            r0 = 0x10000L;
+                            break;
+                        case -2:
+                            r0 = 0x4000000L;
+                            break;
+                        case -1:
+                            r0 = 0x1000000000L;
+                            break;
+                        case 0:
+                            r0 = 0x400000000000L;
+                            break;
+                        case 1:
+                            r0 = 0x100000000000000L;
+                            break;
+                        case 2:
+                            r1 = 0x4L;
+                            break;
+                        case 3:
+                            r1 = 0x1000L;
+                            break;
+                        case 4:
+                            r1 = 0x400000L;
+                            break;
+                        default:
+                            continue;
+                    }
+                    break;
+                case -1:
+                    switch (loc.y - y) { 
+                        case -4:
+                            r0 = 0x80L;
+                            break;
+                        case -3:
+                            r0 = 0x20000L;
+                            break;
+                        case -2:
+                            r0 = 0x8000000L;
+                            break;
+                        case -1:
+                            r0 = 0x2000000000L;
+                            break;
+                        case 0:
+                            r0 = 0x800000000000L;
+                            break;
+                        case 1:
+                            r0 = 0x200000000000000L;
+                            break;
+                        case 2:
+                            r1 = 0x8L;
+                            break;
+                        case 3:
+                            r1 = 0x2000L;
+                            break;
+                        case 4:
+                            r1 = 0x800000L;
+                            break;
+                        default:
+                            continue;
+                    }
+                    break;
+                case 0:
+                    switch (loc.y - y) { 
+                        case -4:
+                            r0 = 0x100L;
+                            break;
+                        case -3:
+                            r0 = 0x40000L;
+                            break;
+                        case -2:
+                            r0 = 0x10000000L;
+                            break;
+                        case -1:
+                            r0 = 0x4000000000L;
+                            break;
+                        case 0:
+                            r0 = 0x1000000000000L;
+                            break;
+                        case 1:
+                            r0 = 0x400000000000000L;
+                            break;
+                        case 2:
+                            r1 = 0x10L;
+                            break;
+                        case 3:
+                            r1 = 0x4000L;
+                            break;
+                        case 4:
+                            r1 = 0x1000000L;
+                            break;
+                        default:
+                            continue;
+                    }
+                    break;
+                case 1:
+                    switch (loc.y - y) { 
+                        case -4:
+                            r0 = 0x200L;
+                            break;
+                        case -3:
+                            r0 = 0x80000L;
+                            break;
+                        case -2:
+                            r0 = 0x20000000L;
+                            break;
+                        case -1:
+                            r0 = 0x8000000000L;
+                            break;
+                        case 0:
+                            r0 = 0x2000000000000L;
+                            break;
+                        case 1:
+                            r0 = 0x800000000000000L;
+                            break;
+                        case 2:
+                            r1 = 0x20L;
+                            break;
+                        case 3:
+                            r1 = 0x8000L;
+                            break;
+                        case 4:
+                            r1 = 0x2000000L;
+                            break;
+                        default:
+                            continue;
+                    }
+                    break;
+                case 2:
+                    switch (loc.y - y) { 
+                        case -4:
+                            r0 = 0x400L;
+                            break;
+                        case -3:
+                            r0 = 0x100000L;
+                            break;
+                        case -2:
+                            r0 = 0x40000000L;
+                            break;
+                        case -1:
+                            r0 = 0x10000000000L;
+                            break;
+                        case 0:
+                            r0 = 0x4000000000000L;
+                            break;
+                        case 1:
+                            r0 = 0x1000000000000000L;
+                            break;
+                        case 2:
+                            r1 = 0x40L;
+                            break;
+                        case 3:
+                            r1 = 0x10000L;
+                            break;
+                        case 4:
+                            r1 = 0x4000000L;
+                            break;
+                        default:
+                            continue;
+                    }
+                    break;
+                case 3:
+                    switch (loc.y - y) { 
+                        case -4:
+                            r0 = 0x800L;
+                            break;
+                        case -3:
+                            r0 = 0x200000L;
+                            break;
+                        case -2:
+                            r0 = 0x80000000L;
+                            break;
+                        case -1:
+                            r0 = 0x20000000000L;
+                            break;
+                        case 0:
+                            r0 = 0x8000000000000L;
+                            break;
+                        case 1:
+                            r0 = 0x2000000000000000L;
+                            break;
+                        case 2:
+                            r1 = 0x80L;
+                            break;
+                        case 3:
+                            r1 = 0x20000L;
+                            break;
+                        case 4:
+                            r1 = 0x8000000L;
+                            break;
+                        default:
+                            continue;
+                    }
+                    break;
+                case 4:
+                    switch (loc.y - y) { 
+                        case -4:
+                            r0 = 0x1000L;
+                            break;
+                        case -3:
+                            r0 = 0x400000L;
+                            break;
+                        case -2:
+                            r0 = 0x100000000L;
+                            break;
+                        case -1:
+                            r0 = 0x40000000000L;
+                            break;
+                        case 0:
+                            r0 = 0x10000000000000L;
+                            break;
+                        case 1:
+                            r0 = 0x4000000000000000L;
+                            break;
+                        case 2:
+                            r1 = 0x100L;
+                            break;
+                        case 3:
+                            r1 = 0x40000L;
+                            break;
+                        case 4:
+                            r1 = 0x10000000L;
+                            break;
+                        default:
+                            continue;
+                    }
+                    break;
+                default:
+                    continue;
+            }
+            ++cnt;
+        }
+
+        if (cnt <= 1) return false;
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & pass1;
+        r0 = (r0 << 10 | r0) & pass0;
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & pass1;
+        r0 = (r0 << 10 | r0) & pass0;
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & pass1;
+        r0 = (r0 << 10 | r0) & pass0;
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & pass1;
+        r0 = (r0 << 10 | r0) & pass0;
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & pass1;
+        r0 = (r0 << 10 | r0) & pass0;
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & pass1;
+        r0 = (r0 << 10 | r0) & pass0;
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & pass1;
+        r0 = (r0 << 10 | r0) & pass0;
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & pass1;
+        r0 = (r0 << 10 | r0) & pass0;
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & pass1;
+        r0 = (r0 << 10 | r0) & pass0;
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & pass1;
+        r0 = (r0 << 10 | r0) & pass0;
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & pass1;
+        r0 = (r0 << 10 | r0) & pass0;
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & pass1;
+        r0 = (r0 << 10 | r0) & pass0;
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & pass1;
+        r0 = (r0 << 10 | r0) & pass0;
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & pass1;
+        r0 = (r0 << 10 | r0) & pass0;
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & pass1;
+        r0 = (r0 << 10 | r0) & pass0;
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & pass1;
+        r0 = (r0 << 10 | r0) & pass0;
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & pass1;
+        r0 = (r0 << 10 | r0) & pass0;
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & pass1;
+        r0 = (r0 << 10 | r0) & pass0;
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & pass1;
+        r0 = (r0 << 10 | r0) & pass0;
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & pass1;
+        r0 = (r0 << 10 | r0) & pass0;
+
+        for (int i = ally_infos.length; --i >= 0;) {
+            loc = ally_infos[i].getLocation();
+            switch (loc.x - x) { 
+                case -4:
+                    switch (loc.y - y) { 
+                        case -4:
+                            if ((r0 & 0x10L) == 0) return true;
+                            break;
+                        case -3:
+                            if ((r0 & 0x4000L) == 0) return true;
+                            break;
+                        case -2:
+                            if ((r0 & 0x1000000L) == 0) return true;
+                            break;
+                        case -1:
+                            if ((r0 & 0x400000000L) == 0) return true;
+                            break;
+                        case 0:
+                            if ((r0 & 0x100000000000L) == 0) return true;
+                            break;
+                        case 1:
+                            if ((r0 & 0x40000000000000L) == 0) return true;
+                            break;
+                        case 2:
+                            if ((r1 & 0x1L) == 0) return true;
+                            break;
+                        case 3:
+                            if ((r1 & 0x400L) == 0) return true;
+                            break;
+                        case 4:
+                            if ((r1 & 0x100000L) == 0) return true;
+                            break;
+                    }
+                    break;
+                case -3:
+                    switch (loc.y - y) { 
+                        case -4:
+                            if ((r0 & 0x20L) == 0) return true;
+                            break;
+                        case -3:
+                            if ((r0 & 0x8000L) == 0) return true;
+                            break;
+                        case -2:
+                            if ((r0 & 0x2000000L) == 0) return true;
+                            break;
+                        case -1:
+                            if ((r0 & 0x800000000L) == 0) return true;
+                            break;
+                        case 0:
+                            if ((r0 & 0x200000000000L) == 0) return true;
+                            break;
+                        case 1:
+                            if ((r0 & 0x80000000000000L) == 0) return true;
+                            break;
+                        case 2:
+                            if ((r1 & 0x2L) == 0) return true;
+                            break;
+                        case 3:
+                            if ((r1 & 0x800L) == 0) return true;
+                            break;
+                        case 4:
+                            if ((r1 & 0x200000L) == 0) return true;
+                            break;
+                    }
+                    break;
+                case -2:
+                    switch (loc.y - y) { 
+                        case -4:
+                            if ((r0 & 0x40L) == 0) return true;
+                            break;
+                        case -3:
+                            if ((r0 & 0x10000L) == 0) return true;
+                            break;
+                        case -2:
+                            if ((r0 & 0x4000000L) == 0) return true;
+                            break;
+                        case -1:
+                            if ((r0 & 0x1000000000L) == 0) return true;
+                            break;
+                        case 0:
+                            if ((r0 & 0x400000000000L) == 0) return true;
+                            break;
+                        case 1:
+                            if ((r0 & 0x100000000000000L) == 0) return true;
+                            break;
+                        case 2:
+                            if ((r1 & 0x4L) == 0) return true;
+                            break;
+                        case 3:
+                            if ((r1 & 0x1000L) == 0) return true;
+                            break;
+                        case 4:
+                            if ((r1 & 0x400000L) == 0) return true;
+                            break;
+                    }
+                    break;
+                case -1:
+                    switch (loc.y - y) { 
+                        case -4:
+                            if ((r0 & 0x80L) == 0) return true;
+                            break;
+                        case -3:
+                            if ((r0 & 0x20000L) == 0) return true;
+                            break;
+                        case -2:
+                            if ((r0 & 0x8000000L) == 0) return true;
+                            break;
+                        case -1:
+                            if ((r0 & 0x2000000000L) == 0) return true;
+                            break;
+                        case 0:
+                            if ((r0 & 0x800000000000L) == 0) return true;
+                            break;
+                        case 1:
+                            if ((r0 & 0x200000000000000L) == 0) return true;
+                            break;
+                        case 2:
+                            if ((r1 & 0x8L) == 0) return true;
+                            break;
+                        case 3:
+                            if ((r1 & 0x2000L) == 0) return true;
+                            break;
+                        case 4:
+                            if ((r1 & 0x800000L) == 0) return true;
+                            break;
+                    }
+                    break;
+                case 0:
+                    switch (loc.y - y) { 
+                        case -4:
+                            if ((r0 & 0x100L) == 0) return true;
+                            break;
+                        case -3:
+                            if ((r0 & 0x40000L) == 0) return true;
+                            break;
+                        case -2:
+                            if ((r0 & 0x10000000L) == 0) return true;
+                            break;
+                        case -1:
+                            if ((r0 & 0x4000000000L) == 0) return true;
+                            break;
+                        case 0:
+                            if ((r0 & 0x1000000000000L) == 0) return true;
+                            break;
+                        case 1:
+                            if ((r0 & 0x400000000000000L) == 0) return true;
+                            break;
+                        case 2:
+                            if ((r1 & 0x10L) == 0) return true;
+                            break;
+                        case 3:
+                            if ((r1 & 0x4000L) == 0) return true;
+                            break;
+                        case 4:
+                            if ((r1 & 0x1000000L) == 0) return true;
+                            break;
+                    }
+                    break;
+                case 1:
+                    switch (loc.y - y) { 
+                        case -4:
+                            if ((r0 & 0x200L) == 0) return true;
+                            break;
+                        case -3:
+                            if ((r0 & 0x80000L) == 0) return true;
+                            break;
+                        case -2:
+                            if ((r0 & 0x20000000L) == 0) return true;
+                            break;
+                        case -1:
+                            if ((r0 & 0x8000000000L) == 0) return true;
+                            break;
+                        case 0:
+                            if ((r0 & 0x2000000000000L) == 0) return true;
+                            break;
+                        case 1:
+                            if ((r0 & 0x800000000000000L) == 0) return true;
+                            break;
+                        case 2:
+                            if ((r1 & 0x20L) == 0) return true;
+                            break;
+                        case 3:
+                            if ((r1 & 0x8000L) == 0) return true;
+                            break;
+                        case 4:
+                            if ((r1 & 0x2000000L) == 0) return true;
+                            break;
+                    }
+                    break;
+                case 2:
+                    switch (loc.y - y) { 
+                        case -4:
+                            if ((r0 & 0x400L) == 0) return true;
+                            break;
+                        case -3:
+                            if ((r0 & 0x100000L) == 0) return true;
+                            break;
+                        case -2:
+                            if ((r0 & 0x40000000L) == 0) return true;
+                            break;
+                        case -1:
+                            if ((r0 & 0x10000000000L) == 0) return true;
+                            break;
+                        case 0:
+                            if ((r0 & 0x4000000000000L) == 0) return true;
+                            break;
+                        case 1:
+                            if ((r0 & 0x1000000000000000L) == 0) return true;
+                            break;
+                        case 2:
+                            if ((r1 & 0x40L) == 0) return true;
+                            break;
+                        case 3:
+                            if ((r1 & 0x10000L) == 0) return true;
+                            break;
+                        case 4:
+                            if ((r1 & 0x4000000L) == 0) return true;
+                            break;
+                    }
+                    break;
+                case 3:
+                    switch (loc.y - y) { 
+                        case -4:
+                            if ((r0 & 0x800L) == 0) return true;
+                            break;
+                        case -3:
+                            if ((r0 & 0x200000L) == 0) return true;
+                            break;
+                        case -2:
+                            if ((r0 & 0x80000000L) == 0) return true;
+                            break;
+                        case -1:
+                            if ((r0 & 0x20000000000L) == 0) return true;
+                            break;
+                        case 0:
+                            if ((r0 & 0x8000000000000L) == 0) return true;
+                            break;
+                        case 1:
+                            if ((r0 & 0x2000000000000000L) == 0) return true;
+                            break;
+                        case 2:
+                            if ((r1 & 0x80L) == 0) return true;
+                            break;
+                        case 3:
+                            if ((r1 & 0x20000L) == 0) return true;
+                            break;
+                        case 4:
+                            if ((r1 & 0x8000000L) == 0) return true;
+                            break;
+                    }
+                    break;
+                case 4:
+                    switch (loc.y - y) { 
+                        case -4:
+                            if ((r0 & 0x1000L) == 0) return true;
+                            break;
+                        case -3:
+                            if ((r0 & 0x400000L) == 0) return true;
+                            break;
+                        case -2:
+                            if ((r0 & 0x100000000L) == 0) return true;
+                            break;
+                        case -1:
+                            if ((r0 & 0x40000000000L) == 0) return true;
+                            break;
+                        case 0:
+                            if ((r0 & 0x10000000000000L) == 0) return true;
+                            break;
+                        case 1:
+                            if ((r0 & 0x4000000000000000L) == 0) return true;
+                            break;
+                        case 2:
+                            if ((r1 & 0x100L) == 0) return true;
+                            break;
+                        case 3:
+                            if ((r1 & 0x40000L) == 0) return true;
+                            break;
+                        case 4:
+                            if ((r1 & 0x10000000L) == 0) return true;
+                            break;
+                    }
+                    break;
+            }
+        }
+
+        return false;
+    }
 
     public static long[] compute_mask(StringBuilder locs) {
         MapLocation loc = Unit.rc.getLocation();
@@ -158,27 +882,11 @@ public class Bfs {
             }
         }
 
+        Bfs.raw_pass0 = pass0;
+        Bfs.raw_pass1 = pass1;
+
         final long ADJ = 0b111000000011100000001110000000000000000000000000000000000000L;
         clear = (pass0 & ADJ) == ADJ;
-
-        if (rc.getType() == UnitType.RAT_KING) {
-            long king_pass0 = ~pass0 & 0x7fdff7fdff7fdff0L, king_pass1 = ~pass1 & 0x1ff7fdffL;
-
-            king_pass0 |= (king_pass0 << 1) | (king_pass0 >>> 1);
-            king_pass1 |= (king_pass1 << 1) | (king_pass1 >>> 1);
-            king_pass0 |= (king_pass0 >>> 10) | (king_pass1 << 54);
-            king_pass1 = (king_pass1 >>> 10 | king_pass1 | king_pass1 << 10 | king_pass0 >>> 54) & 0x1ff7fdffL;
-            king_pass0 = (king_pass0 << 10 | king_pass0) & 0x7fdff7fdff7fdff0L;
-
-            long temp0 = (king_pass0 << 1) | (king_pass0 >>> 1);
-            long temp1 = (king_pass1 << 1) | (king_pass1 >>> 1);
-            king_pass0 |= (king_pass0 >>> 10) | (king_pass1 << 54);
-            king_pass1 = ~(king_pass1 >>> 10 | king_pass1 | king_pass1 << 10 | king_pass0 >>> 54 | temp1) & 0x1ff7fdffL;
-            king_pass0 = ~(king_pass0 << 10 | king_pass0 | temp0) & 0x7fdff7fdff7fdff0L;
-
-            Bfs.king_pass0 = king_pass0;
-            Bfs.king_pass1 = king_pass1;
-        }
 
         RobotInfo[] ally_infos = Unit.ally_infos;
         long ally0 = 0, ally1 = 0;
@@ -186,105 +894,686 @@ public class Bfs {
             RobotInfo ally_info = ally_infos[i];
 
             MapLocation cur = ally_info.getLocation();
-            int dx = cur.x - loc.x, dy = cur.y - loc.y;
-            if (dy <= 1) {
-                if (dy >= -4 && dx >= -4 && dx <= 4) {
-                    ally0 |= 1L << (dx + dy * 10 + 48);
-                }
-            } else {
-                if (dy <= 4 && dx >= -4 && dx <= 4) {
-                    ally1 |= 1L << (dx + dy * 10 - 16);
-                }
-            }
-
-            if (ally_info.getType() == UnitType.RAT_KING) {
-                ++dy;
-                if (dy <= 1) {
-                    if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        ally0 |= 1L << (dx + dy * 10 + 48);
+            switch (ally_info.getType()) {
+                case UnitType.RAT_KING:
+                    switch (cur.x - loc.x) { 
+                        case -5:
+                            switch (cur.y - loc.y) { 
+                                case -3:
+                                    ally0 |= 0x1004010L;
+                                    break;
+                                case -2:
+                                    ally0 |= 0x401004000L;
+                                    break;
+                                case -1:
+                                    ally0 |= 0x100401000000L;
+                                    break;
+                                case 0:
+                                    ally0 |= 0x40100400000000L;
+                                    break;
+                                case 1:
+                                    ally0 |= 0x40100000000000L;
+                                    ally1 |= 0x1L;
+                                    break;
+                                case 2:
+                                    ally0 |= 0x40000000000000L;
+                                    ally1 |= 0x401L;
+                                    break;
+                                case 3:
+                                    ally1 |= 0x100401L;
+                                    break;
+                            }
+                            break;
+                        case -4:
+                            switch (cur.y - loc.y) { 
+                                case -4:
+                                    ally0 |= 0xc030L;
+                                    break;
+                                case -3:
+                                    ally0 |= 0x300c030L;
+                                    break;
+                                case -2:
+                                    ally0 |= 0xc0300c000L;
+                                    break;
+                                case -1:
+                                    ally0 |= 0x300c03000000L;
+                                    break;
+                                case 0:
+                                    ally0 |= 0xc0300c00000000L;
+                                    break;
+                                case 1:
+                                    ally0 |= 0xc0300000000000L;
+                                    ally1 |= 0x3L;
+                                    break;
+                                case 2:
+                                    ally0 |= 0xc0000000000000L;
+                                    ally1 |= 0xc03L;
+                                    break;
+                                case 3:
+                                    ally1 |= 0x300c03L;
+                                    break;
+                                case 4:
+                                    ally1 |= 0x300c00L;
+                                    break;
+                            }
+                            break;
+                        case -3:
+                            switch (cur.y - loc.y) { 
+                                case -5:
+                                    ally0 |= 0x70L;
+                                    break;
+                                case -4:
+                                    ally0 |= 0x1c070L;
+                                    break;
+                                case -3:
+                                    ally0 |= 0x701c070L;
+                                    break;
+                                case -2:
+                                    ally0 |= 0x1c0701c000L;
+                                    break;
+                                case -1:
+                                    ally0 |= 0x701c07000000L;
+                                    break;
+                                case 0:
+                                    ally0 |= 0x1c0701c00000000L;
+                                    break;
+                                case 1:
+                                    ally0 |= 0x1c0700000000000L;
+                                    ally1 |= 0x7L;
+                                    break;
+                                case 2:
+                                    ally0 |= 0x1c0000000000000L;
+                                    ally1 |= 0x1c07L;
+                                    break;
+                                case 3:
+                                    ally1 |= 0x701c07L;
+                                    break;
+                                case 4:
+                                    ally1 |= 0x701c00L;
+                                    break;
+                                case 5:
+                                    ally1 |= 0x700000L;
+                                    break;
+                            }
+                            break;
+                        case -2:
+                            switch (cur.y - loc.y) { 
+                                case -5:
+                                    ally0 |= 0xe0L;
+                                    break;
+                                case -4:
+                                    ally0 |= 0x380e0L;
+                                    break;
+                                case -3:
+                                    ally0 |= 0xe0380e0L;
+                                    break;
+                                case -2:
+                                    ally0 |= 0x380e038000L;
+                                    break;
+                                case -1:
+                                    ally0 |= 0xe0380e000000L;
+                                    break;
+                                case 0:
+                                    ally0 |= 0x380e03800000000L;
+                                    break;
+                                case 1:
+                                    ally0 |= 0x380e00000000000L;
+                                    ally1 |= 0xeL;
+                                    break;
+                                case 2:
+                                    ally0 |= 0x380000000000000L;
+                                    ally1 |= 0x380eL;
+                                    break;
+                                case 3:
+                                    ally1 |= 0xe0380eL;
+                                    break;
+                                case 4:
+                                    ally1 |= 0xe03800L;
+                                    break;
+                                case 5:
+                                    ally1 |= 0xe00000L;
+                                    break;
+                            }
+                            break;
+                        case -1:
+                            switch (cur.y - loc.y) { 
+                                case -5:
+                                    ally0 |= 0x1c0L;
+                                    break;
+                                case -4:
+                                    ally0 |= 0x701c0L;
+                                    break;
+                                case -3:
+                                    ally0 |= 0x1c0701c0L;
+                                    break;
+                                case -2:
+                                    ally0 |= 0x701c070000L;
+                                    break;
+                                case -1:
+                                    ally0 |= 0x1c0701c000000L;
+                                    break;
+                                case 0:
+                                    ally0 |= 0x701c07000000000L;
+                                    break;
+                                case 1:
+                                    ally0 |= 0x701c00000000000L;
+                                    ally1 |= 0x1cL;
+                                    break;
+                                case 2:
+                                    ally0 |= 0x700000000000000L;
+                                    ally1 |= 0x701cL;
+                                    break;
+                                case 3:
+                                    ally1 |= 0x1c0701cL;
+                                    break;
+                                case 4:
+                                    ally1 |= 0x1c07000L;
+                                    break;
+                                case 5:
+                                    ally1 |= 0x1c00000L;
+                                    break;
+                            }
+                            break;
+                        case 0:
+                            switch (cur.y - loc.y) { 
+                                case -5:
+                                    ally0 |= 0x380L;
+                                    break;
+                                case -4:
+                                    ally0 |= 0xe0380L;
+                                    break;
+                                case -3:
+                                    ally0 |= 0x380e0380L;
+                                    break;
+                                case -2:
+                                    ally0 |= 0xe0380e0000L;
+                                    break;
+                                case -1:
+                                    ally0 |= 0x380e038000000L;
+                                    break;
+                                case 0:
+                                    ally0 |= 0xe0380e000000000L;
+                                    break;
+                                case 1:
+                                    ally0 |= 0xe03800000000000L;
+                                    ally1 |= 0x38L;
+                                    break;
+                                case 2:
+                                    ally0 |= 0xe00000000000000L;
+                                    ally1 |= 0xe038L;
+                                    break;
+                                case 3:
+                                    ally1 |= 0x380e038L;
+                                    break;
+                                case 4:
+                                    ally1 |= 0x380e000L;
+                                    break;
+                                case 5:
+                                    ally1 |= 0x3800000L;
+                                    break;
+                            }
+                            break;
+                        case 1:
+                            switch (cur.y - loc.y) { 
+                                case -5:
+                                    ally0 |= 0x700L;
+                                    break;
+                                case -4:
+                                    ally0 |= 0x1c0700L;
+                                    break;
+                                case -3:
+                                    ally0 |= 0x701c0700L;
+                                    break;
+                                case -2:
+                                    ally0 |= 0x1c0701c0000L;
+                                    break;
+                                case -1:
+                                    ally0 |= 0x701c070000000L;
+                                    break;
+                                case 0:
+                                    ally0 |= 0x1c0701c000000000L;
+                                    break;
+                                case 1:
+                                    ally0 |= 0x1c07000000000000L;
+                                    ally1 |= 0x70L;
+                                    break;
+                                case 2:
+                                    ally0 |= 0x1c00000000000000L;
+                                    ally1 |= 0x1c070L;
+                                    break;
+                                case 3:
+                                    ally1 |= 0x701c070L;
+                                    break;
+                                case 4:
+                                    ally1 |= 0x701c000L;
+                                    break;
+                                case 5:
+                                    ally1 |= 0x7000000L;
+                                    break;
+                            }
+                            break;
+                        case 2:
+                            switch (cur.y - loc.y) { 
+                                case -5:
+                                    ally0 |= 0xe00L;
+                                    break;
+                                case -4:
+                                    ally0 |= 0x380e00L;
+                                    break;
+                                case -3:
+                                    ally0 |= 0xe0380e00L;
+                                    break;
+                                case -2:
+                                    ally0 |= 0x380e0380000L;
+                                    break;
+                                case -1:
+                                    ally0 |= 0xe0380e0000000L;
+                                    break;
+                                case 0:
+                                    ally0 |= 0x380e038000000000L;
+                                    break;
+                                case 1:
+                                    ally0 |= 0x380e000000000000L;
+                                    ally1 |= 0xe0L;
+                                    break;
+                                case 2:
+                                    ally0 |= 0x3800000000000000L;
+                                    ally1 |= 0x380e0L;
+                                    break;
+                                case 3:
+                                    ally1 |= 0xe0380e0L;
+                                    break;
+                                case 4:
+                                    ally1 |= 0xe038000L;
+                                    break;
+                                case 5:
+                                    ally1 |= 0xe000000L;
+                                    break;
+                            }
+                            break;
+                        case 3:
+                            switch (cur.y - loc.y) { 
+                                case -5:
+                                    ally0 |= 0x1c00L;
+                                    break;
+                                case -4:
+                                    ally0 |= 0x701c00L;
+                                    break;
+                                case -3:
+                                    ally0 |= 0x1c0701c00L;
+                                    break;
+                                case -2:
+                                    ally0 |= 0x701c0700000L;
+                                    break;
+                                case -1:
+                                    ally0 |= 0x1c0701c0000000L;
+                                    break;
+                                case 0:
+                                    ally0 |= 0x701c070000000000L;
+                                    break;
+                                case 1:
+                                    ally0 |= 0x701c000000000000L;
+                                    ally1 |= 0x1c0L;
+                                    break;
+                                case 2:
+                                    ally0 |= 0x7000000000000000L;
+                                    ally1 |= 0x701c0L;
+                                    break;
+                                case 3:
+                                    ally1 |= 0x1c0701c0L;
+                                    break;
+                                case 4:
+                                    ally1 |= 0x1c070000L;
+                                    break;
+                                case 5:
+                                    ally1 |= 0x1c000000L;
+                                    break;
+                            }
+                            break;
+                        case 4:
+                            switch (cur.y - loc.y) { 
+                                case -4:
+                                    ally0 |= 0x601800L;
+                                    break;
+                                case -3:
+                                    ally0 |= 0x180601800L;
+                                    break;
+                                case -2:
+                                    ally0 |= 0x60180600000L;
+                                    break;
+                                case -1:
+                                    ally0 |= 0x18060180000000L;
+                                    break;
+                                case 0:
+                                    ally0 |= 0x6018060000000000L;
+                                    break;
+                                case 1:
+                                    ally0 |= 0x6018000000000000L;
+                                    ally1 |= 0x180L;
+                                    break;
+                                case 2:
+                                    ally0 |= 0x6000000000000000L;
+                                    ally1 |= 0x60180L;
+                                    break;
+                                case 3:
+                                    ally1 |= 0x18060180L;
+                                    break;
+                                case 4:
+                                    ally1 |= 0x18060000L;
+                                    break;
+                            }
+                            break;
+                        case 5:
+                            switch (cur.y - loc.y) { 
+                                case -3:
+                                    ally0 |= 0x100401000L;
+                                    break;
+                                case -2:
+                                    ally0 |= 0x40100400000L;
+                                    break;
+                                case -1:
+                                    ally0 |= 0x10040100000000L;
+                                    break;
+                                case 0:
+                                    ally0 |= 0x4010040000000000L;
+                                    break;
+                                case 1:
+                                    ally0 |= 0x4010000000000000L;
+                                    ally1 |= 0x100L;
+                                    break;
+                                case 2:
+                                    ally0 |= 0x4000000000000000L;
+                                    ally1 |= 0x40100L;
+                                    break;
+                                case 3:
+                                    ally1 |= 0x10040100L;
+                                    break;
+                            }
+                            break;
                     }
-                } else {
-                    if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        ally1 |= 1L << (dx + dy * 10 - 16);
+                    break;
+                case UnitType.BABY_RAT:
+                    switch (cur.x - loc.x) { 
+                        case -4:
+                            switch (cur.y - loc.y) { 
+                                case -4:
+                                    ally0 |= 0x10L;
+                                    break;
+                                case -3:
+                                    ally0 |= 0x4000L;
+                                    break;
+                                case -2:
+                                    ally0 |= 0x1000000L;
+                                    break;
+                                case -1:
+                                    ally0 |= 0x400000000L;
+                                    break;
+                                case 0:
+                                    ally0 |= 0x100000000000L;
+                                    break;
+                                case 1:
+                                    ally0 |= 0x40000000000000L;
+                                    break;
+                                case 2:
+                                    ally1 |= 0x1L;
+                                    break;
+                                case 3:
+                                    ally1 |= 0x400L;
+                                    break;
+                                case 4:
+                                    ally1 |= 0x100000L;
+                                    break;
+                            }
+                            break;
+                        case -3:
+                            switch (cur.y - loc.y) { 
+                                case -4:
+                                    ally0 |= 0x20L;
+                                    break;
+                                case -3:
+                                    ally0 |= 0x8000L;
+                                    break;
+                                case -2:
+                                    ally0 |= 0x2000000L;
+                                    break;
+                                case -1:
+                                    ally0 |= 0x800000000L;
+                                    break;
+                                case 0:
+                                    ally0 |= 0x200000000000L;
+                                    break;
+                                case 1:
+                                    ally0 |= 0x80000000000000L;
+                                    break;
+                                case 2:
+                                    ally1 |= 0x2L;
+                                    break;
+                                case 3:
+                                    ally1 |= 0x800L;
+                                    break;
+                                case 4:
+                                    ally1 |= 0x200000L;
+                                    break;
+                            }
+                            break;
+                        case -2:
+                            switch (cur.y - loc.y) { 
+                                case -4:
+                                    ally0 |= 0x40L;
+                                    break;
+                                case -3:
+                                    ally0 |= 0x10000L;
+                                    break;
+                                case -2:
+                                    ally0 |= 0x4000000L;
+                                    break;
+                                case -1:
+                                    ally0 |= 0x1000000000L;
+                                    break;
+                                case 0:
+                                    ally0 |= 0x400000000000L;
+                                    break;
+                                case 1:
+                                    ally0 |= 0x100000000000000L;
+                                    break;
+                                case 2:
+                                    ally1 |= 0x4L;
+                                    break;
+                                case 3:
+                                    ally1 |= 0x1000L;
+                                    break;
+                                case 4:
+                                    ally1 |= 0x400000L;
+                                    break;
+                            }
+                            break;
+                        case -1:
+                            switch (cur.y - loc.y) { 
+                                case -4:
+                                    ally0 |= 0x80L;
+                                    break;
+                                case -3:
+                                    ally0 |= 0x20000L;
+                                    break;
+                                case -2:
+                                    ally0 |= 0x8000000L;
+                                    break;
+                                case -1:
+                                    ally0 |= 0x2000000000L;
+                                    break;
+                                case 0:
+                                    ally0 |= 0x800000000000L;
+                                    break;
+                                case 1:
+                                    ally0 |= 0x200000000000000L;
+                                    break;
+                                case 2:
+                                    ally1 |= 0x8L;
+                                    break;
+                                case 3:
+                                    ally1 |= 0x2000L;
+                                    break;
+                                case 4:
+                                    ally1 |= 0x800000L;
+                                    break;
+                            }
+                            break;
+                        case 0:
+                            switch (cur.y - loc.y) { 
+                                case -4:
+                                    ally0 |= 0x100L;
+                                    break;
+                                case -3:
+                                    ally0 |= 0x40000L;
+                                    break;
+                                case -2:
+                                    ally0 |= 0x10000000L;
+                                    break;
+                                case -1:
+                                    ally0 |= 0x4000000000L;
+                                    break;
+                                case 0:
+                                    ally0 |= 0x1000000000000L;
+                                    break;
+                                case 1:
+                                    ally0 |= 0x400000000000000L;
+                                    break;
+                                case 2:
+                                    ally1 |= 0x10L;
+                                    break;
+                                case 3:
+                                    ally1 |= 0x4000L;
+                                    break;
+                                case 4:
+                                    ally1 |= 0x1000000L;
+                                    break;
+                            }
+                            break;
+                        case 1:
+                            switch (cur.y - loc.y) { 
+                                case -4:
+                                    ally0 |= 0x200L;
+                                    break;
+                                case -3:
+                                    ally0 |= 0x80000L;
+                                    break;
+                                case -2:
+                                    ally0 |= 0x20000000L;
+                                    break;
+                                case -1:
+                                    ally0 |= 0x8000000000L;
+                                    break;
+                                case 0:
+                                    ally0 |= 0x2000000000000L;
+                                    break;
+                                case 1:
+                                    ally0 |= 0x800000000000000L;
+                                    break;
+                                case 2:
+                                    ally1 |= 0x20L;
+                                    break;
+                                case 3:
+                                    ally1 |= 0x8000L;
+                                    break;
+                                case 4:
+                                    ally1 |= 0x2000000L;
+                                    break;
+                            }
+                            break;
+                        case 2:
+                            switch (cur.y - loc.y) { 
+                                case -4:
+                                    ally0 |= 0x400L;
+                                    break;
+                                case -3:
+                                    ally0 |= 0x100000L;
+                                    break;
+                                case -2:
+                                    ally0 |= 0x40000000L;
+                                    break;
+                                case -1:
+                                    ally0 |= 0x10000000000L;
+                                    break;
+                                case 0:
+                                    ally0 |= 0x4000000000000L;
+                                    break;
+                                case 1:
+                                    ally0 |= 0x1000000000000000L;
+                                    break;
+                                case 2:
+                                    ally1 |= 0x40L;
+                                    break;
+                                case 3:
+                                    ally1 |= 0x10000L;
+                                    break;
+                                case 4:
+                                    ally1 |= 0x4000000L;
+                                    break;
+                            }
+                            break;
+                        case 3:
+                            switch (cur.y - loc.y) { 
+                                case -4:
+                                    ally0 |= 0x800L;
+                                    break;
+                                case -3:
+                                    ally0 |= 0x200000L;
+                                    break;
+                                case -2:
+                                    ally0 |= 0x80000000L;
+                                    break;
+                                case -1:
+                                    ally0 |= 0x20000000000L;
+                                    break;
+                                case 0:
+                                    ally0 |= 0x8000000000000L;
+                                    break;
+                                case 1:
+                                    ally0 |= 0x2000000000000000L;
+                                    break;
+                                case 2:
+                                    ally1 |= 0x80L;
+                                    break;
+                                case 3:
+                                    ally1 |= 0x20000L;
+                                    break;
+                                case 4:
+                                    ally1 |= 0x8000000L;
+                                    break;
+                            }
+                            break;
+                        case 4:
+                            switch (cur.y - loc.y) { 
+                                case -4:
+                                    ally0 |= 0x1000L;
+                                    break;
+                                case -3:
+                                    ally0 |= 0x400000L;
+                                    break;
+                                case -2:
+                                    ally0 |= 0x100000000L;
+                                    break;
+                                case -1:
+                                    ally0 |= 0x40000000000L;
+                                    break;
+                                case 0:
+                                    ally0 |= 0x10000000000000L;
+                                    break;
+                                case 1:
+                                    ally0 |= 0x4000000000000000L;
+                                    break;
+                                case 2:
+                                    ally1 |= 0x100L;
+                                    break;
+                                case 3:
+                                    ally1 |= 0x40000L;
+                                    break;
+                                case 4:
+                                    ally1 |= 0x10000000L;
+                                    break;
+                            }
+                            break;
                     }
-                }
-
-                ++dx;
-                if (dy <= 1) {
-                    if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        ally0 |= 1L << (dx + dy * 10 + 48);
-                    }
-                } else {
-                    if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        ally1 |= 1L << (dx + dy * 10 - 16);
-                    }
-                }
-
-                --dy;
-                if (dy <= 1) {
-                    if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        ally0 |= 1L << (dx + dy * 10 + 48);
-                    }
-                } else {
-                    if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        ally1 |= 1L << (dx + dy * 10 - 16);
-                    }
-                }
-
-                --dy;
-                if (dy <= 1) {
-                    if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        ally0 |= 1L << (dx + dy * 10 + 48);
-                    }
-                } else {
-                    if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        ally1 |= 1L << (dx + dy * 10 - 16);
-                    }
-                }
-
-                --dx;
-                if (dy <= 1) {
-                    if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        ally0 |= 1L << (dx + dy * 10 + 48);
-                    }
-                } else {
-                    if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        ally1 |= 1L << (dx + dy * 10 - 16);
-                    }
-                }
-
-                --dx;
-                if (dy <= 1) {
-                    if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        ally0 |= 1L << (dx + dy * 10 + 48);
-                    }
-                } else {
-                    if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        ally1 |= 1L << (dx + dy * 10 - 16);
-                    }
-                }
-
-                ++dy;
-                if (dy <= 1) {
-                    if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        ally0 |= 1L << (dx + dy * 10 + 48);
-                    }
-                } else {
-                    if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        ally1 |= 1L << (dx + dy * 10 - 16);
-                    }
-                }
-
-                ++dy;
-                if (dy <= 1) {
-                    if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        ally0 |= 1L << (dx + dy * 10 + 48);
-                    }
-                } else {
-                    if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        ally1 |= 1L << (dx + dy * 10 - 16);
-                    }
-                }
             }
         }
         Bfs.ally0 = ally0;
@@ -296,105 +1585,686 @@ public class Bfs {
             RobotInfo enemy_info = enemy_infos[i];
 
             MapLocation cur = enemy_info.getLocation();
-            int dx = cur.x - loc.x, dy = cur.y - loc.y;
-            if (dy <= 1) {
-                if (dy >= -4 && dx >= -4 && dx <= 4) {
-                    enemy0 |= 1L << (dx + dy * 10 + 48);
-                }
-            } else {
-                if (dy <= 4 && dx >= -4 && dx <= 4) {
-                    enemy1 |= 1L << (dx + dy * 10 - 16);
-                }
-            }
-
-            if (enemy_info.getType() == UnitType.RAT_KING) {
-                ++dy;
-                if (dy <= 1) {
-                    if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        enemy0 |= 1L << (dx + dy * 10 + 48);
+            switch (enemy_info.getType()) {
+                case UnitType.RAT_KING:
+                    switch (cur.x - loc.x) { 
+                        case -5:
+                            switch (cur.y - loc.y) { 
+                                case -3:
+                                    enemy0 |= 0x1004010L;
+                                    break;
+                                case -2:
+                                    enemy0 |= 0x401004000L;
+                                    break;
+                                case -1:
+                                    enemy0 |= 0x100401000000L;
+                                    break;
+                                case 0:
+                                    enemy0 |= 0x40100400000000L;
+                                    break;
+                                case 1:
+                                    enemy0 |= 0x40100000000000L;
+                                    enemy1 |= 0x1L;
+                                    break;
+                                case 2:
+                                    enemy0 |= 0x40000000000000L;
+                                    enemy1 |= 0x401L;
+                                    break;
+                                case 3:
+                                    enemy1 |= 0x100401L;
+                                    break;
+                            }
+                            break;
+                        case -4:
+                            switch (cur.y - loc.y) { 
+                                case -4:
+                                    enemy0 |= 0xc030L;
+                                    break;
+                                case -3:
+                                    enemy0 |= 0x300c030L;
+                                    break;
+                                case -2:
+                                    enemy0 |= 0xc0300c000L;
+                                    break;
+                                case -1:
+                                    enemy0 |= 0x300c03000000L;
+                                    break;
+                                case 0:
+                                    enemy0 |= 0xc0300c00000000L;
+                                    break;
+                                case 1:
+                                    enemy0 |= 0xc0300000000000L;
+                                    enemy1 |= 0x3L;
+                                    break;
+                                case 2:
+                                    enemy0 |= 0xc0000000000000L;
+                                    enemy1 |= 0xc03L;
+                                    break;
+                                case 3:
+                                    enemy1 |= 0x300c03L;
+                                    break;
+                                case 4:
+                                    enemy1 |= 0x300c00L;
+                                    break;
+                            }
+                            break;
+                        case -3:
+                            switch (cur.y - loc.y) { 
+                                case -5:
+                                    enemy0 |= 0x70L;
+                                    break;
+                                case -4:
+                                    enemy0 |= 0x1c070L;
+                                    break;
+                                case -3:
+                                    enemy0 |= 0x701c070L;
+                                    break;
+                                case -2:
+                                    enemy0 |= 0x1c0701c000L;
+                                    break;
+                                case -1:
+                                    enemy0 |= 0x701c07000000L;
+                                    break;
+                                case 0:
+                                    enemy0 |= 0x1c0701c00000000L;
+                                    break;
+                                case 1:
+                                    enemy0 |= 0x1c0700000000000L;
+                                    enemy1 |= 0x7L;
+                                    break;
+                                case 2:
+                                    enemy0 |= 0x1c0000000000000L;
+                                    enemy1 |= 0x1c07L;
+                                    break;
+                                case 3:
+                                    enemy1 |= 0x701c07L;
+                                    break;
+                                case 4:
+                                    enemy1 |= 0x701c00L;
+                                    break;
+                                case 5:
+                                    enemy1 |= 0x700000L;
+                                    break;
+                            }
+                            break;
+                        case -2:
+                            switch (cur.y - loc.y) { 
+                                case -5:
+                                    enemy0 |= 0xe0L;
+                                    break;
+                                case -4:
+                                    enemy0 |= 0x380e0L;
+                                    break;
+                                case -3:
+                                    enemy0 |= 0xe0380e0L;
+                                    break;
+                                case -2:
+                                    enemy0 |= 0x380e038000L;
+                                    break;
+                                case -1:
+                                    enemy0 |= 0xe0380e000000L;
+                                    break;
+                                case 0:
+                                    enemy0 |= 0x380e03800000000L;
+                                    break;
+                                case 1:
+                                    enemy0 |= 0x380e00000000000L;
+                                    enemy1 |= 0xeL;
+                                    break;
+                                case 2:
+                                    enemy0 |= 0x380000000000000L;
+                                    enemy1 |= 0x380eL;
+                                    break;
+                                case 3:
+                                    enemy1 |= 0xe0380eL;
+                                    break;
+                                case 4:
+                                    enemy1 |= 0xe03800L;
+                                    break;
+                                case 5:
+                                    enemy1 |= 0xe00000L;
+                                    break;
+                            }
+                            break;
+                        case -1:
+                            switch (cur.y - loc.y) { 
+                                case -5:
+                                    enemy0 |= 0x1c0L;
+                                    break;
+                                case -4:
+                                    enemy0 |= 0x701c0L;
+                                    break;
+                                case -3:
+                                    enemy0 |= 0x1c0701c0L;
+                                    break;
+                                case -2:
+                                    enemy0 |= 0x701c070000L;
+                                    break;
+                                case -1:
+                                    enemy0 |= 0x1c0701c000000L;
+                                    break;
+                                case 0:
+                                    enemy0 |= 0x701c07000000000L;
+                                    break;
+                                case 1:
+                                    enemy0 |= 0x701c00000000000L;
+                                    enemy1 |= 0x1cL;
+                                    break;
+                                case 2:
+                                    enemy0 |= 0x700000000000000L;
+                                    enemy1 |= 0x701cL;
+                                    break;
+                                case 3:
+                                    enemy1 |= 0x1c0701cL;
+                                    break;
+                                case 4:
+                                    enemy1 |= 0x1c07000L;
+                                    break;
+                                case 5:
+                                    enemy1 |= 0x1c00000L;
+                                    break;
+                            }
+                            break;
+                        case 0:
+                            switch (cur.y - loc.y) { 
+                                case -5:
+                                    enemy0 |= 0x380L;
+                                    break;
+                                case -4:
+                                    enemy0 |= 0xe0380L;
+                                    break;
+                                case -3:
+                                    enemy0 |= 0x380e0380L;
+                                    break;
+                                case -2:
+                                    enemy0 |= 0xe0380e0000L;
+                                    break;
+                                case -1:
+                                    enemy0 |= 0x380e038000000L;
+                                    break;
+                                case 0:
+                                    enemy0 |= 0xe0380e000000000L;
+                                    break;
+                                case 1:
+                                    enemy0 |= 0xe03800000000000L;
+                                    enemy1 |= 0x38L;
+                                    break;
+                                case 2:
+                                    enemy0 |= 0xe00000000000000L;
+                                    enemy1 |= 0xe038L;
+                                    break;
+                                case 3:
+                                    enemy1 |= 0x380e038L;
+                                    break;
+                                case 4:
+                                    enemy1 |= 0x380e000L;
+                                    break;
+                                case 5:
+                                    enemy1 |= 0x3800000L;
+                                    break;
+                            }
+                            break;
+                        case 1:
+                            switch (cur.y - loc.y) { 
+                                case -5:
+                                    enemy0 |= 0x700L;
+                                    break;
+                                case -4:
+                                    enemy0 |= 0x1c0700L;
+                                    break;
+                                case -3:
+                                    enemy0 |= 0x701c0700L;
+                                    break;
+                                case -2:
+                                    enemy0 |= 0x1c0701c0000L;
+                                    break;
+                                case -1:
+                                    enemy0 |= 0x701c070000000L;
+                                    break;
+                                case 0:
+                                    enemy0 |= 0x1c0701c000000000L;
+                                    break;
+                                case 1:
+                                    enemy0 |= 0x1c07000000000000L;
+                                    enemy1 |= 0x70L;
+                                    break;
+                                case 2:
+                                    enemy0 |= 0x1c00000000000000L;
+                                    enemy1 |= 0x1c070L;
+                                    break;
+                                case 3:
+                                    enemy1 |= 0x701c070L;
+                                    break;
+                                case 4:
+                                    enemy1 |= 0x701c000L;
+                                    break;
+                                case 5:
+                                    enemy1 |= 0x7000000L;
+                                    break;
+                            }
+                            break;
+                        case 2:
+                            switch (cur.y - loc.y) { 
+                                case -5:
+                                    enemy0 |= 0xe00L;
+                                    break;
+                                case -4:
+                                    enemy0 |= 0x380e00L;
+                                    break;
+                                case -3:
+                                    enemy0 |= 0xe0380e00L;
+                                    break;
+                                case -2:
+                                    enemy0 |= 0x380e0380000L;
+                                    break;
+                                case -1:
+                                    enemy0 |= 0xe0380e0000000L;
+                                    break;
+                                case 0:
+                                    enemy0 |= 0x380e038000000000L;
+                                    break;
+                                case 1:
+                                    enemy0 |= 0x380e000000000000L;
+                                    enemy1 |= 0xe0L;
+                                    break;
+                                case 2:
+                                    enemy0 |= 0x3800000000000000L;
+                                    enemy1 |= 0x380e0L;
+                                    break;
+                                case 3:
+                                    enemy1 |= 0xe0380e0L;
+                                    break;
+                                case 4:
+                                    enemy1 |= 0xe038000L;
+                                    break;
+                                case 5:
+                                    enemy1 |= 0xe000000L;
+                                    break;
+                            }
+                            break;
+                        case 3:
+                            switch (cur.y - loc.y) { 
+                                case -5:
+                                    enemy0 |= 0x1c00L;
+                                    break;
+                                case -4:
+                                    enemy0 |= 0x701c00L;
+                                    break;
+                                case -3:
+                                    enemy0 |= 0x1c0701c00L;
+                                    break;
+                                case -2:
+                                    enemy0 |= 0x701c0700000L;
+                                    break;
+                                case -1:
+                                    enemy0 |= 0x1c0701c0000000L;
+                                    break;
+                                case 0:
+                                    enemy0 |= 0x701c070000000000L;
+                                    break;
+                                case 1:
+                                    enemy0 |= 0x701c000000000000L;
+                                    enemy1 |= 0x1c0L;
+                                    break;
+                                case 2:
+                                    enemy0 |= 0x7000000000000000L;
+                                    enemy1 |= 0x701c0L;
+                                    break;
+                                case 3:
+                                    enemy1 |= 0x1c0701c0L;
+                                    break;
+                                case 4:
+                                    enemy1 |= 0x1c070000L;
+                                    break;
+                                case 5:
+                                    enemy1 |= 0x1c000000L;
+                                    break;
+                            }
+                            break;
+                        case 4:
+                            switch (cur.y - loc.y) { 
+                                case -4:
+                                    enemy0 |= 0x601800L;
+                                    break;
+                                case -3:
+                                    enemy0 |= 0x180601800L;
+                                    break;
+                                case -2:
+                                    enemy0 |= 0x60180600000L;
+                                    break;
+                                case -1:
+                                    enemy0 |= 0x18060180000000L;
+                                    break;
+                                case 0:
+                                    enemy0 |= 0x6018060000000000L;
+                                    break;
+                                case 1:
+                                    enemy0 |= 0x6018000000000000L;
+                                    enemy1 |= 0x180L;
+                                    break;
+                                case 2:
+                                    enemy0 |= 0x6000000000000000L;
+                                    enemy1 |= 0x60180L;
+                                    break;
+                                case 3:
+                                    enemy1 |= 0x18060180L;
+                                    break;
+                                case 4:
+                                    enemy1 |= 0x18060000L;
+                                    break;
+                            }
+                            break;
+                        case 5:
+                            switch (cur.y - loc.y) { 
+                                case -3:
+                                    enemy0 |= 0x100401000L;
+                                    break;
+                                case -2:
+                                    enemy0 |= 0x40100400000L;
+                                    break;
+                                case -1:
+                                    enemy0 |= 0x10040100000000L;
+                                    break;
+                                case 0:
+                                    enemy0 |= 0x4010040000000000L;
+                                    break;
+                                case 1:
+                                    enemy0 |= 0x4010000000000000L;
+                                    enemy1 |= 0x100L;
+                                    break;
+                                case 2:
+                                    enemy0 |= 0x4000000000000000L;
+                                    enemy1 |= 0x40100L;
+                                    break;
+                                case 3:
+                                    enemy1 |= 0x10040100L;
+                                    break;
+                            }
+                            break;
                     }
-                } else {
-                    if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        enemy1 |= 1L << (dx + dy * 10 - 16);
+                    break;
+                case UnitType.BABY_RAT:
+                    switch (cur.x - loc.x) { 
+                        case -4:
+                            switch (cur.y - loc.y) { 
+                                case -4:
+                                    enemy0 |= 0x10L;
+                                    break;
+                                case -3:
+                                    enemy0 |= 0x4000L;
+                                    break;
+                                case -2:
+                                    enemy0 |= 0x1000000L;
+                                    break;
+                                case -1:
+                                    enemy0 |= 0x400000000L;
+                                    break;
+                                case 0:
+                                    enemy0 |= 0x100000000000L;
+                                    break;
+                                case 1:
+                                    enemy0 |= 0x40000000000000L;
+                                    break;
+                                case 2:
+                                    enemy1 |= 0x1L;
+                                    break;
+                                case 3:
+                                    enemy1 |= 0x400L;
+                                    break;
+                                case 4:
+                                    enemy1 |= 0x100000L;
+                                    break;
+                            }
+                            break;
+                        case -3:
+                            switch (cur.y - loc.y) { 
+                                case -4:
+                                    enemy0 |= 0x20L;
+                                    break;
+                                case -3:
+                                    enemy0 |= 0x8000L;
+                                    break;
+                                case -2:
+                                    enemy0 |= 0x2000000L;
+                                    break;
+                                case -1:
+                                    enemy0 |= 0x800000000L;
+                                    break;
+                                case 0:
+                                    enemy0 |= 0x200000000000L;
+                                    break;
+                                case 1:
+                                    enemy0 |= 0x80000000000000L;
+                                    break;
+                                case 2:
+                                    enemy1 |= 0x2L;
+                                    break;
+                                case 3:
+                                    enemy1 |= 0x800L;
+                                    break;
+                                case 4:
+                                    enemy1 |= 0x200000L;
+                                    break;
+                            }
+                            break;
+                        case -2:
+                            switch (cur.y - loc.y) { 
+                                case -4:
+                                    enemy0 |= 0x40L;
+                                    break;
+                                case -3:
+                                    enemy0 |= 0x10000L;
+                                    break;
+                                case -2:
+                                    enemy0 |= 0x4000000L;
+                                    break;
+                                case -1:
+                                    enemy0 |= 0x1000000000L;
+                                    break;
+                                case 0:
+                                    enemy0 |= 0x400000000000L;
+                                    break;
+                                case 1:
+                                    enemy0 |= 0x100000000000000L;
+                                    break;
+                                case 2:
+                                    enemy1 |= 0x4L;
+                                    break;
+                                case 3:
+                                    enemy1 |= 0x1000L;
+                                    break;
+                                case 4:
+                                    enemy1 |= 0x400000L;
+                                    break;
+                            }
+                            break;
+                        case -1:
+                            switch (cur.y - loc.y) { 
+                                case -4:
+                                    enemy0 |= 0x80L;
+                                    break;
+                                case -3:
+                                    enemy0 |= 0x20000L;
+                                    break;
+                                case -2:
+                                    enemy0 |= 0x8000000L;
+                                    break;
+                                case -1:
+                                    enemy0 |= 0x2000000000L;
+                                    break;
+                                case 0:
+                                    enemy0 |= 0x800000000000L;
+                                    break;
+                                case 1:
+                                    enemy0 |= 0x200000000000000L;
+                                    break;
+                                case 2:
+                                    enemy1 |= 0x8L;
+                                    break;
+                                case 3:
+                                    enemy1 |= 0x2000L;
+                                    break;
+                                case 4:
+                                    enemy1 |= 0x800000L;
+                                    break;
+                            }
+                            break;
+                        case 0:
+                            switch (cur.y - loc.y) { 
+                                case -4:
+                                    enemy0 |= 0x100L;
+                                    break;
+                                case -3:
+                                    enemy0 |= 0x40000L;
+                                    break;
+                                case -2:
+                                    enemy0 |= 0x10000000L;
+                                    break;
+                                case -1:
+                                    enemy0 |= 0x4000000000L;
+                                    break;
+                                case 0:
+                                    enemy0 |= 0x1000000000000L;
+                                    break;
+                                case 1:
+                                    enemy0 |= 0x400000000000000L;
+                                    break;
+                                case 2:
+                                    enemy1 |= 0x10L;
+                                    break;
+                                case 3:
+                                    enemy1 |= 0x4000L;
+                                    break;
+                                case 4:
+                                    enemy1 |= 0x1000000L;
+                                    break;
+                            }
+                            break;
+                        case 1:
+                            switch (cur.y - loc.y) { 
+                                case -4:
+                                    enemy0 |= 0x200L;
+                                    break;
+                                case -3:
+                                    enemy0 |= 0x80000L;
+                                    break;
+                                case -2:
+                                    enemy0 |= 0x20000000L;
+                                    break;
+                                case -1:
+                                    enemy0 |= 0x8000000000L;
+                                    break;
+                                case 0:
+                                    enemy0 |= 0x2000000000000L;
+                                    break;
+                                case 1:
+                                    enemy0 |= 0x800000000000000L;
+                                    break;
+                                case 2:
+                                    enemy1 |= 0x20L;
+                                    break;
+                                case 3:
+                                    enemy1 |= 0x8000L;
+                                    break;
+                                case 4:
+                                    enemy1 |= 0x2000000L;
+                                    break;
+                            }
+                            break;
+                        case 2:
+                            switch (cur.y - loc.y) { 
+                                case -4:
+                                    enemy0 |= 0x400L;
+                                    break;
+                                case -3:
+                                    enemy0 |= 0x100000L;
+                                    break;
+                                case -2:
+                                    enemy0 |= 0x40000000L;
+                                    break;
+                                case -1:
+                                    enemy0 |= 0x10000000000L;
+                                    break;
+                                case 0:
+                                    enemy0 |= 0x4000000000000L;
+                                    break;
+                                case 1:
+                                    enemy0 |= 0x1000000000000000L;
+                                    break;
+                                case 2:
+                                    enemy1 |= 0x40L;
+                                    break;
+                                case 3:
+                                    enemy1 |= 0x10000L;
+                                    break;
+                                case 4:
+                                    enemy1 |= 0x4000000L;
+                                    break;
+                            }
+                            break;
+                        case 3:
+                            switch (cur.y - loc.y) { 
+                                case -4:
+                                    enemy0 |= 0x800L;
+                                    break;
+                                case -3:
+                                    enemy0 |= 0x200000L;
+                                    break;
+                                case -2:
+                                    enemy0 |= 0x80000000L;
+                                    break;
+                                case -1:
+                                    enemy0 |= 0x20000000000L;
+                                    break;
+                                case 0:
+                                    enemy0 |= 0x8000000000000L;
+                                    break;
+                                case 1:
+                                    enemy0 |= 0x2000000000000000L;
+                                    break;
+                                case 2:
+                                    enemy1 |= 0x80L;
+                                    break;
+                                case 3:
+                                    enemy1 |= 0x20000L;
+                                    break;
+                                case 4:
+                                    enemy1 |= 0x8000000L;
+                                    break;
+                            }
+                            break;
+                        case 4:
+                            switch (cur.y - loc.y) { 
+                                case -4:
+                                    enemy0 |= 0x1000L;
+                                    break;
+                                case -3:
+                                    enemy0 |= 0x400000L;
+                                    break;
+                                case -2:
+                                    enemy0 |= 0x100000000L;
+                                    break;
+                                case -1:
+                                    enemy0 |= 0x40000000000L;
+                                    break;
+                                case 0:
+                                    enemy0 |= 0x10000000000000L;
+                                    break;
+                                case 1:
+                                    enemy0 |= 0x4000000000000000L;
+                                    break;
+                                case 2:
+                                    enemy1 |= 0x100L;
+                                    break;
+                                case 3:
+                                    enemy1 |= 0x40000L;
+                                    break;
+                                case 4:
+                                    enemy1 |= 0x10000000L;
+                                    break;
+                            }
+                            break;
                     }
-                }
-
-                ++dx;
-                if (dy <= 1) {
-                    if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        enemy0 |= 1L << (dx + dy * 10 + 48);
-                    }
-                } else {
-                    if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        enemy1 |= 1L << (dx + dy * 10 - 16);
-                    }
-                }
-
-                --dy;
-                if (dy <= 1) {
-                    if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        enemy0 |= 1L << (dx + dy * 10 + 48);
-                    }
-                } else {
-                    if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        enemy1 |= 1L << (dx + dy * 10 - 16);
-                    }
-                }
-
-                --dy;
-                if (dy <= 1) {
-                    if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        enemy0 |= 1L << (dx + dy * 10 + 48);
-                    }
-                } else {
-                    if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        enemy1 |= 1L << (dx + dy * 10 - 16);
-                    }
-                }
-
-                --dx;
-                if (dy <= 1) {
-                    if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        enemy0 |= 1L << (dx + dy * 10 + 48);
-                    }
-                } else {
-                    if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        enemy1 |= 1L << (dx + dy * 10 - 16);
-                    }
-                }
-
-                --dx;
-                if (dy <= 1) {
-                    if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        enemy0 |= 1L << (dx + dy * 10 + 48);
-                    }
-                } else {
-                    if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        enemy1 |= 1L << (dx + dy * 10 - 16);
-                    }
-                }
-
-                ++dy;
-                if (dy <= 1) {
-                    if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        enemy0 |= 1L << (dx + dy * 10 + 48);
-                    }
-                } else {
-                    if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        enemy1 |= 1L << (dx + dy * 10 - 16);
-                    }
-                }
-
-                ++dy;
-                if (dy <= 1) {
-                    if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        enemy0 |= 1L << (dx + dy * 10 + 48);
-                    }
-                } else {
-                    if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        enemy1 |= 1L << (dx + dy * 10 - 16);
-                    }
-                }
             }
         }
         Bfs.enemy0 = enemy0;
@@ -406,47 +2276,357 @@ public class Bfs {
             RobotInfo cat_info = cat_infos[i];
 
             MapLocation cur = cat_info.getLocation();
-            int dx = cur.x - loc.x, dy = cur.y - loc.y;
-            if (dy <= 1) {
-                if (dy >= -4 && dx >= -4 && dx <= 4) {
-                    cat0 |= 1L << (dx + dy * 10 + 48);
-                }
-            } else {
-                if (dy <= 4 && dx >= -4 && dx <= 4) {
-                    cat1 |= 1L << (dx + dy * 10 - 16);
-                }
-            }
-            ++dy;
-            if (dy <= 1) {
-                if (dy >= -4 && dx >= -4 && dx <= 4) {
-                    cat0 |= 1L << (dx + dy * 10 + 48);
-                }
-            } else {
-                if (dy <= 4 && dx >= -4 && dx <= 4) {
-                    cat1 |= 1L << (dx + dy * 10 - 16);
-                }
-            }
-
-            ++dx;
-            if (dy <= 1) {
-                if (dy >= -4 && dx >= -4 && dx <= 4) {
-                    cat0 |= 1L << (dx + dy * 10 + 48);
-                }
-            } else {
-                if (dy <= 4 && dx >= -4 && dx <= 4) {
-                    cat1 |= 1L << (dx + dy * 10 - 16);
-                }
-            }
-
-            --dy;
-            if (dy <= 1) {
-                if (dy >= -4 && dx >= -4 && dx <= 4) {
-                    cat0 |= 1L << (dx + dy * 10 + 48);
-                }
-            } else {
-                if (dy <= 4 && dx >= -4 && dx <= 4) {
-                    cat1 |= 1L << (dx + dy * 10 - 16);
-                }
+            switch (cur.x - loc.x) { 
+                case -5:
+                    switch (cur.y - loc.y) { 
+                        case -5:
+                            cat0 |= 0x10L;
+                            break;
+                        case -4:
+                            cat0 |= 0x4010L;
+                            break;
+                        case -3:
+                            cat0 |= 0x1004000L;
+                            break;
+                        case -2:
+                            cat0 |= 0x401000000L;
+                            break;
+                        case -1:
+                            cat0 |= 0x100400000000L;
+                            break;
+                        case 0:
+                            cat0 |= 0x40100000000000L;
+                            break;
+                        case 1:
+                            cat0 |= 0x40000000000000L;
+                            cat1 |= 0x1L;
+                            break;
+                        case 2:
+                            cat1 |= 0x401L;
+                            break;
+                        case 3:
+                            cat1 |= 0x100400L;
+                            break;
+                        case 4:
+                            cat1 |= 0x100000L;
+                            break;
+                    }
+                    break;
+                case -4:
+                    switch (cur.y - loc.y) { 
+                        case -5:
+                            cat0 |= 0x30L;
+                            break;
+                        case -4:
+                            cat0 |= 0xc030L;
+                            break;
+                        case -3:
+                            cat0 |= 0x300c000L;
+                            break;
+                        case -2:
+                            cat0 |= 0xc03000000L;
+                            break;
+                        case -1:
+                            cat0 |= 0x300c00000000L;
+                            break;
+                        case 0:
+                            cat0 |= 0xc0300000000000L;
+                            break;
+                        case 1:
+                            cat0 |= 0xc0000000000000L;
+                            cat1 |= 0x3L;
+                            break;
+                        case 2:
+                            cat1 |= 0xc03L;
+                            break;
+                        case 3:
+                            cat1 |= 0x300c00L;
+                            break;
+                        case 4:
+                            cat1 |= 0x300000L;
+                            break;
+                    }
+                    break;
+                case -3:
+                    switch (cur.y - loc.y) { 
+                        case -5:
+                            cat0 |= 0x60L;
+                            break;
+                        case -4:
+                            cat0 |= 0x18060L;
+                            break;
+                        case -3:
+                            cat0 |= 0x6018000L;
+                            break;
+                        case -2:
+                            cat0 |= 0x1806000000L;
+                            break;
+                        case -1:
+                            cat0 |= 0x601800000000L;
+                            break;
+                        case 0:
+                            cat0 |= 0x180600000000000L;
+                            break;
+                        case 1:
+                            cat0 |= 0x180000000000000L;
+                            cat1 |= 0x6L;
+                            break;
+                        case 2:
+                            cat1 |= 0x1806L;
+                            break;
+                        case 3:
+                            cat1 |= 0x601800L;
+                            break;
+                        case 4:
+                            cat1 |= 0x600000L;
+                            break;
+                    }
+                    break;
+                case -2:
+                    switch (cur.y - loc.y) { 
+                        case -5:
+                            cat0 |= 0xc0L;
+                            break;
+                        case -4:
+                            cat0 |= 0x300c0L;
+                            break;
+                        case -3:
+                            cat0 |= 0xc030000L;
+                            break;
+                        case -2:
+                            cat0 |= 0x300c000000L;
+                            break;
+                        case -1:
+                            cat0 |= 0xc03000000000L;
+                            break;
+                        case 0:
+                            cat0 |= 0x300c00000000000L;
+                            break;
+                        case 1:
+                            cat0 |= 0x300000000000000L;
+                            cat1 |= 0xcL;
+                            break;
+                        case 2:
+                            cat1 |= 0x300cL;
+                            break;
+                        case 3:
+                            cat1 |= 0xc03000L;
+                            break;
+                        case 4:
+                            cat1 |= 0xc00000L;
+                            break;
+                    }
+                    break;
+                case -1:
+                    switch (cur.y - loc.y) { 
+                        case -5:
+                            cat0 |= 0x180L;
+                            break;
+                        case -4:
+                            cat0 |= 0x60180L;
+                            break;
+                        case -3:
+                            cat0 |= 0x18060000L;
+                            break;
+                        case -2:
+                            cat0 |= 0x6018000000L;
+                            break;
+                        case -1:
+                            cat0 |= 0x1806000000000L;
+                            break;
+                        case 0:
+                            cat0 |= 0x601800000000000L;
+                            break;
+                        case 1:
+                            cat0 |= 0x600000000000000L;
+                            cat1 |= 0x18L;
+                            break;
+                        case 2:
+                            cat1 |= 0x6018L;
+                            break;
+                        case 3:
+                            cat1 |= 0x1806000L;
+                            break;
+                        case 4:
+                            cat1 |= 0x1800000L;
+                            break;
+                    }
+                    break;
+                case 0:
+                    switch (cur.y - loc.y) { 
+                        case -5:
+                            cat0 |= 0x300L;
+                            break;
+                        case -4:
+                            cat0 |= 0xc0300L;
+                            break;
+                        case -3:
+                            cat0 |= 0x300c0000L;
+                            break;
+                        case -2:
+                            cat0 |= 0xc030000000L;
+                            break;
+                        case -1:
+                            cat0 |= 0x300c000000000L;
+                            break;
+                        case 0:
+                            cat0 |= 0xc03000000000000L;
+                            break;
+                        case 1:
+                            cat0 |= 0xc00000000000000L;
+                            cat1 |= 0x30L;
+                            break;
+                        case 2:
+                            cat1 |= 0xc030L;
+                            break;
+                        case 3:
+                            cat1 |= 0x300c000L;
+                            break;
+                        case 4:
+                            cat1 |= 0x3000000L;
+                            break;
+                    }
+                    break;
+                case 1:
+                    switch (cur.y - loc.y) { 
+                        case -5:
+                            cat0 |= 0x600L;
+                            break;
+                        case -4:
+                            cat0 |= 0x180600L;
+                            break;
+                        case -3:
+                            cat0 |= 0x60180000L;
+                            break;
+                        case -2:
+                            cat0 |= 0x18060000000L;
+                            break;
+                        case -1:
+                            cat0 |= 0x6018000000000L;
+                            break;
+                        case 0:
+                            cat0 |= 0x1806000000000000L;
+                            break;
+                        case 1:
+                            cat0 |= 0x1800000000000000L;
+                            cat1 |= 0x60L;
+                            break;
+                        case 2:
+                            cat1 |= 0x18060L;
+                            break;
+                        case 3:
+                            cat1 |= 0x6018000L;
+                            break;
+                        case 4:
+                            cat1 |= 0x6000000L;
+                            break;
+                    }
+                    break;
+                case 2:
+                    switch (cur.y - loc.y) { 
+                        case -5:
+                            cat0 |= 0xc00L;
+                            break;
+                        case -4:
+                            cat0 |= 0x300c00L;
+                            break;
+                        case -3:
+                            cat0 |= 0xc0300000L;
+                            break;
+                        case -2:
+                            cat0 |= 0x300c0000000L;
+                            break;
+                        case -1:
+                            cat0 |= 0xc030000000000L;
+                            break;
+                        case 0:
+                            cat0 |= 0x300c000000000000L;
+                            break;
+                        case 1:
+                            cat0 |= 0x3000000000000000L;
+                            cat1 |= 0xc0L;
+                            break;
+                        case 2:
+                            cat1 |= 0x300c0L;
+                            break;
+                        case 3:
+                            cat1 |= 0xc030000L;
+                            break;
+                        case 4:
+                            cat1 |= 0xc000000L;
+                            break;
+                    }
+                    break;
+                case 3:
+                    switch (cur.y - loc.y) { 
+                        case -5:
+                            cat0 |= 0x1800L;
+                            break;
+                        case -4:
+                            cat0 |= 0x601800L;
+                            break;
+                        case -3:
+                            cat0 |= 0x180600000L;
+                            break;
+                        case -2:
+                            cat0 |= 0x60180000000L;
+                            break;
+                        case -1:
+                            cat0 |= 0x18060000000000L;
+                            break;
+                        case 0:
+                            cat0 |= 0x6018000000000000L;
+                            break;
+                        case 1:
+                            cat0 |= 0x6000000000000000L;
+                            cat1 |= 0x180L;
+                            break;
+                        case 2:
+                            cat1 |= 0x60180L;
+                            break;
+                        case 3:
+                            cat1 |= 0x18060000L;
+                            break;
+                        case 4:
+                            cat1 |= 0x18000000L;
+                            break;
+                    }
+                    break;
+                case 4:
+                    switch (cur.y - loc.y) { 
+                        case -5:
+                            cat0 |= 0x1000L;
+                            break;
+                        case -4:
+                            cat0 |= 0x401000L;
+                            break;
+                        case -3:
+                            cat0 |= 0x100400000L;
+                            break;
+                        case -2:
+                            cat0 |= 0x40100000000L;
+                            break;
+                        case -1:
+                            cat0 |= 0x10040000000000L;
+                            break;
+                        case 0:
+                            cat0 |= 0x4010000000000000L;
+                            break;
+                        case 1:
+                            cat0 |= 0x4000000000000000L;
+                            cat1 |= 0x100L;
+                            break;
+                        case 2:
+                            cat1 |= 0x40100L;
+                            break;
+                        case 3:
+                            cat1 |= 0x10040000L;
+                            break;
+                        case 4:
+                            cat1 |= 0x10000000L;
+                            break;
+                    }
+                    break;
             }
         }
         Bfs.cat0 = cat0;
@@ -455,33 +2635,34 @@ public class Bfs {
         if (rc.isMovementReady()) {
             long adj_robot = 0;
             if (!rc.canMove(Direction.NORTH)) {
-                adj_robot |= 288230376151711744L;
+                adj_robot |= 0x400000000000000L;
             }
             if (!rc.canMove(Direction.NORTHEAST)) {
-                adj_robot |= 576460752303423488L;
+                adj_robot |= 0x800000000000000L;
             }
             if (!rc.canMove(Direction.EAST)) {
-                adj_robot |= 562949953421312L;
+                adj_robot |= 0x2000000000000L;
             }
             if (!rc.canMove(Direction.SOUTHEAST)) {
-                adj_robot |= 549755813888L;
+                adj_robot |= 0x8000000000L;
             }
             if (!rc.canMove(Direction.SOUTH)) {
-                adj_robot |= 274877906944L;
+                adj_robot |= 0x4000000000L;
             }
             if (!rc.canMove(Direction.SOUTHWEST)) {
-                adj_robot |= 137438953472L;
+                adj_robot |= 0x2000000000L;
             }
             if (!rc.canMove(Direction.WEST)) {
-                adj_robot |= 140737488355328L;
+                adj_robot |= 0x800000000000L;
             }
             if (!rc.canMove(Direction.NORTHWEST)) {
-                adj_robot |= 144115188075855872L;
+                adj_robot |= 0x200000000000000L;
             }
             pass_ignore_dirt0 &= ~(pass0 & adj_robot);
             pass0 &= ~adj_robot;
         }
 
+        Safety.pass = pass0 >>> 20 | pass1 << 44;
         Bfs.pass0 = pass0 & ~ally0 & ~enemy0 & ~cat0;
         Bfs.pass1 = pass1 & ~ally1 & ~enemy1 & ~cat1;
         Bfs.pass_ignore_dirt0 = pass_ignore_dirt0 & ~ally0 & ~enemy0 & ~cat0;
