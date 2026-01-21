@@ -35,6 +35,7 @@ public class BabyRat {
         if(closest_king == null) return;
 
         AttackCat.detect_cats();
+        AttackCat.squeak_cat_info();
 
         Communications.broadcast_queue();
         Symmetry.update_mines();

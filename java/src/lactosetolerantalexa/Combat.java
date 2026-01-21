@@ -12,6 +12,13 @@ import com.fasterxml.jackson.core.JsonStreamContext;
  * - If there is an enemy you remember but can't see but you can't move to a location where you can throw, turn towards them
  * - If you only have ~5 turns left of carrying nav to wall and throw
  * - Otherwise walk in the general direction of enemy
+
+// * If you can see a trap
+// * - try to go to a location where the enemy coming toward you would activate the trap
+// * Else if there are a lot of enemies
+// * - Put a trap between you and them
+ // ?? maybe
+
  * For each enemy you can see:
  * - If you have more health than them, try move to an adj safe pose
  * For each enemy you can see:

@@ -2,15 +2,11 @@ package lactosetolerantalexa;
 
 import battlecode.common.*;
 
-import java.util.Objects;
-
 public class AttackCommunication {
     public static int index = 0;
 
     public static void squeak_em_info() throws Exception {
         if (!SqueakManager.can_squeak) return;
-
-        var rc = Unit.rc;
 
         Combat.compute_em_infos(true);
         int n_enemies = Combat.n_enemies;
@@ -20,6 +16,7 @@ public class AttackCommunication {
                 index = 0;
             }
 
+            var rc = Unit.rc;
             var em_infos = Combat.em_infos;
             EnemyMicroInfo em_info;
             MapLocation e_loc;
@@ -27,7 +24,6 @@ public class AttackCommunication {
                 em_info = em_infos[i];
                 e_loc = em_info.loc;
                 if (rc.canSenseLocation(e_loc)) {
-//                    Unit.debug(rc.getDirection(), rc.getLocation(), e_loc);
                     index = i;
                     break;
                 }
@@ -47,8 +43,7 @@ public class AttackCommunication {
             int ord = rc.getDirection().ordinal();
             msg |= ord << 2;
             var loc = rc.getLocation();
-
-            int e_loc_index = switch (ord) {
+            int e_loc_index = switch (ord) { 
                 case 0 -> switch (e_loc.x - loc.x) { 
                     case -3 -> switch (e_loc.y - loc.y) { 
                         case 3 -> 0;
@@ -381,7 +376,6 @@ public class AttackCommunication {
             };
 
             // TODO: inline after testing
-
             if (e_loc_index == -1) {
                 throw new Exception("Impossible");
             }
@@ -404,7 +398,6 @@ public class AttackCommunication {
         var em_infos = Combat.em_infos;
         int n_enemies = Combat.n_enemies;
         for (int i = SqueakManager.seen.length(); --i >= 0;) {
-            if(n_enemies >= 30) break;
             var msg = msgs[i];
             int content = msg.getBytes();
             if ((content & 3) == 3) {

@@ -16,7 +16,73 @@ public class AttackCat {
     public static Direction closest_cat_dir = null;
     public static int fear = 0;
 
-    public static void detect_cats() throws GameActionException {
+    public static void squeak_cat_info() throws Exception {
+//        if (!SqueakManager.can_squeak) return;
+        var rc = Unit.rc;
+
+        MapLocation cloc = null;
+        Direction dir = null;
+        int cid = 0;
+        int lastseen = 0;
+        int closestdist = 10000;
+        for(int i = 0; i < 5; i++) {
+            MapLocation tloc = cat_loc[i];
+            if(tloc == null) continue;
+            Direction tdir = cat_dir[i];
+            if(tdir == null) continue;
+            int dist = rc.getLocation().distanceSquaredTo(tloc);
+            if(dist < closestdist) {
+                closestdist = dist;
+                cloc = tloc;
+                dir = tdir;
+                cid = cat_id[i];
+                lastseen = last_time_seen[i];
+            }
+        }
+        if(cloc == null) return;
+
+        int msg = 1;
+        msg |= dir.ordinal() << 2;
+        msg |= (cloc.y * 60 + cloc.x) << 5;
+        msg |= cid << 17;
+        msg |= Math.max(0, rc.getRoundNum() - lastseen - 1) << 29;
+        rc.squeak(msg);
+    }
+
+    public static void read_squeaks() throws Exception {
+        var msgs = SqueakManager.msgs;
+        int freeix = 0;
+        for (int i = SqueakManager.seen.length(); --i >= 0;) {
+            while (freeix < 5 && cat_loc[freeix] != null) freeix++;
+            if (freeix >= 5) break;
+            var msg = msgs[i];
+            int content = msg.getBytes();
+            if(content == 1) continue;
+            if ((content & 3) == 1) {
+                int ord = content >> 2 & 7;
+                int lochash = content >> 5 & 4095;
+                int id = content >> 17 & 4095;
+                int seenrounds = content >> 29 & 7;
+                int lastseen = msg.getRound() - (seenrounds + 1);
+                if(Unit.rc.getRoundNum() - lastseen > 8) continue;
+                Direction dir = Unit.directions[ord];
+                MapLocation cloc = new MapLocation(lochash % 60, lochash / 60);
+
+                boolean seen = false;
+                for(int j = 0; j < 5; j++) {
+                    if(cat_id[j] == id) seen = true;
+                }
+                if(seen) continue;
+
+                cat_loc[freeix] = cloc;
+                cat_dir[freeix] = dir;
+                last_time_seen[freeix] = lastseen;
+                cat_id[freeix] = id;
+            }
+        }
+    }
+
+    public static void detect_cats() throws Exception {
         RobotController rc = Unit.rc;
         RobotInfo[] cat_infos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
         int cur_turn = rc.getRoundNum();
@@ -26,6 +92,15 @@ public class AttackCat {
                 cat_loc[i] = null;
                 cat_dir[i] = null;
                 cat_id[i] = -1;
+            }
+            MapLocation cloc = cat_loc[i];
+            if(cloc != null && rc.canSenseLocation(cloc)) {
+                RobotInfo rinfo = rc.senseRobotAtLocation(cloc);
+                if(rinfo == null || rinfo.getType() != UnitType.CAT) {
+                    cat_loc[i] = null;
+                    cat_dir[i] = null;
+                    cat_id[i] = -1;
+                }
             }
         }
 
@@ -56,16 +131,6 @@ public class AttackCat {
             }
         }
 
-        for(int i = 4; --i >= 0; ) {
-            if(cat_loc[i] != null) {
-                Unit.indicator += "\n";
-                Unit.indicator += "loc: " + cat_loc[i] + "\n";
-                Unit.indicator += "dir: " + cat_dir[i] + "\n";
-                Unit.indicator += "id: " + cat_id[i] + "\n";
-                Unit.indicator += "last seen: " + last_time_seen[i] + "\n";
-            }
-        }
-
         int hash = rc.readSharedArray(62) - 1;
         ummm:
         {
@@ -85,14 +150,21 @@ public class AttackCat {
             }
         }
 
+        read_squeaks();
+
+        for(int i = 4; --i >= 0; ) {
+            if(cat_loc[i] != null) {
+                Unit.debug("loc: " + cat_loc[i]);
+                Unit.debug("dir: " + cat_dir[i]);
+                Unit.debug("id: " + cat_id[i]);
+                Unit.debug("last seen: " + last_time_seen[i]);
+            }
+        }
+
         num_cats = 0;
         for(int i = 4; --i >= 0; ) {
-            MapLocation cloc = cat_loc[i];
-            if(cloc != null) {
+            if(cat_loc[i] != null) {
                 num_cats++;
-                if(!rc.canSenseRobotAtLocation(cloc)) {
-                    cat_dir[i] = null;
-                }
             }
         }
         fear++;
@@ -152,9 +224,7 @@ public class AttackCat {
         for(int i = 0; i < 5; i++) {
             MapLocation cloc = cat_loc[i];
             if(cloc == null) continue;
-            MapLocation temp = cloc;
-            if(temp == null) continue;
-            int dist = temp.distanceSquaredTo(closest_king);
+            int dist = cloc.distanceSquaredTo(closest_king);
             if(dist < dist_cat_king) {
                 dist_cat_king = dist;
                 closest_cat_to_king_loc = cloc;
@@ -222,34 +292,39 @@ public class AttackCat {
             if (rc.canMove(dir)) {
                 MapLocation cur = loc.add(dir);
                 int dist_king = cur.distanceSquaredTo(closest_king);
-                int dist_cat = distancetoclosestcat(cur);
+                int dist_cat = Math.min(60, distancetoclosestcat(cur));
+                int dist_target = cur.distanceSquaredTo(target);
+
+                int sqrt_dist_king = (int) Math.sqrt(100 * dist_king);
+                int sqrt_dist_cat = (int) Math.sqrt(100 * dist_cat);
+                int sqrt_dist_target = (int) Math.sqrt(100 * dist_target);
+
                 int score;
                 if(rc.isCooperation()) {
                     if (dist_cat_king <= 30) {
                         if(rc.getGlobalCheese() < 200) {
-                            score = dist_king - dist_cat;
+                            score = sqrt_dist_king - sqrt_dist_cat;
                             if (dist_cat > 20) score -= 10000;
                         }
                         else {
-                            score = -1 * dist_cat;
+                            score = -1 * sqrt_dist_cat;
                         }
                     }
                     else if(rc.getGlobalCheese() >= 1500) {
-                        score = -1 * dist_cat;
+                        score = -1 * sqrt_dist_cat;
                     }
                     // if we have enough cheese, should try to put traps in front of the cat
                     else {
                         score = -1 * cur.distanceSquaredTo(target);
                     }
-                    if (dist_cat <= 5) score -= 10000;
                 }
                 else {
                     if (dist_cat_king <= 30) {
-                        score = dist_king - dist_cat;
+                        score = sqrt_dist_king - sqrt_dist_cat;
                         if (dist_cat > 20) score -= 10000;
                         if (dist_cat <= 15) score -= 10000;
                     } else {
-                        score = dist_cat - 2 * cur.distanceSquaredTo(target);
+                        score = sqrt_dist_cat - sqrt_dist_target;
                         if (dist_cat <= 17) score -= 10000;
                     }
                 }
