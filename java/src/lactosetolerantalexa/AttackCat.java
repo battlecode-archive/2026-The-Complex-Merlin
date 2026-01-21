@@ -16,71 +16,71 @@ public class AttackCat {
     public static Direction closest_cat_dir = null;
     public static int fear = 0;
 
-    public static void squeak_cat_info() throws Exception {
-//        if (!SqueakManager.can_squeak) return;
-        var rc = Unit.rc;
-
-        MapLocation cloc = null;
-        Direction dir = null;
-        int cid = 0;
-        int lastseen = 0;
-        int closestdist = 10000;
-        for(int i = 0; i < 5; i++) {
-            MapLocation tloc = cat_loc[i];
-            if(tloc == null) continue;
-            Direction tdir = cat_dir[i];
-            if(tdir == null) continue;
-            int dist = rc.getLocation().distanceSquaredTo(tloc);
-            if(dist < closestdist) {
-                closestdist = dist;
-                cloc = tloc;
-                dir = tdir;
-                cid = cat_id[i];
-                lastseen = last_time_seen[i];
-            }
-        }
-        if(cloc == null) return;
-
-        int msg = 1;
-        msg |= dir.ordinal() << 2;
-        msg |= (cloc.y * 60 + cloc.x) << 5;
-        msg |= cid << 17;
-        msg |= Math.max(0, rc.getRoundNum() - lastseen - 1) << 29;
-        rc.squeak(msg);
-    }
-
-    public static void read_squeaks() throws Exception {
-        var msgs = SqueakManager.msgs;
-        int freeix = 0;
-        for (int i = SqueakManager.seen.length(); --i >= 0;) {
-            while (freeix < 5 && cat_loc[freeix] != null) freeix++;
-            if (freeix >= 5) break;
-            var msg = msgs[i];
-            int content = msg.getBytes();
-            if(content == 1) continue;
-            if ((content & 3) == 1) {
-                int ord = content >> 2 & 7;
-                int lochash = content >> 5 & 4095;
-                int id = content >> 17 & 4095;
-                int seenrounds = content >> 29 & 7;
-                int lastseen = msg.getRound() - (seenrounds + 1);
-                if(Unit.rc.getRoundNum() - lastseen > 8) continue;
-                Direction dir = Unit.directions[ord];
-                MapLocation cloc = new MapLocation(lochash % 60, lochash / 60);
-
-                boolean seen = false;
-                for(int j = 0; j < 5; j++) {
-                    if(cat_id[j] == id) seen = true;
-                }
-                if(seen) continue;
-
-                cat_loc[freeix] = cloc;
-                cat_dir[freeix] = dir;
-                last_time_seen[freeix] = lastseen;
-                cat_id[freeix] = id;
-            }
-        }
-    }
+//    public static void squeak_cat_info() throws Exception {
+////        if (!SqueakManager.can_squeak) return;
+//        var rc = Unit.rc;
+//
+//        MapLocation cloc = null;
+//        Direction dir = null;
+//        int cid = 0;
+//        int lastseen = 0;
+//        int closestdist = 10000;
+//        for(int i = 0; i < 5; i++) {
+//            MapLocation tloc = cat_loc[i];
+//            if(tloc == null) continue;
+//            Direction tdir = cat_dir[i];
+//            if(tdir == null) continue;
+//            int dist = rc.getLocation().distanceSquaredTo(tloc);
+//            if(dist < closestdist) {
+//                closestdist = dist;
+//                cloc = tloc;
+//                dir = tdir;
+//                cid = cat_id[i];
+//                lastseen = last_time_seen[i];
+//            }
+//        }
+//        if(cloc == null) return;
+//
+//        int msg = 1;
+//        msg |= dir.ordinal() << 2;
+//        msg |= (cloc.y * 60 + cloc.x) << 5;
+//        msg |= cid << 17;
+//        msg |= Math.max(0, rc.getRoundNum() - lastseen - 1) << 29;
+//        rc.squeak(msg);
+//    }
+//
+//    public static void read_squeaks() throws Exception {
+//        var msgs = SqueakManager.msgs;
+//        int freeix = 0;
+//        for (int i = SqueakManager.seen.length(); --i >= 0;) {
+//            while (freeix < 5 && cat_loc[freeix] != null) freeix++;
+//            if (freeix >= 5) break;
+//            var msg = msgs[i];
+//            int content = msg.getBytes();
+//            if(content == 1) continue;
+//            if ((content & 3) == 1) {
+//                int ord = content >> 2 & 7;
+//                int lochash = content >> 5 & 4095;
+//                int id = content >> 17 & 4095;
+//                int seenrounds = content >> 29 & 7;
+//                int lastseen = msg.getRound() - (seenrounds + 1);
+//                if(Unit.rc.getRoundNum() - lastseen > 8) continue;
+//                Direction dir = Unit.directions[ord];
+//                MapLocation cloc = new MapLocation(lochash % 60, lochash / 60);
+//
+//                boolean seen = false;
+//                for(int j = 0; j < 5; j++) {
+//                    if(cat_id[j] == id) seen = true;
+//                }
+//                if(seen) continue;
+//
+//                cat_loc[freeix] = cloc;
+//                cat_dir[freeix] = dir;
+//                last_time_seen[freeix] = lastseen;
+//                cat_id[freeix] = id;
+//            }
+//        }
+//    }
 
     public static void detect_cats() throws Exception {
         RobotController rc = Unit.rc;
@@ -149,8 +149,6 @@ public class AttackCat {
                 }
             }
         }
-
-        read_squeaks();
 
         for(int i = 4; --i >= 0; ) {
             if(cat_loc[i] != null) {
