@@ -65,6 +65,15 @@ public class RatKing {
             urgent_enemy_danger = false;
         }
 
+        if(rc.getGlobalCheese() >= 100) {
+            if(rc.canAttack(closest_enemy, 2)) {
+                rc.attack(closest_enemy, 2);
+            }
+        }
+        if(rc.canAttack(closest_enemy)) {
+            rc.attack(closest_enemy);
+        }
+
        AttackCat.detect_cats();
         if (AttackCat.king_cat_strat(closest_enemy)) {
 
@@ -96,15 +105,11 @@ public class RatKing {
                 Movement.move(best);
             }
 
-            if((rc.getRoundNum() < 100 || rc.getGlobalCheese() < 200) && rc.getCurrentRatCost() >= 40) {
+            if(rc.getGlobalCheese() - rc.getCurrentRatCost() < 40) {
                 Communications.write_loc(closest_enemy, 61);
             }
             else {
                 Spawning.enemy_defence_spawn(closest_enemy);
-            }
-
-            if(rc.canAttack(closest_enemy, 2)) {
-                rc.attack(closest_enemy, 2);
             }
         } else {
             if(rc.getGlobalCheese() <= 80) {
