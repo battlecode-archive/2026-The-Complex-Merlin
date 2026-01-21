@@ -1155,17 +1155,7 @@ public class Combat {
             }
         }
 
-        if (rc.isActionReady()) {
-            // TODO: select best
-            for (int i = n_enemies; --i >= 0;) {
-                var em_info = em_infos[i];
-                var e_loc = em_info.loc;
-                if (rc.canAttack(e_loc)) {
-                    em_info.attack();
-                    break;
-                }
-            }
-        }
+        attack_enemy();
 
         if (rc.canTurn()) see_unseen: {
             for (int i = n_enemies; --i >= 0;) {
@@ -1318,15 +1308,7 @@ public class Combat {
                 }
             }
 
-            // TODO: select best
-            for (int i = n_enemies; --i >= 0;) {
-                var em_info = em_infos[i];
-                var e_loc = em_info.loc;
-                if (rc.canAttack(e_loc)) {
-                    em_info.attack();
-                    break;
-                }
-            }
+            attack_enemy();
         } else {
             if (rc.canTurn()) {
                 int best_score = 0;
@@ -1416,6 +1398,26 @@ public class Combat {
         }
 
         return false;
+    }
+
+    public static void attack_enemy() throws GameActionException {
+        RobotController rc = Unit.rc;
+        EnemyMicroInfo best = null;
+        int bestscore = 0;
+        for (int i = n_enemies; --i >= 0;) {
+            var em_info = em_infos[i];
+            var e_loc = em_info.loc;
+            if (rc.canAttack(e_loc)) {
+                int score = em_info.health;
+                if(score > bestscore) {
+                    bestscore = score;
+                    best = em_info;
+                }
+            }
+        }
+        if(best != null) {
+            best.attack();
+        }
     }
 
     public static void life_support() {

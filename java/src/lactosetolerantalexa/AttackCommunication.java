@@ -404,6 +404,7 @@ public class AttackCommunication {
         var em_infos = Combat.em_infos;
         int n_enemies = Combat.n_enemies;
         for (int i = SqueakManager.seen.length(); --i >= 0;) {
+            if(n_enemies >= 30) break;
             var msg = msgs[i];
             int content = msg.getBytes();
             if ((content & 3) == 3) {

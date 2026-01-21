@@ -50,25 +50,18 @@ public class RatKing {
 
         boolean urgent_enemy_danger = false;
         if(Unit.enemy_infos.length > 0) urgent_enemy_danger = true;
-        if(rc.isCooperation()) {
-            int num_allies = Unit.ally_infos.length;
-            int num_enemies = Unit.enemy_infos.length;
-            if(num_allies >= 1 && num_enemies <= 2) urgent_enemy_danger = false;
-            if(num_allies >= num_enemies - 1 && rc.getRoundNum() > 1507) {
-                urgent_enemy_danger = false;
-            }
-            if(num_allies >= num_enemies && rc.getRoundNum() > 1007) {
-                urgent_enemy_danger = false;
-            }
-            if(num_allies >= num_enemies + 1 && rc.getRoundNum() > 507) {
-                urgent_enemy_danger = false;
-            }
-            if(num_allies >= num_enemies + 2) {
-                urgent_enemy_danger = false;
-            }
-
+        int num_allies = Unit.ally_infos.length;
+        int num_enemies = Unit.enemy_infos.length;
+        if(rc.isCooperation() && num_allies >= num_enemies + 2) {
+            urgent_enemy_danger = false;
         }
-        if(Unit.ally_infos.length >= Unit.enemy_infos.length + 6) {
+        if(num_enemies <= 2 && num_allies >= num_enemies + 2) {
+            urgent_enemy_danger = false;
+        }
+        if(num_enemies <= 4 && num_allies >= num_enemies + 3) {
+            urgent_enemy_danger = false;
+        }
+        if(num_allies >= num_enemies + 4) {
             urgent_enemy_danger = false;
         }
 

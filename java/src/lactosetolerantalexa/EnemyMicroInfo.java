@@ -22,8 +22,9 @@ public class EnemyMicroInfo {
     public void attack() throws GameActionException {
         RobotController rc = Unit.rc;
         if (rc.canAttack(loc)) {
-//            int cheese_score = cheese_score(rc.senseRobotAtLocation(loc).getRawCheeseAmount());
+            int oppcheese = rc.senseRobotAtLocation(loc).getRawCheeseAmount();
             int cheese_score = 2;
+//            if(oppcheese >= 20) cheese_score = 5;
             if (rc.getHealth() <= 12) {
                 // Go all in
                 cheese_score = rc.getRawCheese();

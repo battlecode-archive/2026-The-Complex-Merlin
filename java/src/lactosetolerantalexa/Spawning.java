@@ -642,9 +642,13 @@ public class Spawning {
 
         int curcost = rc.getCurrentRatCost();
         int cheese = rc.getGlobalCheese();
-        if(cheese - curcost < 150 && rc.getHealth() > 50) {
+        if(cheese - curcost < 150 && rc.getHealth() >= 50) {
             return;
         }
+        if(cheese - curcost < 80 && rc.getHealth() >= 30) {
+            return;
+        }
+
         if(rc.isCooperation() && curcost > Math.max(20, Math.min(150, 2 * Math.sqrt(cheese)))) {
             return;
         }
