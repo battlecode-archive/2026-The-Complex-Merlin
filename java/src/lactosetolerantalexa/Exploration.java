@@ -4,7 +4,16 @@ import battlecode.common.*;
 
 public class Exploration {
     public static boolean[][] seen = new boolean[15][15];
-    public static StringBuilder queue = new StringBuilder();
+    public static StringBuilder queue = new StringBuilder(), rem = new StringBuilder();
+
+    public static void init() {
+        int X = (Unit.W + 1) / 6, Y = (Unit.H + 1) / 6;
+        for (int chunk_x = X; --chunk_x >= 0;) {
+            for (int chunk_y = Y; --chunk_y >= 0;) {
+                rem.append((char) (chunk_y * 10 + chunk_x));
+            }
+        }
+    }
 
     public static void find_target() {
         RobotController rc = Unit.rc;
@@ -108,28 +117,48 @@ public class Exploration {
 
         System.out.println("Queue empty");
 
-        RobotController rc = Unit.rc;
-        MapLocation loc = rc.getLocation();
-        int x = loc.x - 6, y = loc.y - 6;
-        for (int t = 5; --t >= 0;) {
-            int xi = x + Rng.xss() % 13, yi = y + Rng.xss() % 13;
-            MapLocation cur = new MapLocation(xi, yi);
-            if (rc.onTheMap(cur)) {
-                if (!seen[xi >>> 2][yi >>> 2]) {
-                    return cur;
-                }
-            }
-        }
-
+//        RobotController rc = Unit.rc;
+//        MapLocation loc = rc.getLocation();
+//        int x = loc.x - 6, y = loc.y - 6;
+//        for (int t = 5; --t >= 0;) {
+//            int xi = x + Rng.xss() % 13, yi = y + Rng.xss() % 13;
+//            MapLocation cur = new MapLocation(xi, yi);
+//            if (rc.onTheMap(cur)) {
+//                if (!seen[xi >>> 2][yi >>> 2]) {
+//                    return cur;
+//                }
+//            }
+//        }
+//
         int W = Unit.W, H = Unit.H;
-        for (int t = 10; --t >= 0;) {
-            int xi = Rng.xss() % W, yi = Rng.xss() % H;
-            MapLocation cur = new MapLocation(xi, yi);
-            if (rc.onTheMap(cur)) {
-                if (!seen[xi >>> 2][yi >>> 2]) {
-                    return cur;
+//        for (int t = 10; --t >= 0;) {
+//            int xi = Rng.xss() % W, yi = Rng.xss() % H;
+//            MapLocation cur = new MapLocation(xi, yi);
+//            if (rc.onTheMap(cur)) {
+//                if (!seen[xi >>> 2][yi >>> 2]) {
+//                    return cur;
+//                }
+//            }
+//        }
+
+        var rem = Exploration.rem;
+        var queue = ChunkManager.queue;
+        long first = ChunkManager.first, second = ChunkManager.second;
+        while (!rem.isEmpty()) {
+            int i = Rng.lcg() % rem.length();
+            char c = rem.charAt(i);
+            if (queue.indexOf(String.valueOf(c)) == -1) {
+                if (c < 50) {
+                    if ((first >> c & 1) == 0) {
+                        return new MapLocation(c % 10 * 6 + 3, c / 10 * 6 + 3);
+                    }
+                } else {
+                    if ((second >> (c - 50) & 1) == 0) {
+                        return new MapLocation(c % 10 * 6 + 3, c / 10 * 6 + 3);
+                    }
                 }
             }
+            rem.deleteCharAt(i);
         }
 
         int xi = Rng.xss() % W, yi = Rng.xss() % H;

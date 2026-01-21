@@ -57,11 +57,12 @@ public class Safety {
         var safe_loc = new boolean[9];{% for i in range(9) %}
         if ({% if i < 8 %}rc.canMove(Direction.{{ name[i] }}) && {% endif %}({{ adj_local(DX[i], DY[i]) }}L & adj_one_higher) == 0) {
             var row = safe_pose[{{ i }}];
-            var any_safe = false;{% for j in range(8) %}
-            var safe{{ j }} = ({{ BLIND[i][j] }}L & adj_one_lower) == 0;
-            row[{{ j }}] = safe{{ j }};
-            any_safe |= safe{{ j }};{% endfor %}
-            safe_loc[{{ i }}] = any_safe;
+            int cnt = 0;{% for j in range(8) %}
+            if (({{ BLIND[i][j] }}L & adj_one_lower) == 0) {
+                row[{{ j }}] = true;
+                ++cnt;
+            }{% endfor %}
+            safe_loc[{{ i }}] = cnt > 0;
         }{% endfor %}
         Safety.safe_pose = safe_pose;
         Safety.safe_loc = safe_loc;

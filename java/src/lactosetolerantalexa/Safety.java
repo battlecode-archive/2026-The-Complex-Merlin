@@ -576,264 +576,336 @@ public class Safety {
         var safe_loc = new boolean[9];
         if (rc.canMove(Direction.NORTH) && (0x380e038000000L & adj_one_higher) == 0) {
             var row = safe_pose[0];
-            var any_safe = false;
-            var safe0 = (0xa038000000L & adj_one_lower) == 0;
-            row[0] = safe0;
-            any_safe |= safe0;
-            var safe1 = (0x802038000000L & adj_one_lower) == 0;
-            row[1] = safe1;
-            any_safe |= safe1;
-            var safe2 = (0x1802018000000L & adj_one_lower) == 0;
-            row[2] = safe2;
-            any_safe |= safe2;
-            var safe3 = (0x3802008000000L & adj_one_lower) == 0;
-            row[3] = safe3;
-            any_safe |= safe3;
-            var safe4 = (0x380a000000000L & adj_one_lower) == 0;
-            row[4] = safe4;
-            any_safe |= safe4;
-            var safe5 = (0x3808020000000L & adj_one_lower) == 0;
-            row[5] = safe5;
-            any_safe |= safe5;
-            var safe6 = (0x3008030000000L & adj_one_lower) == 0;
-            row[6] = safe6;
-            any_safe |= safe6;
-            var safe7 = (0x2008038000000L & adj_one_lower) == 0;
-            row[7] = safe7;
-            any_safe |= safe7;
-            safe_loc[0] = any_safe;
+            int cnt = 0;
+            if ((0xa038000000L & adj_one_lower) == 0) {
+                row[0] = true;
+                ++cnt;
+            }
+            if ((0x802038000000L & adj_one_lower) == 0) {
+                row[1] = true;
+                ++cnt;
+            }
+            if ((0x1802018000000L & adj_one_lower) == 0) {
+                row[2] = true;
+                ++cnt;
+            }
+            if ((0x3802008000000L & adj_one_lower) == 0) {
+                row[3] = true;
+                ++cnt;
+            }
+            if ((0x380a000000000L & adj_one_lower) == 0) {
+                row[4] = true;
+                ++cnt;
+            }
+            if ((0x3808020000000L & adj_one_lower) == 0) {
+                row[5] = true;
+                ++cnt;
+            }
+            if ((0x3008030000000L & adj_one_lower) == 0) {
+                row[6] = true;
+                ++cnt;
+            }
+            if ((0x2008038000000L & adj_one_lower) == 0) {
+                row[7] = true;
+                ++cnt;
+            }
+            safe_loc[0] = cnt > 0;
         }
         if (rc.canMove(Direction.NORTHEAST) && (0x701c070000000L & adj_one_higher) == 0) {
             var row = safe_pose[1];
-            var any_safe = false;
-            var safe0 = (0x14070000000L & adj_one_lower) == 0;
-            row[0] = safe0;
-            any_safe |= safe0;
-            var safe1 = (0x1004070000000L & adj_one_lower) == 0;
-            row[1] = safe1;
-            any_safe |= safe1;
-            var safe2 = (0x3004030000000L & adj_one_lower) == 0;
-            row[2] = safe2;
-            any_safe |= safe2;
-            var safe3 = (0x7004010000000L & adj_one_lower) == 0;
-            row[3] = safe3;
-            any_safe |= safe3;
-            var safe4 = (0x7014000000000L & adj_one_lower) == 0;
-            row[4] = safe4;
-            any_safe |= safe4;
-            var safe5 = (0x7010040000000L & adj_one_lower) == 0;
-            row[5] = safe5;
-            any_safe |= safe5;
-            var safe6 = (0x6010060000000L & adj_one_lower) == 0;
-            row[6] = safe6;
-            any_safe |= safe6;
-            var safe7 = (0x4010070000000L & adj_one_lower) == 0;
-            row[7] = safe7;
-            any_safe |= safe7;
-            safe_loc[1] = any_safe;
+            int cnt = 0;
+            if ((0x14070000000L & adj_one_lower) == 0) {
+                row[0] = true;
+                ++cnt;
+            }
+            if ((0x1004070000000L & adj_one_lower) == 0) {
+                row[1] = true;
+                ++cnt;
+            }
+            if ((0x3004030000000L & adj_one_lower) == 0) {
+                row[2] = true;
+                ++cnt;
+            }
+            if ((0x7004010000000L & adj_one_lower) == 0) {
+                row[3] = true;
+                ++cnt;
+            }
+            if ((0x7014000000000L & adj_one_lower) == 0) {
+                row[4] = true;
+                ++cnt;
+            }
+            if ((0x7010040000000L & adj_one_lower) == 0) {
+                row[5] = true;
+                ++cnt;
+            }
+            if ((0x6010060000000L & adj_one_lower) == 0) {
+                row[6] = true;
+                ++cnt;
+            }
+            if ((0x4010070000000L & adj_one_lower) == 0) {
+                row[7] = true;
+                ++cnt;
+            }
+            safe_loc[1] = cnt > 0;
         }
         if (rc.canMove(Direction.EAST) && (0x1c0701c0000L & adj_one_higher) == 0) {
             var row = safe_pose[2];
-            var any_safe = false;
-            var safe0 = (0x501c0000L & adj_one_lower) == 0;
-            row[0] = safe0;
-            any_safe |= safe0;
-            var safe1 = (0x40101c0000L & adj_one_lower) == 0;
-            row[1] = safe1;
-            any_safe |= safe1;
-            var safe2 = (0xc0100c0000L & adj_one_lower) == 0;
-            row[2] = safe2;
-            any_safe |= safe2;
-            var safe3 = (0x1c010040000L & adj_one_lower) == 0;
-            row[3] = safe3;
-            any_safe |= safe3;
-            var safe4 = (0x1c050000000L & adj_one_lower) == 0;
-            row[4] = safe4;
-            any_safe |= safe4;
-            var safe5 = (0x1c040100000L & adj_one_lower) == 0;
-            row[5] = safe5;
-            any_safe |= safe5;
-            var safe6 = (0x18040180000L & adj_one_lower) == 0;
-            row[6] = safe6;
-            any_safe |= safe6;
-            var safe7 = (0x100401c0000L & adj_one_lower) == 0;
-            row[7] = safe7;
-            any_safe |= safe7;
-            safe_loc[2] = any_safe;
+            int cnt = 0;
+            if ((0x501c0000L & adj_one_lower) == 0) {
+                row[0] = true;
+                ++cnt;
+            }
+            if ((0x40101c0000L & adj_one_lower) == 0) {
+                row[1] = true;
+                ++cnt;
+            }
+            if ((0xc0100c0000L & adj_one_lower) == 0) {
+                row[2] = true;
+                ++cnt;
+            }
+            if ((0x1c010040000L & adj_one_lower) == 0) {
+                row[3] = true;
+                ++cnt;
+            }
+            if ((0x1c050000000L & adj_one_lower) == 0) {
+                row[4] = true;
+                ++cnt;
+            }
+            if ((0x1c040100000L & adj_one_lower) == 0) {
+                row[5] = true;
+                ++cnt;
+            }
+            if ((0x18040180000L & adj_one_lower) == 0) {
+                row[6] = true;
+                ++cnt;
+            }
+            if ((0x100401c0000L & adj_one_lower) == 0) {
+                row[7] = true;
+                ++cnt;
+            }
+            safe_loc[2] = cnt > 0;
         }
         if (rc.canMove(Direction.SOUTHEAST) && (0x701c0700L & adj_one_higher) == 0) {
             var row = safe_pose[3];
-            var any_safe = false;
-            var safe0 = (0x140700L & adj_one_lower) == 0;
-            row[0] = safe0;
-            any_safe |= safe0;
-            var safe1 = (0x10040700L & adj_one_lower) == 0;
-            row[1] = safe1;
-            any_safe |= safe1;
-            var safe2 = (0x30040300L & adj_one_lower) == 0;
-            row[2] = safe2;
-            any_safe |= safe2;
-            var safe3 = (0x70040100L & adj_one_lower) == 0;
-            row[3] = safe3;
-            any_safe |= safe3;
-            var safe4 = (0x70140000L & adj_one_lower) == 0;
-            row[4] = safe4;
-            any_safe |= safe4;
-            var safe5 = (0x70100400L & adj_one_lower) == 0;
-            row[5] = safe5;
-            any_safe |= safe5;
-            var safe6 = (0x60100600L & adj_one_lower) == 0;
-            row[6] = safe6;
-            any_safe |= safe6;
-            var safe7 = (0x40100700L & adj_one_lower) == 0;
-            row[7] = safe7;
-            any_safe |= safe7;
-            safe_loc[3] = any_safe;
+            int cnt = 0;
+            if ((0x140700L & adj_one_lower) == 0) {
+                row[0] = true;
+                ++cnt;
+            }
+            if ((0x10040700L & adj_one_lower) == 0) {
+                row[1] = true;
+                ++cnt;
+            }
+            if ((0x30040300L & adj_one_lower) == 0) {
+                row[2] = true;
+                ++cnt;
+            }
+            if ((0x70040100L & adj_one_lower) == 0) {
+                row[3] = true;
+                ++cnt;
+            }
+            if ((0x70140000L & adj_one_lower) == 0) {
+                row[4] = true;
+                ++cnt;
+            }
+            if ((0x70100400L & adj_one_lower) == 0) {
+                row[5] = true;
+                ++cnt;
+            }
+            if ((0x60100600L & adj_one_lower) == 0) {
+                row[6] = true;
+                ++cnt;
+            }
+            if ((0x40100700L & adj_one_lower) == 0) {
+                row[7] = true;
+                ++cnt;
+            }
+            safe_loc[3] = cnt > 0;
         }
         if (rc.canMove(Direction.SOUTH) && (0x380e0380L & adj_one_higher) == 0) {
             var row = safe_pose[4];
-            var any_safe = false;
-            var safe0 = (0xa0380L & adj_one_lower) == 0;
-            row[0] = safe0;
-            any_safe |= safe0;
-            var safe1 = (0x8020380L & adj_one_lower) == 0;
-            row[1] = safe1;
-            any_safe |= safe1;
-            var safe2 = (0x18020180L & adj_one_lower) == 0;
-            row[2] = safe2;
-            any_safe |= safe2;
-            var safe3 = (0x38020080L & adj_one_lower) == 0;
-            row[3] = safe3;
-            any_safe |= safe3;
-            var safe4 = (0x380a0000L & adj_one_lower) == 0;
-            row[4] = safe4;
-            any_safe |= safe4;
-            var safe5 = (0x38080200L & adj_one_lower) == 0;
-            row[5] = safe5;
-            any_safe |= safe5;
-            var safe6 = (0x30080300L & adj_one_lower) == 0;
-            row[6] = safe6;
-            any_safe |= safe6;
-            var safe7 = (0x20080380L & adj_one_lower) == 0;
-            row[7] = safe7;
-            any_safe |= safe7;
-            safe_loc[4] = any_safe;
+            int cnt = 0;
+            if ((0xa0380L & adj_one_lower) == 0) {
+                row[0] = true;
+                ++cnt;
+            }
+            if ((0x8020380L & adj_one_lower) == 0) {
+                row[1] = true;
+                ++cnt;
+            }
+            if ((0x18020180L & adj_one_lower) == 0) {
+                row[2] = true;
+                ++cnt;
+            }
+            if ((0x38020080L & adj_one_lower) == 0) {
+                row[3] = true;
+                ++cnt;
+            }
+            if ((0x380a0000L & adj_one_lower) == 0) {
+                row[4] = true;
+                ++cnt;
+            }
+            if ((0x38080200L & adj_one_lower) == 0) {
+                row[5] = true;
+                ++cnt;
+            }
+            if ((0x30080300L & adj_one_lower) == 0) {
+                row[6] = true;
+                ++cnt;
+            }
+            if ((0x20080380L & adj_one_lower) == 0) {
+                row[7] = true;
+                ++cnt;
+            }
+            safe_loc[4] = cnt > 0;
         }
         if (rc.canMove(Direction.SOUTHWEST) && (0x1c0701c0L & adj_one_higher) == 0) {
             var row = safe_pose[5];
-            var any_safe = false;
-            var safe0 = (0x501c0L & adj_one_lower) == 0;
-            row[0] = safe0;
-            any_safe |= safe0;
-            var safe1 = (0x40101c0L & adj_one_lower) == 0;
-            row[1] = safe1;
-            any_safe |= safe1;
-            var safe2 = (0xc0100c0L & adj_one_lower) == 0;
-            row[2] = safe2;
-            any_safe |= safe2;
-            var safe3 = (0x1c010040L & adj_one_lower) == 0;
-            row[3] = safe3;
-            any_safe |= safe3;
-            var safe4 = (0x1c050000L & adj_one_lower) == 0;
-            row[4] = safe4;
-            any_safe |= safe4;
-            var safe5 = (0x1c040100L & adj_one_lower) == 0;
-            row[5] = safe5;
-            any_safe |= safe5;
-            var safe6 = (0x18040180L & adj_one_lower) == 0;
-            row[6] = safe6;
-            any_safe |= safe6;
-            var safe7 = (0x100401c0L & adj_one_lower) == 0;
-            row[7] = safe7;
-            any_safe |= safe7;
-            safe_loc[5] = any_safe;
+            int cnt = 0;
+            if ((0x501c0L & adj_one_lower) == 0) {
+                row[0] = true;
+                ++cnt;
+            }
+            if ((0x40101c0L & adj_one_lower) == 0) {
+                row[1] = true;
+                ++cnt;
+            }
+            if ((0xc0100c0L & adj_one_lower) == 0) {
+                row[2] = true;
+                ++cnt;
+            }
+            if ((0x1c010040L & adj_one_lower) == 0) {
+                row[3] = true;
+                ++cnt;
+            }
+            if ((0x1c050000L & adj_one_lower) == 0) {
+                row[4] = true;
+                ++cnt;
+            }
+            if ((0x1c040100L & adj_one_lower) == 0) {
+                row[5] = true;
+                ++cnt;
+            }
+            if ((0x18040180L & adj_one_lower) == 0) {
+                row[6] = true;
+                ++cnt;
+            }
+            if ((0x100401c0L & adj_one_lower) == 0) {
+                row[7] = true;
+                ++cnt;
+            }
+            safe_loc[5] = cnt > 0;
         }
         if (rc.canMove(Direction.WEST) && (0x701c070000L & adj_one_higher) == 0) {
             var row = safe_pose[6];
-            var any_safe = false;
-            var safe0 = (0x14070000L & adj_one_lower) == 0;
-            row[0] = safe0;
-            any_safe |= safe0;
-            var safe1 = (0x1004070000L & adj_one_lower) == 0;
-            row[1] = safe1;
-            any_safe |= safe1;
-            var safe2 = (0x3004030000L & adj_one_lower) == 0;
-            row[2] = safe2;
-            any_safe |= safe2;
-            var safe3 = (0x7004010000L & adj_one_lower) == 0;
-            row[3] = safe3;
-            any_safe |= safe3;
-            var safe4 = (0x7014000000L & adj_one_lower) == 0;
-            row[4] = safe4;
-            any_safe |= safe4;
-            var safe5 = (0x7010040000L & adj_one_lower) == 0;
-            row[5] = safe5;
-            any_safe |= safe5;
-            var safe6 = (0x6010060000L & adj_one_lower) == 0;
-            row[6] = safe6;
-            any_safe |= safe6;
-            var safe7 = (0x4010070000L & adj_one_lower) == 0;
-            row[7] = safe7;
-            any_safe |= safe7;
-            safe_loc[6] = any_safe;
+            int cnt = 0;
+            if ((0x14070000L & adj_one_lower) == 0) {
+                row[0] = true;
+                ++cnt;
+            }
+            if ((0x1004070000L & adj_one_lower) == 0) {
+                row[1] = true;
+                ++cnt;
+            }
+            if ((0x3004030000L & adj_one_lower) == 0) {
+                row[2] = true;
+                ++cnt;
+            }
+            if ((0x7004010000L & adj_one_lower) == 0) {
+                row[3] = true;
+                ++cnt;
+            }
+            if ((0x7014000000L & adj_one_lower) == 0) {
+                row[4] = true;
+                ++cnt;
+            }
+            if ((0x7010040000L & adj_one_lower) == 0) {
+                row[5] = true;
+                ++cnt;
+            }
+            if ((0x6010060000L & adj_one_lower) == 0) {
+                row[6] = true;
+                ++cnt;
+            }
+            if ((0x4010070000L & adj_one_lower) == 0) {
+                row[7] = true;
+                ++cnt;
+            }
+            safe_loc[6] = cnt > 0;
         }
         if (rc.canMove(Direction.NORTHWEST) && (0x1c0701c000000L & adj_one_higher) == 0) {
             var row = safe_pose[7];
-            var any_safe = false;
-            var safe0 = (0x501c000000L & adj_one_lower) == 0;
-            row[0] = safe0;
-            any_safe |= safe0;
-            var safe1 = (0x40101c000000L & adj_one_lower) == 0;
-            row[1] = safe1;
-            any_safe |= safe1;
-            var safe2 = (0xc0100c000000L & adj_one_lower) == 0;
-            row[2] = safe2;
-            any_safe |= safe2;
-            var safe3 = (0x1c01004000000L & adj_one_lower) == 0;
-            row[3] = safe3;
-            any_safe |= safe3;
-            var safe4 = (0x1c05000000000L & adj_one_lower) == 0;
-            row[4] = safe4;
-            any_safe |= safe4;
-            var safe5 = (0x1c04010000000L & adj_one_lower) == 0;
-            row[5] = safe5;
-            any_safe |= safe5;
-            var safe6 = (0x1804018000000L & adj_one_lower) == 0;
-            row[6] = safe6;
-            any_safe |= safe6;
-            var safe7 = (0x100401c000000L & adj_one_lower) == 0;
-            row[7] = safe7;
-            any_safe |= safe7;
-            safe_loc[7] = any_safe;
+            int cnt = 0;
+            if ((0x501c000000L & adj_one_lower) == 0) {
+                row[0] = true;
+                ++cnt;
+            }
+            if ((0x40101c000000L & adj_one_lower) == 0) {
+                row[1] = true;
+                ++cnt;
+            }
+            if ((0xc0100c000000L & adj_one_lower) == 0) {
+                row[2] = true;
+                ++cnt;
+            }
+            if ((0x1c01004000000L & adj_one_lower) == 0) {
+                row[3] = true;
+                ++cnt;
+            }
+            if ((0x1c05000000000L & adj_one_lower) == 0) {
+                row[4] = true;
+                ++cnt;
+            }
+            if ((0x1c04010000000L & adj_one_lower) == 0) {
+                row[5] = true;
+                ++cnt;
+            }
+            if ((0x1804018000000L & adj_one_lower) == 0) {
+                row[6] = true;
+                ++cnt;
+            }
+            if ((0x100401c000000L & adj_one_lower) == 0) {
+                row[7] = true;
+                ++cnt;
+            }
+            safe_loc[7] = cnt > 0;
         }
         if ((0xe0380e0000L & adj_one_higher) == 0) {
             var row = safe_pose[8];
-            var any_safe = false;
-            var safe0 = (0x280e0000L & adj_one_lower) == 0;
-            row[0] = safe0;
-            any_safe |= safe0;
-            var safe1 = (0x20080e0000L & adj_one_lower) == 0;
-            row[1] = safe1;
-            any_safe |= safe1;
-            var safe2 = (0x6008060000L & adj_one_lower) == 0;
-            row[2] = safe2;
-            any_safe |= safe2;
-            var safe3 = (0xe008020000L & adj_one_lower) == 0;
-            row[3] = safe3;
-            any_safe |= safe3;
-            var safe4 = (0xe028000000L & adj_one_lower) == 0;
-            row[4] = safe4;
-            any_safe |= safe4;
-            var safe5 = (0xe020080000L & adj_one_lower) == 0;
-            row[5] = safe5;
-            any_safe |= safe5;
-            var safe6 = (0xc0200c0000L & adj_one_lower) == 0;
-            row[6] = safe6;
-            any_safe |= safe6;
-            var safe7 = (0x80200e0000L & adj_one_lower) == 0;
-            row[7] = safe7;
-            any_safe |= safe7;
-            safe_loc[8] = any_safe;
+            int cnt = 0;
+            if ((0x280e0000L & adj_one_lower) == 0) {
+                row[0] = true;
+                ++cnt;
+            }
+            if ((0x20080e0000L & adj_one_lower) == 0) {
+                row[1] = true;
+                ++cnt;
+            }
+            if ((0x6008060000L & adj_one_lower) == 0) {
+                row[2] = true;
+                ++cnt;
+            }
+            if ((0xe008020000L & adj_one_lower) == 0) {
+                row[3] = true;
+                ++cnt;
+            }
+            if ((0xe028000000L & adj_one_lower) == 0) {
+                row[4] = true;
+                ++cnt;
+            }
+            if ((0xe020080000L & adj_one_lower) == 0) {
+                row[5] = true;
+                ++cnt;
+            }
+            if ((0xc0200c0000L & adj_one_lower) == 0) {
+                row[6] = true;
+                ++cnt;
+            }
+            if ((0x80200e0000L & adj_one_lower) == 0) {
+                row[7] = true;
+                ++cnt;
+            }
+            safe_loc[8] = cnt > 0;
         }
         Safety.safe_pose = safe_pose;
         Safety.safe_loc = safe_loc;

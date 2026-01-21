@@ -608,8 +608,6 @@ public class AttackCommunication {
                 };
 
                 int idx = ids.indexOf(String.valueOf(id));
-//                var rc = Unit.rc;
-//                rc.setIndicatorLine(rc.getLocation(), loc, 0, 255, 255);
                 switch (idx) {
                     default:
                         em_infos[idx] = new EnemyMicroInfo(loc, dir, health);

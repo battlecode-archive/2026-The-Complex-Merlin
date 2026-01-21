@@ -17,6 +17,7 @@ public class RatKing {
         Symmetry.update_king();
         Communications.check_dead_kings();
         Communications.read_array();
+        ChunkManager.update_from_array();
         Communications.read_squeaks();
 
         if(Unit.i_will_die_for_the_greater_good && Unit.num_kings > 1) {

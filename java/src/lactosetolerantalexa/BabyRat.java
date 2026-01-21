@@ -37,6 +37,10 @@ public class BabyRat {
         Communications.broadcast_queue();
         Symmetry.update_mines();
 
+        ChunkManager.update_from_array();
+        ChunkManager.update();
+        ChunkManager.squeak_queue();
+
         if (Combat.update_is_carried()) {
             return;
         }
