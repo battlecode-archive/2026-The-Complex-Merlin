@@ -69,6 +69,7 @@ public class Unit {
 
         if (rc.getType() == UnitType.BABY_RAT) {
             cost_when_born = rc.getCurrentRatCost();
+            Exploration.init();
             explore_target = Exploration.initial_target(rc.getRoundNum() - 2);
         }
 

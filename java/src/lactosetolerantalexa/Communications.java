@@ -145,6 +145,8 @@ public class Communications {
         StringBuilder mines = Unit.mines;
         Message[] msgs = rc.readSqueaks(rc.getRoundNum() - 1);
         StringBuilder DEVS_FIX_THIS_PLS = new StringBuilder();
+
+        long first = ChunkManager.first, second = ChunkManager.second;
         for (Message msg : msgs) {
             char c = (char) msg.getSenderID();
             if (DEVS_FIX_THIS_PLS.indexOf(String.valueOf(c)) != -1) continue;
@@ -163,7 +165,40 @@ public class Communications {
                             mines.append(c);
                         }
                     }
+                    break;
+                case 2:
+                    for (info >>= 2; info > 0; info >>= 7) {
+                        int hash = info & 127;
+                        --hash;
+                        if (hash < 50) {
+                            first |= 1L << hash;
+                        } else {
+                            second |= 1L << (hash - 50);
+                        }
+                    }
             }
+        }
+
+        ChunkManager.first = first;
+        ChunkManager.second = second;
+        System.out.println(first + " " + second);
+        for (int i = 45; i < 50; ++i) {
+            long group = first & 1023;
+            System.out.println(Long.toBinaryString(group));
+            if (group != rc.readSharedArray(i)) {
+                System.out.println("Write");
+                rc.writeSharedArray(i, (int) group);
+            }
+            first >>= 10;
+        }
+        for (int i = 50; i < 55; ++i) {
+            long group = second & 1023;
+            System.out.println(Long.toBinaryString(group));
+            if (group != rc.readSharedArray(i)) {
+                System.out.println("Write");
+                rc.writeSharedArray(i, (int) group);
+            }
+            second >>= 10;
         }
     }
 
