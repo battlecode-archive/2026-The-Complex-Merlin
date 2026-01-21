@@ -2,69 +2,94 @@ import subprocess
 import re
 import concurrent.futures
 import random
+import time
 
 DIRT_TESTS = "cheesefarm,rift,ZeroDay,pipes,Nofreecheese,sittingducks"
 DEFAULT = ["DefaultSmall", "DefaultMedium", "DefaultLarge", "evileye", "cheeseguardians"]
 SPRINT_1 = ["cheesefarm", "rift", "ZeroDay", "pipes", "Nofreecheese", "wallsofparadis", "dirtpassageway", "trapped", "Meow", "arrows", "starvation", "keepout", "dirtfulcat", "popthecork", "sittingducks", "thunderdome"]
-teamA = "lactosetolerantalexa"
-teamB = "oldlactosetolerantalexa"
+CAT_TESTS = DEFAULT + ["cheesefarm", "arrows"]
+TEAM_A = "lactosetolerantalexa"
+TEAM_B = "copy4"
 # maps = "8cats_big,bigface,breakthewall,Cage,cheesemining_big,cheeseorcat,dangerous,debug_cat_right,diagonalmap,dirt_around_mine,dirtroad"
 # maps = "isolated_cat,isolated_cheese,killcat,killcatormine,maybedonothing,melbournetrain,minewithcat,mixedmaze,nowall_bigbattle_big,nowallnocat"
 # maps = "oneexit_small,realiseuarecooked,roundabout,rush_big,rush_small,segtree,sixseven,small1v1,small_dirtmaze,tunnelbattle_big,tunnelbattle_big_dirtless,veryverysmall"
 # maps = "CheeseMines,CheeseMinesMedium,colony,FootballField,Ruins,Snails,Towers"
 # maps = "DefaultSmall,DefaultMedium,DefaultLarge,evileye,cheeseguardians"
-maps = DEFAULT + SPRINT_1
+maps = CAT_TESTS
 # maps = ["Cage,colony,FootballField,Islands,PickYourSpawn,Ruins,Sawtooth,Snails,TestTube,Towers,WheresYourShovel"]
-maps = ["thunderdome", "trapped"]
-seeds = [""] * 20
+# maps = ["CombatTest2"]
+seeds = [""] * 2
 
 debug = len(maps) == 1 and len(seeds) == 1
-cmd = [
-    './gradlew',
-    'runWithoutBuild',
-    f'-PteamA={teamA}',
-    f'-PteamB={teamB}',
-]
 
 
 def run_game(params):
-    map, seed = params
-    print("Run", map, seed)
-    result = subprocess.run(cmd + [f"-Pmaps={map}", f"-Pseed={seed}"], capture_output=True, text=True).stdout
-    if "resign" in result:
-        print(f"\033[0;31mResignation {map} {seed}\033[0m")
+    teamA, teamB, map, seed = params
+    result = subprocess.run(
+        [
+            './gradlew',
+            'runWithoutBuild',
+            f'-PteamA={teamA}',
+            f'-PteamB={teamB}',
+            f"-Pmaps={map}",
+            f"-Pseed={seed}"
+        ],
+        capture_output=True,
+        text=True
+    ).stdout
+    print(f"Run {teamA} vs {teamB} on {map} {seed}")
     winner = None
     if "(A) wins" in result:
-        winner = 'A'
+        winner = teamA
     elif "(B) wins" in result:
-        winner = 'B'
+        winner = teamB
     if winner:
-        print(f"{winner} wins on {map}")
+        if "resign" in result:
+            print(f"\033[0;31mResignation {teamA} vs {teamB} on {map} {seed}\033[0m")
+        if winner == TEAM_A:
+            print(f"\033[1;32m{winner}\033[0m wins on {map}")
+        else:
+            print(f"\033[1;31m{winner}\033[0m wins on {map}")
     else:
         print(f"Tie on {map}")
-    return winner
+        print(result)
+    return map, winner
 
 
 if __name__ == "__main__":
     # Build first
     subprocess.run(["./gradlew", "build"])
 
-    score = {'A': 0, 'B': 0}
+    score = {TEAM_A: 0, TEAM_B: 0}
+    map_score = {}
     debug = len(maps) == 1 and len(seeds) == 1
 
     # Change this number so it doesn't kill your computer
-    NUM_WORKERS = 12
+    NUM_WORKERS = 8
     params = []
     for seed in seeds:
         # Assign seeds
         if not seed:
             seed = random.randint(0, 10 ** 9)
-        params += [(map, seed) for map in maps]
+        params += [(TEAM_A, TEAM_B, map, seed) for map in maps]
+        params += [(TEAM_B, TEAM_A, map, seed) for map in maps]
 
+    start = time.time()
     with concurrent.futures.ProcessPoolExecutor(max_workers=NUM_WORKERS) as executor:
         results = list(executor.map(run_game, params))
+    end = time.time()
 
-    for winner in results:
+    print(f"Ran {len(results)} matches in {end - start}s")
+
+    for map, winner in results:
         if winner:
             score[winner] += 1
-    print(f"SCORE {score['A']}-{score['B']}")
+            if map not in map_score:
+                map_score[map] = {TEAM_A: 0, TEAM_B: 0}
+            map_score[map][winner] += 1
+
+    for map, s in sorted(map_score.items(), key=lambda x: x[1][TEAM_B]):
+        print(f"{map} {s[TEAM_A]} - {s[TEAM_B]}")
+    total_A = score[TEAM_A]
+    total_B = score[TEAM_B]
+    print("TOTAL {} - {} ({:.2f}% - {:.2f}%)".format(total_A, total_B, total_A / (total_A + total_B) * 100, total_B / (total_A + total_B) * 100))

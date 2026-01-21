@@ -69,6 +69,7 @@ public class Unit {
 
         if (rc.getType() == UnitType.BABY_RAT) {
             cost_when_born = rc.getCurrentRatCost();
+            Exploration.init();
             explore_target = Exploration.initial_target(rc.getRoundNum() - 2);
         }
 
@@ -111,7 +112,7 @@ public class Unit {
                 if (rc.getRoundNum() != round) {
                     System.out.println("OVERFLOW " + round + " -> " + rc.getRoundNum());
                     rc.setTimelineMarker("OVERFLOW " + rc.getType() + " " + rc.getLocation(), 255, 255, 0);
-                    rc.resign();
+//                    rc.resign();
                 }
                 rc.setIndicatorString(indicator);
                 indicator = "";
@@ -124,6 +125,6 @@ public class Unit {
         String s = "";
         for (Object oi : o) s += oi + " ";
         indicator += "\n" + s;
-        System.out.println(s);
+//        System.out.println(s);
     }
 }

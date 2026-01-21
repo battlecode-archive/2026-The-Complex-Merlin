@@ -17,6 +17,7 @@ public class RatKing {
         Symmetry.update_king();
         Communications.check_dead_kings();
         Communications.read_array();
+        ChunkManager.update_from_array();
         Communications.read_squeaks();
 
         if(Unit.i_will_die_for_the_greater_good && Unit.num_kings > 1) {
@@ -25,18 +26,6 @@ public class RatKing {
         Unit.i_will_die_for_the_greater_good = false;
 
         rc.writeSharedArray(61, 0);
-
-        Unit.cat_infos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
-        rc.writeSharedArray(62, 0);
-        if (Unit.cat_infos.length > 0) {
-            RobotInfo cat_info = Unit.cat_infos[0];
-            AttackCat.cat_loc = cat_info.getLocation();
-            Stats.adrenaline = 6;
-            if(rc.canTurn()) {
-                rc.turn(rc.getLocation().directionTo(AttackCat.cat_loc));
-            }
-        }
-        MapLocation cat_loc = AttackCat.cat_loc;
 
         if(!MoreKings.right_time()) {
             rc.writeSharedArray(60, 0);
@@ -61,58 +50,33 @@ public class RatKing {
 
         boolean urgent_enemy_danger = false;
         if(Unit.enemy_infos.length > 0) urgent_enemy_danger = true;
-        if(rc.isCooperation()) {
-            int num_allies = Unit.ally_infos.length;
-            int num_enemies = Unit.enemy_infos.length;
-            if(num_allies >= 1 && num_enemies <= 2) urgent_enemy_danger = false;
-            if(num_allies >= num_enemies - 1 && rc.getRoundNum() > 1507) {
-                urgent_enemy_danger = false;
-            }
-            if(num_allies >= num_enemies && rc.getRoundNum() > 1007) {
-                urgent_enemy_danger = false;
-            }
-            if(num_allies >= num_enemies + 1 && rc.getRoundNum() > 507) {
-                urgent_enemy_danger = false;
-            }
-            if(num_allies >= num_enemies + 2) {
-                urgent_enemy_danger = false;
-            }
-
+        int num_allies = Unit.ally_infos.length;
+        int num_enemies = Unit.enemy_infos.length;
+        if(rc.isCooperation() && num_allies >= num_enemies + 2) {
+            urgent_enemy_danger = false;
         }
-        if(Unit.ally_infos.length >= Unit.enemy_infos.length + 6) {
+        if(num_enemies <= 2 && num_allies >= num_enemies + 2) {
+            urgent_enemy_danger = false;
+        }
+        if(num_enemies <= 4 && num_allies >= num_enemies + 3) {
+            urgent_enemy_danger = false;
+        }
+        if(num_allies >= num_enemies + 4) {
             urgent_enemy_danger = false;
         }
 
-        if (--Stats.adrenaline >= 0) {
-            if(Unit.ally_infos.length < 6) {
-                if (rc.getRoundNum() < 100 || rc.getGlobalCheese() < 200) Communications.write_loc(cat_loc, 62);
-                else if (enemy_infos.length > 0) Spawning.enemy_defence_spawn(closest_enemy);
-                else Spawning.cat_defence_spawn(cat_loc);
+        if(rc.getGlobalCheese() >= 100) {
+            if(rc.canAttack(closest_enemy, 2)) {
+                rc.attack(closest_enemy, 2);
             }
+        }
+        if(rc.canAttack(closest_enemy)) {
+            rc.attack(closest_enemy);
+        }
 
-            Direction best = null;
-            int bestscore = 0;
+       AttackCat.detect_cats();
+        if (AttackCat.king_cat_strat(closest_enemy)) {
 
-            for (int i = 8; --i >= 0; ) {
-                Direction dir = directions[i];
-                if (rc.canMove(dir)) {
-                    MapLocation cur = loc.add(dir);
-                    if (rc.onTheMap(cur.add(dir).add(dir))) {
-                        int score = 0;
-                        for(RobotInfo enemy_info : enemy_infos) {
-                            score += enemy_info.getLocation().distanceSquaredTo(loc);
-                        }
-                        if (cat_loc != null) score += 2 * cur.distanceSquaredTo(cat_loc);
-                        if(score > bestscore) {
-                            bestscore = score;
-                            best = dir;
-                        }
-                    }
-                }
-            }
-            if (best != null) {
-                Movement.move(best);
-            }
         }
         else if(urgent_enemy_danger) {
             Direction best = null;
@@ -130,7 +94,6 @@ public class RatKing {
                         for(RobotInfo enemy_info : enemy_infos) {
                             score += enemy_info.getLocation().distanceSquaredTo(loc);
                         }
-                        if (cat_loc != null) score += 2 * cur.distanceSquaredTo(cat_loc);
                         if(score > bestscore) {
                             bestscore = score;
                             best = dir;
@@ -142,15 +105,11 @@ public class RatKing {
                 Movement.move(best);
             }
 
-            if((rc.getRoundNum() < 100 || rc.getGlobalCheese() < 200) && rc.getCurrentRatCost() >= 40) {
+            if(rc.getGlobalCheese() - rc.getCurrentRatCost() < 40) {
                 Communications.write_loc(closest_enemy, 61);
             }
             else {
                 Spawning.enemy_defence_spawn(closest_enemy);
-            }
-
-            if(rc.canAttack(closest_enemy, 2)) {
-                rc.attack(closest_enemy, 2);
             }
         } else {
             if(rc.getGlobalCheese() <= 80) {
@@ -182,8 +141,10 @@ public class RatKing {
                         boolean blocked = false;
                         for (int j = 9; --j >= 0; ) {
                             Direction dir = directions[j];
-                            MapInfo cur_info = rc.senseMapInfo(cur.add(dir));
-                            RobotInfo cur_robot = rc.senseRobotAtLocation(cur.add(dir));
+                            var adj = cur.add(dir);
+                            if (!rc.onTheMap(adj)) break;
+                            MapInfo cur_info = rc.senseMapInfo(adj);
+                            RobotInfo cur_robot = rc.senseRobotAtLocation(adj);
                             if (!cur_info.isPassable() || cur_robot == null || cur_robot.getType() == UnitType.RAT_KING) {
                                 blocked = true;
                                 break;

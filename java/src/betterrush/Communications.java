@@ -10,7 +10,8 @@ public class Communications {
 
     public static void check_dead_kings() throws GameActionException {
         RobotController rc = Unit.rc;
-        for (int i = 5; --i >= 0;) {
+        for (int i = 5; --i >= 0; ) {
+            if(i == Unit.king_index) continue;
             int hash = rc.readSharedArray(i + 55);
             if (hash > 0) {
                 int bit = hash & 1;
@@ -28,75 +29,65 @@ public class Communications {
         RobotController rc = Unit.rc;
         StringBuilder mines = Unit.mines, mines_queue = Unit.mines_queue;
         StringBuilder[] has_mine = Symmetry.has_mine;
-        int prev_len = mines.length();
-        while (mines.length() < 55) {
+        if (mines.length() < 55) {
             int hash = rc.readSharedArray(mines.length());
-            if (hash == 0) break;
-            --hash;
-            char c = (char) hash;
-            mines.append(c);
-            int idx = mines_queue.indexOf(String.valueOf(c));
-            if (idx != -1) {
-                mines_queue.deleteCharAt(idx);
+            if (hash > 0) {
+                --hash;
+                char c = (char) hash;
+                mines.append(c);
+                int idx = mines_queue.indexOf(String.valueOf(c));
+                if (idx != -1) {
+                    mines_queue.deleteCharAt(idx);
+                }
+
+                int half_x = hash >>> 5, half_y = hash & 31;
+                int x = half_x << 1, y = half_y << 1;
+                has_mine[y].setCharAt(x, '1');
+
+                StringBuilder queue = Exploration.queue;
+                int half_W_minus_1 = Unit.W / 2 - 1, half_H_minus_1 = Unit.H / 2 - 1;
+
+                String s;
+                int oppx, oppy;
+                switch (Symmetry.symmetry) {
+                    case 0:
+                    case 3:
+                        // Rotational
+                        oppx = half_W_minus_1 - half_x;
+                        oppy = half_H_minus_1 - half_y;
+                        c = (char) (oppx << 5 | oppy);
+                        s = String.valueOf(c);
+                        if (mines.indexOf(s) == -1 && mines_queue.indexOf(s) == -1 && queue.indexOf(s) == -1) {
+                            queue.append(c);
+                        }
+                        break;
+                    case 1:
+                        // Vertical
+                        oppy = half_H_minus_1 - half_y;
+                        c = (char) (half_x << 5 | oppy);
+                        s = String.valueOf(c);
+                        if (mines.indexOf(s) == -1 && mines_queue.indexOf(s) == -1 && queue.indexOf(s) == -1) {
+                            queue.append(c);
+                        }
+                        break;
+                    case 2:
+                        // Horizontal
+                        oppx = half_W_minus_1 - half_x;
+                        c = (char) (oppx << 5 | half_y);
+                        s = String.valueOf(c);
+                        if (mines.indexOf(s) == -1 && mines_queue.indexOf(s) == -1 && queue.indexOf(s) == -1) {
+                            queue.append(c);
+                        }
+                }
             }
-
-            int x = hash >>> 5 << 1, y = (hash & 31) << 1;
-            has_mine[y].setCharAt(x, '1');
-        }
-
-        StringBuilder queue = Exploration.queue;
-        int half_W_minus_1 = Unit.W / 2 - 1, half_H_minus_1 = Unit.H / 2 - 1;
-        for (int i = prev_len; i < mines.length(); ++i) {
-            int hash = mines.charAt(i);
-            int half_x = hash >>> 5, half_y = hash & 31;
-
-            String s;
-            char c;
-            int oppx, oppy;
-            switch (Symmetry.symmetry) {
-                case 0:
-                case 3:
-                    // Rotational
-                    oppx = half_W_minus_1 - half_x;
-                    oppy = half_H_minus_1 - half_y;
-                    c = (char) (oppx << 5 | oppy);
-                    s = String.valueOf(c);
-                    if (mines.indexOf(s) == -1 && mines_queue.indexOf(s) == -1 && queue.indexOf(s) == -1) {
-                        queue.append(c);
-                    }
-                    break;
-                case 1:
-                    // Vertical
-                    oppy = half_H_minus_1 - half_y;
-                    c = (char) (half_x << 5 | oppy);
-                    s = String.valueOf(c);
-                    if (mines.indexOf(s) == -1 && mines_queue.indexOf(s) == -1 && queue.indexOf(s) == -1) {
-                        queue.append(c);
-                    }
-                    break;
-                case 2:
-                    // Horizontal
-                    oppx = half_W_minus_1 - half_x;
-                    c = (char) (oppx << 5 | half_y);
-                    s = String.valueOf(c);
-                    if (mines.indexOf(s) == -1 && mines_queue.indexOf(s) == -1 && queue.indexOf(s) == -1) {
-                        queue.append(c);
-                    }
-            }
-        }
-
-        for (int i = mines.length(); --i >= 0;) {
-            int hash = mines.charAt(i);
-            int x = hash >>> 5 << 1, y = (hash & 31) << 1;
-            rc.setIndicatorLine(rc.getLocation(), new MapLocation(x, y), 200, 200, 0);
         }
 
         Unit.num_kings = 0;
         MapLocation[] kings = Unit.kings;
         int[] king_parity = Communications.king_parity;
-        for(int i = 0; i < 5; ++i) {
+        for (int i = 0; i < 5; ++i) {
             int hash = rc.readSharedArray(i + 55);
-            if(hash > 0) {
+            if (hash > 0) {
                 int bit = hash & 1;
                 if (bit != king_parity[i]) {
                     king_parity[i] = bit;
@@ -115,14 +106,21 @@ public class Communications {
         }
 
         int hash = rc.readSharedArray(60) - 1;
-        if(hash < 0) {
+        if (hash < 0) {
             Unit.new_king_location = null;
         } else {
             int x = hash >>> 5 << 1, y = (hash & 31) << 1;
-            if(Unit.new_king_location == null) {
+            if (Unit.new_king_location == null) {
                 Unit.make_king_start_time = rc.getRoundNum();
             }
             Unit.new_king_location = new MapLocation(x, y);
+        }
+
+        hash = rc.readSharedArray(61) - 1;
+        Unit.summon_location = null;
+        if(hash >= 0) {
+            int x = hash >>> 5 << 1, y = (hash & 31) << 1;
+            Unit.summon_location = new MapLocation(x, y);
         }
     }
 
@@ -133,7 +131,7 @@ public class Communications {
         RobotController rc = Unit.rc;
         if (rc.getLocation().distanceSquaredTo(Unit.closest_king) <= 16) {
             int msg = 0;
-            for (int i = Math.min(3, mines_queue.length()); --i >= 0;) {
+            for (int i = Math.min(3, mines_queue.length()); --i >= 0; ) {
                 char c = mines_queue.charAt(0);
                 mines_queue.deleteCharAt(0);
                 ++c;
@@ -167,7 +165,7 @@ public class Communications {
         }
     }
 
-    public static void write_loc() throws GameActionException {
+    public static void write_king_loc() throws GameActionException {
         RobotController rc = Unit.rc;
         MapLocation loc = rc.getLocation();
         int x = loc.x;
@@ -179,5 +177,13 @@ public class Communications {
         hash <<= 1;
         hash |= rc.getRoundNum() & 1;
         rc.writeSharedArray(55 + Unit.king_index, hash);
+    }
+
+    public static void write_loc(MapLocation loc, int index) throws GameActionException {
+        RobotController rc = Unit.rc;
+        int x = loc.x >>> 1;
+        int y = loc.y >>> 1;
+        int hash = x << 5 | y;
+        rc.writeSharedArray(index, hash + 1);
     }
 }

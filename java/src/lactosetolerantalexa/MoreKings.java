@@ -16,6 +16,7 @@ public class MoreKings {
 
     public static boolean right_time() {
         RobotController rc = Unit.rc;
+        if (rc.getRoundNum() > 1200 && Unit.num_kings >= 2) return false;
         int turns_left = (2000 - rc.getRoundNum());
         int num_kings = Unit.num_kings;
         if(num_kings == 5) return false;
@@ -26,6 +27,7 @@ public class MoreKings {
 
     public static void build_king_if_good() throws Exception {
         RobotController rc = Unit.rc;
+        if (rc.getRoundNum() > 1200 && Unit.num_kings >= 2) return;
         MapLocation loc = rc.getLocation();
         if((rc.getRoundNum() > 1975 && Unit.num_kings < 5)
                 || Unit.new_king_location != null) {
@@ -45,7 +47,13 @@ public class MoreKings {
             }
             if(rc.canBecomeRatKing()) {
                 rc.becomeRatKing();
-                Unit.king_index = Unit.num_kings;
+                Unit.king_index = 0;
+                for(int i = 0; i < 5; i++) {
+                    if(Unit.kings[i] == null) {
+                        Unit.king_index = i;
+                        break;
+                    }
+                }
                 Unit.num_kings++;
                 Communications.write_king_loc();
                 rc.writeSharedArray(60, 0);

@@ -3,10 +3,62 @@ package lactosetolerantalexa;
 import battlecode.common.*;
 
 public class Bfs {
-    public static long pass0, pass1, reach0, reach1;
+    public static long pass0, pass1, raw_pass0, raw_pass1, reach0, reach1;
     public static long pass_ignore_dirt0, pass_ignore_dirt1, reach_ignore_dirt0, reach_ignore_dirt1;
     public static long ally0, ally1, enemy0, enemy1, cat0, cat1, king_pass0, king_pass1;
     public static boolean clear;
+
+    public static boolean check_king_bad() {
+        var ally_infos = Unit.ally_infos;
+
+        long pass0 = Bfs.raw_pass0 & ~{{ hex(adj0(0, 0)) }}L, pass1 = Bfs.raw_pass1;
+        var loc = Unit.rc.getLocation();
+        int x = loc.x, y = loc.y;
+        long r0 = 0, r1 = 0;
+        int cnt = 0;
+        for (int i = ally_infos.length; --i >= 0;) {
+            loc = ally_infos[i].getLocation();
+            switch (loc.x - x) { {% for dx in range(-4, 5) %}
+                case {{ dx }}:
+                    switch (loc.y - y) { {% for dy in range(-4, 5) %}
+                        case {{ dy }}:{% if dy <= 1 %}
+                            r0 = {{ hex(pow(dx + dy * 10 + 48)) }}L;{% else %}
+                            r1 = {{ hex(pow(dx + dy * 10 - 16)) }}L;{% endif %}
+                            break;{% endfor %}
+                        default:
+                            continue;
+                    }
+                    break;{% endfor %}
+                default:
+                    continue;
+            }
+            ++cnt;
+        }
+
+        if (cnt <= 1) return false;{% for _ in range(20) %}
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & pass1;
+        r0 = (r0 << 10 | r0) & pass0;{% endfor %}
+
+        for (int i = ally_infos.length; --i >= 0;) {
+            loc = ally_infos[i].getLocation();
+            switch (loc.x - x) { {% for dx in range(-4, 5) %}
+                case {{ dx }}:
+                    switch (loc.y - y) { {% for dy in range(-4, 5) %}
+                        case {{ dy }}:{% if dy <= 1 %}
+                            if ((r0 & {{ hex(pow(dx + dy * 10 + 48)) }}L) == 0) return true;{% else %}
+                            if ((r1 & {{ hex(pow(dx + dy * 10 - 16)) }}L) == 0) return true;{% endif %}
+                            break;{% endfor %}
+                    }
+                    break;{% endfor %}
+            }
+        }
+
+        return false;
+    }
 
     public static long[] compute_mask(StringBuilder locs) {
         MapLocation loc = Unit.rc.getLocation();
@@ -158,27 +210,11 @@ public class Bfs {
             }
         }
 
+        Bfs.raw_pass0 = pass0;
+        Bfs.raw_pass1 = pass1;
+
         final long ADJ = 0b111000000011100000001110000000000000000000000000000000000000L;
         clear = (pass0 & ADJ) == ADJ;
-
-        if (rc.getType() == UnitType.RAT_KING) {
-            long king_pass0 = ~pass0 & 0x7fdff7fdff7fdff0L, king_pass1 = ~pass1 & 0x1ff7fdffL;
-
-            king_pass0 |= (king_pass0 << 1) | (king_pass0 >>> 1);
-            king_pass1 |= (king_pass1 << 1) | (king_pass1 >>> 1);
-            king_pass0 |= (king_pass0 >>> 10) | (king_pass1 << 54);
-            king_pass1 = (king_pass1 >>> 10 | king_pass1 | king_pass1 << 10 | king_pass0 >>> 54) & 0x1ff7fdffL;
-            king_pass0 = (king_pass0 << 10 | king_pass0) & 0x7fdff7fdff7fdff0L;
-
-            long temp0 = (king_pass0 << 1) | (king_pass0 >>> 1);
-            long temp1 = (king_pass1 << 1) | (king_pass1 >>> 1);
-            king_pass0 |= (king_pass0 >>> 10) | (king_pass1 << 54);
-            king_pass1 = ~(king_pass1 >>> 10 | king_pass1 | king_pass1 << 10 | king_pass0 >>> 54 | temp1) & 0x1ff7fdffL;
-            king_pass0 = ~(king_pass0 << 10 | king_pass0 | temp0) & 0x7fdff7fdff7fdff0L;
-
-            Bfs.king_pass0 = king_pass0;
-            Bfs.king_pass1 = king_pass1;
-        }
 
         RobotInfo[] ally_infos = Unit.ally_infos;
         long ally0 = 0, ally1 = 0;
@@ -186,105 +222,29 @@ public class Bfs {
             RobotInfo ally_info = ally_infos[i];
 
             MapLocation cur = ally_info.getLocation();
-            int dx = cur.x - loc.x, dy = cur.y - loc.y;
-            if (dy <= 1) {
-                if (dy >= -4 && dx >= -4 && dx <= 4) {
-                    ally0 |= 1L << (dx + dy * 10 + 48);
-                }
-            } else {
-                if (dy <= 4 && dx >= -4 && dx <= 4) {
-                    ally1 |= 1L << (dx + dy * 10 - 16);
-                }
-            }
-
-            if (ally_info.getType() == UnitType.RAT_KING) {
-                ++dy;
-                if (dy <= 1) {
-                    if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        ally0 |= 1L << (dx + dy * 10 + 48);
+            switch (ally_info.getType()) {
+                case UnitType.RAT_KING:
+                    switch (cur.x - loc.x) { {% for dx in range(-5, 6) %}
+                        case {{ dx }}:
+                            switch (cur.y - loc.y) { {% for dy in range(-5, 6) %}{% if dx * dx + dy * dy <= 34 %}
+                                case {{ dy }}:{% if adj0(dx, dy) %}
+                                    ally0 |= {{ hex(adj0(dx, dy)) }}L;{% endif %}{% if adj1(dx, dy) %}
+                                    ally1 |= {{ hex(adj1(dx, dy)) }}L;{% endif %}
+                                    break;{% endif %}{% endfor %}
+                            }
+                            break;{% endfor %}
                     }
-                } else {
-                    if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        ally1 |= 1L << (dx + dy * 10 - 16);
+                    break;
+                case UnitType.BABY_RAT:
+                    switch (cur.x - loc.x) { {% for dx in range(-4, 5) %}
+                        case {{ dx }}:
+                            switch (cur.y - loc.y) { {% for dy in range(-4, 5) %}
+                                case {{ dy }}:
+                                    {% if dy <= 1 %}ally0 |= {{ hex(pow(dx + dy * 10 + 48)) }}{% else %}ally1 |= {{ hex(pow(dx + dy * 10 - 16)) }}{% endif %}L;
+                                    break;{% endfor %}
+                            }
+                            break;{% endfor %}
                     }
-                }
-
-                ++dx;
-                if (dy <= 1) {
-                    if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        ally0 |= 1L << (dx + dy * 10 + 48);
-                    }
-                } else {
-                    if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        ally1 |= 1L << (dx + dy * 10 - 16);
-                    }
-                }
-
-                --dy;
-                if (dy <= 1) {
-                    if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        ally0 |= 1L << (dx + dy * 10 + 48);
-                    }
-                } else {
-                    if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        ally1 |= 1L << (dx + dy * 10 - 16);
-                    }
-                }
-
-                --dy;
-                if (dy <= 1) {
-                    if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        ally0 |= 1L << (dx + dy * 10 + 48);
-                    }
-                } else {
-                    if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        ally1 |= 1L << (dx + dy * 10 - 16);
-                    }
-                }
-
-                --dx;
-                if (dy <= 1) {
-                    if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        ally0 |= 1L << (dx + dy * 10 + 48);
-                    }
-                } else {
-                    if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        ally1 |= 1L << (dx + dy * 10 - 16);
-                    }
-                }
-
-                --dx;
-                if (dy <= 1) {
-                    if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        ally0 |= 1L << (dx + dy * 10 + 48);
-                    }
-                } else {
-                    if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        ally1 |= 1L << (dx + dy * 10 - 16);
-                    }
-                }
-
-                ++dy;
-                if (dy <= 1) {
-                    if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        ally0 |= 1L << (dx + dy * 10 + 48);
-                    }
-                } else {
-                    if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        ally1 |= 1L << (dx + dy * 10 - 16);
-                    }
-                }
-
-                ++dy;
-                if (dy <= 1) {
-                    if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        ally0 |= 1L << (dx + dy * 10 + 48);
-                    }
-                } else {
-                    if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        ally1 |= 1L << (dx + dy * 10 - 16);
-                    }
-                }
             }
         }
         Bfs.ally0 = ally0;
@@ -296,105 +256,29 @@ public class Bfs {
             RobotInfo enemy_info = enemy_infos[i];
 
             MapLocation cur = enemy_info.getLocation();
-            int dx = cur.x - loc.x, dy = cur.y - loc.y;
-            if (dy <= 1) {
-                if (dy >= -4 && dx >= -4 && dx <= 4) {
-                    enemy0 |= 1L << (dx + dy * 10 + 48);
-                }
-            } else {
-                if (dy <= 4 && dx >= -4 && dx <= 4) {
-                    enemy1 |= 1L << (dx + dy * 10 - 16);
-                }
-            }
-
-            if (enemy_info.getType() == UnitType.RAT_KING) {
-                ++dy;
-                if (dy <= 1) {
-                    if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        enemy0 |= 1L << (dx + dy * 10 + 48);
+            switch (enemy_info.getType()) {
+                case UnitType.RAT_KING:
+                    switch (cur.x - loc.x) { {% for dx in range(-5, 6) %}
+                        case {{ dx }}:
+                            switch (cur.y - loc.y) { {% for dy in range(-5, 6) %}{% if dx * dx + dy * dy <= 34 %}
+                                case {{ dy }}:{% if adj0(dx, dy) %}
+                                    enemy0 |= {{ hex(adj0(dx, dy)) }}L;{% endif %}{% if adj1(dx, dy) %}
+                                    enemy1 |= {{ hex(adj1(dx, dy)) }}L;{% endif %}
+                                    break;{% endif %}{% endfor %}
+                            }
+                            break;{% endfor %}
                     }
-                } else {
-                    if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        enemy1 |= 1L << (dx + dy * 10 - 16);
+                    break;
+                case UnitType.BABY_RAT:
+                    switch (cur.x - loc.x) { {% for dx in range(-4, 5) %}
+                        case {{ dx }}:
+                            switch (cur.y - loc.y) { {% for dy in range(-4, 5) %}
+                                case {{ dy }}:
+                                    {% if dy <= 1 %}enemy0 |= {{ hex(pow(dx + dy * 10 + 48)) }}{% else %}enemy1 |= {{ hex(pow(dx + dy * 10 - 16)) }}{% endif %}L;
+                                    break;{% endfor %}
+                            }
+                            break;{% endfor %}
                     }
-                }
-
-                ++dx;
-                if (dy <= 1) {
-                    if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        enemy0 |= 1L << (dx + dy * 10 + 48);
-                    }
-                } else {
-                    if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        enemy1 |= 1L << (dx + dy * 10 - 16);
-                    }
-                }
-
-                --dy;
-                if (dy <= 1) {
-                    if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        enemy0 |= 1L << (dx + dy * 10 + 48);
-                    }
-                } else {
-                    if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        enemy1 |= 1L << (dx + dy * 10 - 16);
-                    }
-                }
-
-                --dy;
-                if (dy <= 1) {
-                    if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        enemy0 |= 1L << (dx + dy * 10 + 48);
-                    }
-                } else {
-                    if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        enemy1 |= 1L << (dx + dy * 10 - 16);
-                    }
-                }
-
-                --dx;
-                if (dy <= 1) {
-                    if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        enemy0 |= 1L << (dx + dy * 10 + 48);
-                    }
-                } else {
-                    if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        enemy1 |= 1L << (dx + dy * 10 - 16);
-                    }
-                }
-
-                --dx;
-                if (dy <= 1) {
-                    if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        enemy0 |= 1L << (dx + dy * 10 + 48);
-                    }
-                } else {
-                    if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        enemy1 |= 1L << (dx + dy * 10 - 16);
-                    }
-                }
-
-                ++dy;
-                if (dy <= 1) {
-                    if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        enemy0 |= 1L << (dx + dy * 10 + 48);
-                    }
-                } else {
-                    if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        enemy1 |= 1L << (dx + dy * 10 - 16);
-                    }
-                }
-
-                ++dy;
-                if (dy <= 1) {
-                    if (dy >= -4 && dx >= -4 && dx <= 4) {
-                        enemy0 |= 1L << (dx + dy * 10 + 48);
-                    }
-                } else {
-                    if (dy <= 4 && dx >= -4 && dx <= 4) {
-                        enemy1 |= 1L << (dx + dy * 10 - 16);
-                    }
-                }
             }
         }
         Bfs.enemy0 = enemy0;
@@ -406,47 +290,15 @@ public class Bfs {
             RobotInfo cat_info = cat_infos[i];
 
             MapLocation cur = cat_info.getLocation();
-            int dx = cur.x - loc.x, dy = cur.y - loc.y;
-            if (dy <= 1) {
-                if (dy >= -4 && dx >= -4 && dx <= 4) {
-                    cat0 |= 1L << (dx + dy * 10 + 48);
-                }
-            } else {
-                if (dy <= 4 && dx >= -4 && dx <= 4) {
-                    cat1 |= 1L << (dx + dy * 10 - 16);
-                }
-            }
-            ++dy;
-            if (dy <= 1) {
-                if (dy >= -4 && dx >= -4 && dx <= 4) {
-                    cat0 |= 1L << (dx + dy * 10 + 48);
-                }
-            } else {
-                if (dy <= 4 && dx >= -4 && dx <= 4) {
-                    cat1 |= 1L << (dx + dy * 10 - 16);
-                }
-            }
-
-            ++dx;
-            if (dy <= 1) {
-                if (dy >= -4 && dx >= -4 && dx <= 4) {
-                    cat0 |= 1L << (dx + dy * 10 + 48);
-                }
-            } else {
-                if (dy <= 4 && dx >= -4 && dx <= 4) {
-                    cat1 |= 1L << (dx + dy * 10 - 16);
-                }
-            }
-
-            --dy;
-            if (dy <= 1) {
-                if (dy >= -4 && dx >= -4 && dx <= 4) {
-                    cat0 |= 1L << (dx + dy * 10 + 48);
-                }
-            } else {
-                if (dy <= 4 && dx >= -4 && dx <= 4) {
-                    cat1 |= 1L << (dx + dy * 10 - 16);
-                }
+            switch (cur.x - loc.x) { {% for dx in range(-5, 5) %}
+                case {{ dx }}:
+                    switch (cur.y - loc.y) { {% for dy in range(-5, 5) %}{% if cat_adj0(dx, dy) or cat_adj1(dx, dy) %}
+                        case {{ dy }}:{% if cat_adj0(dx, dy) %}
+                            cat0 |= {{ hex(cat_adj0(dx, dy)) }}L;{% endif %}{% if cat_adj1(dx, dy) %}
+                            cat1 |= {{ hex(cat_adj1(dx, dy)) }}L;{% endif %}
+                            break;{% endif %}{% endfor %}
+                    }
+                    break;{% endfor %}
             }
         }
         Bfs.cat0 = cat0;
@@ -455,12 +307,13 @@ public class Bfs {
         if (rc.isMovementReady()) {
             long adj_robot = 0;{% for i in range(8) %}
             if (!rc.canMove(Direction.{{ name[i] }})) {
-                adj_robot |= {{ mask[i] }}L;
+                adj_robot |= {{ hex(mask[i]) }}L;
             }{% endfor %}
             pass_ignore_dirt0 &= ~(pass0 & adj_robot);
             pass0 &= ~adj_robot;
         }
 
+        Safety.pass = pass0 >>> 20 | pass1 << 44;
         Bfs.pass0 = pass0 & ~ally0 & ~enemy0 & ~cat0;
         Bfs.pass1 = pass1 & ~ally1 & ~enemy1 & ~cat1;
         Bfs.pass_ignore_dirt0 = pass_ignore_dirt0 & ~ally0 & ~enemy0 & ~cat0;

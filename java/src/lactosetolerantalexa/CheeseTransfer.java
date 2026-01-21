@@ -21,7 +21,7 @@ public class CheeseTransfer {
         int raw_cheese = rc.getRawCheese();
         if (raw_cheese > 0) {
             MapLocation home = Unit.closest_king;
-            if (!rc.canSenseLocation(home) && rc.canTurn()) {
+            if (!rc.canSenseLocation(home) && rc.canTurn() && loc.isWithinDistanceSquared(home, 29)) {
                 Direction dir = rc.getLocation().directionTo(home);
                 if (rc.getDirection() != dir) {
                     rc.turn(dir);

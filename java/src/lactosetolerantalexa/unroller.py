@@ -5,9 +5,102 @@ from jinja2 import Environment, FileSystemLoader
 TEMPLATE_DIR = '.'  # Look in the current directory
 OUTPUT_DIR = '.' # Adjust this to your actual package path
 
+DX = [0, 1, 1, 1, 0, -1, -1, -1, 0]
+DY = [1, 1, 0, -1, -1, -1, 0, 1, 0]
+BLIND = [[""] * 8 for _ in range(9)]
+SENSIBLE = []
+for i in range(8):
+    arr = []
+    for dx in range(-4, 5):
+        for dy in range(-4, 5):
+            dist = dx ** 2 + dy ** 2
+            if dist <= 20:
+                dot = dx * DX[i] + dy * DY[i]
+                if dot >= 0 and dot ** 2 * 2 >= dist * (1 + i % 2):
+                    arr.append((dx, dy))
+    SENSIBLE.append(arr)
+
+for i in range(9):
+    for j in range(8):
+        dx = DX[i]
+        dy = DY[i]
+        ret = 0
+        for k in range(8):
+            diff = (k - j + 8) % 8
+            if 2 <= diff <= 6:
+                dxk = dx + DX[k]
+                dyk = dy + DY[k]
+                ret |= 1 << (dxk + dyk * 10 + 28)
+        BLIND[i][j] = hex(ret)
+
+def adj_local(x, y):
+    ret = 0
+    for dx in range(-1, 2):
+        for dy in range(-1, 2):
+            xi = x + dx
+            yi = y + dy
+            if -2 <= xi <= 2 and -2 <= yi <= 2:
+                ret |= 1 << (xi + yi * 10 + 28)
+    return hex(ret)
+
+def adj0(x, y):
+    ret = 0
+    for dx in range(-1, 2):
+        for dy in range(-1, 2):
+            xi = x + dx
+            yi = y + dy
+            if -4 <= xi <= 4 and -4 <= yi <= 1:
+                ret |= 1 << (xi + yi * 10 + 48)
+    return ret
+
+def adj1(x, y):
+    ret = 0
+    for dx in range(-1, 2):
+        for dy in range(-1, 2):
+            xi = x + dx
+            yi = y + dy
+            if -4 <= xi <= 4 and 2 <= yi <= 4:
+                ret |= 1 << (xi + yi * 10 - 16)
+    return ret
+
+def cat_adj0(x, y):
+    ret = 0
+    for dx in range(0, 2):
+        for dy in range(0, 2):
+            xi = x + dx
+            yi = y + dy
+            if -4 <= xi <= 4 and -4 <= yi <= 1:
+                ret |= 1 << (xi + yi * 10 + 48)
+    return ret
+
+def cat_adj1(x, y):
+    ret = 0
+    for dx in range(0, 2):
+        for dy in range(0, 2):
+            xi = x + dx
+            yi = y + dy
+            if -4 <= xi <= 4 and 2 <= yi <= 4:
+                ret |= 1 << (xi + yi * 10 - 16)
+    return ret
+
 def render_templates():
     # Setup Jinja environment
     env = Environment(loader=FileSystemLoader(TEMPLATE_DIR))
+    env.globals["name"] = ["NORTH", "NORTHEAST", "EAST", "SOUTHEAST", "SOUTH", "SOUTHWEST", "WEST", "NORTHWEST", "CENTER"]
+    env.globals["DX"] = DX
+    env.globals["DY"] = DY
+    env.globals["BLIND"] = BLIND
+    env.globals["adj_local"] = adj_local
+    env.globals["hex"] = hex
+    env.globals["pow"] = lambda x: 1 << x
+    env.globals["adj0"] = adj0
+    env.globals["adj1"] = adj1
+    env.globals["cat_adj0"] = cat_adj0
+    env.globals["cat_adj1"] = cat_adj1
+    env.globals["SENSIBLE"] = SENSIBLE
+    env.globals["sensible_has_dx"] = lambda i, dx: any(d[0] == dx for d in SENSIBLE[i])
+    env.globals["len"] = len
+    env.globals["str"] = str
 
     # Example data you might want to use in your templates
     context = {}
