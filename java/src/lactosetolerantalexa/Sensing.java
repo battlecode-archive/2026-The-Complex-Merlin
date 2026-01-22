@@ -467,6 +467,13 @@ public class Sensing {
                             }
                         }
 
+                        if (map_info.getCheeseAmount() > 0) {
+                            char c = (char) (x << 6 | y);
+                            if (cheeses.indexOf(String.valueOf(c)) == -1) {
+                                cheeses.append(c);
+                            }
+                        }
+
                         if (map_info.getTrap() == TrapType.RAT_TRAP) {
                             has_trap = true;
                         }
@@ -532,6 +539,13 @@ public class Sensing {
                                 }
                             } else {
                                 mines_visit_time[idx] = rc.getRoundNum();
+                            }
+                        }
+
+                        if (map_info.getCheeseAmount() > 0) {
+                            char c = (char) (x << 6 | y);
+                            if (cheeses.indexOf(String.valueOf(c)) == -1) {
+                                cheeses.append(c);
                             }
                         }
 
@@ -603,6 +617,13 @@ public class Sensing {
                             }
                         }
 
+                        if (map_info.getCheeseAmount() > 0) {
+                            char c = (char) (x << 6 | y);
+                            if (cheeses.indexOf(String.valueOf(c)) == -1) {
+                                cheeses.append(c);
+                            }
+                        }
+
                         if (map_info.getTrap() == TrapType.RAT_TRAP) {
                             has_trap = true;
                         }
@@ -668,6 +689,13 @@ public class Sensing {
                                 }
                             } else {
                                 mines_visit_time[idx] = rc.getRoundNum();
+                            }
+                        }
+
+                        if (map_info.getCheeseAmount() > 0) {
+                            char c = (char) (x << 6 | y);
+                            if (cheeses.indexOf(String.valueOf(c)) == -1) {
+                                cheeses.append(c);
                             }
                         }
 
@@ -739,6 +767,13 @@ public class Sensing {
                             }
                         }
 
+                        if (map_info.getCheeseAmount() > 0) {
+                            char c = (char) (x << 6 | y);
+                            if (cheeses.indexOf(String.valueOf(c)) == -1) {
+                                cheeses.append(c);
+                            }
+                        }
+
                         if (map_info.getTrap() == TrapType.RAT_TRAP) {
                             has_trap = true;
                         }
@@ -804,6 +839,13 @@ public class Sensing {
                                 }
                             } else {
                                 mines_visit_time[idx] = rc.getRoundNum();
+                            }
+                        }
+
+                        if (map_info.getCheeseAmount() > 0) {
+                            char c = (char) (x << 6 | y);
+                            if (cheeses.indexOf(String.valueOf(c)) == -1) {
+                                cheeses.append(c);
                             }
                         }
 
@@ -875,6 +917,13 @@ public class Sensing {
                             }
                         }
 
+                        if (map_info.getCheeseAmount() > 0) {
+                            char c = (char) (x << 6 | y);
+                            if (cheeses.indexOf(String.valueOf(c)) == -1) {
+                                cheeses.append(c);
+                            }
+                        }
+
                         if (map_info.getTrap() == TrapType.RAT_TRAP) {
                             has_trap = true;
                         }
@@ -940,6 +989,13 @@ public class Sensing {
                                 }
                             } else {
                                 mines_visit_time[idx] = rc.getRoundNum();
+                            }
+                        }
+
+                        if (map_info.getCheeseAmount() > 0) {
+                            char c = (char) (x << 6 | y);
+                            if (cheeses.indexOf(String.valueOf(c)) == -1) {
+                                cheeses.append(c);
                             }
                         }
 
@@ -1011,6 +1067,13 @@ public class Sensing {
                             }
                         }
 
+                        if (map_info.getCheeseAmount() > 0) {
+                            char c = (char) (x << 6 | y);
+                            if (cheeses.indexOf(String.valueOf(c)) == -1) {
+                                cheeses.append(c);
+                            }
+                        }
+
                         if (map_info.getTrap() == TrapType.RAT_TRAP) {
                             has_trap = true;
                         }
@@ -1076,6 +1139,13 @@ public class Sensing {
                                 }
                             } else {
                                 mines_visit_time[idx] = rc.getRoundNum();
+                            }
+                        }
+
+                        if (map_info.getCheeseAmount() > 0) {
+                            char c = (char) (x << 6 | y);
+                            if (cheeses.indexOf(String.valueOf(c)) == -1) {
+                                cheeses.append(c);
                             }
                         }
 
@@ -1147,6 +1217,13 @@ public class Sensing {
                             }
                         }
 
+                        if (map_info.getCheeseAmount() > 0) {
+                            char c = (char) (x << 6 | y);
+                            if (cheeses.indexOf(String.valueOf(c)) == -1) {
+                                cheeses.append(c);
+                            }
+                        }
+
                         if (map_info.getTrap() == TrapType.RAT_TRAP) {
                             has_trap = true;
                         }
@@ -1212,6 +1289,13 @@ public class Sensing {
                                 }
                             } else {
                                 mines_visit_time[idx] = rc.getRoundNum();
+                            }
+                        }
+
+                        if (map_info.getCheeseAmount() > 0) {
+                            char c = (char) (x << 6 | y);
+                            if (cheeses.indexOf(String.valueOf(c)) == -1) {
+                                cheeses.append(c);
                             }
                         }
 
@@ -1283,6 +1367,13 @@ public class Sensing {
                             }
                         }
 
+                        if (map_info.getCheeseAmount() > 0) {
+                            char c = (char) (x << 6 | y);
+                            if (cheeses.indexOf(String.valueOf(c)) == -1) {
+                                cheeses.append(c);
+                            }
+                        }
+
                         if (map_info.getTrap() == TrapType.RAT_TRAP) {
                             has_trap = true;
                         }
@@ -1348,6 +1439,13 @@ public class Sensing {
                                 }
                             } else {
                                 mines_visit_time[idx] = rc.getRoundNum();
+                            }
+                        }
+
+                        if (map_info.getCheeseAmount() > 0) {
+                            char c = (char) (x << 6 | y);
+                            if (cheeses.indexOf(String.valueOf(c)) == -1) {
+                                cheeses.append(c);
                             }
                         }
 
@@ -1419,6 +1517,13 @@ public class Sensing {
                             }
                         }
 
+                        if (map_info.getCheeseAmount() > 0) {
+                            char c = (char) (x << 6 | y);
+                            if (cheeses.indexOf(String.valueOf(c)) == -1) {
+                                cheeses.append(c);
+                            }
+                        }
+
                         if (map_info.getTrap() == TrapType.RAT_TRAP) {
                             has_trap = true;
                         }
@@ -1484,6 +1589,13 @@ public class Sensing {
                                 }
                             } else {
                                 mines_visit_time[idx] = rc.getRoundNum();
+                            }
+                        }
+
+                        if (map_info.getCheeseAmount() > 0) {
+                            char c = (char) (x << 6 | y);
+                            if (cheeses.indexOf(String.valueOf(c)) == -1) {
+                                cheeses.append(c);
                             }
                         }
 
@@ -1555,6 +1667,13 @@ public class Sensing {
                             }
                         }
 
+                        if (map_info.getCheeseAmount() > 0) {
+                            char c = (char) (x << 6 | y);
+                            if (cheeses.indexOf(String.valueOf(c)) == -1) {
+                                cheeses.append(c);
+                            }
+                        }
+
                         if (map_info.getTrap() == TrapType.RAT_TRAP) {
                             has_trap = true;
                         }
@@ -1620,6 +1739,13 @@ public class Sensing {
                                 }
                             } else {
                                 mines_visit_time[idx] = rc.getRoundNum();
+                            }
+                        }
+
+                        if (map_info.getCheeseAmount() > 0) {
+                            char c = (char) (x << 6 | y);
+                            if (cheeses.indexOf(String.valueOf(c)) == -1) {
+                                cheeses.append(c);
                             }
                         }
 
@@ -1691,6 +1817,13 @@ public class Sensing {
                             }
                         }
 
+                        if (map_info.getCheeseAmount() > 0) {
+                            char c = (char) (x << 6 | y);
+                            if (cheeses.indexOf(String.valueOf(c)) == -1) {
+                                cheeses.append(c);
+                            }
+                        }
+
                         if (map_info.getTrap() == TrapType.RAT_TRAP) {
                             has_trap = true;
                         }
@@ -1756,6 +1889,13 @@ public class Sensing {
                                 }
                             } else {
                                 mines_visit_time[idx] = rc.getRoundNum();
+                            }
+                        }
+
+                        if (map_info.getCheeseAmount() > 0) {
+                            char c = (char) (x << 6 | y);
+                            if (cheeses.indexOf(String.valueOf(c)) == -1) {
+                                cheeses.append(c);
                             }
                         }
 
@@ -1827,6 +1967,13 @@ public class Sensing {
                             }
                         }
 
+                        if (map_info.getCheeseAmount() > 0) {
+                            char c = (char) (x << 6 | y);
+                            if (cheeses.indexOf(String.valueOf(c)) == -1) {
+                                cheeses.append(c);
+                            }
+                        }
+
                         if (map_info.getTrap() == TrapType.RAT_TRAP) {
                             has_trap = true;
                         }
@@ -1892,6 +2039,13 @@ public class Sensing {
                                 }
                             } else {
                                 mines_visit_time[idx] = rc.getRoundNum();
+                            }
+                        }
+
+                        if (map_info.getCheeseAmount() > 0) {
+                            char c = (char) (x << 6 | y);
+                            if (cheeses.indexOf(String.valueOf(c)) == -1) {
+                                cheeses.append(c);
                             }
                         }
 
