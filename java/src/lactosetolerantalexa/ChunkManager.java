@@ -38,8 +38,8 @@ public class ChunkManager {
         int chunk_x = my_loc.x / 6, chunk_y = my_loc.y / 6;
         int x = chunk_x * 6, y = chunk_y * 6;
         if (x + 4 < Unit.W && y + 4 < Unit.H) {
-            var seen = Unit.seen;
-            if ((seen[y + 4].charAt(x) == '1' && seen[y].charAt(x + 4) == '1') || (seen[y].charAt(x) == '1' && seen[y + 4].charAt(x + 4) == '1')) {
+            var seen = TileManager.seen;
+            if ((seen[y + 4] >>> x & seen[y] >>> (x + 4) & 1) > 0 || (seen[y] >>> x & seen[y + 4] >>> (x + 4) & 1) > 0) {
                 if (switch (chunk_y) { 
                     case 0 -> switch (chunk_x) { 
                         case 0 -> (first & 0x1L) == 0;

@@ -6,6 +6,11 @@ public class BabyRat {
     public static boolean safe_journey;
 
     public static void run() throws Exception {
+        Profiler.start();
+        Sensing.sense(false);
+        Profiler.end();
+        Bfs.compute_pass();
+
         if (Unit.enemy_infos.length > 0 || Unit.cat_infos.length > 0) {
             safe_journey = false;
         }
@@ -13,9 +18,7 @@ public class BabyRat {
         RobotController rc = Unit.rc;
         MapLocation my_loc = rc.getLocation();
 
-        Profiler.start();
         Symmetry.update();
-        Profiler.end(850);
         Communications.read_array();
         SqueakManager.update();
 
@@ -99,9 +102,7 @@ public class BabyRat {
         if(rc.getRoundNum() > 1950) new_king_radius = 10000;
 
         movement: {
-            Profiler.start();
             if (!Combat.combat()) {
-                Profiler.end(8000);
                 AttackCommunication.squeak_em_info();
 
                 // We already moved/acted, so block other lower priorities
