@@ -143,6 +143,7 @@ public class AttackCat {
                     while (freeix < 5 && cat_loc[freeix] != null) freeix++;
                     if (freeix >= 5) break ummm;
                     cat_loc[freeix] = temp;
+                    System.out.println("heard cat at " + temp);
                     cat_dir[freeix] = null;
                     cat_id[freeix] = 0;
                     last_time_seen[freeix] = cur_turn;
@@ -178,7 +179,7 @@ public class AttackCat {
         if(Unit.ally_infos.length < 4) {
             distancetoclosestcat(loc);
             MapLocation closest_cat_loc = AttackCat.closest_cat_loc;
-            if (rc.getRoundNum() < 100 || rc.getGlobalCheese() < 200) Communications.write_loc(closest_cat_loc, 62);
+            if (rc.getRoundNum() < 100 || rc.getGlobalCheese() < 200) Communications.write_loc(closest_cat_loc.add(Direction.NORTHEAST), 62);
             else if (Unit.enemy_infos.length > 0) Spawning.enemy_defence_spawn(closest_enemy);
             else Spawning.cat_defence_spawn(closest_cat_loc);
         }
@@ -470,14 +471,17 @@ public class AttackCat {
             if(!rc.canSenseLocation(loc)) cat_dir[i] = null;
             Direction dir = cat_dir[i];
             if (dir == null) continue;
-            int health = rc.senseRobotAtLocation(loc).getHealth();
-            if(health <= 80) continue;
-            int cheese = rc.getGlobalCheese();
-            if (cheese < 200) continue;
-            if (cheese < 1000 && rc.getLocation().distanceSquaredTo(Unit.closest_king) > 50) continue;
-            if (health - cnt_traps * 100 < 80) continue;
-            place_trap_around(loc, dir);
-            place_trap_around(loc.add(dir), dir);
+            var cat_info = rc.senseRobotAtLocation(loc);
+            if (cat_info != null && cat_info.getType() == UnitType.CAT) {
+                int health = rc.senseRobotAtLocation(loc).getHealth();
+                if (health <= 80) continue;
+                int cheese = rc.getGlobalCheese();
+                if (cheese < 200) continue;
+                if (cheese < 1000 && rc.getLocation().distanceSquaredTo(Unit.closest_king) > 50) continue;
+                if (health - cnt_traps * 100 < 80) continue;
+                place_trap_around(loc, dir);
+                place_trap_around(loc.add(dir), dir);
+            }
         }
     }
 

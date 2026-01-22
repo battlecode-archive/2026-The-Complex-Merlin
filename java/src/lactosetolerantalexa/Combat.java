@@ -33,9 +33,9 @@ public class Combat {
     public static MapLocation danger;
     public static int danger_expiry = 0, health;
     public static MapLocation carried_loc = null;
-    public static StringBuilder ids = new StringBuilder();
+    public static StringBuilder ids = new StringBuilder(), banned = new StringBuilder();
     public static MapLocation wall_target, throw_target, predicted_king, prev;
-    public static int idleness;
+    public static int idleness, ban_expiry;
 
     public static boolean update_is_carried() throws GameActionException {
         RobotController rc = Unit.rc;
@@ -90,34 +90,29 @@ public class Combat {
         }
 
         // Check all remembered enemies still exist, if possible
+        var banned = Combat.banned;
         for (int i = n_enemies; --i >= 0;) {
             var em_info = em_infos[i];
             var e_loc = em_info.loc;
-            var remove = !e_loc.isWithinDistanceSquared(my_loc, 20);
-            if (!remove && rc.canSenseLocation(e_loc)) {
-                // TODO: this is weird
-                if(!rc.canSenseRobotAtLocation(e_loc)) remove = true;
-                else {
+            if (e_loc.isWithinDistanceSquared(my_loc, 20)) {
+                char id = ids.charAt(i);
+                if (banned.indexOf(String.valueOf(id)) == -1) {
+                    if (!rc.canSenseLocation(e_loc)) {
+                        continue;
+                    }
+
                     var r_info = rc.senseRobotAtLocation(e_loc);
-                    remove = r_info == null || ids.charAt(i) + 10000 != r_info.getID()
-                            || e_loc.equals(my_loc) || e_loc.isWithinDistanceSquared(my_loc, 2) && rc.canMove(my_loc.directionTo(e_loc));
+                    if (r_info != null && id + 10000 == r_info.getID() && !e_loc.equals(my_loc) && (!e_loc.isWithinDistanceSquared(my_loc, 2) || !rc.canMove(my_loc.directionTo(e_loc)))) {
+                        continue;
+                    }
                 }
             }
 
-            if (remove) {
-                --n_enemies;
-                em_infos[i] = em_infos[n_enemies];
-                ids.setCharAt(i, ids.charAt(n_enemies));
-                ids.deleteCharAt(n_enemies);
-            }
+            --n_enemies;
+            em_infos[i] = em_infos[n_enemies];
+            ids.setCharAt(i, ids.charAt(n_enemies));
+            ids.deleteCharAt(n_enemies);
         }
-
-        assert(ids.length() == n_enemies);
-        Unit.indicator += "\n";
-        for(int i = 0; i < n_enemies; i++) {
-            Unit.indicator += ((int)ids.charAt(i)) + " ";
-        }
-        Unit.indicator += "\n";
 
         Combat.n_enemies = n_enemies;
         Combat.n_kings = n_kings;
@@ -128,9 +123,25 @@ public class Combat {
 
         Combat.allowed_turn = true;
 
+        int round = rc.getRoundNum();
+        if (round >= ban_expiry) {
+            // Don't wanna ban for too long in case we get jumped
+            banned.setLength(0);
+        }
+
         var my_loc = rc.getLocation();
         if (my_loc.equals(prev)) {
             ++idleness;
+
+            if (idleness >= 10) {
+                // Probably stuck against a wall. Ban everyone.
+                // TODO: if this is problematic check reachability?
+                banned = new StringBuilder(ids);
+                ban_expiry = round + 5;
+                ids.setLength(0);
+                n_enemies = 0;
+                idleness = 0;
+            }
         } else {
             idleness = 0;
             prev = my_loc;
