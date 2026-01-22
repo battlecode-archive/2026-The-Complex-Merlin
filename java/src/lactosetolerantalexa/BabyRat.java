@@ -97,7 +97,9 @@ public class BabyRat {
         if(rc.getRoundNum() > 1950) new_king_radius = 10000;
 
         movement: {
+            Profiler.start();
             if (!Combat.combat()) {
+                Profiler.end(8000);
                 AttackCommunication.squeak_em_info();
 
                 // We already moved/acted, so block other lower priorities
