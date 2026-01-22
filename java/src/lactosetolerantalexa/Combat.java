@@ -11,13 +11,6 @@ import battlecode.common.*;
  * - If there is an enemy you remember but can't see but you can't move to a location where you can throw, turn towards them
  * - If you only have ~5 turns left of carrying nav to wall and throw
  * - Otherwise walk in the general direction of enemy
-
-// * If you can see a trap
-// * - try to go to a location where the enemy coming toward you would activate the trap
-// * Else if there are a lot of enemies
-// * - Put a trap between you and them
- // ?? maybe
-
  * For each enemy you can see:
  * - If you have more health than them, try move to an adj safe pose
  * For each enemy you can see:
@@ -162,16 +155,8 @@ public class Combat {
         var king_infos = Combat.king_infos;
 
         RobotInfo carrying = rc.getCarrying();
-        if (n_enemies == 0) {
-            if (carrying != null && carrying.getTeam() != team) {
-                if (rc.getRoundNum() + 3 >= Carrying.expiry && predicted_king != null) {
-                    Movement.urgent = true;
-                    Unit.nav.move(predicted_king);
-                    return false;
-                }
-            } else {
-                return true;
-            }
+        if (n_enemies == 0 && (carrying == null || carrying.getTeam() == team)) {
+            return true;
         }
 
         Safety.update(rc, my_loc.x, my_loc.y);
@@ -1434,7 +1419,200 @@ public class Combat {
                                 rc.move(best);
                             }
 
-                            if (!safe_dir[my_dir_ord]) {
+                            if (safe_dir[my_dir_ord]) {
+                                if (best == Direction.CENTER && rc.getTurningCooldownTurns() < (carrying == null ? 10 : 5)) {
+                                    Direction best_dir = null;
+                                    long best_score = 0;
+                                    if (safe_dir[0]) check_dir: {
+                                        long score = Rng.mcg();
+                                        switch (-my_dir_ord) {
+                                            case -1:
+                                            case 7:
+                                            case 1:
+                                            case -7:
+                                                score |= 1L << 31;
+                                                break;
+                                            case -2:
+                                            case 6:
+                                            case 2:
+                                            case -6:
+                                                score |= 2L << 31;
+                                                break;
+                                            default:
+                                                break check_dir;
+                                        }
+                                        if (score > best_score) {
+                                            best_dir = Direction.NORTH;
+                                            best_score = score;
+                                        }
+                                    }
+                                    if (safe_dir[1]) check_dir: {
+                                        long score = Rng.mcg();
+                                        switch (1 - my_dir_ord) {
+                                            case -1:
+                                            case 7:
+                                            case 1:
+                                            case -7:
+                                                score |= 1L << 31;
+                                                break;
+                                            case -2:
+                                            case 6:
+                                            case 2:
+                                            case -6:
+                                                score |= 2L << 31;
+                                                break;
+                                            default:
+                                                break check_dir;
+                                        }
+                                        if (score > best_score) {
+                                            best_dir = Direction.NORTHEAST;
+                                            best_score = score;
+                                        }
+                                    }
+                                    if (safe_dir[2]) check_dir: {
+                                        long score = Rng.mcg();
+                                        switch (2 - my_dir_ord) {
+                                            case -1:
+                                            case 7:
+                                            case 1:
+                                            case -7:
+                                                score |= 1L << 31;
+                                                break;
+                                            case -2:
+                                            case 6:
+                                            case 2:
+                                            case -6:
+                                                score |= 2L << 31;
+                                                break;
+                                            default:
+                                                break check_dir;
+                                        }
+                                        if (score > best_score) {
+                                            best_dir = Direction.EAST;
+                                            best_score = score;
+                                        }
+                                    }
+                                    if (safe_dir[3]) check_dir: {
+                                        long score = Rng.mcg();
+                                        switch (3 - my_dir_ord) {
+                                            case -1:
+                                            case 7:
+                                            case 1:
+                                            case -7:
+                                                score |= 1L << 31;
+                                                break;
+                                            case -2:
+                                            case 6:
+                                            case 2:
+                                            case -6:
+                                                score |= 2L << 31;
+                                                break;
+                                            default:
+                                                break check_dir;
+                                        }
+                                        if (score > best_score) {
+                                            best_dir = Direction.SOUTHEAST;
+                                            best_score = score;
+                                        }
+                                    }
+                                    if (safe_dir[4]) check_dir: {
+                                        long score = Rng.mcg();
+                                        switch (4 - my_dir_ord) {
+                                            case -1:
+                                            case 7:
+                                            case 1:
+                                            case -7:
+                                                score |= 1L << 31;
+                                                break;
+                                            case -2:
+                                            case 6:
+                                            case 2:
+                                            case -6:
+                                                score |= 2L << 31;
+                                                break;
+                                            default:
+                                                break check_dir;
+                                        }
+                                        if (score > best_score) {
+                                            best_dir = Direction.SOUTH;
+                                            best_score = score;
+                                        }
+                                    }
+                                    if (safe_dir[5]) check_dir: {
+                                        long score = Rng.mcg();
+                                        switch (5 - my_dir_ord) {
+                                            case -1:
+                                            case 7:
+                                            case 1:
+                                            case -7:
+                                                score |= 1L << 31;
+                                                break;
+                                            case -2:
+                                            case 6:
+                                            case 2:
+                                            case -6:
+                                                score |= 2L << 31;
+                                                break;
+                                            default:
+                                                break check_dir;
+                                        }
+                                        if (score > best_score) {
+                                            best_dir = Direction.SOUTHWEST;
+                                            best_score = score;
+                                        }
+                                    }
+                                    if (safe_dir[6]) check_dir: {
+                                        long score = Rng.mcg();
+                                        switch (6 - my_dir_ord) {
+                                            case -1:
+                                            case 7:
+                                            case 1:
+                                            case -7:
+                                                score |= 1L << 31;
+                                                break;
+                                            case -2:
+                                            case 6:
+                                            case 2:
+                                            case -6:
+                                                score |= 2L << 31;
+                                                break;
+                                            default:
+                                                break check_dir;
+                                        }
+                                        if (score > best_score) {
+                                            best_dir = Direction.WEST;
+                                            best_score = score;
+                                        }
+                                    }
+                                    if (safe_dir[7]) check_dir: {
+                                        long score = Rng.mcg();
+                                        switch (7 - my_dir_ord) {
+                                            case -1:
+                                            case 7:
+                                            case 1:
+                                            case -7:
+                                                score |= 1L << 31;
+                                                break;
+                                            case -2:
+                                            case 6:
+                                            case 2:
+                                            case -6:
+                                                score |= 2L << 31;
+                                                break;
+                                            default:
+                                                break check_dir;
+                                        }
+                                        if (score > best_score) {
+                                            best_dir = Direction.NORTHWEST;
+                                            best_score = score;
+                                        }
+                                    }
+
+                                    if (best_dir != my_dir && best_dir != null) {
+                                        rc.turn(best_dir);
+                                    }
+                                }
+                            } else {
                                 // TODO: pick the best
                                 if (safe_dir[0]) rc.turn(Direction.NORTH);
                                 else if (safe_dir[1]) rc.turn(Direction.NORTHEAST);
@@ -1462,7 +1640,7 @@ public class Combat {
                     for (int i = n_enemies; --i >= 0; ) {
                         var em_info = em_infos[i];
                         var e_loc = em_info.loc;
-                        if (my_loc.distanceSquaredTo(e_loc) > 8) continue;
+                        if (my_loc.distanceSquaredTo(e_loc) > 8) break;
                         int health = em_info.health;
                         long mask = Safety.get_mask(e_loc.x - my_loc.x, e_loc.y - my_loc.y);
                         if (health > my_health) {
@@ -3178,7 +3356,200 @@ public class Combat {
                     rc.move(best);
                 }
 
-                if (!safe_dir[my_dir_ord]) {
+                if (safe_dir[my_dir_ord]) {
+                    if (best == Direction.CENTER && rc.getTurningCooldownTurns() < (carrying == null ? 10 : 5)) {
+                        Direction best_dir = null;
+                        best_score = 0;
+                        if (safe_dir[0]) check_dir: {
+                            long score = Rng.mcg();
+                            switch (-my_dir_ord) {
+                                case -1:
+                                case 7:
+                                case 1:
+                                case -7:
+                                    score |= 1L << 31;
+                                    break;
+                                case -2:
+                                case 6:
+                                case 2:
+                                case -6:
+                                    score |= 2L << 31;
+                                    break;
+                                default:
+                                    break check_dir;
+                            }
+                            if (score > best_score) {
+                                best_dir = Direction.NORTH;
+                                best_score = score;
+                            }
+                        }
+                        if (safe_dir[1]) check_dir: {
+                            long score = Rng.mcg();
+                            switch (1 - my_dir_ord) {
+                                case -1:
+                                case 7:
+                                case 1:
+                                case -7:
+                                    score |= 1L << 31;
+                                    break;
+                                case -2:
+                                case 6:
+                                case 2:
+                                case -6:
+                                    score |= 2L << 31;
+                                    break;
+                                default:
+                                    break check_dir;
+                            }
+                            if (score > best_score) {
+                                best_dir = Direction.NORTHEAST;
+                                best_score = score;
+                            }
+                        }
+                        if (safe_dir[2]) check_dir: {
+                            long score = Rng.mcg();
+                            switch (2 - my_dir_ord) {
+                                case -1:
+                                case 7:
+                                case 1:
+                                case -7:
+                                    score |= 1L << 31;
+                                    break;
+                                case -2:
+                                case 6:
+                                case 2:
+                                case -6:
+                                    score |= 2L << 31;
+                                    break;
+                                default:
+                                    break check_dir;
+                            }
+                            if (score > best_score) {
+                                best_dir = Direction.EAST;
+                                best_score = score;
+                            }
+                        }
+                        if (safe_dir[3]) check_dir: {
+                            long score = Rng.mcg();
+                            switch (3 - my_dir_ord) {
+                                case -1:
+                                case 7:
+                                case 1:
+                                case -7:
+                                    score |= 1L << 31;
+                                    break;
+                                case -2:
+                                case 6:
+                                case 2:
+                                case -6:
+                                    score |= 2L << 31;
+                                    break;
+                                default:
+                                    break check_dir;
+                            }
+                            if (score > best_score) {
+                                best_dir = Direction.SOUTHEAST;
+                                best_score = score;
+                            }
+                        }
+                        if (safe_dir[4]) check_dir: {
+                            long score = Rng.mcg();
+                            switch (4 - my_dir_ord) {
+                                case -1:
+                                case 7:
+                                case 1:
+                                case -7:
+                                    score |= 1L << 31;
+                                    break;
+                                case -2:
+                                case 6:
+                                case 2:
+                                case -6:
+                                    score |= 2L << 31;
+                                    break;
+                                default:
+                                    break check_dir;
+                            }
+                            if (score > best_score) {
+                                best_dir = Direction.SOUTH;
+                                best_score = score;
+                            }
+                        }
+                        if (safe_dir[5]) check_dir: {
+                            long score = Rng.mcg();
+                            switch (5 - my_dir_ord) {
+                                case -1:
+                                case 7:
+                                case 1:
+                                case -7:
+                                    score |= 1L << 31;
+                                    break;
+                                case -2:
+                                case 6:
+                                case 2:
+                                case -6:
+                                    score |= 2L << 31;
+                                    break;
+                                default:
+                                    break check_dir;
+                            }
+                            if (score > best_score) {
+                                best_dir = Direction.SOUTHWEST;
+                                best_score = score;
+                            }
+                        }
+                        if (safe_dir[6]) check_dir: {
+                            long score = Rng.mcg();
+                            switch (6 - my_dir_ord) {
+                                case -1:
+                                case 7:
+                                case 1:
+                                case -7:
+                                    score |= 1L << 31;
+                                    break;
+                                case -2:
+                                case 6:
+                                case 2:
+                                case -6:
+                                    score |= 2L << 31;
+                                    break;
+                                default:
+                                    break check_dir;
+                            }
+                            if (score > best_score) {
+                                best_dir = Direction.WEST;
+                                best_score = score;
+                            }
+                        }
+                        if (safe_dir[7]) check_dir: {
+                            long score = Rng.mcg();
+                            switch (7 - my_dir_ord) {
+                                case -1:
+                                case 7:
+                                case 1:
+                                case -7:
+                                    score |= 1L << 31;
+                                    break;
+                                case -2:
+                                case 6:
+                                case 2:
+                                case -6:
+                                    score |= 2L << 31;
+                                    break;
+                                default:
+                                    break check_dir;
+                            }
+                            if (score > best_score) {
+                                best_dir = Direction.NORTHWEST;
+                                best_score = score;
+                            }
+                        }
+
+                        if (best_dir != my_dir && best_dir != null) {
+                            rc.turn(best_dir);
+                        }
+                    }
+                } else {
                     // TODO: pick the best
                     if (safe_dir[0]) rc.turn(Direction.NORTH);
                     else if (safe_dir[1]) rc.turn(Direction.NORTHEAST);
@@ -3902,7 +4273,7 @@ public class Combat {
             }
         } else {
             if (rc.canTurn()) {
-                int best_score = 0;
+                long best_score = 0;
                 Direction best = null;
                 
                 if (rc.canMove(Direction.NORTH)) {
@@ -4067,7 +4438,200 @@ public class Combat {
                         rc.move(best);
                     }
 
-                    if (!safe_dir[my_dir_ord]) {
+                    if (safe_dir[my_dir_ord]) {
+                        if (best == Direction.CENTER && rc.getTurningCooldownTurns() < (carrying == null ? 10 : 5)) {
+                            Direction best_dir = null;
+                            best_score = 0;
+                            if (safe_dir[0]) check_dir: {
+                                long score = Rng.mcg();
+                                switch (-my_dir_ord) {
+                                    case -1:
+                                    case 7:
+                                    case 1:
+                                    case -7:
+                                        score |= 1L << 31;
+                                        break;
+                                    case -2:
+                                    case 6:
+                                    case 2:
+                                    case -6:
+                                        score |= 2L << 31;
+                                        break;
+                                    default:
+                                        break check_dir;
+                                }
+                                if (score > best_score) {
+                                    best_dir = Direction.NORTH;
+                                    best_score = score;
+                                }
+                            }
+                            if (safe_dir[1]) check_dir: {
+                                long score = Rng.mcg();
+                                switch (1 - my_dir_ord) {
+                                    case -1:
+                                    case 7:
+                                    case 1:
+                                    case -7:
+                                        score |= 1L << 31;
+                                        break;
+                                    case -2:
+                                    case 6:
+                                    case 2:
+                                    case -6:
+                                        score |= 2L << 31;
+                                        break;
+                                    default:
+                                        break check_dir;
+                                }
+                                if (score > best_score) {
+                                    best_dir = Direction.NORTHEAST;
+                                    best_score = score;
+                                }
+                            }
+                            if (safe_dir[2]) check_dir: {
+                                long score = Rng.mcg();
+                                switch (2 - my_dir_ord) {
+                                    case -1:
+                                    case 7:
+                                    case 1:
+                                    case -7:
+                                        score |= 1L << 31;
+                                        break;
+                                    case -2:
+                                    case 6:
+                                    case 2:
+                                    case -6:
+                                        score |= 2L << 31;
+                                        break;
+                                    default:
+                                        break check_dir;
+                                }
+                                if (score > best_score) {
+                                    best_dir = Direction.EAST;
+                                    best_score = score;
+                                }
+                            }
+                            if (safe_dir[3]) check_dir: {
+                                long score = Rng.mcg();
+                                switch (3 - my_dir_ord) {
+                                    case -1:
+                                    case 7:
+                                    case 1:
+                                    case -7:
+                                        score |= 1L << 31;
+                                        break;
+                                    case -2:
+                                    case 6:
+                                    case 2:
+                                    case -6:
+                                        score |= 2L << 31;
+                                        break;
+                                    default:
+                                        break check_dir;
+                                }
+                                if (score > best_score) {
+                                    best_dir = Direction.SOUTHEAST;
+                                    best_score = score;
+                                }
+                            }
+                            if (safe_dir[4]) check_dir: {
+                                long score = Rng.mcg();
+                                switch (4 - my_dir_ord) {
+                                    case -1:
+                                    case 7:
+                                    case 1:
+                                    case -7:
+                                        score |= 1L << 31;
+                                        break;
+                                    case -2:
+                                    case 6:
+                                    case 2:
+                                    case -6:
+                                        score |= 2L << 31;
+                                        break;
+                                    default:
+                                        break check_dir;
+                                }
+                                if (score > best_score) {
+                                    best_dir = Direction.SOUTH;
+                                    best_score = score;
+                                }
+                            }
+                            if (safe_dir[5]) check_dir: {
+                                long score = Rng.mcg();
+                                switch (5 - my_dir_ord) {
+                                    case -1:
+                                    case 7:
+                                    case 1:
+                                    case -7:
+                                        score |= 1L << 31;
+                                        break;
+                                    case -2:
+                                    case 6:
+                                    case 2:
+                                    case -6:
+                                        score |= 2L << 31;
+                                        break;
+                                    default:
+                                        break check_dir;
+                                }
+                                if (score > best_score) {
+                                    best_dir = Direction.SOUTHWEST;
+                                    best_score = score;
+                                }
+                            }
+                            if (safe_dir[6]) check_dir: {
+                                long score = Rng.mcg();
+                                switch (6 - my_dir_ord) {
+                                    case -1:
+                                    case 7:
+                                    case 1:
+                                    case -7:
+                                        score |= 1L << 31;
+                                        break;
+                                    case -2:
+                                    case 6:
+                                    case 2:
+                                    case -6:
+                                        score |= 2L << 31;
+                                        break;
+                                    default:
+                                        break check_dir;
+                                }
+                                if (score > best_score) {
+                                    best_dir = Direction.WEST;
+                                    best_score = score;
+                                }
+                            }
+                            if (safe_dir[7]) check_dir: {
+                                long score = Rng.mcg();
+                                switch (7 - my_dir_ord) {
+                                    case -1:
+                                    case 7:
+                                    case 1:
+                                    case -7:
+                                        score |= 1L << 31;
+                                        break;
+                                    case -2:
+                                    case 6:
+                                    case 2:
+                                    case -6:
+                                        score |= 2L << 31;
+                                        break;
+                                    default:
+                                        break check_dir;
+                                }
+                                if (score > best_score) {
+                                    best_dir = Direction.NORTHWEST;
+                                    best_score = score;
+                                }
+                            }
+
+                            if (best_dir != my_dir && best_dir != null) {
+                                rc.turn(best_dir);
+                            }
+                        }
+                    } else {
                         // TODO: pick the best
                         if (safe_dir[0]) rc.turn(Direction.NORTH);
                         else if (safe_dir[1]) rc.turn(Direction.NORTHEAST);

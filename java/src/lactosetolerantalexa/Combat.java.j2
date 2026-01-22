@@ -597,7 +597,39 @@ public class Combat {
                                 rc.move(best);
                             }
 
-                            if (!safe_dir[my_dir_ord]) {
+                            if (safe_dir[my_dir_ord]) {
+                                if (best == Direction.CENTER && rc.getTurningCooldownTurns() < (carrying == null ? 10 : 5)) {
+                                    Direction best_dir = null;
+                                    long best_score = 0;{% for i in range(8) %}
+                                    if (safe_dir[{{ i }}]) check_dir: {
+                                        long score = Rng.mcg();
+                                        switch ({% if i %}{{ i }} - {% else %}-{% endif %}my_dir_ord) {
+                                            case -1:
+                                            case 7:
+                                            case 1:
+                                            case -7:
+                                                score |= 1L << 31;
+                                                break;
+                                            case -2:
+                                            case 6:
+                                            case 2:
+                                            case -6:
+                                                score |= 2L << 31;
+                                                break;
+                                            default:
+                                                break check_dir;
+                                        }
+                                        if (score > best_score) {
+                                            best_dir = Direction.{{ name[i] }};
+                                            best_score = score;
+                                        }
+                                    }{% endfor %}
+
+                                    if (best_dir != my_dir && best_dir != null) {
+                                        rc.turn(best_dir);
+                                    }
+                                }
+                            } else {
                                 // TODO: pick the best{% for i in range(8) %}
                                 {% if i %}else {% endif %}if (safe_dir[{{ i }}]) rc.turn(Direction.{{ name[i] }});{% endfor %}
                             }
@@ -1228,7 +1260,39 @@ public class Combat {
                     rc.move(best);
                 }
 
-                if (!safe_dir[my_dir_ord]) {
+                if (safe_dir[my_dir_ord]) {
+                    if (best == Direction.CENTER && rc.getTurningCooldownTurns() < (carrying == null ? 10 : 5)) {
+                        Direction best_dir = null;
+                        best_score = 0;{% for i in range(8) %}
+                        if (safe_dir[{{ i }}]) check_dir: {
+                            long score = Rng.mcg();
+                            switch ({% if i %}{{ i }} - {% else %}-{% endif %}my_dir_ord) {
+                                case -1:
+                                case 7:
+                                case 1:
+                                case -7:
+                                    score |= 1L << 31;
+                                    break;
+                                case -2:
+                                case 6:
+                                case 2:
+                                case -6:
+                                    score |= 2L << 31;
+                                    break;
+                                default:
+                                    break check_dir;
+                            }
+                            if (score > best_score) {
+                                best_dir = Direction.{{ name[i] }};
+                                best_score = score;
+                            }
+                        }{% endfor %}
+
+                        if (best_dir != my_dir && best_dir != null) {
+                            rc.turn(best_dir);
+                        }
+                    }
+                } else {
                     // TODO: pick the best{% for i in range(8) %}
                     {% if i %}else {% endif %}if (safe_dir[{{ i }}]) rc.turn(Direction.{{ name[i] }});{% endfor %}
                 }
@@ -1306,7 +1370,7 @@ public class Combat {
             }
         } else {
             if (rc.canTurn()) {
-                int best_score = 0;
+                long best_score = 0;
                 Direction best = null;
                 {% for i in range(9) %}
                 {% if i != 8 %}if (rc.canMove(Direction.{{ name[i] }})) {% endif %}{
@@ -1343,7 +1407,39 @@ public class Combat {
                         rc.move(best);
                     }
 
-                    if (!safe_dir[my_dir_ord]) {
+                    if (safe_dir[my_dir_ord]) {
+                        if (best == Direction.CENTER && rc.getTurningCooldownTurns() < (carrying == null ? 10 : 5)) {
+                            Direction best_dir = null;
+                            best_score = 0;{% for i in range(8) %}
+                            if (safe_dir[{{ i }}]) check_dir: {
+                                long score = Rng.mcg();
+                                switch ({% if i %}{{ i }} - {% else %}-{% endif %}my_dir_ord) {
+                                    case -1:
+                                    case 7:
+                                    case 1:
+                                    case -7:
+                                        score |= 1L << 31;
+                                        break;
+                                    case -2:
+                                    case 6:
+                                    case 2:
+                                    case -6:
+                                        score |= 2L << 31;
+                                        break;
+                                    default:
+                                        break check_dir;
+                                }
+                                if (score > best_score) {
+                                    best_dir = Direction.{{ name[i] }};
+                                    best_score = score;
+                                }
+                            }{% endfor %}
+
+                            if (best_dir != my_dir && best_dir != null) {
+                                rc.turn(best_dir);
+                            }
+                        }
+                    } else {
                         // TODO: pick the best{% for i in range(8) %}
                         {% if i %}else {% endif %}if (safe_dir[{{ i }}]) rc.turn(Direction.{{ name[i] }});{% endfor %}
                     }
