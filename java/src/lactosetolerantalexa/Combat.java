@@ -136,11 +136,11 @@ public class Combat {
             if (idleness >= 10) {
                 // Probably stuck against a wall. Ban everyone.
                 // TODO: if this is problematic check reachability?
-                banned = new StringBuilder(ids);
+                /*banned = new StringBuilder(ids);
                 ban_expiry = round + 5;
                 ids.setLength(0);
                 n_enemies = 0;
-                idleness = 0;
+                idleness = 0;*/
             }
         } else {
             idleness = 0;

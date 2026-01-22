@@ -123,12 +123,24 @@ public class Combat {
 
         Combat.allowed_turn = true;
 
+        int round = rc.getRoundNum();
+        if (round >= ban_expiry) {
+            // Don't wanna ban for too long in case we get jumped
+            banned.setLength(0);
+        }
+
         var my_loc = rc.getLocation();
         if (my_loc.equals(prev)) {
             ++idleness;
 
-            if (idleness >= 5) {
-
+            if (idleness >= 10) {
+                // Probably stuck against a wall. Ban everyone.
+                // TODO: if this is problematic check reachability?
+                /*banned = new StringBuilder(ids);
+                ban_expiry = round + 5;
+                ids.setLength(0);
+                n_enemies = 0;
+                idleness = 0;*/
             }
         } else {
             idleness = 0;
