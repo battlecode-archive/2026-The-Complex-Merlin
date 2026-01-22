@@ -2488,38 +2488,37 @@ public class Combat {
 
         if (rc.isActionReady() && !has_trap) try_trap: {
             // Only trap if everyone's health is too high
-            int limit = my_health + 12;
             switch (n_enemies) { 
-                case 30: if (em_infos[29].health < limit) break try_trap;
-                case 29: if (em_infos[28].health < limit) break try_trap;
-                case 28: if (em_infos[27].health < limit) break try_trap;
-                case 27: if (em_infos[26].health < limit) break try_trap;
-                case 26: if (em_infos[25].health < limit) break try_trap;
-                case 25: if (em_infos[24].health < limit) break try_trap;
-                case 24: if (em_infos[23].health < limit) break try_trap;
-                case 23: if (em_infos[22].health < limit) break try_trap;
-                case 22: if (em_infos[21].health < limit) break try_trap;
-                case 21: if (em_infos[20].health < limit) break try_trap;
-                case 20: if (em_infos[19].health < limit) break try_trap;
-                case 19: if (em_infos[18].health < limit) break try_trap;
-                case 18: if (em_infos[17].health < limit) break try_trap;
-                case 17: if (em_infos[16].health < limit) break try_trap;
-                case 16: if (em_infos[15].health < limit) break try_trap;
-                case 15: if (em_infos[14].health < limit) break try_trap;
-                case 14: if (em_infos[13].health < limit) break try_trap;
-                case 13: if (em_infos[12].health < limit) break try_trap;
-                case 12: if (em_infos[11].health < limit) break try_trap;
-                case 11: if (em_infos[10].health < limit) break try_trap;
-                case 10: if (em_infos[9].health < limit) break try_trap;
-                case 9: if (em_infos[8].health < limit) break try_trap;
-                case 8: if (em_infos[7].health < limit) break try_trap;
-                case 7: if (em_infos[6].health < limit) break try_trap;
-                case 6: if (em_infos[5].health < limit) break try_trap;
-                case 5: if (em_infos[4].health < limit) break try_trap;
-                case 4: if (em_infos[3].health < limit) break try_trap;
-                case 3: if (em_infos[2].health < limit) break try_trap;
-                case 2: if (em_infos[1].health < limit) break try_trap;
-                case 1: if (em_infos[0].health < limit) break try_trap;
+                case 30: if (em_infos[29].health < my_health) break try_trap;
+                case 29: if (em_infos[28].health < my_health) break try_trap;
+                case 28: if (em_infos[27].health < my_health) break try_trap;
+                case 27: if (em_infos[26].health < my_health) break try_trap;
+                case 26: if (em_infos[25].health < my_health) break try_trap;
+                case 25: if (em_infos[24].health < my_health) break try_trap;
+                case 24: if (em_infos[23].health < my_health) break try_trap;
+                case 23: if (em_infos[22].health < my_health) break try_trap;
+                case 22: if (em_infos[21].health < my_health) break try_trap;
+                case 21: if (em_infos[20].health < my_health) break try_trap;
+                case 20: if (em_infos[19].health < my_health) break try_trap;
+                case 19: if (em_infos[18].health < my_health) break try_trap;
+                case 18: if (em_infos[17].health < my_health) break try_trap;
+                case 17: if (em_infos[16].health < my_health) break try_trap;
+                case 16: if (em_infos[15].health < my_health) break try_trap;
+                case 15: if (em_infos[14].health < my_health) break try_trap;
+                case 14: if (em_infos[13].health < my_health) break try_trap;
+                case 13: if (em_infos[12].health < my_health) break try_trap;
+                case 12: if (em_infos[11].health < my_health) break try_trap;
+                case 11: if (em_infos[10].health < my_health) break try_trap;
+                case 10: if (em_infos[9].health < my_health) break try_trap;
+                case 9: if (em_infos[8].health < my_health) break try_trap;
+                case 8: if (em_infos[7].health < my_health) break try_trap;
+                case 7: if (em_infos[6].health < my_health) break try_trap;
+                case 6: if (em_infos[5].health < my_health) break try_trap;
+                case 5: if (em_infos[4].health < my_health) break try_trap;
+                case 4: if (em_infos[3].health < my_health) break try_trap;
+                case 3: if (em_infos[2].health < my_health) break try_trap;
+                case 2: if (em_infos[1].health < my_health) break try_trap;
+                case 1: if (em_infos[0].health < my_health) break try_trap;
             }
 
             if (rc.isMovementReady()) {
@@ -2527,38 +2526,47 @@ public class Combat {
                     // Conservative — only put traps directly in front of enemies
                     for (int i = n_enemies; --i > 0;) {
                         var em_info = em_infos[i];
+                        var e_loc = em_info.loc;
                         var dir = em_info.dir;
-                        var trap_loc = em_info.loc.add(dir);
+                        var trap_loc = e_loc.add(dir);
                         if (rc.canPlaceRatTrap(trap_loc)) {
-                            var target = trap_loc.add(dir).add(dir);
-                            if (target.isAdjacentTo(my_loc)) {
-                                var dir0 = my_loc.directionTo(target);
-                                int ord = dir0.ordinal();
-                                if (safe_loc[ord]) {
-                                    rc.placeRatTrap(trap_loc);
-                                    var safe_dir = safe_pose[ord];
+                            var mid = trap_loc.add(dir);
+                            var dir0 = my_loc.directionTo(trap_loc.add(dir).add(dir));
+                            int ord = dir0.ordinal();
+                            if (safe_loc[ord]) {
+                                var target = my_loc.add(dir0);
+                                if (target.isAdjacentTo(mid) && !target.equals(mid)) {
+                                    switch (mid.directionTo(target).ordinal() - dir.ordinal()) {
+                                        case -1:
+                                        case 7:
+                                        case 0:
+                                        case 1:
+                                        case -7:
+                                            rc.placeRatTrap(trap_loc);
+                                            var safe_dir = safe_pose[ord];
 
-                                    if (dir0 != Direction.CENTER) {
-                                        if (safe_dir[ord] && dir0 != my_dir) {
-                                            rc.turn(dir0);
-                                            my_dir_ord = ord;
-                                        }
+                                            if (dir0 != Direction.CENTER) {
+                                                if (safe_dir[ord] && dir0 != my_dir) {
+                                                    rc.turn(dir0);
+                                                    my_dir_ord = ord;
+                                                }
 
-                                        rc.move(dir0);
+                                                rc.move(dir0);
+                                            }
+
+                                            if (!safe_dir[my_dir_ord]) { 
+                                                if (safe_dir[0]) rc.turn(Direction.NORTH);
+                                                else if (safe_dir[1]) rc.turn(Direction.NORTHEAST);
+                                                else if (safe_dir[2]) rc.turn(Direction.EAST);
+                                                else if (safe_dir[3]) rc.turn(Direction.SOUTHEAST);
+                                                else if (safe_dir[4]) rc.turn(Direction.SOUTH);
+                                                else if (safe_dir[5]) rc.turn(Direction.SOUTHWEST);
+                                                else if (safe_dir[6]) rc.turn(Direction.WEST);
+                                                else if (safe_dir[7]) rc.turn(Direction.NORTHWEST);
+                                            }
+
+                                            return false;
                                     }
-
-                                    if (!safe_dir[my_dir_ord]) { 
-                                        if (safe_dir[0]) rc.turn(Direction.NORTH);
-                                        else if (safe_dir[1]) rc.turn(Direction.NORTHEAST);
-                                        else if (safe_dir[2]) rc.turn(Direction.EAST);
-                                        else if (safe_dir[3]) rc.turn(Direction.SOUTHEAST);
-                                        else if (safe_dir[4]) rc.turn(Direction.SOUTH);
-                                        else if (safe_dir[5]) rc.turn(Direction.SOUTHWEST);
-                                        else if (safe_dir[6]) rc.turn(Direction.WEST);
-                                        else if (safe_dir[7]) rc.turn(Direction.NORTHWEST);
-                                    }
-
-                                    return false;
                                 }
                             }
                         }
