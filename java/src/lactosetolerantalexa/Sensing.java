@@ -80,6 +80,7 @@ public class Sensing {
                 seen[y].setCharAt(x, '1');
             }
         } else {
+            var has_trap = false;
             for (int i = cheeses.length(); --i >= 0; ) {
                 int hash = cheeses.charAt(i);
                 int x = hash >>> 6, y = hash & 63;
@@ -152,6 +153,10 @@ public class Sensing {
                             cheeses.append(c);
                         }
                     }
+
+                    if (map_info.getTrap() == TrapType.RAT_TRAP) {
+                        has_trap = true;
+                    }
                 } else if (map_info.isDirt()) {
                     pass[y].setCharAt(x, '2');
                     has_mine[y].setCharAt(x, '2');
@@ -161,6 +166,8 @@ public class Sensing {
                 }
                 seen[y].setCharAt(x, '1');
             }
+
+            Combat.has_trap = has_trap;
         }
         Unit.ally_infos = rc.senseNearbyRobots(-1, rc.getTeam());
         Unit.enemy_infos = rc.senseNearbyRobots(-1, rc.getTeam().opponent());

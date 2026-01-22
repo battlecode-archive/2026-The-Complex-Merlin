@@ -36,6 +36,7 @@ public class Combat {
     public static StringBuilder ids = new StringBuilder(), banned = new StringBuilder();
     public static MapLocation wall_target, throw_target, predicted_king, prev;
     public static int idleness, ban_expiry;
+    public static boolean has_trap;
 
     public static boolean update_is_carried() throws GameActionException {
         RobotController rc = Unit.rc;
@@ -1167,6 +1168,51 @@ public class Combat {
                             if (Safety.safe_excluding_lower(8, ordinal, mask)) {
                                 Carrying.carry(e_loc);
                                 return false;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (rc.isActionReady() && !has_trap) try_trap: {
+            // Only trap if everyone's health is too high
+            int limit = my_health + 12;
+            switch (n_enemies) { {% for i in range(MAX - 1, -1, -1) %}
+                case {{ i + 1 }}: if (em_infos[{{ i }}].health < limit) break try_trap;{% endfor %}
+            }
+
+            if (rc.isMovementReady()) {
+                if (rc.isTurningReady()) {
+                    // Conservative — only put traps directly in front of enemies
+                    for (int i = n_enemies; --i > 0;) {
+                        var em_info = em_infos[i];
+                        var dir = em_info.dir;
+                        var trap_loc = em_info.loc.add(dir);
+                        if (rc.canPlaceRatTrap(trap_loc)) {
+                            var target = trap_loc.add(dir).add(dir);
+                            if (target.isAdjacentTo(my_loc)) {
+                                var dir0 = my_loc.directionTo(target);
+                                int ord = dir0.ordinal();
+                                if (safe_loc[ord]) {
+                                    rc.placeRatTrap(trap_loc);
+                                    var safe_dir = safe_pose[ord];
+
+                                    if (dir0 != Direction.CENTER) {
+                                        if (safe_dir[ord] && dir0 != my_dir) {
+                                            rc.turn(dir0);
+                                            my_dir_ord = ord;
+                                        }
+
+                                        rc.move(dir0);
+                                    }
+
+                                    if (!safe_dir[my_dir_ord]) { {% for i in range(8) %}
+                                        {% if i %}else {% endif %}if (safe_dir[{{ i }}]) rc.turn(Direction.{{ name[i] }});{% endfor %}
+                                    }
+
+                                    return false;
+                                }
                             }
                         }
                     }
