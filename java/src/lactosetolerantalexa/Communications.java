@@ -5,22 +5,6 @@ import battlecode.common.*;
 public class Communications {
     public static int[] king_parity = {-1, -1, -1, -1, -1};
 
-    public static void check_dead_kings() throws GameActionException {
-        RobotController rc = Unit.rc;
-        for (int i = 5; --i >= 0; ) {
-            if(i == Unit.king_index) continue;
-            int hash = rc.readSharedArray(i + 55);
-            if (hash > 0) {
-                int bit = hash & 1;
-                if (bit == king_parity[i]) {
-                    rc.writeSharedArray(i + 55, 0);
-                } else {
-                    king_parity[i] = bit;
-                }
-            }
-        }
-    }
-
     public static void read_array() throws GameActionException {
         RobotController rc = Unit.rc;
         StringBuilder mines = Unit.mines, mines_queue = Unit.mines_queue;
@@ -95,13 +79,14 @@ public class Communications {
                     ++Unit.num_kings;
                     continue;
                 }
+
+                if (rc.getType() == UnitType.RAT_KING) {
+                    rc.writeSharedArray(55 + i, 0);
+                }
             }
 
             king_parity[i] = -1;
             kings[i] = null;
-            if(rc.getType() == UnitType.RAT_KING) {
-                rc.writeSharedArray(55 + i, 0);
-            }
         }
 
         int hash = rc.readSharedArray(60) - 1;
@@ -216,6 +201,7 @@ public class Communications {
         int x = loc.x >>> 1;
         int y = loc.y >>> 1;
         int hash = x << 5 | y;
-        rc.writeSharedArray(index, hash + 1);
+        ++hash;
+        rc.writeSharedArray(index, hash);
     }
 }

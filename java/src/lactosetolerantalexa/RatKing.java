@@ -15,7 +15,6 @@ public class RatKing {
         }
 
         Symmetry.update_king();
-        Communications.check_dead_kings();
         Communications.read_array();
         ChunkManager.update_from_array();
         Communications.read_squeaks();
@@ -74,7 +73,7 @@ public class RatKing {
             rc.attack(closest_enemy);
         }
 
-       AttackCat.detect_cats();
+        AttackCat.detect_cats();
         if (AttackCat.king_cat_strat(closest_enemy)) {
 
         }
@@ -114,53 +113,54 @@ public class RatKing {
         } else {
             if(rc.getGlobalCheese() <= 80) {
                 KingMicro.do_micro();
-
-                KingMicro.hunt_cheese();
             }
+
+            KingMicro.hunt_cheese();
 
             if(rc.getHealth() < 75 && rc.getCurrentRatCost() >= 30 && rc.getGlobalCheese() > 200) {
                 Unit.i_will_die_for_the_greater_good = true;
             }
 
-            if(MoreKings.right_time() || Unit.i_will_die_for_the_greater_good) {
-                MapLocation temp = MoreKings.furthest_mine();
-                if(Unit.new_king_location != null) temp = Unit.new_king_location;
-                boolean fails = false;
-                for(int i = 0; i < 5; i++) {
-                    MapLocation king = Unit.kings[i];
-                    if(king == null) continue;
-                    if(king.distanceSquaredTo(temp) <= 20) {
-                        fails = true;
-                        break;
-                    }
+            var candidate = MoreKings.furthest_mine();
+            /*if (Unit.num_kings < (rc.getRoundNum() >= 1200 ? 2 : 5) && candidate != null && candidate.distanceSquaredTo(rc.getLocation()) > 100) {
+                Communications.write_loc(candidate, 60);
+            } else */if (MoreKings.right_time() || Unit.i_will_die_for_the_greater_good) {
+                if (Unit.new_king_location != null) {
+                    candidate = Unit.new_king_location;
                 }
-                if(fails) {
-                    for (int i = 0; i < 8; i += 2) {
-                        Direction big_dir = directions[i];
-                        MapLocation cur = loc.add(big_dir).add(big_dir).add(big_dir);
-                        boolean blocked = false;
-                        for (int j = 9; --j >= 0; ) {
-                            Direction dir = directions[j];
-                            var adj = cur.add(dir);
-                            if (!rc.onTheMap(adj)) break;
-                            MapInfo cur_info = rc.senseMapInfo(adj);
-                            RobotInfo cur_robot = rc.senseRobotAtLocation(adj);
-                            if (!cur_info.isPassable() || cur_robot == null || cur_robot.getType() == UnitType.RAT_KING) {
-                                blocked = true;
-                                break;
-                            }
-                        }
-                        if (!blocked) {
-                            temp = cur;
+                if (candidate != null) {
+                    boolean fails = false;
+                    for (int i = 0; i < 5; i++) {
+                        MapLocation king = Unit.kings[i];
+                        if (king == null) continue;
+                        if (king.distanceSquaredTo(candidate) <= 20) {
+                            fails = true;
                             break;
                         }
                     }
-                }
-                if(temp != null) {
-                    int x = temp.x >>> 1;
-                    int y = temp.y >>> 1;
-                    int hash = x << 5 | y;
-                    rc.writeSharedArray(60, hash + 1);
+                    if (fails) {
+                        for (int i = 0; i < 8; i += 2) {
+                            Direction big_dir = directions[i];
+                            MapLocation cur = loc.add(big_dir).add(big_dir).add(big_dir);
+                            boolean blocked = false;
+                            for (int j = 9; --j >= 0; ) {
+                                Direction dir = directions[j];
+                                var adj = cur.add(dir);
+                                if (!rc.onTheMap(adj)) break;
+                                MapInfo cur_info = rc.senseMapInfo(adj);
+                                RobotInfo cur_robot = rc.senseRobotAtLocation(adj);
+                                if (!cur_info.isPassable() || cur_robot == null || cur_robot.getType() == UnitType.RAT_KING) {
+                                    blocked = true;
+                                    break;
+                                }
+                            }
+                            if (!blocked) {
+                                candidate = cur;
+                                break;
+                            }
+                        }
+                    }
+                    Communications.write_loc(candidate, 60);
                 }
             } else {
                 rc.writeSharedArray(60, 0);

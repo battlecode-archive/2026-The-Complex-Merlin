@@ -3,39 +3,29 @@ package lactosetolerantalexa;
 import battlecode.common.*;
 
 public class AttackCommunication {
-    public static int index = 0;
-
     public static void squeak_em_info() throws Exception {
         if (!SqueakManager.can_squeak) return;
 
-        Combat.compute_em_infos(true);
-        int n_enemies = Combat.n_enemies;
-        if (n_enemies > 0) {
-            ++index;
-            if (index >= n_enemies) {
-                index = 0;
-            }
-
-            var rc = Unit.rc;
-            var em_infos = Combat.em_infos;
-            EnemyMicroInfo em_info;
-            MapLocation e_loc;
-            for (int i = index;;) {
-                em_info = em_infos[i];
-                e_loc = em_info.loc;
-                if (rc.canSenseLocation(e_loc)) {
-                    index = i;
-                    break;
+        var rc = Unit.rc;
+        var enemy_infos = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
+        int len = enemy_infos.length;
+        if (len > 0) {
+            int index = Rng.xss() % len;
+            var enemy_info = enemy_infos[index];
+            if (enemy_info.getType() == UnitType.RAT_KING) {
+                // Check the next one
+                if (index + 1 == len) {
+                    index = 0;
+                } else {
+                    ++index;
                 }
-                ++i;
-                if (i >= n_enemies) {
-                    i = 0;
-                }
-                if (i == index) {
-                    // No enemies in our vision
+                enemy_info = enemy_infos[index];
+                if (enemy_info.getType() == UnitType.RAT_KING) {
+                    // Bruh
                     return;
                 }
             }
+            var e_loc = enemy_info.getLocation();
 
             // Bits 0 and 1 are both set to 1 to mark this as a squeak about enemy
             int msg = 3;
@@ -382,11 +372,11 @@ public class AttackCommunication {
             // Next 5 bits store location
             msg |= e_loc_index << 5;
             // Next 12 bits store ID :(
-            msg |= Combat.ids.charAt(index) << 10;
+            msg |= enemy_info.getID() << 10;
             // Next 7 bits store health
-            msg |= em_info.health << 22;
+            msg |= enemy_info.getHealth() << 22;
             // Next 3 bits store direction
-            msg |= em_info.dir.ordinal() << 29;
+            msg |= enemy_info.getDirection().ordinal() << 29;
 
             rc.squeak(msg);
         }

@@ -80,7 +80,10 @@ public class Combat {
                     int idx = ids.indexOf(String.valueOf(id));
                     switch (idx) {
                         default:
-                            em_infos[idx] = new EnemyMicroInfo(enemy_info);
+                            var em_info = em_infos[idx];
+                            em_info.loc = enemy_info.getLocation();
+                            em_info.dir = enemy_info.getDirection();
+                            em_info.health = enemy_info.getHealth();
                             break;
                         case -1:
                             em_infos[n_enemies++] = new EnemyMicroInfo(enemy_info);
@@ -302,7 +305,7 @@ public class Combat {
                                                     if (my_dir != dir) {
                                                         rc.turn(dir);
                                                     }
-                                                    Throwing.throw_rat_and_update();
+                                                    Throwing.throw_rat();
                                                     return false;
                                                 }
                                             }
@@ -319,7 +322,7 @@ public class Combat {
                                                     if (my_dir != dir1) {
                                                         rc.turn(dir1);
                                                     }
-                                                    Throwing.throw_rat_and_update();
+                                                    Throwing.throw_rat();
                                                     return false;
                                                 }
                                             }
@@ -356,7 +359,7 @@ public class Combat {
                                                 if (r_info == null || r_info.getTeam() == team) {
                                                     return false;
                                                 } else {
-                                                    Throwing.throw_rat_and_update();
+                                                    Throwing.throw_rat();
                                                     break try_throw;
                                                 }
                                             }
@@ -373,7 +376,7 @@ public class Combat {
                                                 if (r_info == null || r_info.getTeam() == team) {
                                                     return false;
                                                 } else {
-                                                    Throwing.throw_rat_and_update();
+                                                    Throwing.throw_rat();
                                                     break try_throw;
                                                 }
                                             }
@@ -403,7 +406,7 @@ public class Combat {
                                                 if (r_info == null || r_info.getTeam() == team) {
                                                     return false;
                                                 } else {
-                                                    Throwing.throw_rat_and_update();
+                                                    Throwing.throw_rat();
                                                     break try_throw;
                                                 }
                                             }
@@ -420,7 +423,7 @@ public class Combat {
                                                 if (r_info == null || r_info.getTeam() == team) {
                                                     return false;
                                                 } else {
-                                                    Throwing.throw_rat_and_update();
+                                                    Throwing.throw_rat();
                                                     break try_throw;
                                                 }
                                             }
@@ -450,7 +453,7 @@ public class Combat {
                                                 if (r_info == null || r_info.getTeam() == team) {
                                                     return false;
                                                 } else {
-                                                    Throwing.throw_rat_and_update();
+                                                    Throwing.throw_rat();
                                                     break try_throw;
                                                 }
                                             }
@@ -467,7 +470,7 @@ public class Combat {
                                                 if (r_info == null || r_info.getTeam() == team) {
                                                     return false;
                                                 } else {
-                                                    Throwing.throw_rat_and_update();
+                                                    Throwing.throw_rat();
                                                     break try_throw;
                                                 }
                                             }
@@ -589,6 +592,7 @@ public class Combat {
                                                 rc.move(dir1);
                                             }
                                             Throwing.throw_rat_and_update();
+                                            carrying = null;
                                             break;
                                         }
                                     } else {
@@ -598,6 +602,7 @@ public class Combat {
                                                 rc.move(dir1);
                                             }
                                             Throwing.throw_rat_and_update();
+                                            carrying = null;
                                             break;
                                         }
                                     }
@@ -1642,7 +1647,7 @@ public class Combat {
 
         if (n_enemies == 0) return false;
 
-        if (rc.isActionReady()) {
+        if (rc.isActionReady() && carrying == null) {
             if (rc.isMovementReady()) {
                 if (rc.canTurn()) {
                     long best_score = 0;
@@ -1651,7 +1656,7 @@ public class Combat {
                     for (int i = n_enemies; --i >= 0; ) {
                         var em_info = em_infos[i];
                         var e_loc = em_info.loc;
-                        if (my_loc.distanceSquaredTo(e_loc) > 8) break;
+                        if (my_loc.distanceSquaredTo(e_loc) > 8) continue;
                         int health = em_info.health;
                         long mask = Safety.get_mask(e_loc.x - my_loc.x, e_loc.y - my_loc.y);
                         if (health > my_health) {

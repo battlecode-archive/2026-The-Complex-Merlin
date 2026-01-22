@@ -28,11 +28,11 @@ public class MoreKings {
     public static void build_king_if_good() throws Exception {
         RobotController rc = Unit.rc;
         if (rc.getRoundNum() > 1200 && Unit.num_kings >= 2) return;
-        MapLocation loc = rc.getLocation();
-        if((rc.getRoundNum() > 1975 && Unit.num_kings < 5)
-                || Unit.new_king_location != null) {
-            if(Unit.new_king_location != null) {
-                rc.setIndicatorLine(rc.getLocation(), Unit.new_king_location, 0, 0, 255);
+        var loc = rc.getLocation();
+        var new_king_loc = Unit.new_king_location;
+        if ((rc.getRoundNum() > 1975 && Unit.num_kings < 2) || new_king_loc != null && new_king_loc.isAdjacentTo(loc)) {
+            if (new_king_loc != null) {
+                rc.setIndicatorLine(rc.getLocation(), new_king_loc, 0, 0, 255);
             }
             Direction[] directions = Unit.directions;
             int buffer = predicted_cheese_difference();
@@ -62,6 +62,7 @@ public class MoreKings {
     }
 
     public static MapLocation furthest_mine() {
+        var kings = Unit.kings;
         MapLocation furthest_mine = null;
         int bestdist = -1;
         for (int i = 0; i < Unit.mines.length(); i++) {
@@ -72,7 +73,10 @@ public class MoreKings {
             int closest_dist = 10000;
             for(int j = 0; j < 5; j++) {
                 if(Unit.kings[j] == null) continue;
-                closest_dist = Math.min(closest_dist, Unit.kings[j].distanceSquaredTo(mine));
+                int dist = kings[j].distanceSquaredTo(mine);
+                if (dist < closest_dist) {
+                    closest_dist = dist;
+                }
             }
             if(closest_dist > bestdist) {
                 furthest_mine = mine;

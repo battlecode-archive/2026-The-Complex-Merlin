@@ -159,8 +159,8 @@ public class KingMicro {
                 }
             }
         }
-        int turns_left_to_live = rc.getGlobalCheese() / 2;
-        if(closest_cheese != null && Math.sqrt(closest_cheese.distanceSquaredTo(loc) * 4) < turns_left_to_live) {
+
+        if (closest_cheese != null) {
             Unit.nav.move(closest_cheese);
         }
     }

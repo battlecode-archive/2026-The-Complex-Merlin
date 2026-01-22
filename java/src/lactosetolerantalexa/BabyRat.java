@@ -140,7 +140,6 @@ public class BabyRat {
                 }
 
                 if (most > 100) {
-                    Unit.debug("Go pick up", best);
                     if (!rc.canSenseLocation(best) && rc.canTurn()) {
                         rc.turn(my_loc.directionTo(best));
                     }
@@ -152,9 +151,6 @@ public class BabyRat {
                         if (rc.canSenseLocation(best)) {
                             if (rc.canCarryRat(best)) {
                                 rc.carryRat(best);
-                                Unit.debug("Pick up", best);
-                            } else {
-                                Unit.debug("Cannot pick up :(");
                             }
                         } else if (rc.canTurn()) {
                             rc.turn(my_loc.directionTo(best));

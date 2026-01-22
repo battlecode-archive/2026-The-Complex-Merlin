@@ -82,7 +82,6 @@ public class Unit {
         Rng.init_xss();
 
         Sensing.sense(false);
-        Stats.update();
         Bfs.compute_pass();
 
         if (rc.getType() == UnitType.RAT_KING) {
@@ -101,12 +100,12 @@ public class Unit {
                 System.out.println("GameActionException");
                 e.printStackTrace();
                 rc.setTimelineMarker("GameActionException", 255, 0, 0);
-                rc.resign();
+//                rc.resign();
             } catch (Exception e) {
                 System.out.println("Exception");
                 e.printStackTrace();
                 rc.setTimelineMarker("Exception", 255, 0, 0);
-                rc.resign();
+//                rc.resign();
             } finally {
                 debug(rc.getRawCheese());
                 if (rc.getRoundNum() != round) {
