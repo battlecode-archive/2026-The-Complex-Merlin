@@ -121,94 +121,12 @@ public class Bfs {
         MapLocation loc = rc.getLocation();
         int x = loc.x, y = loc.y;
         long pass0 = 0, pass1 = 0, pass_ignore_dirt0 = 0, pass_ignore_dirt1 = 0;
-        int a9 = 0b111111111, shift = x + 59 - Unit.W;
-        String s;
-        if (shift >= 0) {
-            switch (y) {
-                default:
-                    s = pass[y - 4].toString().replace('3', '0');
-                    pass0 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) >>> shift & a9) << 4;
-                    pass_ignore_dirt0 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) >>> shift & a9) << 4;
-                case 3:
-                    s = pass[y - 3].toString().replace('3', '0');
-                    pass0 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) >>> shift & a9) << 14;
-                    pass_ignore_dirt0 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) >>> shift & a9) << 14;
-                case 2:
-                    s = pass[y - 2].toString().replace('3', '0');
-                    pass0 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) >>> shift & a9) << 24;
-                    pass_ignore_dirt0 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) >>> shift & a9) << 24;
-                case 1:
-                    s = pass[y - 1].toString().replace('3', '0');
-                    pass0 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) >>> shift & a9) << 34;
-                    pass_ignore_dirt0 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) >>> shift & a9) << 34;
-                case 0:
-                    s = pass[y].toString().replace('3', '0');
-                    pass0 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) >>> shift & a9) << 44;
-                    pass_ignore_dirt0 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) >>> shift & a9) << 44;
-            }
-            switch (Unit.H - y) {
-                default:
-                    s = pass[y + 4].toString().replace('3', '0');
-                    pass1 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) >> shift & a9) << 20;
-                    pass_ignore_dirt1 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) >> shift & a9) << 20;
-                case 4:
-                    s = pass[y + 3].toString().replace('3', '0');
-                    pass1 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) >> shift & a9) << 10;
-                    pass_ignore_dirt1 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) >> shift & a9) << 10;
-                case 3:
-                    s = pass[y + 2].toString().replace('3', '0');
-                    pass1 |= Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) >>> shift & a9;
-                    pass_ignore_dirt1 |= Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) >>> shift & a9;
-                case 2:
-                    s = pass[y + 1].toString().replace('3', '0');
-                    pass0 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) >>> shift & a9) << 54;
-                    pass_ignore_dirt0 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) >>> shift & a9) << 54;
-                case 1:
-            }
-        } else {
-            shift *= -1;
-            switch (y) {
-                default:
-                    s = pass[y - 4].toString().replace('3', '0');
-                    pass0 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) << shift & a9) << 4;
-                    pass_ignore_dirt0 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) << shift & a9) << 4;
-                case 3:
-                    s = pass[y - 3].toString().replace('3', '0');
-                    pass0 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) << shift & a9) << 14;
-                    pass_ignore_dirt0 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) << shift & a9) << 14;
-                case 2:
-                    s = pass[y - 2].toString().replace('3', '0');
-                    pass0 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) << shift & a9) << 24;
-                    pass_ignore_dirt0 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) << shift & a9) << 24;
-                case 1:
-                    s = pass[y - 1].toString().replace('3', '0');
-                    pass0 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) << shift & a9) << 34;
-                    pass_ignore_dirt0 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) << shift & a9) << 34;
-                case 0:
-                    s = pass[y].toString().replace('3', '0');
-                    pass0 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) << shift & a9) << 44;
-                    pass_ignore_dirt0 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) << shift & a9) << 44;
-            }
-            switch (Unit.H - y) {
-                default:
-                    s = pass[y + 4].toString().replace('3', '0');
-                    pass1 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) >> shift & a9) << 20;
-                    pass_ignore_dirt1 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) >> shift & a9) << 20;
-                case 4:
-                    s = pass[y + 3].toString().replace('3', '0');
-                    pass1 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) >> shift & a9) << 10;
-                    pass_ignore_dirt1 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) >> shift & a9) << 10;
-                case 3:
-                    s = pass[y + 2].toString().replace('3', '0');
-                    pass1 |= Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) << shift & a9;
-                    pass_ignore_dirt1 |= Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) << shift & a9;
-                case 2:
-                    s = pass[y + 1].toString().replace('3', '0');
-                    pass0 |= (Long.reverse(Long.parseLong(s.replace('2', '0'), 2)) << shift & a9) << 54;
-                    pass_ignore_dirt0 |= (Long.reverse(Long.parseLong(s.replace('2', '1'), 2)) << shift & a9) << 54;
-                case 1:
-            }
-        }
+        long[] vision = TileManager.get_vision();
+        long seen0 = vision[0], seen1 = vision[1], dirt0 = vision[2], dirt1 = vision[3], wall0 = vision[4], wall1 = vision[5];
+        pass_ignore_dirt0 = seen0 & ~wall0;
+        pass_ignore_dirt1 = seen1 & ~wall1;
+        pass0 = pass_ignore_dirt0 & ~dirt0;
+        pass1 = pass_ignore_dirt1 & ~dirt1;
 
         Bfs.raw_pass0 = pass0;
         Bfs.raw_pass1 = pass1;

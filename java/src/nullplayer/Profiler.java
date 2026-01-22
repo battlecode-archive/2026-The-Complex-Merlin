@@ -1,7 +1,6 @@
 package nullplayer;
 
 import battlecode.common.Clock;
-import lactosetolerantalexa.Unit;
 
 public class Profiler {
     public static int start;

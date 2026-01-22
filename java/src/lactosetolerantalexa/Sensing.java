@@ -13,13 +13,17 @@ public class Sensing {
         StringBuilder[] has_mine = Symmetry.has_mine;
         int W = Unit.W, H = Unit.H;
         int half_W_minus_1 = W / 2 - 1, half_H_minus_1 = H / 2 - 1;
+        long[] t_seen = TileManager.seen, t_dirt = TileManager.dirt, t_wall = TileManager.wall;
 
         if (basic) {
             for (int i = map_infos.length; --i >= 0;) {
                 MapInfo map_info = map_infos[i];
                 MapLocation loc = map_info.getMapLocation();
                 int x = loc.x, y = loc.y;
+                long bit = 1L << x;
+                t_seen[y] |= bit;
                 if (map_info.isPassable()) {
+                    t_dirt[y] &= ~bit;
                     if (map_info.hasCheeseMine()) {
                         int half_x = x >>> 1, half_y = y >>> 1;
                         char c = (char) (half_x << 5 | half_y);
@@ -73,9 +77,11 @@ public class Sensing {
                 } else if (map_info.isDirt()) {
                     pass[y].setCharAt(x, '2');
                     has_mine[y].setCharAt(x, '2');
+                    t_dirt[y] |= bit;
                 } else {
                     pass[y].setCharAt(x, '3');
                     has_mine[y].setCharAt(x, '2');
+                    t_wall[y] |= bit;
                 }
                 seen[y].setCharAt(x, '1');
             }
@@ -94,7 +100,10 @@ public class Sensing {
                 MapInfo map_info = map_infos[i];
                 MapLocation loc = map_info.getMapLocation();
                 int x = loc.x, y = loc.y;
+                long bit = 1L << x;
+                t_seen[y] |= bit;
                 if (map_info.isPassable()) {
+                    t_dirt[y] &= ~bit;
                     if (map_info.hasCheeseMine()) {
                         int half_x = x >>> 1, half_y = y >>> 1;
                         char c = (char) (half_x << 5 | half_y);
@@ -160,9 +169,11 @@ public class Sensing {
                 } else if (map_info.isDirt()) {
                     pass[y].setCharAt(x, '2');
                     has_mine[y].setCharAt(x, '2');
+                    t_dirt[y] |= bit;
                 } else {
                     pass[y].setCharAt(x, '3');
                     has_mine[y].setCharAt(x, '2');
+                    t_wall[y] |= bit;
                 }
                 seen[y].setCharAt(x, '1');
             }
