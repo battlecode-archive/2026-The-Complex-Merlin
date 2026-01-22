@@ -13,7 +13,9 @@ public class BabyRat {
         RobotController rc = Unit.rc;
         MapLocation my_loc = rc.getLocation();
 
+        Profiler.start();
         Symmetry.update();
+        Profiler.end(850);
         Communications.read_array();
         SqueakManager.update();
 

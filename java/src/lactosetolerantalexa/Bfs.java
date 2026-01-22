@@ -788,23 +788,20 @@ public class Bfs {
      * ~800 bytecode
      */
     public static void compute_pass() {
-        RobotController rc = Unit.rc;
-        StringBuilder[] pass = Unit.pass;
-        MapLocation loc = rc.getLocation();
+        var rc = Unit.rc;
+        var loc = rc.getLocation();
         int x = loc.x, y = loc.y;
-        long pass0 = 0, pass1 = 0, pass_ignore_dirt0 = 0, pass_ignore_dirt1 = 0;
         long[] vision = TileManager.get_vision();
         long seen0 = vision[0], seen1 = vision[1], dirt0 = vision[2], dirt1 = vision[3], wall0 = vision[4], wall1 = vision[5];
-        pass_ignore_dirt0 = seen0 & ~wall0;
-        pass_ignore_dirt1 = seen1 & ~wall1;
-        pass0 = pass_ignore_dirt0 & ~dirt0;
-        pass1 = pass_ignore_dirt1 & ~dirt1;
+        long pass_ignore_dirt0 = seen0 & ~wall0;
+        long pass_ignore_dirt1 = seen1 & ~wall1;
+        long pass0 = pass_ignore_dirt0 & ~dirt0;
+        long pass1 = pass_ignore_dirt1 & ~dirt1;
 
         Bfs.raw_pass0 = pass0;
         Bfs.raw_pass1 = pass1;
 
-        final long ADJ = 0b111000000011100000001110000000000000000000000000000000000000L;
-        clear = (pass0 & ADJ) == ADJ;
+        clear = (pass0 & 0xE0380E000000000L) == 0xE0380E000000000L;
 
         RobotInfo[] ally_infos = Unit.ally_infos;
         long ally0 = 0, ally1 = 0;

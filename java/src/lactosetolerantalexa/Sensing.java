@@ -15,8 +15,8 @@ public class Sensing {
         int half_W_minus_1 = W / 2 - 1, half_H_minus_1 = H / 2 - 1;
         long[] t_seen = TileManager.seen, t_dirt = TileManager.dirt, t_wall = TileManager.wall;
 
-        if (basic) {
-            for (int i = map_infos.length; --i >= 0;) {
+        if (basic) { 
+            for (int i = map_infos.length; --i >= 0; ) {
                 MapInfo map_info = map_infos[i];
                 MapLocation loc = map_info.getMapLocation();
                 int x = loc.x, y = loc.y;
@@ -24,68 +24,17 @@ public class Sensing {
                 t_seen[y] |= bit;
                 if (map_info.isPassable()) {
                     t_dirt[y] &= ~bit;
-                    if (map_info.hasCheeseMine()) {
-                        int half_x = x >>> 1, half_y = y >>> 1;
-                        char c = (char) (half_x << 5 | half_y);
-                        String s = String.valueOf(c);
-                        int idx = mines.indexOf(s);
-                        if (idx == -1) {
-                            idx = mines_queue.indexOf(s);
-                            if (idx == -1) {
-                                mines_queue.append(c);
-
-                                int oppx, oppy;
-                                switch (Symmetry.symmetry) {
-                                    case 0:
-                                    case 3:
-                                        // Rotational
-                                        oppx = half_W_minus_1 - half_x;
-                                        oppy = half_H_minus_1 - half_y;
-                                        c = (char) (oppx << 5 | oppy);
-                                        s = String.valueOf(c);
-                                        if (mines.indexOf(s) == -1 && mines_queue.indexOf(s) == -1) {
-                                            Exploration.queue.append(c);
-                                        }
-                                        break;
-                                    case 1:
-                                        // Vertical
-                                        oppy = half_H_minus_1 - half_y;
-                                        c = (char) (half_x << 5 | oppy);
-                                        s = String.valueOf(c);
-                                        if (mines.indexOf(s) == -1 && mines_queue.indexOf(s) == -1) {
-                                            Exploration.queue.append(c);
-                                        }
-                                        break;
-                                    case 2:
-                                        // Horizontal
-                                        oppx = half_W_minus_1 - half_x;
-                                        c = (char) (oppx << 5 | half_y);
-                                        s = String.valueOf(c);
-                                        if (mines.indexOf(s) == -1 && mines_queue.indexOf(s) == -1) {
-                                            Exploration.queue.append(c);
-                                        }
-                                }
-                            }
-                        } else {
-                            mines_visit_time[idx] = rc.getRoundNum();
-                        }
-                        has_mine[y].setCharAt(x, '1');
-                    } else {
-                        has_mine[y].setCharAt(x, '2');
-                    }
                     pass[y].setCharAt(x, '1');
                 } else if (map_info.isDirt()) {
                     pass[y].setCharAt(x, '2');
-                    has_mine[y].setCharAt(x, '2');
                     t_dirt[y] |= bit;
                 } else {
                     pass[y].setCharAt(x, '3');
-                    has_mine[y].setCharAt(x, '2');
                     t_wall[y] |= bit;
                 }
                 seen[y].setCharAt(x, '1');
             }
-        } else {
+        } else { 
             var has_trap = false;
             for (int i = cheeses.length(); --i >= 0; ) {
                 int hash = cheeses.charAt(i);
@@ -95,7 +44,7 @@ public class Sensing {
                     cheeses.deleteCharAt(i);
                 }
             }
-
+            
             for (int i = map_infos.length; --i >= 0; ) {
                 MapInfo map_info = map_infos[i];
                 MapLocation loc = map_info.getMapLocation();
@@ -153,27 +102,20 @@ public class Sensing {
                     } else {
                         has_mine[y].setCharAt(x, '2');
                     }
-                    pass[y].setCharAt(x, '1');
-
-                    if (map_info.getCheeseAmount() > 0) {
-                        rc.setIndicatorLine(loc, rc.getLocation(), 255, 255, 255);
-                        char c = (char) (x << 6 | y);
-                        if (cheeses.indexOf(String.valueOf(c)) == -1) {
-                            cheeses.append(c);
-                        }
-                    }
 
                     if (map_info.getTrap() == TrapType.RAT_TRAP) {
                         has_trap = true;
                     }
+                    
+                    pass[y].setCharAt(x, '1');
                 } else if (map_info.isDirt()) {
                     pass[y].setCharAt(x, '2');
-                    has_mine[y].setCharAt(x, '2');
                     t_dirt[y] |= bit;
+                    has_mine[y].setCharAt(x, '2');
                 } else {
                     pass[y].setCharAt(x, '3');
-                    has_mine[y].setCharAt(x, '2');
                     t_wall[y] |= bit;
+                    has_mine[y].setCharAt(x, '2');
                 }
                 seen[y].setCharAt(x, '1');
             }

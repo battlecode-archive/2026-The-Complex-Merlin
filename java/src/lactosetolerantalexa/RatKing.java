@@ -14,7 +14,7 @@ public class RatKing {
             Unit.num_kings = 1;
         }
 
-        Symmetry.update_king();
+        Symmetry.update();
         Communications.read_array();
         ChunkManager.update_from_array();
         Communications.read_squeaks();
