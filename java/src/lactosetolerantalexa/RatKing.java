@@ -113,9 +113,9 @@ public class RatKing {
         } else {
             if(rc.getGlobalCheese() <= 80) {
                 KingMicro.do_micro();
-            }
 
-            KingMicro.hunt_cheese();
+                KingMicro.hunt_cheese();
+            }
 
             if(rc.getHealth() < 75 && rc.getCurrentRatCost() >= 30 && rc.getGlobalCheese() > 200) {
                 Unit.i_will_die_for_the_greater_good = true;
