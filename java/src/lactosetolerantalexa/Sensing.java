@@ -2015,6 +2015,13 @@ public class Sensing {
                     }
                 }
 
+                if (map_info.getCheeseAmount() > 0) {
+                    char c = (char) (x << 6 | y);
+                    if (cheeses.indexOf(String.valueOf(c)) == -1) {
+                        cheeses.append(c);
+                    }
+                }
+
                 pass[y].setCharAt(x, '1');
             } else if (map_info.isDirt()) {
                 pass[y].setCharAt(x, '2');
