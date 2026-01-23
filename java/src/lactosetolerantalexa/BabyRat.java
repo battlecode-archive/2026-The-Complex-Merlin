@@ -40,7 +40,6 @@ public class BabyRat {
         AttackCat.detect_cats();
 
         Communications.broadcast_queue();
-        Symmetry.update_mines();
 
         ChunkManager.update_from_array();
         ChunkManager.update();
