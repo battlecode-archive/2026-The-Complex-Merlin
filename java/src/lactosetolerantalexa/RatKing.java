@@ -4,6 +4,9 @@ import battlecode.common.*;
 
 public class RatKing {
     public static void run() throws Exception {
+        Sensing.king_sense();
+        Bfs.compute_pass();
+
         RobotController rc = Unit.rc;
         MapLocation loc = rc.getLocation();
 
@@ -14,7 +17,7 @@ public class RatKing {
             Unit.num_kings = 1;
         }
 
-        Symmetry.update_king();
+        Symmetry.update();
         Communications.read_array();
         ChunkManager.update_from_array();
         Communications.read_squeaks();
