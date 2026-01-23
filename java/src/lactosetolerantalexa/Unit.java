@@ -48,6 +48,7 @@ public class Unit {
 
     Unit(RobotController rc) throws Exception {
         Unit.rc = rc;
+//        if(rc.getType() == UnitType.RAT_KING) nav = new Bug0Greedy();
         Rng.seed();
         int W = rc.getMapWidth();
         int H = rc.getMapHeight();

@@ -96,6 +96,8 @@ public class Sensing {
                 }
             }
 
+            var mines_seen = EconHeuristic.mines_seen;
+
             for (int i = map_infos.length; --i >= 0; ) {
                 MapInfo map_info = map_infos[i];
                 MapLocation loc = map_info.getMapLocation();
@@ -108,6 +110,10 @@ public class Sensing {
                         int half_x = x >>> 1, half_y = y >>> 1;
                         char c = (char) (half_x << 5 | half_y);
                         String s = String.valueOf(c);
+
+                        int idx2 = mines_seen.indexOf(s);
+                        if(idx2 == -1) mines_seen.append(s);
+
                         int idx = mines.indexOf(s);
                         if (idx == -1) {
                             idx = mines_queue.indexOf(s);

@@ -28,20 +28,25 @@ public class Exploration {
             BabyRat.safe_journey = true;
             if (Economy.dissatisfaction <= 30 &&
                     !(rc.getRoundNum() <= 150 && rc.getGlobalCheese() >= 1500)) {
+//                var mines_difficulty = EconHeuristic.mines_difficulty;
+//                var mines_visit_amount = EconHeuristic.mines_visit_amount;
+                var mines = Unit.mines;
+                var mines_visit_time = Unit.mines_visit_time;
+
                 int cnt = 0;
-                for (int i = 0; i < Unit.mines.length(); i++) {
-                    if (rc.getRoundNum() - Unit.mines_visit_time[i] >= 30) {
+                for (int i = 0; i < mines.length(); i++) {
+                    if (rc.getRoundNum() - mines_visit_time[i] >= 30) {
                         cnt++;
                     }
                 }
                 if (cnt > 0) {
                     int num = (Rng.xss() % cnt) + 1;
-                    for (int i = 0; i < Unit.mines.length(); i++) {
-                        if (rc.getRoundNum() - Unit.mines_visit_time[i] >= 30) {
+                    for (int i = 0; i < mines.length(); i++) {
+                        if (rc.getRoundNum() - mines_visit_time[i] >= 30) {
                             num--;
                         }
                         if (num == 0) {
-                            int hash = Unit.mines.charAt(i);
+                            int hash = mines.charAt(i);
                             int x = hash >>> 5 << 1;
                             int y = (hash & 31) << 1;
                             Unit.explore_target = new MapLocation(x, y);
@@ -70,6 +75,8 @@ public class Exploration {
     }
 
     public static MapLocation initial_target(int rat_index) {
+        if(Unit.rc.getRoundNum() > 500) return random_target();
+
         MapLocation loc = Unit.rc.getLocation();
         int x = loc.x, y = loc.y, W = Unit.W, H = Unit.H;
         switch (rat_index) {

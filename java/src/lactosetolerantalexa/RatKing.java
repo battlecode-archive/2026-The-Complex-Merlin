@@ -19,12 +19,40 @@ public class RatKing {
         ChunkManager.update_from_array();
         Communications.read_squeaks();
 
+//        for (int i = 0; i < Unit.mines.length(); i++) {
+//            int hash = Unit.mines.charAt(i);
+//            int x = hash >>> 5 << 1;
+//            int y = (hash & 31) << 1;
+//            rc.setIndicatorLine(loc, new MapLocation(x, y), 255, 255, 0);
+//        }
+
+        for (int i = 0; i < EconHeuristic.difficult_locs.length(); i++) {
+            int hash = EconHeuristic.difficult_locs.charAt(i);
+            int x = hash >>> 5 << 1;
+            int y = (hash & 31) << 1;
+            rc.setIndicatorLine(loc, new MapLocation(x, y), 255, 255, 0);
+        }
+
+        Unit.i_will_die_for_the_greater_good = false;
+        int firstking = 0;
+        for(int i = 0; i < 5; i++) {
+            if(Unit.kings[i] != null) {
+                firstking = i;
+                break;
+            }
+        }
+        if(rc.getRoundNum() < 1850 && rc.getGlobalCheese() < 250 && Unit.king_index == firstking && Unit.num_kings > 1) {
+            Unit.i_will_die_for_the_greater_good = true;
+        }
+        if(rc.getRoundNum() < 1850 && rc.getHealth() < 75 && rc.getCurrentRatCost() >= 30 && rc.getGlobalCheese() > 200) {
+            Unit.i_will_die_for_the_greater_good = true;
+        }
         if(Unit.i_will_die_for_the_greater_good && Unit.num_kings > 1) {
             rc.disintegrate();
         }
-        Unit.i_will_die_for_the_greater_good = false;
 
         rc.writeSharedArray(61, 0);
+        rc.writeSharedArray(62, 0);
 
         if(!MoreKings.right_time()) {
             rc.writeSharedArray(60, 0);
@@ -111,23 +139,61 @@ public class RatKing {
                 Spawning.enemy_defence_spawn(closest_enemy);
             }
         } else {
-            if(rc.getGlobalCheese() <= 80) {
+            if(rc.getGlobalCheese() <= 100) {
                 KingMicro.do_micro();
 
                 KingMicro.hunt_cheese();
             }
 
-            if(rc.getHealth() < 75 && rc.getCurrentRatCost() >= 30 && rc.getGlobalCheese() > 200) {
-                Unit.i_will_die_for_the_greater_good = true;
-            }
-
-            var candidate = MoreKings.furthest_mine();
             /*if (Unit.num_kings < (rc.getRoundNum() >= 1200 ? 2 : 5) && candidate != null && candidate.distanceSquaredTo(rc.getLocation()) > 100) {
                 Communications.write_loc(candidate, 60);
-            } else */if (MoreKings.right_time() || Unit.i_will_die_for_the_greater_good) {
-                if (Unit.new_king_location != null) {
-                    candidate = Unit.new_king_location;
+            } else */
+            if (MoreKings.right_time() || Unit.i_will_die_for_the_greater_good) {
+                MapLocation candidate = null;
+
+                MapLocation newkingloc = Unit.new_king_location;
+                if (newkingloc != null) {
+                    boolean fails = false;
+                    for(int j = 0; j < 5; j++) {
+                        MapLocation king = Unit.kings[j];
+                        if(king == null) continue;
+                        if(newkingloc.isWithinDistanceSquared(king, 25)) {
+                            fails = true;
+                            break;
+                        }
+                    }
+                    if(!fails) candidate = newkingloc;
                 }
+
+                if(candidate == null) {
+                    var difficult_locs = EconHeuristic.difficult_locs;
+                    for(int i = difficult_locs.length() - 1; --i >= 0; ) {
+                        int hash = difficult_locs.charAt(i);
+                        int x = hash >>> 5 << 1;
+                        int y = (hash & 31) << 1;
+                        MapLocation difficult_loc = new MapLocation(x, y);
+                        boolean fails = false;
+                        for(int j = 0; j < 5; j++) {
+                            MapLocation king = Unit.kings[j];
+                            rc.setIndicatorLine(loc, king, 255, 0, 0);
+                            if(king == null) continue;
+                            if(difficult_loc.isWithinDistanceSquared(king, 25)) {
+                                difficult_locs.deleteCharAt(i);
+                                fails = true;
+                                break;
+                            }
+                        }
+                        if(!fails) {
+                            candidate = difficult_loc;
+                            break;
+                        }
+                    }
+                }
+
+                if(candidate == null) {
+                    candidate = MoreKings.furthest_mine();
+                }
+
                 if (candidate != null) {
                     boolean fails = false;
                     for (int i = 0; i < 5; i++) {
@@ -160,6 +226,7 @@ public class RatKing {
                             }
                         }
                     }
+                    rc.setIndicatorLine(loc, candidate, 0, 0, 255);
                     Communications.write_loc(candidate, 60);
                 }
             } else {

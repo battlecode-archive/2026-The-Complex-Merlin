@@ -464,13 +464,15 @@ public class Spawning {
         if (cost > 100) return;
         int num_rounds = rc.getRoundNum();
         for(int i = 0; i < 4; i++) {
-            if(cost <= 30 + (i * 10) && cheese >= (1875 - (num_rounds)) + (i * 42)
+            int budget = Math.max(750, (1875 - (num_rounds)) + (i * 42));
+            if(cost <= 30 + (i * 10) && cheese >= budget
                     && num_rounds >= 125 + (i * 4)) {
                 good_to_spawn = true;
             }
         }
         for(int i = 4; i <= 12; i++) {
-            if(cost <= 30 + (i * 10) && cheese >= (1875 - (num_rounds)) + (i * 42)
+            int budget = Math.max(750, (1875 - (num_rounds)) + (i * 42));
+            if(cost <= 30 + (i * 10) && cheese >= budget
                     && num_rounds >= 125 + (i * 4)
                     && Unit.mines.length() > 2 + (i / 2)) {
                 good_to_spawn = true;

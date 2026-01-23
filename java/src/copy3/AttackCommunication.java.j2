@@ -1,0 +1,101 @@
+package lactosetolerantalexa;
+
+import battlecode.common.*;
+
+public class AttackCommunication {
+    public static void squeak_em_info() throws Exception {
+        if (!SqueakManager.can_squeak) return;
+
+        var rc = Unit.rc;
+        var enemy_infos = rc.senseNearbyRobots(-1, rc.getTeam().opponent());
+        int len = enemy_infos.length;
+        if (len > 0) {
+            int index = Rng.xss() % len;
+            var enemy_info = enemy_infos[index];
+            if (enemy_info.getType() == UnitType.RAT_KING) {
+                // Check the next one
+                if (index + 1 == len) {
+                    index = 0;
+                } else {
+                    ++index;
+                }
+                enemy_info = enemy_infos[index];
+                if (enemy_info.getType() == UnitType.RAT_KING) {
+                    // Bruh
+                    return;
+                }
+            }
+            var e_loc = enemy_info.getLocation();
+
+            // Bits 0 and 1 are both set to 1 to mark this as a squeak about enemy
+            int msg = 3;
+            // Next 3 bits store direction
+            int ord = rc.getDirection().ordinal();
+            msg |= ord << 2;
+            var loc = rc.getLocation();
+            int e_loc_index = switch (ord) { {% for i in range(8) %}
+                case {{ i }} -> switch (e_loc.x - loc.x) { {% for dx in range(-4, 5) %}{% if sensible_has_dx(i, dx) %}
+                    case {{ dx }} -> switch (e_loc.y - loc.y) { {% for dy in range(-4, 5) %}{% if (dx, dy) in SENSIBLE[i] %}
+                        case {{ dy }} -> {{ SENSIBLE[i].index((dx, dy)) }};{% endif %}{% endfor %}
+                        default -> -1;
+                    };{% endif %}{% endfor %}
+                    default -> -1;
+                };{% endfor %}
+                default -> -1;
+            };
+
+            // TODO: inline after testing
+            if (e_loc_index == -1) {
+                throw new Exception("Impossible");
+            }
+            // Next 5 bits store location
+            msg |= e_loc_index << 5;
+            // Next 12 bits store ID :(
+            msg |= enemy_info.getID() << 10;
+            // Next 7 bits store health
+            msg |= enemy_info.getHealth() << 22;
+            // Next 3 bits store direction
+            msg |= enemy_info.getDirection().ordinal() << 29;
+
+            rc.squeak(msg);
+        }
+    }
+
+    public static void read_squeaks() throws Exception {
+        var msgs = SqueakManager.msgs;
+        var ids = Combat.ids;
+        var em_infos = Combat.em_infos;
+        int n_enemies = Combat.n_enemies;
+        for (int i = SqueakManager.seen.length(); --i >= 0;) {
+            var msg = msgs[i];
+            int content = msg.getBytes();
+            if ((content & 3) == 3) {
+                var loc = msg.getSource();
+                int ord = content >> 2 & 7;
+                int index = content >> 5 & 31;
+                loc = switch (ord) { {% for i in range(8) %}
+                    {% if i < 7 %}case {{ i }}{% else %}default{% endif %} -> switch (index) { {% for j in range(len(SENSIBLE[i]) - 1, -1, -1) %}
+                        {% if j %}case {{ j }}{% else %}default{% endif %} -> loc.translate({{ SENSIBLE[i][j][0] }}, {{ SENSIBLE[i][j][1] }});{% endfor %}
+                    };{% endfor %}
+                };
+                char id = (char) (content >> 10 & 4095);
+                int health = content >> 22 & 127;
+                var dir = switch (content >> 29 & 7) { {% for i in range(8) %}
+                    {% if i < 7 %}case {{ i }}{% else %}default{% endif %} -> Direction.{{ name[i] }};{% endfor %}
+                };
+
+                int idx = ids.indexOf(String.valueOf(id));
+                switch (idx) {
+                    default:
+                        em_infos[idx] = new EnemyMicroInfo(loc, dir, health);
+                        break;
+                    case -1:
+                        em_infos[n_enemies++] = new EnemyMicroInfo(loc, dir, health);
+                        ids.append(id);
+                }
+            }
+        }
+
+        Combat.n_enemies = n_enemies;
+    }
+}
