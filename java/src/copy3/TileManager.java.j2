@@ -1,0 +1,44 @@
+package lactosetolerantalexa;
+
+public class TileManager {
+    public static long[] seen = new long[60], dirt = new long[60], wall = new long[60];
+
+    public static long[] get_vision() {
+        var loc = Unit.rc.getLocation();
+        int x = loc.x, y = loc.y;
+        long[] seen = TileManager.seen, dirt = TileManager.dirt, wall = TileManager.wall;
+        long seen0 = 0, seen1 = 0, dirt0 = 0, dirt1 = 0, wall0 = 0, wall1 = 0;
+        long a9 = 0x1FF;
+        if (x >= 4) {
+            int shift = x - 4;
+            switch (y) { {% for i in range(4, -1, -1) %}
+                {% if i == 4 %}default:{% else %}case {{ i }}:{% endif %}
+                    seen0 |= (seen[y{% if i %} - {{ i }}{% endif %}] >>> shift & a9) << {{ 44 - i * 10 }};
+                    dirt0 |= (dirt[y{% if i %} - {{ i }}{% endif %}] >>> shift & a9) << {{ 44 - i * 10 }};
+                    wall0 |= (wall[y{% if i %} - {{ i }}{% endif %}] >>> shift & a9) << {{ 44 - i * 10 }};{% endfor %}
+            }
+            switch (Unit.H - y) { {% for i in range(4, -1, -1) %}
+                {% if i == 4 %}default{% else %}case {{ i + 1 }}{% endif %}:{% if i %}{% set s = 44 + i * 10 %}
+                    seen{{ s // 64 }} |= (seen[y + {{ i }}] >>> shift & a9){% if s % 64 %} << {{ s % 64 }}{% endif %};
+                    dirt{{ s // 64 }} |= (dirt[y + {{ i }}] >>> shift & a9){% if s % 64 %} << {{ s % 64 }}{% endif %};
+                    wall{{ s // 64 }} |= (wall[y + {{ i }}] >>> shift & a9){% if s % 64 %} << {{ s % 64 }}{% endif %};{% endif %}{% endfor %}
+            }
+        } else {
+            int shift = 4 - x;
+            switch (y) { {% for i in range(4, -1, -1) %}
+                {% if i == 4 %}default:{% else %}case {{ i }}:{% endif %}
+                    seen0 |= (seen[y{% if i %} - {{ i }}{% endif %}] << shift & a9) << {{ 44 - i * 10 }};
+                    dirt0 |= (dirt[y{% if i %} - {{ i }}{% endif %}] << shift & a9) << {{ 44 - i * 10 }};
+                    wall0 |= (wall[y{% if i %} - {{ i }}{% endif %}] << shift & a9) << {{ 44 - i * 10 }};{% endfor %}
+            }
+            switch (Unit.H - y) { {% for i in range(4, -1, -1) %}
+                {% if i == 4 %}default{% else %}case {{ i + 1 }}{% endif %}:{% if i %}{% set s = 44 + i * 10 %}
+                    seen{{ s // 64 }} |= (seen[y + {{ i }}] << shift & a9){% if s % 64 %} << {{ s % 64 }}{% endif %};
+                    dirt{{ s // 64 }} |= (dirt[y + {{ i }}] << shift & a9){% if s % 64 %} << {{ s % 64 }}{% endif %};
+                    wall{{ s // 64 }} |= (wall[y + {{ i }}] << shift & a9){% if s % 64 %} << {{ s % 64 }}{% endif %};{% endif %}{% endfor %}
+            }
+        }
+
+        return new long[]{seen0, seen1, dirt0, dirt1, wall0, wall1};
+    }
+}

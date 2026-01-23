@@ -137,9 +137,11 @@ public class KingMicro {
         MapLocation closest_cheese = null;
         int closest_dist = 10000;
         for(MapInfo map_info : map_infos) {
+            if(!map_info.isPassable()) continue;
             if(map_info.getCheeseAmount() > 0) {
                 MapLocation cur = map_info.getMapLocation();
                 int dist = cur.distanceSquaredTo(loc);
+                if(dist <= 25 && rc.canMove(loc.directionTo(cur))) dist -= 10;
                 if(dist < closest_dist) {
                     closest_dist = dist;
                     closest_cheese = cur;
@@ -161,7 +163,23 @@ public class KingMicro {
         }
 
         if (closest_cheese != null) {
-            Unit.nav.move(closest_cheese);
+            rc.setIndicatorLine(loc, closest_cheese, 255, 255, 0);
+            Direction best = null;
+            int bestscore = 10000;
+            for (int i = 8; --i >= 0; ) {
+                Direction dir = Unit.directions[i];
+                if (rc.canMove(dir)) {
+                    MapLocation cur = loc.add(dir);
+                    int score = cur.distanceSquaredTo(closest_cheese);
+                    if (score < bestscore) {
+                        bestscore = score;
+                        best = dir;
+                    }
+                }
+            }
+            if (best != null) {
+                rc.move(best);
+            }
         }
     }
 }

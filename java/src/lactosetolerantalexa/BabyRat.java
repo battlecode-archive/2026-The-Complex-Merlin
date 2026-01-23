@@ -41,6 +41,8 @@ public class BabyRat {
         AttackCat.detect_cats();
 
         Communications.broadcast_queue();
+//        EconHeuristic.update_heuristic();
+        Symmetry.update_mines();
 
         ChunkManager.update_from_array();
         ChunkManager.update();
@@ -76,16 +78,27 @@ public class BabyRat {
         } else {
             cheese_limit += Math.min(100, (rc.getGlobalCheese() - 2500) / 20);
             cheese_limit -= Math.max(0, (500 - rc.getGlobalCheese()) / 10);
-            cheese_limit += cheeses.length() * 3;
+            if (cheese_limit < 0) {
+                cheese_limit = 0;
+            }
+            cheese_limit += cheeses.length() * 7;
             if (!rc.isCooperation()) {
                 cheese_limit -= Math.max(0, (int) ((100 - rc.getHealth()) * 0.6));
             }
             if (cheese_limit < 20) {
                 cheese_limit = 20;
             }
+
+            if(rc.getGlobalCheese() < 150 && cheese_limit > 40) {
+                cheese_limit = 40;
+            }
+            if(rc.getGlobalCheese() < 500 && cheese_limit > 100) {
+                cheese_limit = 100;
+            }
             if (cheese_limit > 200) {
                 cheese_limit = 200;
             }
+
         }
         if (!Unit.mines_queue.isEmpty()) {
             cheese_limit = 20;
@@ -169,6 +182,9 @@ public class BabyRat {
             boolean bring_ally_home = carrying != null && carrying.getTeam() == rc.getTeam();
             if (Unit.go_home || bring_ally_home) go_home: {
                 Unit.debug("go home");
+
+                EconHeuristic.increase_difficulty();
+
                 if (bring_ally_home && my_loc.distanceSquaredTo(closest_king) <= 29) {
                     int closest = 17;
                     Direction best = null;
