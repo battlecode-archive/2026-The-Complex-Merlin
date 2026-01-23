@@ -6,9 +6,7 @@ public class BabyRat {
     public static boolean safe_journey;
 
     public static void run() throws Exception {
-        Profiler.start();
         Sensing.sense(false);
-        Profiler.end();
         Bfs.compute_pass();
 
         if (Unit.enemy_infos.length > 0 || Unit.cat_infos.length > 0) {

@@ -3,6 +3,67 @@ package lactosetolerantalexa;
 import battlecode.common.*;
 
 public class Symmetry {
+    public static interface Checker {
+        public void check();
+    }{% for H in range(20, 61) %}
+
+    public static class Checker{{ H }} implements Checker {
+        @Override
+        public void check() {
+            switch (Unit.rc.getLocation().y) { {% for y in range(H) %}
+                {% if y == H - 1 %}default{% else %}case {{ y }}{% endif %}:
+                    check{{ y }}();
+                    break;{% endfor %}
+            }
+        }{% for y in range(H) %}
+
+        public void check{{ y }}() {
+            int shift = 64 - Unit.W;
+            long row, mask, rev_row, rev_mask;
+            switch (Unit.rc.getDirection()) {
+                case Direction.NORTH:
+                case Direction.NORTHEAST:
+                case Direction.NORTHWEST:
+                    { {% set lo = y %}{% set hi = min(H - 1, y + 4) %}{% for yi in range(lo, hi + 1) %}
+                        row = TileManager._wall{{ yi }};
+                        mask = TileManager._seen{{ yi }};
+                        rev_row = Long.reverse(row) >>> shift;
+                        rev_mask = Long.reverse(mask) >>> shift;
+                        if (((row ^ rev_row) & mask & rev_mask) > 0) hor = false;
+                        if (((row ^ TileManager._wall{{ H - 1 - yi }}) & mask & TileManager._seen{{ H - 1 - yi }}) > 0) ver = false;
+                        if (((rev_row ^ TileManager._wall{{ H - 1 - yi }}) & rev_mask & TileManager._seen{{ H - 1 - yi }}) > 0) rot = false;{% endfor %}
+                    }
+                    break;
+                case Direction.EAST:
+                case Direction.WEST:
+                    { {% set lo = max(0, y - 3) %}{% set hi = min(H - 1, y + 3) %}{% for yi in range(lo, hi + 1) %}
+                        row = TileManager._wall{{ yi }};
+                        mask = TileManager._seen{{ yi }};
+                        rev_row = Long.reverse(row) >>> shift;
+                        rev_mask = Long.reverse(mask) >>> shift;
+                        if (((row ^ rev_row) & mask & rev_mask) > 0) hor = false;
+                        if (((row ^ TileManager._wall{{ H - 1 - yi }}) & mask & TileManager._seen{{ H - 1 - yi }}) > 0) ver = false;
+                        if (((rev_row ^ TileManager._wall{{ H - 1 - yi }}) & rev_mask & TileManager._seen{{ H - 1 - yi }}) > 0) rot = false;{% endfor %}
+                    }
+                    break;
+                case Direction.SOUTH:
+                case Direction.SOUTHEAST:
+                case Direction.SOUTHWEST:
+                    { {% set lo = max(0, y - 4) %}{% set hi = y %}{% for yi in range(lo, hi + 1) %}
+                        row = TileManager._wall{{ yi }};
+                        mask = TileManager._seen{{ yi }};
+                        rev_row = Long.reverse(row) >>> shift;
+                        rev_mask = Long.reverse(mask) >>> shift;
+                        if (((row ^ rev_row) & mask & rev_mask) > 0) hor = false;
+                        if (((row ^ TileManager._wall{{ H - 1 - yi }}) & mask & TileManager._seen{{ H - 1 - yi }}) > 0) ver = false;
+                        if (((rev_row ^ TileManager._wall{{ H - 1 - yi }}) & rev_mask & TileManager._seen{{ H - 1 - yi }}) > 0) rot = false;{% endfor %}
+                    }
+                    break;
+            }
+        }{% endfor %}
+    }{% endfor %}
+
+    public static Checker checker;
     public static boolean hor = true, ver = true, rot = true;
     public static StringBuilder[] has_mine;
     public static int symmetry = 0;
@@ -14,6 +75,9 @@ public class Symmetry {
         for (int i = H; --i >= 0;) {
             has_mine[i] = new StringBuilder(s);
         }
+        checker = switch (H) { {% for H in range(20, 61) %}
+            {% if H == 60 %}default{% else %}case {{ H }}{% endif %} -> new Checker{{ H }}();{% endfor %}
+        };
     }
 
     public static void update_mines() {
@@ -63,41 +127,7 @@ public class Symmetry {
     public static void update() {
 //        update_mines();
 
-        RobotController rc = Unit.rc;
-        long[] seen = TileManager.seen, wall = TileManager.wall;
-        MapLocation loc = rc.getLocation();
-        int H = Unit.H, W = Unit.W, x = loc.x, y = loc.y;
-        long cur, opp, mask;{% set d = {-4: "m4", -3: "m3", -2: "m2", -1: "m1", 0: "0", 1: "p1", 2: "p2", 3: "p3", 4: "p4"} %}{% for var in ["row", "rev_row", "mask", "rev_mask"] %}
-        long {% for i in range(-4, 5) %}{% if i > -4 %}, {% endif %}{{ var }}{{ d[i] }} = 0{% endfor %};{% endfor %}
-
-        int shift = 64 - W;
-        switch (y) { {% for y in range(4, -1, -1) %}
-            {% if y == 4 %}default{% else %}case {{ y }}{% endif %}:
-                row{{ d[-y] }} = wall[y{% if y %} - {{ y }}{% endif %}];
-                rev_row{{ d[-y] }} = Long.reverse(row{{ d[-y] }}) >>> shift;
-                mask{{ d[-y] }} = seen[y{% if y %} - {{ y }}{% endif %}];
-                rev_mask{{ d[-y] }} = Long.reverse(mask{{ d[-y] }}) >>> shift;{% endfor %}
-        }
-        switch (H - y) { {% for y in range(4, -1, -1) %}
-            {% if y == 4 %}default{% else %}case {{ y + 1 }}{% endif %}:{% if y %}
-                row{{ d[y] }} = wall[y{% if y %} + {{ y }}{% endif %}];
-                rev_row{{ d[y] }} = Long.reverse(row{{ d[y] }}) >>> shift;
-                mask{{ d[y] }} = seen[y{% if y %} + {{ y }}{% endif %}];
-                rev_mask{{ d[y] }} = Long.reverse(mask{{ d[y] }}) >>> shift;{% endif %}{% endfor %}
-        }
-
-        switch (y) { {% for y in range(-4, 1) %}
-            {% if y == -4 %}default{% else %}case {{ -y }}{% endif %}:
-                if (((row{{ d[y] }} ^ rev_row{{ d[y] }}) & mask{{ d[y] }} & rev_mask{{ d[y] }}) > 0) hor = false;
-                if (((row{{ d[y] }} ^ wall[H - y{{ plus(-y - 1) }}]) & mask{{ d[y] }} & seen[H - y{{ plus(-y - 1) }}]) > 0) ver = false;
-                if (((rev_row{{ d[y] }} ^ wall[H - y{{ plus(-y - 1) }}]) & rev_mask{{ d[y] }} & seen[H - y{{ plus(-y - 1) }}]) > 0) rot = false;{% endfor %}
-        }
-        switch (H - y) { {% for y in range(4, -1, -1) %}
-            {% if y == 4 %}default{% else %}case {{ y + 1 }}{% endif %}:{% if y %}
-                if (((row{{ d[y] }} ^ rev_row{{ d[y] }}) & mask{{ d[y] }} & rev_mask{{ d[y] }}) > 0) hor = false;
-                if (((row{{ d[y] }} ^ wall[H - y{{ plus(-y - 1) }}]) & mask{{ d[y] }} & seen[H - y{{ plus(-y - 1) }}]) > 0) ver = false;
-                if (((rev_row{{ d[y] }} ^ wall[H - y{{ plus(-y - 1) }}]) & rev_mask{{ d[y] }} & seen[H - y{{ plus(-y - 1) }}]) > 0) rot = false;{% endif %}{% endfor %}
-        }
+        checker.check();
 
         Unit.debug(ver + " " + hor + " " + rot);
         if (ver && !hor && !rot) {

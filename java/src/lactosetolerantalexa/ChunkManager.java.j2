@@ -24,20 +24,17 @@ public class ChunkManager {
         int chunk_x = my_loc.x / 6, chunk_y = my_loc.y / 6;
         int x = chunk_x * 6, y = chunk_y * 6;
         if (x + 4 < Unit.W && y + 4 < Unit.H) {
-            var seen = TileManager.seen;
-            if ((seen[y + 4] >>> x & seen[y] >>> (x + 4) & 1) > 0 || (seen[y] >>> x & seen[y + 4] >>> (x + 4) & 1) > 0) {
-                if (switch (chunk_y) { {% for y in range(5) %}
-                    case {{ y }} -> switch (chunk_x) { {% for x in range(10) %}
-                        {% if x == 9 %}default{% else %}case {{ x }}{% endif %} -> (first & {{ hex(pow(y * 10 + x)) }}L) == 0;{% endfor %}
-                    };{% endfor %}{% for y in range(5) %}
-                    {% if y == 4 %}default{% else %}case {{ y + 5 }}{% endif %} -> switch (chunk_x) { {% for x in range(10) %}
-                        {% if x == 9 %}default{% else %}case {{ x }}{% endif %} -> (second & {{ hex(pow(y * 10 + x)) }}L) == 0;{% endfor %}
-                    };{% endfor %}
-                }) {
-                    char hash = (char) (chunk_y * 10 + chunk_x);
-                    if (queue.indexOf(String.valueOf(hash)) == -1) {
-                        queue.append(hash);
-                    }
+            if (switch (chunk_y) { {% for y in range(5) %}
+                case {{ y }} -> switch (chunk_x) { {% for x in range(10) %}
+                    {% if x == 9 %}default{% else %}case {{ x }}{% endif %} -> (((TileManager._seen{{ y + 4 }} >>> x & TileManager._seen{{ y }} >>> (x + 4)) & 1) > 0 || ((TileManager._seen{{ y }} >>> x & TileManager._seen{{ y + 4 }} >>> (x + 4)) & 1) > 0) && (first & {{ hex(pow(y * 10 + x)) }}L) == 0;{% endfor %}
+                };{% endfor %}{% for y in range(5) %}
+                {% if y == 4 %}default{% else %}case {{ y + 5 }}{% endif %} -> switch (chunk_x) { {% for x in range(10) %}
+                    {% if x == 9 %}default{% else %}case {{ x }}{% endif %} -> (((TileManager._seen{{ y + 4 }} >>> x & TileManager._seen{{ y }} >>> (x + 4)) & 1) > 0 || ((TileManager._seen{{ y }} >>> x & TileManager._seen{{ y + 4 }} >>> (x + 4)) & 1) > 0) && (second & {{ hex(pow(y * 10 + x)) }}L) == 0;{% endfor %}
+                };{% endfor %}
+            }) {
+                char hash = (char) (chunk_y * 10 + chunk_x);
+                if (queue.indexOf(String.valueOf(hash)) == -1) {
+                    queue.append(hash);
                 }
             }
         }

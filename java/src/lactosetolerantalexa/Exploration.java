@@ -103,13 +103,12 @@ public class Exploration {
     public static MapLocation random_target() {
         if (Rng.xss() < 0x40000000) {
             StringBuilder queue = Exploration.queue;
-            var seen = TileManager.seen;
             while (!queue.isEmpty()) {
                 int i = Rng.xss() % queue.length();
                 int hash = queue.charAt(i);
                 queue.deleteCharAt(i);
                 int x = hash >>> 5 << 1, y = (hash & 31) << 1;
-                if ((seen[y] >> x & 1) > 0) {
+                if (!TileManager.seen(x, y)) {
                     return new MapLocation(x, y);
                 }
             }

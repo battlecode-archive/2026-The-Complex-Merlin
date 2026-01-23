@@ -83,6 +83,18 @@ def cat_adj1(x, y):
                 ret |= 1 << (xi + yi * 10 - 16)
     return ret
 
+def get_vision(name, y, lo, hi, op):
+    lo = max(lo, -y)
+    hi = min(hi, 59 - y)
+    a = [[] for _ in range(2)]
+    for dy in range(lo, hi + 1):
+        s = dy * 10 + 44
+        x = f"(_{name}{y + dy} {op} shift & 0x1FF)"
+        if s % 64:
+            x += f" << {s % 64}"
+        a[s // 64].append(x)
+    return (" | ".join(a[0]) if a[0] else "0") + ", " + (" | ".join(a[1]) if a[1] else "0")
+
 def render_templates():
     # Setup Jinja environment
     env = Environment(loader=FileSystemLoader(TEMPLATE_DIR))
@@ -101,8 +113,11 @@ def render_templates():
     env.globals["sensible_has_dx"] = lambda i, dx: any(d[0] == dx for d in SENSIBLE[i])
     env.globals["len"] = len
     env.globals["str"] = str
+    env.globals["min"] = min
+    env.globals["max"] = max
     env.globals["ADJ"] = "0xE0380E000000000L"
     env.globals["plus"] = lambda x: f" + {x}" if x > 0 else f" - {-x}" if x < 0 else ""
+    env.globals["get_vision"] = get_vision
 
     # Example data you might want to use in your templates
     context = {}

@@ -38,134 +38,131 @@ public class ChunkManager {
         int chunk_x = my_loc.x / 6, chunk_y = my_loc.y / 6;
         int x = chunk_x * 6, y = chunk_y * 6;
         if (x + 4 < Unit.W && y + 4 < Unit.H) {
-            var seen = TileManager.seen;
-            if ((seen[y + 4] >>> x & seen[y] >>> (x + 4) & 1) > 0 || (seen[y] >>> x & seen[y + 4] >>> (x + 4) & 1) > 0) {
-                if (switch (chunk_y) { 
-                    case 0 -> switch (chunk_x) { 
-                        case 0 -> (first & 0x1L) == 0;
-                        case 1 -> (first & 0x2L) == 0;
-                        case 2 -> (first & 0x4L) == 0;
-                        case 3 -> (first & 0x8L) == 0;
-                        case 4 -> (first & 0x10L) == 0;
-                        case 5 -> (first & 0x20L) == 0;
-                        case 6 -> (first & 0x40L) == 0;
-                        case 7 -> (first & 0x80L) == 0;
-                        case 8 -> (first & 0x100L) == 0;
-                        default -> (first & 0x200L) == 0;
-                    };
-                    case 1 -> switch (chunk_x) { 
-                        case 0 -> (first & 0x400L) == 0;
-                        case 1 -> (first & 0x800L) == 0;
-                        case 2 -> (first & 0x1000L) == 0;
-                        case 3 -> (first & 0x2000L) == 0;
-                        case 4 -> (first & 0x4000L) == 0;
-                        case 5 -> (first & 0x8000L) == 0;
-                        case 6 -> (first & 0x10000L) == 0;
-                        case 7 -> (first & 0x20000L) == 0;
-                        case 8 -> (first & 0x40000L) == 0;
-                        default -> (first & 0x80000L) == 0;
-                    };
-                    case 2 -> switch (chunk_x) { 
-                        case 0 -> (first & 0x100000L) == 0;
-                        case 1 -> (first & 0x200000L) == 0;
-                        case 2 -> (first & 0x400000L) == 0;
-                        case 3 -> (first & 0x800000L) == 0;
-                        case 4 -> (first & 0x1000000L) == 0;
-                        case 5 -> (first & 0x2000000L) == 0;
-                        case 6 -> (first & 0x4000000L) == 0;
-                        case 7 -> (first & 0x8000000L) == 0;
-                        case 8 -> (first & 0x10000000L) == 0;
-                        default -> (first & 0x20000000L) == 0;
-                    };
-                    case 3 -> switch (chunk_x) { 
-                        case 0 -> (first & 0x40000000L) == 0;
-                        case 1 -> (first & 0x80000000L) == 0;
-                        case 2 -> (first & 0x100000000L) == 0;
-                        case 3 -> (first & 0x200000000L) == 0;
-                        case 4 -> (first & 0x400000000L) == 0;
-                        case 5 -> (first & 0x800000000L) == 0;
-                        case 6 -> (first & 0x1000000000L) == 0;
-                        case 7 -> (first & 0x2000000000L) == 0;
-                        case 8 -> (first & 0x4000000000L) == 0;
-                        default -> (first & 0x8000000000L) == 0;
-                    };
-                    case 4 -> switch (chunk_x) { 
-                        case 0 -> (first & 0x10000000000L) == 0;
-                        case 1 -> (first & 0x20000000000L) == 0;
-                        case 2 -> (first & 0x40000000000L) == 0;
-                        case 3 -> (first & 0x80000000000L) == 0;
-                        case 4 -> (first & 0x100000000000L) == 0;
-                        case 5 -> (first & 0x200000000000L) == 0;
-                        case 6 -> (first & 0x400000000000L) == 0;
-                        case 7 -> (first & 0x800000000000L) == 0;
-                        case 8 -> (first & 0x1000000000000L) == 0;
-                        default -> (first & 0x2000000000000L) == 0;
-                    };
-                    case 5 -> switch (chunk_x) { 
-                        case 0 -> (second & 0x1L) == 0;
-                        case 1 -> (second & 0x2L) == 0;
-                        case 2 -> (second & 0x4L) == 0;
-                        case 3 -> (second & 0x8L) == 0;
-                        case 4 -> (second & 0x10L) == 0;
-                        case 5 -> (second & 0x20L) == 0;
-                        case 6 -> (second & 0x40L) == 0;
-                        case 7 -> (second & 0x80L) == 0;
-                        case 8 -> (second & 0x100L) == 0;
-                        default -> (second & 0x200L) == 0;
-                    };
-                    case 6 -> switch (chunk_x) { 
-                        case 0 -> (second & 0x400L) == 0;
-                        case 1 -> (second & 0x800L) == 0;
-                        case 2 -> (second & 0x1000L) == 0;
-                        case 3 -> (second & 0x2000L) == 0;
-                        case 4 -> (second & 0x4000L) == 0;
-                        case 5 -> (second & 0x8000L) == 0;
-                        case 6 -> (second & 0x10000L) == 0;
-                        case 7 -> (second & 0x20000L) == 0;
-                        case 8 -> (second & 0x40000L) == 0;
-                        default -> (second & 0x80000L) == 0;
-                    };
-                    case 7 -> switch (chunk_x) { 
-                        case 0 -> (second & 0x100000L) == 0;
-                        case 1 -> (second & 0x200000L) == 0;
-                        case 2 -> (second & 0x400000L) == 0;
-                        case 3 -> (second & 0x800000L) == 0;
-                        case 4 -> (second & 0x1000000L) == 0;
-                        case 5 -> (second & 0x2000000L) == 0;
-                        case 6 -> (second & 0x4000000L) == 0;
-                        case 7 -> (second & 0x8000000L) == 0;
-                        case 8 -> (second & 0x10000000L) == 0;
-                        default -> (second & 0x20000000L) == 0;
-                    };
-                    case 8 -> switch (chunk_x) { 
-                        case 0 -> (second & 0x40000000L) == 0;
-                        case 1 -> (second & 0x80000000L) == 0;
-                        case 2 -> (second & 0x100000000L) == 0;
-                        case 3 -> (second & 0x200000000L) == 0;
-                        case 4 -> (second & 0x400000000L) == 0;
-                        case 5 -> (second & 0x800000000L) == 0;
-                        case 6 -> (second & 0x1000000000L) == 0;
-                        case 7 -> (second & 0x2000000000L) == 0;
-                        case 8 -> (second & 0x4000000000L) == 0;
-                        default -> (second & 0x8000000000L) == 0;
-                    };
-                    default -> switch (chunk_x) { 
-                        case 0 -> (second & 0x10000000000L) == 0;
-                        case 1 -> (second & 0x20000000000L) == 0;
-                        case 2 -> (second & 0x40000000000L) == 0;
-                        case 3 -> (second & 0x80000000000L) == 0;
-                        case 4 -> (second & 0x100000000000L) == 0;
-                        case 5 -> (second & 0x200000000000L) == 0;
-                        case 6 -> (second & 0x400000000000L) == 0;
-                        case 7 -> (second & 0x800000000000L) == 0;
-                        case 8 -> (second & 0x1000000000000L) == 0;
-                        default -> (second & 0x2000000000000L) == 0;
-                    };
-                }) {
-                    char hash = (char) (chunk_y * 10 + chunk_x);
-                    if (queue.indexOf(String.valueOf(hash)) == -1) {
-                        queue.append(hash);
-                    }
+            if (switch (chunk_y) { 
+                case 0 -> switch (chunk_x) { 
+                    case 0 -> (((TileManager._seen4 >>> x & TileManager._seen0 >>> (x + 4)) & 1) > 0 || ((TileManager._seen0 >>> x & TileManager._seen4 >>> (x + 4)) & 1) > 0) && (first & 0x1L) == 0;
+                    case 1 -> (((TileManager._seen4 >>> x & TileManager._seen0 >>> (x + 4)) & 1) > 0 || ((TileManager._seen0 >>> x & TileManager._seen4 >>> (x + 4)) & 1) > 0) && (first & 0x2L) == 0;
+                    case 2 -> (((TileManager._seen4 >>> x & TileManager._seen0 >>> (x + 4)) & 1) > 0 || ((TileManager._seen0 >>> x & TileManager._seen4 >>> (x + 4)) & 1) > 0) && (first & 0x4L) == 0;
+                    case 3 -> (((TileManager._seen4 >>> x & TileManager._seen0 >>> (x + 4)) & 1) > 0 || ((TileManager._seen0 >>> x & TileManager._seen4 >>> (x + 4)) & 1) > 0) && (first & 0x8L) == 0;
+                    case 4 -> (((TileManager._seen4 >>> x & TileManager._seen0 >>> (x + 4)) & 1) > 0 || ((TileManager._seen0 >>> x & TileManager._seen4 >>> (x + 4)) & 1) > 0) && (first & 0x10L) == 0;
+                    case 5 -> (((TileManager._seen4 >>> x & TileManager._seen0 >>> (x + 4)) & 1) > 0 || ((TileManager._seen0 >>> x & TileManager._seen4 >>> (x + 4)) & 1) > 0) && (first & 0x20L) == 0;
+                    case 6 -> (((TileManager._seen4 >>> x & TileManager._seen0 >>> (x + 4)) & 1) > 0 || ((TileManager._seen0 >>> x & TileManager._seen4 >>> (x + 4)) & 1) > 0) && (first & 0x40L) == 0;
+                    case 7 -> (((TileManager._seen4 >>> x & TileManager._seen0 >>> (x + 4)) & 1) > 0 || ((TileManager._seen0 >>> x & TileManager._seen4 >>> (x + 4)) & 1) > 0) && (first & 0x80L) == 0;
+                    case 8 -> (((TileManager._seen4 >>> x & TileManager._seen0 >>> (x + 4)) & 1) > 0 || ((TileManager._seen0 >>> x & TileManager._seen4 >>> (x + 4)) & 1) > 0) && (first & 0x100L) == 0;
+                    default -> (((TileManager._seen4 >>> x & TileManager._seen0 >>> (x + 4)) & 1) > 0 || ((TileManager._seen0 >>> x & TileManager._seen4 >>> (x + 4)) & 1) > 0) && (first & 0x200L) == 0;
+                };
+                case 1 -> switch (chunk_x) { 
+                    case 0 -> (((TileManager._seen5 >>> x & TileManager._seen1 >>> (x + 4)) & 1) > 0 || ((TileManager._seen1 >>> x & TileManager._seen5 >>> (x + 4)) & 1) > 0) && (first & 0x400L) == 0;
+                    case 1 -> (((TileManager._seen5 >>> x & TileManager._seen1 >>> (x + 4)) & 1) > 0 || ((TileManager._seen1 >>> x & TileManager._seen5 >>> (x + 4)) & 1) > 0) && (first & 0x800L) == 0;
+                    case 2 -> (((TileManager._seen5 >>> x & TileManager._seen1 >>> (x + 4)) & 1) > 0 || ((TileManager._seen1 >>> x & TileManager._seen5 >>> (x + 4)) & 1) > 0) && (first & 0x1000L) == 0;
+                    case 3 -> (((TileManager._seen5 >>> x & TileManager._seen1 >>> (x + 4)) & 1) > 0 || ((TileManager._seen1 >>> x & TileManager._seen5 >>> (x + 4)) & 1) > 0) && (first & 0x2000L) == 0;
+                    case 4 -> (((TileManager._seen5 >>> x & TileManager._seen1 >>> (x + 4)) & 1) > 0 || ((TileManager._seen1 >>> x & TileManager._seen5 >>> (x + 4)) & 1) > 0) && (first & 0x4000L) == 0;
+                    case 5 -> (((TileManager._seen5 >>> x & TileManager._seen1 >>> (x + 4)) & 1) > 0 || ((TileManager._seen1 >>> x & TileManager._seen5 >>> (x + 4)) & 1) > 0) && (first & 0x8000L) == 0;
+                    case 6 -> (((TileManager._seen5 >>> x & TileManager._seen1 >>> (x + 4)) & 1) > 0 || ((TileManager._seen1 >>> x & TileManager._seen5 >>> (x + 4)) & 1) > 0) && (first & 0x10000L) == 0;
+                    case 7 -> (((TileManager._seen5 >>> x & TileManager._seen1 >>> (x + 4)) & 1) > 0 || ((TileManager._seen1 >>> x & TileManager._seen5 >>> (x + 4)) & 1) > 0) && (first & 0x20000L) == 0;
+                    case 8 -> (((TileManager._seen5 >>> x & TileManager._seen1 >>> (x + 4)) & 1) > 0 || ((TileManager._seen1 >>> x & TileManager._seen5 >>> (x + 4)) & 1) > 0) && (first & 0x40000L) == 0;
+                    default -> (((TileManager._seen5 >>> x & TileManager._seen1 >>> (x + 4)) & 1) > 0 || ((TileManager._seen1 >>> x & TileManager._seen5 >>> (x + 4)) & 1) > 0) && (first & 0x80000L) == 0;
+                };
+                case 2 -> switch (chunk_x) { 
+                    case 0 -> (((TileManager._seen6 >>> x & TileManager._seen2 >>> (x + 4)) & 1) > 0 || ((TileManager._seen2 >>> x & TileManager._seen6 >>> (x + 4)) & 1) > 0) && (first & 0x100000L) == 0;
+                    case 1 -> (((TileManager._seen6 >>> x & TileManager._seen2 >>> (x + 4)) & 1) > 0 || ((TileManager._seen2 >>> x & TileManager._seen6 >>> (x + 4)) & 1) > 0) && (first & 0x200000L) == 0;
+                    case 2 -> (((TileManager._seen6 >>> x & TileManager._seen2 >>> (x + 4)) & 1) > 0 || ((TileManager._seen2 >>> x & TileManager._seen6 >>> (x + 4)) & 1) > 0) && (first & 0x400000L) == 0;
+                    case 3 -> (((TileManager._seen6 >>> x & TileManager._seen2 >>> (x + 4)) & 1) > 0 || ((TileManager._seen2 >>> x & TileManager._seen6 >>> (x + 4)) & 1) > 0) && (first & 0x800000L) == 0;
+                    case 4 -> (((TileManager._seen6 >>> x & TileManager._seen2 >>> (x + 4)) & 1) > 0 || ((TileManager._seen2 >>> x & TileManager._seen6 >>> (x + 4)) & 1) > 0) && (first & 0x1000000L) == 0;
+                    case 5 -> (((TileManager._seen6 >>> x & TileManager._seen2 >>> (x + 4)) & 1) > 0 || ((TileManager._seen2 >>> x & TileManager._seen6 >>> (x + 4)) & 1) > 0) && (first & 0x2000000L) == 0;
+                    case 6 -> (((TileManager._seen6 >>> x & TileManager._seen2 >>> (x + 4)) & 1) > 0 || ((TileManager._seen2 >>> x & TileManager._seen6 >>> (x + 4)) & 1) > 0) && (first & 0x4000000L) == 0;
+                    case 7 -> (((TileManager._seen6 >>> x & TileManager._seen2 >>> (x + 4)) & 1) > 0 || ((TileManager._seen2 >>> x & TileManager._seen6 >>> (x + 4)) & 1) > 0) && (first & 0x8000000L) == 0;
+                    case 8 -> (((TileManager._seen6 >>> x & TileManager._seen2 >>> (x + 4)) & 1) > 0 || ((TileManager._seen2 >>> x & TileManager._seen6 >>> (x + 4)) & 1) > 0) && (first & 0x10000000L) == 0;
+                    default -> (((TileManager._seen6 >>> x & TileManager._seen2 >>> (x + 4)) & 1) > 0 || ((TileManager._seen2 >>> x & TileManager._seen6 >>> (x + 4)) & 1) > 0) && (first & 0x20000000L) == 0;
+                };
+                case 3 -> switch (chunk_x) { 
+                    case 0 -> (((TileManager._seen7 >>> x & TileManager._seen3 >>> (x + 4)) & 1) > 0 || ((TileManager._seen3 >>> x & TileManager._seen7 >>> (x + 4)) & 1) > 0) && (first & 0x40000000L) == 0;
+                    case 1 -> (((TileManager._seen7 >>> x & TileManager._seen3 >>> (x + 4)) & 1) > 0 || ((TileManager._seen3 >>> x & TileManager._seen7 >>> (x + 4)) & 1) > 0) && (first & 0x80000000L) == 0;
+                    case 2 -> (((TileManager._seen7 >>> x & TileManager._seen3 >>> (x + 4)) & 1) > 0 || ((TileManager._seen3 >>> x & TileManager._seen7 >>> (x + 4)) & 1) > 0) && (first & 0x100000000L) == 0;
+                    case 3 -> (((TileManager._seen7 >>> x & TileManager._seen3 >>> (x + 4)) & 1) > 0 || ((TileManager._seen3 >>> x & TileManager._seen7 >>> (x + 4)) & 1) > 0) && (first & 0x200000000L) == 0;
+                    case 4 -> (((TileManager._seen7 >>> x & TileManager._seen3 >>> (x + 4)) & 1) > 0 || ((TileManager._seen3 >>> x & TileManager._seen7 >>> (x + 4)) & 1) > 0) && (first & 0x400000000L) == 0;
+                    case 5 -> (((TileManager._seen7 >>> x & TileManager._seen3 >>> (x + 4)) & 1) > 0 || ((TileManager._seen3 >>> x & TileManager._seen7 >>> (x + 4)) & 1) > 0) && (first & 0x800000000L) == 0;
+                    case 6 -> (((TileManager._seen7 >>> x & TileManager._seen3 >>> (x + 4)) & 1) > 0 || ((TileManager._seen3 >>> x & TileManager._seen7 >>> (x + 4)) & 1) > 0) && (first & 0x1000000000L) == 0;
+                    case 7 -> (((TileManager._seen7 >>> x & TileManager._seen3 >>> (x + 4)) & 1) > 0 || ((TileManager._seen3 >>> x & TileManager._seen7 >>> (x + 4)) & 1) > 0) && (first & 0x2000000000L) == 0;
+                    case 8 -> (((TileManager._seen7 >>> x & TileManager._seen3 >>> (x + 4)) & 1) > 0 || ((TileManager._seen3 >>> x & TileManager._seen7 >>> (x + 4)) & 1) > 0) && (first & 0x4000000000L) == 0;
+                    default -> (((TileManager._seen7 >>> x & TileManager._seen3 >>> (x + 4)) & 1) > 0 || ((TileManager._seen3 >>> x & TileManager._seen7 >>> (x + 4)) & 1) > 0) && (first & 0x8000000000L) == 0;
+                };
+                case 4 -> switch (chunk_x) { 
+                    case 0 -> (((TileManager._seen8 >>> x & TileManager._seen4 >>> (x + 4)) & 1) > 0 || ((TileManager._seen4 >>> x & TileManager._seen8 >>> (x + 4)) & 1) > 0) && (first & 0x10000000000L) == 0;
+                    case 1 -> (((TileManager._seen8 >>> x & TileManager._seen4 >>> (x + 4)) & 1) > 0 || ((TileManager._seen4 >>> x & TileManager._seen8 >>> (x + 4)) & 1) > 0) && (first & 0x20000000000L) == 0;
+                    case 2 -> (((TileManager._seen8 >>> x & TileManager._seen4 >>> (x + 4)) & 1) > 0 || ((TileManager._seen4 >>> x & TileManager._seen8 >>> (x + 4)) & 1) > 0) && (first & 0x40000000000L) == 0;
+                    case 3 -> (((TileManager._seen8 >>> x & TileManager._seen4 >>> (x + 4)) & 1) > 0 || ((TileManager._seen4 >>> x & TileManager._seen8 >>> (x + 4)) & 1) > 0) && (first & 0x80000000000L) == 0;
+                    case 4 -> (((TileManager._seen8 >>> x & TileManager._seen4 >>> (x + 4)) & 1) > 0 || ((TileManager._seen4 >>> x & TileManager._seen8 >>> (x + 4)) & 1) > 0) && (first & 0x100000000000L) == 0;
+                    case 5 -> (((TileManager._seen8 >>> x & TileManager._seen4 >>> (x + 4)) & 1) > 0 || ((TileManager._seen4 >>> x & TileManager._seen8 >>> (x + 4)) & 1) > 0) && (first & 0x200000000000L) == 0;
+                    case 6 -> (((TileManager._seen8 >>> x & TileManager._seen4 >>> (x + 4)) & 1) > 0 || ((TileManager._seen4 >>> x & TileManager._seen8 >>> (x + 4)) & 1) > 0) && (first & 0x400000000000L) == 0;
+                    case 7 -> (((TileManager._seen8 >>> x & TileManager._seen4 >>> (x + 4)) & 1) > 0 || ((TileManager._seen4 >>> x & TileManager._seen8 >>> (x + 4)) & 1) > 0) && (first & 0x800000000000L) == 0;
+                    case 8 -> (((TileManager._seen8 >>> x & TileManager._seen4 >>> (x + 4)) & 1) > 0 || ((TileManager._seen4 >>> x & TileManager._seen8 >>> (x + 4)) & 1) > 0) && (first & 0x1000000000000L) == 0;
+                    default -> (((TileManager._seen8 >>> x & TileManager._seen4 >>> (x + 4)) & 1) > 0 || ((TileManager._seen4 >>> x & TileManager._seen8 >>> (x + 4)) & 1) > 0) && (first & 0x2000000000000L) == 0;
+                };
+                case 5 -> switch (chunk_x) { 
+                    case 0 -> (((TileManager._seen4 >>> x & TileManager._seen0 >>> (x + 4)) & 1) > 0 || ((TileManager._seen0 >>> x & TileManager._seen4 >>> (x + 4)) & 1) > 0) && (second & 0x1L) == 0;
+                    case 1 -> (((TileManager._seen4 >>> x & TileManager._seen0 >>> (x + 4)) & 1) > 0 || ((TileManager._seen0 >>> x & TileManager._seen4 >>> (x + 4)) & 1) > 0) && (second & 0x2L) == 0;
+                    case 2 -> (((TileManager._seen4 >>> x & TileManager._seen0 >>> (x + 4)) & 1) > 0 || ((TileManager._seen0 >>> x & TileManager._seen4 >>> (x + 4)) & 1) > 0) && (second & 0x4L) == 0;
+                    case 3 -> (((TileManager._seen4 >>> x & TileManager._seen0 >>> (x + 4)) & 1) > 0 || ((TileManager._seen0 >>> x & TileManager._seen4 >>> (x + 4)) & 1) > 0) && (second & 0x8L) == 0;
+                    case 4 -> (((TileManager._seen4 >>> x & TileManager._seen0 >>> (x + 4)) & 1) > 0 || ((TileManager._seen0 >>> x & TileManager._seen4 >>> (x + 4)) & 1) > 0) && (second & 0x10L) == 0;
+                    case 5 -> (((TileManager._seen4 >>> x & TileManager._seen0 >>> (x + 4)) & 1) > 0 || ((TileManager._seen0 >>> x & TileManager._seen4 >>> (x + 4)) & 1) > 0) && (second & 0x20L) == 0;
+                    case 6 -> (((TileManager._seen4 >>> x & TileManager._seen0 >>> (x + 4)) & 1) > 0 || ((TileManager._seen0 >>> x & TileManager._seen4 >>> (x + 4)) & 1) > 0) && (second & 0x40L) == 0;
+                    case 7 -> (((TileManager._seen4 >>> x & TileManager._seen0 >>> (x + 4)) & 1) > 0 || ((TileManager._seen0 >>> x & TileManager._seen4 >>> (x + 4)) & 1) > 0) && (second & 0x80L) == 0;
+                    case 8 -> (((TileManager._seen4 >>> x & TileManager._seen0 >>> (x + 4)) & 1) > 0 || ((TileManager._seen0 >>> x & TileManager._seen4 >>> (x + 4)) & 1) > 0) && (second & 0x100L) == 0;
+                    default -> (((TileManager._seen4 >>> x & TileManager._seen0 >>> (x + 4)) & 1) > 0 || ((TileManager._seen0 >>> x & TileManager._seen4 >>> (x + 4)) & 1) > 0) && (second & 0x200L) == 0;
+                };
+                case 6 -> switch (chunk_x) { 
+                    case 0 -> (((TileManager._seen5 >>> x & TileManager._seen1 >>> (x + 4)) & 1) > 0 || ((TileManager._seen1 >>> x & TileManager._seen5 >>> (x + 4)) & 1) > 0) && (second & 0x400L) == 0;
+                    case 1 -> (((TileManager._seen5 >>> x & TileManager._seen1 >>> (x + 4)) & 1) > 0 || ((TileManager._seen1 >>> x & TileManager._seen5 >>> (x + 4)) & 1) > 0) && (second & 0x800L) == 0;
+                    case 2 -> (((TileManager._seen5 >>> x & TileManager._seen1 >>> (x + 4)) & 1) > 0 || ((TileManager._seen1 >>> x & TileManager._seen5 >>> (x + 4)) & 1) > 0) && (second & 0x1000L) == 0;
+                    case 3 -> (((TileManager._seen5 >>> x & TileManager._seen1 >>> (x + 4)) & 1) > 0 || ((TileManager._seen1 >>> x & TileManager._seen5 >>> (x + 4)) & 1) > 0) && (second & 0x2000L) == 0;
+                    case 4 -> (((TileManager._seen5 >>> x & TileManager._seen1 >>> (x + 4)) & 1) > 0 || ((TileManager._seen1 >>> x & TileManager._seen5 >>> (x + 4)) & 1) > 0) && (second & 0x4000L) == 0;
+                    case 5 -> (((TileManager._seen5 >>> x & TileManager._seen1 >>> (x + 4)) & 1) > 0 || ((TileManager._seen1 >>> x & TileManager._seen5 >>> (x + 4)) & 1) > 0) && (second & 0x8000L) == 0;
+                    case 6 -> (((TileManager._seen5 >>> x & TileManager._seen1 >>> (x + 4)) & 1) > 0 || ((TileManager._seen1 >>> x & TileManager._seen5 >>> (x + 4)) & 1) > 0) && (second & 0x10000L) == 0;
+                    case 7 -> (((TileManager._seen5 >>> x & TileManager._seen1 >>> (x + 4)) & 1) > 0 || ((TileManager._seen1 >>> x & TileManager._seen5 >>> (x + 4)) & 1) > 0) && (second & 0x20000L) == 0;
+                    case 8 -> (((TileManager._seen5 >>> x & TileManager._seen1 >>> (x + 4)) & 1) > 0 || ((TileManager._seen1 >>> x & TileManager._seen5 >>> (x + 4)) & 1) > 0) && (second & 0x40000L) == 0;
+                    default -> (((TileManager._seen5 >>> x & TileManager._seen1 >>> (x + 4)) & 1) > 0 || ((TileManager._seen1 >>> x & TileManager._seen5 >>> (x + 4)) & 1) > 0) && (second & 0x80000L) == 0;
+                };
+                case 7 -> switch (chunk_x) { 
+                    case 0 -> (((TileManager._seen6 >>> x & TileManager._seen2 >>> (x + 4)) & 1) > 0 || ((TileManager._seen2 >>> x & TileManager._seen6 >>> (x + 4)) & 1) > 0) && (second & 0x100000L) == 0;
+                    case 1 -> (((TileManager._seen6 >>> x & TileManager._seen2 >>> (x + 4)) & 1) > 0 || ((TileManager._seen2 >>> x & TileManager._seen6 >>> (x + 4)) & 1) > 0) && (second & 0x200000L) == 0;
+                    case 2 -> (((TileManager._seen6 >>> x & TileManager._seen2 >>> (x + 4)) & 1) > 0 || ((TileManager._seen2 >>> x & TileManager._seen6 >>> (x + 4)) & 1) > 0) && (second & 0x400000L) == 0;
+                    case 3 -> (((TileManager._seen6 >>> x & TileManager._seen2 >>> (x + 4)) & 1) > 0 || ((TileManager._seen2 >>> x & TileManager._seen6 >>> (x + 4)) & 1) > 0) && (second & 0x800000L) == 0;
+                    case 4 -> (((TileManager._seen6 >>> x & TileManager._seen2 >>> (x + 4)) & 1) > 0 || ((TileManager._seen2 >>> x & TileManager._seen6 >>> (x + 4)) & 1) > 0) && (second & 0x1000000L) == 0;
+                    case 5 -> (((TileManager._seen6 >>> x & TileManager._seen2 >>> (x + 4)) & 1) > 0 || ((TileManager._seen2 >>> x & TileManager._seen6 >>> (x + 4)) & 1) > 0) && (second & 0x2000000L) == 0;
+                    case 6 -> (((TileManager._seen6 >>> x & TileManager._seen2 >>> (x + 4)) & 1) > 0 || ((TileManager._seen2 >>> x & TileManager._seen6 >>> (x + 4)) & 1) > 0) && (second & 0x4000000L) == 0;
+                    case 7 -> (((TileManager._seen6 >>> x & TileManager._seen2 >>> (x + 4)) & 1) > 0 || ((TileManager._seen2 >>> x & TileManager._seen6 >>> (x + 4)) & 1) > 0) && (second & 0x8000000L) == 0;
+                    case 8 -> (((TileManager._seen6 >>> x & TileManager._seen2 >>> (x + 4)) & 1) > 0 || ((TileManager._seen2 >>> x & TileManager._seen6 >>> (x + 4)) & 1) > 0) && (second & 0x10000000L) == 0;
+                    default -> (((TileManager._seen6 >>> x & TileManager._seen2 >>> (x + 4)) & 1) > 0 || ((TileManager._seen2 >>> x & TileManager._seen6 >>> (x + 4)) & 1) > 0) && (second & 0x20000000L) == 0;
+                };
+                case 8 -> switch (chunk_x) { 
+                    case 0 -> (((TileManager._seen7 >>> x & TileManager._seen3 >>> (x + 4)) & 1) > 0 || ((TileManager._seen3 >>> x & TileManager._seen7 >>> (x + 4)) & 1) > 0) && (second & 0x40000000L) == 0;
+                    case 1 -> (((TileManager._seen7 >>> x & TileManager._seen3 >>> (x + 4)) & 1) > 0 || ((TileManager._seen3 >>> x & TileManager._seen7 >>> (x + 4)) & 1) > 0) && (second & 0x80000000L) == 0;
+                    case 2 -> (((TileManager._seen7 >>> x & TileManager._seen3 >>> (x + 4)) & 1) > 0 || ((TileManager._seen3 >>> x & TileManager._seen7 >>> (x + 4)) & 1) > 0) && (second & 0x100000000L) == 0;
+                    case 3 -> (((TileManager._seen7 >>> x & TileManager._seen3 >>> (x + 4)) & 1) > 0 || ((TileManager._seen3 >>> x & TileManager._seen7 >>> (x + 4)) & 1) > 0) && (second & 0x200000000L) == 0;
+                    case 4 -> (((TileManager._seen7 >>> x & TileManager._seen3 >>> (x + 4)) & 1) > 0 || ((TileManager._seen3 >>> x & TileManager._seen7 >>> (x + 4)) & 1) > 0) && (second & 0x400000000L) == 0;
+                    case 5 -> (((TileManager._seen7 >>> x & TileManager._seen3 >>> (x + 4)) & 1) > 0 || ((TileManager._seen3 >>> x & TileManager._seen7 >>> (x + 4)) & 1) > 0) && (second & 0x800000000L) == 0;
+                    case 6 -> (((TileManager._seen7 >>> x & TileManager._seen3 >>> (x + 4)) & 1) > 0 || ((TileManager._seen3 >>> x & TileManager._seen7 >>> (x + 4)) & 1) > 0) && (second & 0x1000000000L) == 0;
+                    case 7 -> (((TileManager._seen7 >>> x & TileManager._seen3 >>> (x + 4)) & 1) > 0 || ((TileManager._seen3 >>> x & TileManager._seen7 >>> (x + 4)) & 1) > 0) && (second & 0x2000000000L) == 0;
+                    case 8 -> (((TileManager._seen7 >>> x & TileManager._seen3 >>> (x + 4)) & 1) > 0 || ((TileManager._seen3 >>> x & TileManager._seen7 >>> (x + 4)) & 1) > 0) && (second & 0x4000000000L) == 0;
+                    default -> (((TileManager._seen7 >>> x & TileManager._seen3 >>> (x + 4)) & 1) > 0 || ((TileManager._seen3 >>> x & TileManager._seen7 >>> (x + 4)) & 1) > 0) && (second & 0x8000000000L) == 0;
+                };
+                default -> switch (chunk_x) { 
+                    case 0 -> (((TileManager._seen8 >>> x & TileManager._seen4 >>> (x + 4)) & 1) > 0 || ((TileManager._seen4 >>> x & TileManager._seen8 >>> (x + 4)) & 1) > 0) && (second & 0x10000000000L) == 0;
+                    case 1 -> (((TileManager._seen8 >>> x & TileManager._seen4 >>> (x + 4)) & 1) > 0 || ((TileManager._seen4 >>> x & TileManager._seen8 >>> (x + 4)) & 1) > 0) && (second & 0x20000000000L) == 0;
+                    case 2 -> (((TileManager._seen8 >>> x & TileManager._seen4 >>> (x + 4)) & 1) > 0 || ((TileManager._seen4 >>> x & TileManager._seen8 >>> (x + 4)) & 1) > 0) && (second & 0x40000000000L) == 0;
+                    case 3 -> (((TileManager._seen8 >>> x & TileManager._seen4 >>> (x + 4)) & 1) > 0 || ((TileManager._seen4 >>> x & TileManager._seen8 >>> (x + 4)) & 1) > 0) && (second & 0x80000000000L) == 0;
+                    case 4 -> (((TileManager._seen8 >>> x & TileManager._seen4 >>> (x + 4)) & 1) > 0 || ((TileManager._seen4 >>> x & TileManager._seen8 >>> (x + 4)) & 1) > 0) && (second & 0x100000000000L) == 0;
+                    case 5 -> (((TileManager._seen8 >>> x & TileManager._seen4 >>> (x + 4)) & 1) > 0 || ((TileManager._seen4 >>> x & TileManager._seen8 >>> (x + 4)) & 1) > 0) && (second & 0x200000000000L) == 0;
+                    case 6 -> (((TileManager._seen8 >>> x & TileManager._seen4 >>> (x + 4)) & 1) > 0 || ((TileManager._seen4 >>> x & TileManager._seen8 >>> (x + 4)) & 1) > 0) && (second & 0x400000000000L) == 0;
+                    case 7 -> (((TileManager._seen8 >>> x & TileManager._seen4 >>> (x + 4)) & 1) > 0 || ((TileManager._seen4 >>> x & TileManager._seen8 >>> (x + 4)) & 1) > 0) && (second & 0x800000000000L) == 0;
+                    case 8 -> (((TileManager._seen8 >>> x & TileManager._seen4 >>> (x + 4)) & 1) > 0 || ((TileManager._seen4 >>> x & TileManager._seen8 >>> (x + 4)) & 1) > 0) && (second & 0x1000000000000L) == 0;
+                    default -> (((TileManager._seen8 >>> x & TileManager._seen4 >>> (x + 4)) & 1) > 0 || ((TileManager._seen4 >>> x & TileManager._seen8 >>> (x + 4)) & 1) > 0) && (second & 0x2000000000000L) == 0;
+                };
+            }) {
+                char hash = (char) (chunk_y * 10 + chunk_x);
+                if (queue.indexOf(String.valueOf(hash)) == -1) {
+                    queue.append(hash);
                 }
             }
         }
