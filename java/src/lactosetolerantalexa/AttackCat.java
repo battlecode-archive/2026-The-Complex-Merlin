@@ -176,12 +176,28 @@ public class AttackCat {
         RobotController rc = Unit.rc;
         MapLocation loc = rc.getLocation();
 
+        distancetoclosestcat(loc);
+        MapLocation closest_cat_loc = AttackCat.closest_cat_loc;
+
         if(Unit.ally_infos.length < 4) {
-            distancetoclosestcat(loc);
-            MapLocation closest_cat_loc = AttackCat.closest_cat_loc;
             if (rc.getRoundNum() < 100 || rc.getGlobalCheese() < 200) Communications.write_loc(closest_cat_loc.add(Direction.NORTHEAST), 62);
             else if (Unit.enemy_infos.length > 0) Spawning.enemy_defence_spawn(closest_enemy);
             else Spawning.cat_defence_spawn(closest_cat_loc);
+        }
+
+        if(rc.getGlobalCheese() > 100) {
+            int mydist = loc.distanceSquaredTo(closest_cat_loc);
+            MapInfo[] map_infos = rc.senseNearbyMapInfos();
+            for (MapInfo map_info : map_infos) {
+                MapLocation tloc = map_info.getMapLocation();
+                if(tloc.distanceSquaredTo(closest_cat_loc) < mydist) continue;
+                if (map_info.isDirt() && tloc.isWithinDistanceSquared(loc, 8)) {
+                    if(rc.canRemoveDirt(tloc)) {
+                        rc.removeDirt(tloc);
+                        break;
+                    }
+                }
+            }
         }
 
         Direction best = null;

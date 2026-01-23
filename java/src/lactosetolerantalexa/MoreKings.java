@@ -11,7 +11,8 @@ public class MoreKings {
         int approximate_cheese_per_round = Math.min(rc.getCurrentRatCost() / 10, Unit.mines.length());
         int x = rc.getRoundNum() / 400;
         approximate_cheese_per_round = ((5 - x) * approximate_cheese_per_round + x * (cheese / cur_turn)) / 5;
-        return cheese + turns_left * (approximate_cheese_per_round - 12) - 50 * (5 - Unit.num_kings);
+        if(!EconHeuristic.difficult_locs.isEmpty() && Unit.num_kings == 1) approximate_cheese_per_round += 1;
+        return cheese + turns_left * (approximate_cheese_per_round - (2 + 3 * (Unit.num_kings + 1))) - 500;
     }
 
     public static boolean right_time() {
@@ -21,10 +22,11 @@ public class MoreKings {
         if(num_kings == 5) return false;
         int turns_left = (2000 - rc.getRoundNum());
         int turns_trying = rc.getRoundNum() - Unit.make_king_start_time;
-        if(100 < turns_trying && turns_trying < 180) return false;
-//        if(!EconHeuristic.difficult_locs.isEmpty() && rc.getGlobalCheese() >= 1200) return true;
         if(turns_left < 22 + 2 * (5 - num_kings) && rc.getGlobalCheese() >= 50) return true;
+        if(100 < turns_trying && turns_trying < 180) return false;
         if(num_kings >= Unit.mines.length() && turns_left > 100) return false;
+        if(rc.getGlobalCheese() < 400) return false;
+//        if(!EconHeuristic.difficult_locs.isEmpty() && rc.getGlobalCheese() >= 1200) return true;
         return predicted_cheese_difference() >= 0;
     }
 
@@ -88,6 +90,38 @@ public class MoreKings {
         }
 
         return furthest_mine;
+    }
+
+    public static MapLocation closest_mine() {
+        var kings = Unit.kings;
+        MapLocation closest_mine = null;
+        int bestdist = 10000;
+        for (int i = 0; i < Unit.mines.length(); i++) {
+            int hash = Unit.mines.charAt(i);
+            int x = hash >>> 5 << 1;
+            int y = (hash & 31) << 1;
+            MapLocation mine = new MapLocation(x, y);
+            int furthest_dist = 0;
+            boolean fails = false;
+            for(int j = 0; j < 5; j++) {
+                if(Unit.kings[j] == null) continue;
+                int dist = kings[j].distanceSquaredTo(mine);
+                if(dist <= 8) {
+                    fails = true;
+                    break;
+                }
+                if (dist > furthest_dist) {
+                    furthest_dist = dist;
+                }
+            }
+            if(fails) continue;
+            if(furthest_dist < bestdist) {
+                closest_mine = mine;
+                bestdist = furthest_dist;
+            }
+        }
+
+        return closest_mine;
     }
 
 }
