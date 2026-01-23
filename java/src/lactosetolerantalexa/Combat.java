@@ -99,15 +99,17 @@ public class Combat {
             var em_info = em_infos[i];
             var e_loc = em_info.loc;
             if (e_loc.isWithinDistanceSquared(my_loc, 20)) {
-                char id = ids.charAt(i);
-                if (banned.indexOf(String.valueOf(id)) == -1) {
-                    if (!rc.canSenseLocation(e_loc)) {
-                        continue;
-                    }
+                if (Bfs.can_reach_greedy(e_loc)) {
+                    char id = ids.charAt(i);
+                    if (banned.indexOf(String.valueOf(id)) == -1) {
+                        if (!rc.canSenseLocation(e_loc)) {
+                            continue;
+                        }
 
-                    var r_info = rc.senseRobotAtLocation(e_loc);
-                    if (r_info != null && id + 10000 == r_info.getID() && !e_loc.equals(my_loc) && (!e_loc.isWithinDistanceSquared(my_loc, 2) || !rc.canMove(my_loc.directionTo(e_loc)))) {
-                        continue;
+                        var r_info = rc.senseRobotAtLocation(e_loc);
+                        if (r_info != null && id + 10000 == r_info.getID() && !e_loc.equals(my_loc) && (!e_loc.isWithinDistanceSquared(my_loc, 2) || !rc.canMove(my_loc.directionTo(e_loc)))) {
+                            continue;
+                        }
                     }
                 }
             }

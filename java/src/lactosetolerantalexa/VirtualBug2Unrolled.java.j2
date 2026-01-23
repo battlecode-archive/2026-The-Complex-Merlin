@@ -79,6 +79,7 @@ public class VirtualBug2Unrolled implements Nav{
 
         if (my_loc.equals(backup.target)) {
             backup_turns = 0;
+            backup.reset();
         }
 
         if (--backup_turns > 0) {

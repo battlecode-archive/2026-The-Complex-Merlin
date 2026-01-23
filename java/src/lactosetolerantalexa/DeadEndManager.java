@@ -59,7 +59,6 @@ public class DeadEndManager {
                 ++x;
                 --y;
                 pass[y].setCharAt(x, '3');
-                Unit.debug("Dead");
         }
     }
 }

@@ -5,6 +5,7 @@ import battlecode.common.*;
 public class Bfs {
     public static long pass0, pass1, raw_pass0, raw_pass1, reach0, reach1;
     public static long pass_ignore_dirt0, pass_ignore_dirt1, reach_ignore_dirt0, reach_ignore_dirt1;
+    public static long pass_greedy0, pass_greedy1, reach_greedy0, reach_greedy1;
     public static long ally0, ally1, enemy0, enemy1, cat0, cat1, king_pass0, king_pass1;
     public static boolean clear;
 
@@ -126,6 +127,8 @@ public class Bfs {
         long pass0 = pass_ignore_dirt0 & ~dirt0;
         long pass1 = pass_ignore_dirt1 & ~dirt1;
 
+        Bfs.pass_greedy0 = ~wall0 & ~dirt0 & 0x7FDFF7FDFF7FDFF0L;
+        Bfs.pass_greedy1 = ~wall1 & ~dirt1 & 0x1FF7FDFF;
         Bfs.raw_pass0 = pass0;
         Bfs.raw_pass1 = pass1;
 
@@ -236,10 +239,10 @@ public class Bfs {
     }
 
     /**
-     * ~800 bytecode
+     * ~2500 bytecode
      */
     public static void compute_reach() {
-{% for tag in ["", "_ignore_dirt"] %}{% set r = "reach" + tag %}        long {{ r }}0 = 1L << 48, {{ r }}1 = 0, pass{{ tag }}0 = Bfs.pass{{ tag }}0, pass{{ tag }}1 = Bfs.pass{{ tag }}1;
+{% for tag in ["", "_ignore_dirt", "_greedy"] %}{% set r = "reach" + tag %}        long {{ r }}0 = 1L << 48, {{ r }}1 = 0, pass{{ tag }}0 = Bfs.pass{{ tag }}0, pass{{ tag }}1 = Bfs.pass{{ tag }}1;
 
 {% for i in range(15) %}        {{ r }}0 |= ({{ r }}0 << 1) | ({{ r }}0 >>> 1);
         {{ r }}1 |= ({{ r }}1 << 1) | ({{ r }}1 >>> 1);
@@ -249,8 +252,8 @@ public class Bfs {
 
 {% endfor %}        Bfs.{{ r }}0 = {{ r }}0;
         Bfs.{{ r }}1 = {{ r }}1;
-{% endfor %}    }
-{% for tag in ["", "_ignore_dirt"] %}
+{% endfor %}    }{% for tag in ["", "_ignore_dirt", "_greedy"] %}
+
     public static boolean can_reach{{ tag }}(MapLocation target) {
         MapLocation loc = Unit.rc.getLocation();
         int dx = target.x - loc.x, dy = target.y - loc.y;
@@ -266,7 +269,7 @@ public class Bfs {
         }
 
         return false;
-    }
+    }{% endfor %}{% for tag in ["", "_ignore_dirt"] %}
 
     public static boolean move{{ tag }}(MapLocation target) throws Exception {
         return move{{ tag }}(target, false);

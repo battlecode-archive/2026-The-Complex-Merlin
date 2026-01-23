@@ -26,7 +26,6 @@ for sz in range(4, 8):
     for _ in range(8):
         DEAD_ENDS.append(hex(int(f"0b{s}", 2)))
         s = s[1:] + s[0]
-print(DEAD_ENDS)
 
 for i in range(9):
     for j in range(8):
