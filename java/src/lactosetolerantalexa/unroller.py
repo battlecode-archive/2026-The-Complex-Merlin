@@ -102,6 +102,70 @@ def get_vision(name, y, lo, hi, op):
         a[s // 64].append(x)
     return (" | ".join(a[0]) if a[0] else "0") + ", " + (" | ".join(a[1]) if a[1] else "0")
 
+def on_the_map_left0(x):
+    m = 0
+    for dy in range(-4, 2):
+        for dx in range(-4, 5):
+            if x + dx >= 0:
+                m |= 1 << (dx + dy * 10 + 48)
+    return m
+
+def on_the_map_left1(x):
+    m = 0
+    for dy in range(2, 5):
+        for dx in range(-4, 5):
+            if x + dx >= 0:
+                m |= 1 << (dx + dy * 10 - 16)
+    return m
+
+def on_the_map_right0(x):
+    m = 0
+    for dy in range(-4, 2):
+        for dx in range(-4, 5):
+            if x + dx < 0:
+                m |= 1 << (dx + dy * 10 + 48)
+    return m
+
+def on_the_map_right1(x):
+    m = 0
+    for dy in range(2, 5):
+        for dx in range(-4, 5):
+            if x + dx < 0:
+                m |= 1 << (dx + dy * 10 - 16)
+    return m
+
+def on_the_map_up0(y):
+    m = 0
+    for dy in range(-4, 2):
+        if y + dy < 0:
+            for dx in range(-4, 5):
+                m |= 1 << (dx + dy * 10 + 48)
+    return m
+
+def on_the_map_up1(y):
+    m = 0
+    for dy in range(2, 5):
+        if y + dy < 0:
+            for dx in range(-4, 5):
+                m |= 1 << (dx + dy * 10 - 16)
+    return m
+
+def on_the_map_down0(y):
+    m = 0
+    for dy in range(-4, 2):
+        if y + dy >= 0:
+            for dx in range(-4, 5):
+                m |= 1 << (dx + dy * 10 + 48)
+    return m
+
+def on_the_map_down1(y):
+    m = 0
+    for dy in range(2, 5):
+        if y + dy >= 0:
+            for dx in range(-4, 5):
+                m |= 1 << (dx + dy * 10 - 16)
+    return m
+
 def render_templates():
     # Setup Jinja environment
     env = Environment(loader=FileSystemLoader(TEMPLATE_DIR))
@@ -126,6 +190,14 @@ def render_templates():
     env.globals["plus"] = lambda x: f" + {x}" if x > 0 else f" - {-x}" if x < 0 else ""
     env.globals["get_vision"] = get_vision
     env.globals["DEAD_ENDS"] = DEAD_ENDS
+    env.globals["on_the_map_left0"] = on_the_map_left0
+    env.globals["on_the_map_left1"] = on_the_map_left1
+    env.globals["on_the_map_right0"] = on_the_map_right0
+    env.globals["on_the_map_right1"] = on_the_map_right1
+    env.globals["on_the_map_up0"] = on_the_map_up0
+    env.globals["on_the_map_up1"] = on_the_map_up1
+    env.globals["on_the_map_down0"] = on_the_map_down0
+    env.globals["on_the_map_down1"] = on_the_map_down1
 
     # Example data you might want to use in your templates
     context = {}

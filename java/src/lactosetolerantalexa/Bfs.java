@@ -799,8 +799,82 @@ public class Bfs {
         long pass0 = pass_ignore_dirt0 & ~dirt0;
         long pass1 = pass_ignore_dirt1 & ~dirt1;
 
-        Bfs.pass_greedy0 = ~wall0 & 0x7FDFF7FDFF7FDFF0L;
-        Bfs.pass_greedy1 = ~wall1 & 0x1FF7FDFF;
+        long pass_greedy0 = ~wall0 & 0x7FDFF7FDFF7FDFF0L;
+        long pass_greedy1 = ~wall1 & 0x1FF7FDFF;
+        switch (x) { 
+            case 0:
+                pass_greedy0 &= 0x7c1f07c1f07c1f00L;
+                pass_greedy1 &= 0x1f07c1f0L;
+                break;
+            case 1:
+                pass_greedy0 &= 0x7e1f87e1f87e1f80L;
+                pass_greedy1 &= 0x1f87e1f8L;
+                break;
+            case 2:
+                pass_greedy0 &= 0x7f1fc7f1fc7f1fc0L;
+                pass_greedy1 &= 0x1fc7f1fcL;
+                break;
+            case 3:
+                pass_greedy0 &= 0x7f9fe7f9fe7f9fe0L;
+                pass_greedy1 &= 0x1fe7f9feL;
+                break;
+        }
+        switch (x - Unit.W) { 
+            case -4:
+                pass_greedy0 &= 0x3fcff3fcff3fcff0L;
+                pass_greedy1 &= 0xff3fcffL;
+                break;
+            case -3:
+                pass_greedy0 &= 0x1fc7f1fc7f1fc7f0L;
+                pass_greedy1 &= 0x7f1fc7fL;
+                break;
+            case -2:
+                pass_greedy0 &= 0xfc3f0fc3f0fc3f0L;
+                pass_greedy1 &= 0x3f0fc3fL;
+                break;
+            case -1:
+                pass_greedy0 &= 0x7c1f07c1f07c1f0L;
+                pass_greedy1 &= 0x1f07c1fL;
+                break;
+        }
+        switch (y) { 
+            case 0:
+                pass_greedy0 &= 0x7fdff00000000000L;
+                pass_greedy1 &= 0x1ff7fdffL;
+                break;
+            case 1:
+                pass_greedy0 &= 0x7fdff7fc00000000L;
+                pass_greedy1 &= 0x1ff7fdffL;
+                break;
+            case 2:
+                pass_greedy0 &= 0x7fdff7fdff000000L;
+                pass_greedy1 &= 0x1ff7fdffL;
+                break;
+            case 3:
+                pass_greedy0 &= 0x7fdff7fdff7fc000L;
+                pass_greedy1 &= 0x1ff7fdffL;
+                break;
+        }
+        switch (y - Unit.H) { 
+            case -4:
+                pass_greedy0 &= 0x7fdff7fdff7fdff0L;
+                pass_greedy1 &= 0x7fdffL;
+                break;
+            case -3:
+                pass_greedy0 &= 0x7fdff7fdff7fdff0L;
+                pass_greedy1 &= 0x1ffL;
+                break;
+            case -2:
+                pass_greedy0 &= 0x7fdff7fdff7fdff0L;
+                pass_greedy1 &= 0x0L;
+                break;
+            case -1:
+                pass_greedy0 &= 0x1ff7fdff7fdff0L;
+                pass_greedy1 &= 0x0L;
+                break;
+        }
+        Bfs.pass_greedy0 = pass_greedy0;
+        Bfs.pass_greedy1 = pass_greedy1;
         Bfs.raw_pass0 = pass0;
         Bfs.raw_pass1 = pass1;
 
