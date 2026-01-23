@@ -799,8 +799,8 @@ public class Bfs {
         long pass0 = pass_ignore_dirt0 & ~dirt0;
         long pass1 = pass_ignore_dirt1 & ~dirt1;
 
-        Bfs.pass_greedy0 = ~wall0 & ~dirt0 & 0x7FDFF7FDFF7FDFF0L;
-        Bfs.pass_greedy1 = ~wall1 & ~dirt1 & 0x1FF7FDFF;
+        Bfs.pass_greedy0 = ~wall0 & 0x7FDFF7FDFF7FDFF0L;
+        Bfs.pass_greedy1 = ~wall1 & 0x1FF7FDFF;
         Bfs.raw_pass0 = pass0;
         Bfs.raw_pass1 = pass1;
 

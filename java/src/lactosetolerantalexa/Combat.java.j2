@@ -99,15 +99,17 @@ public class Combat {
             var em_info = em_infos[i];
             var e_loc = em_info.loc;
             if (e_loc.isWithinDistanceSquared(my_loc, 20)) {
-                char id = ids.charAt(i);
-                if (banned.indexOf(String.valueOf(id)) == -1) {
-                    if (!rc.canSenseLocation(e_loc)) {
-                        continue;
-                    }
+                if (Bfs.can_reach_greedy(e_loc)) {
+                    char id = ids.charAt(i);
+                    if (banned.indexOf(String.valueOf(id)) == -1) {
+                        if (!rc.canSenseLocation(e_loc)) {
+                            continue;
+                        }
 
-                    var r_info = rc.senseRobotAtLocation(e_loc);
-                    if (r_info != null && id + 10000 == r_info.getID() && !e_loc.equals(my_loc) && (!e_loc.isWithinDistanceSquared(my_loc, 2) || !rc.canMove(my_loc.directionTo(e_loc)))) {
-                        continue;
+                        var r_info = rc.senseRobotAtLocation(e_loc);
+                        if (r_info != null && id + 10000 == r_info.getID() && !e_loc.equals(my_loc) && (!e_loc.isWithinDistanceSquared(my_loc, 2) || !rc.canMove(my_loc.directionTo(e_loc)))) {
+                            continue;
+                        }
                     }
                 }
             }
@@ -170,8 +172,14 @@ public class Combat {
         var king_infos = Combat.king_infos;
 
         RobotInfo carrying = rc.getCarrying();
-        if (n_enemies == 0 && (carrying == null || carrying.getTeam() == team)) {
-            return true;
+        if (n_enemies == 0) {
+            if (carrying == null || carrying.getTeam() == team) {
+                return true;
+            } else if (predicted_king != null) {
+                Movement.urgent = true;
+                Unit.nav.move(predicted_king);
+                return false;
+            }
         }
 
         Safety.update(rc, my_loc.x, my_loc.y);
@@ -546,7 +554,25 @@ public class Combat {
 
                     if (throw_target != null) {
                         Movement.urgent = true;
-                        Bfs.move(throw_target);
+                        if (!Bfs.move(throw_target)) {
+                            // Greedy should be fine if there's no walls
+                            Direction best = null;
+                            int closest = 10000;{% for i in range(9) %}
+                            if (rc.canMove(Direction.{{ name[i] }})) {
+                                var next = my_loc.add(Direction.{{ name[i] }});
+                                int dist = next.distanceSquaredTo(throw_target);
+                                if (dist < closest) {
+                                    best = Direction.{{ name[i] }};
+                                    closest = dist;
+                                }
+                            }{% endfor %}
+
+                            if (best != null && best != Direction.CENTER) {
+                                Movement.urgent = true;
+                                Movement.move(best);
+                                return false;
+                            }
+                        }
                     } else if (rc.isActionReady()) {
                         // Just yeet them
                         var next = my_loc.add(my_dir);
@@ -585,71 +611,66 @@ public class Combat {
 
                     return false;
                 } else {
-                    if (n_enemies == 0) {
-                        Movement.urgent = true;
-                        Unit.nav.move(predicted_king);
-                    } else {
-                        // Move towards enemy
-                        int closest = 1000000;
-                        Direction best = null;{% for i in range(9) %}
-                        try_dir: {
-                            if (safe_loc[{{ i }}] && (safe_pose[{{ i }}][my_dir_ord] || rc.canTurn())) {
-                                int score = 0;
-                                MapLocation next = my_loc.add(Direction.{{ name[i] }});
-                                for (int j = n_enemies; --j >= 0;) {
-                                    int dist = em_infos[j].loc.distanceSquaredTo(next);
-                                    if (dist <= 8) break try_dir;
-                                    score += dist;
-                                }
-                                if (score < closest) {
-                                    best = Direction.{{ name[i] }};
-                                    closest = score;
-                                }
+                    // Move towards enemy
+                    int closest = 1000000;
+                    Direction best = null;{% for i in range(9) %}
+                    try_dir: {
+                        if (safe_loc[{{ i }}] && (safe_pose[{{ i }}][my_dir_ord] || rc.canTurn())) {
+                            int score = 0;
+                            MapLocation next = my_loc.add(Direction.{{ name[i] }});
+                            for (int j = n_enemies; --j >= 0;) {
+                                int dist = em_infos[j].loc.distanceSquaredTo(next);
+                                if (dist <= 8) break try_dir;
+                                score += dist;
                             }
-                        }{% endfor %}
-
-                        if (best != null) {
-                            var safe_dir = safe_pose[best.ordinal()];
-                            if (best != Direction.CENTER) {
-                                Movement.raw_move(best);
+                            if (score < closest) {
+                                best = Direction.{{ name[i] }};
+                                closest = score;
                             }
+                        }
+                    }{% endfor %}
 
-                            if (safe_dir[my_dir_ord]) {
-                                if (best == Direction.CENTER && rc.getTurningCooldownTurns() < (carrying == null ? 10 : 5)) {
-                                    Direction best_dir = null;
-                                    long best_score = 0;{% for i in range(8) %}
-                                    if (safe_dir[{{ i }}]) check_dir: {
-                                        long score = Rng.mcg();
-                                        switch ({% if i %}{{ i }} - {% else %}-{% endif %}my_dir_ord) {
-                                            case -1:
-                                            case 7:
-                                            case 1:
-                                            case -7:
-                                                score |= 1L << 31;
-                                                break;
-                                            case -2:
-                                            case 6:
-                                            case 2:
-                                            case -6:
-                                                score |= 2L << 31;
-                                                break;
-                                            default:
-                                                break check_dir;
-                                        }
-                                        if (score > best_score) {
-                                            best_dir = Direction.{{ name[i] }};
-                                            best_score = score;
-                                        }
-                                    }{% endfor %}
+                    if (best != null) {
+                        var safe_dir = safe_pose[best.ordinal()];
+                        if (best != Direction.CENTER) {
+                            Movement.raw_move(best);
+                        }
 
-                                    if (best_dir != my_dir && best_dir != null) {
-                                        rc.turn(best_dir);
+                        if (safe_dir[my_dir_ord]) {
+                            if (best == Direction.CENTER && rc.getTurningCooldownTurns() < (carrying == null ? 10 : 5)) {
+                                Direction best_dir = null;
+                                long best_score = 0;{% for i in range(8) %}
+                                if (safe_dir[{{ i }}]) check_dir: {
+                                    long score = Rng.mcg();
+                                    switch ({% if i %}{{ i }} - {% else %}-{% endif %}my_dir_ord) {
+                                        case -1:
+                                        case 7:
+                                        case 1:
+                                        case -7:
+                                            score |= 1L << 31;
+                                            break;
+                                        case -2:
+                                        case 6:
+                                        case 2:
+                                        case -6:
+                                            score |= 2L << 31;
+                                            break;
+                                        default:
+                                            break check_dir;
                                     }
+                                    if (score > best_score) {
+                                        best_dir = Direction.{{ name[i] }};
+                                        best_score = score;
+                                    }
+                                }{% endfor %}
+
+                                if (best_dir != my_dir && best_dir != null) {
+                                    rc.turn(best_dir);
                                 }
-                            } else {
-                                // TODO: pick the best{% for i in range(8) %}
-                                {% if i %}else {% endif %}if (safe_dir[{{ i }}]) rc.turn(Direction.{{ name[i] }});{% endfor %}
                             }
+                        } else {
+                            // TODO: pick the best{% for i in range(8) %}
+                            {% if i %}else {% endif %}if (safe_dir[{{ i }}]) rc.turn(Direction.{{ name[i] }});{% endfor %}
                         }
                     }
                 }
