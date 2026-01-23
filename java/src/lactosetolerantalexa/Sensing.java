@@ -112,7 +112,10 @@ public class Sensing {
                         String s = String.valueOf(c);
 
                         int idx2 = mines_seen.indexOf(s);
-                        if(idx2 == -1) mines_seen.append(s);
+                        if(idx2 == -1) {
+                            EconHeuristic.time[mines_seen.length()] = 0;
+                            mines_seen.append(s);
+                        }
 
                         int idx = mines.indexOf(s);
                         if (idx == -1) {

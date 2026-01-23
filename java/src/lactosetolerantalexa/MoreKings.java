@@ -22,7 +22,7 @@ public class MoreKings {
         int turns_left = (2000 - rc.getRoundNum());
         int turns_trying = rc.getRoundNum() - Unit.make_king_start_time;
         if(100 < turns_trying && turns_trying < 180) return false;
-//        if(!EconHeuristic.difficult_locs.isEmpty() && rc.getGlobalCheese() >= 1000) return true;
+//        if(!EconHeuristic.difficult_locs.isEmpty() && rc.getGlobalCheese() >= 1200) return true;
         if(turns_left < 22 + 2 * (5 - num_kings) && rc.getGlobalCheese() >= 50) return true;
         if(num_kings >= Unit.mines.length() && turns_left > 100) return false;
         return predicted_cheese_difference() >= 0;

@@ -9,7 +9,7 @@ public class EconHeuristic {
     public static double[] mines_difficulty = new double[45];
     public static int[] mines_visit_amount = new int[45];
 
-    public static int far = 30;
+    public static int far = 20;
 
     public static StringBuilder difficult_locs = new StringBuilder(); // for king
 
