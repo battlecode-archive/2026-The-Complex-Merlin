@@ -10,8 +10,8 @@ public class Sensing {
         StringBuilder[] pass = Unit.pass;
         StringBuilder cheeses = Unit.cheeses;
 
-        if (basic) {
-            switch (map_infos.length) {
+        if (basic) { 
+            switch (map_infos.length) { 
                 case 22: process_basic(map_infos[21]);
                 case 21: process_basic(map_infos[20]);
                 case 20: process_basic(map_infos[19]);
@@ -35,7 +35,7 @@ public class Sensing {
                 case 2: process_basic(map_infos[1]);
                 case 1: process_basic(map_infos[0]);
             }
-        } else {
+        } else { 
             Combat.has_trap = false;
             for (int i = cheeses.length(); --i >= 0; ) {
                 int hash = cheeses.charAt(i);
@@ -45,8 +45,8 @@ public class Sensing {
                     cheeses.deleteCharAt(i);
                 }
             }
-
-            switch (map_infos.length) {
+            
+            switch (map_infos.length) { 
                 case 22: process(map_infos[21]);
                 case 21: process(map_infos[20]);
                 case 20: process(map_infos[19]);
@@ -83,7 +83,7 @@ public class Sensing {
         int x = loc.x, y = loc.y;
         long bit = 1L << x;
         boolean is_passable = map_info.isPassable();
-        switch (y) {
+        switch (y) { 
             case 0:
                 TileManager._seen0 |= bit;
                 if (is_passable) {
@@ -1486,7 +1486,7 @@ public class Sensing {
         int x = loc.x, y = loc.y;
         long bit = 1L << x;
         boolean is_passable = map_info.isPassable();
-        switch (y) {
+        switch (y) { 
             case 0:
                 TileManager._seen0 |= bit;
                 if (is_passable) {
@@ -2888,16 +2888,15 @@ public class Sensing {
     }
 
     public static void process_mine(int x, int y) {
-        var mines_seen = EconHeuristic.mines_seen;
-
         int half_x = x >>> 1, half_y = y >>> 1;
         char c = (char) (half_x << 5 | half_y);
         String s = String.valueOf(c);
         StringBuilder mines = Unit.mines, mines_queue = Unit.mines_queue, cheeses = Unit.cheeses;
         int[] mines_visit_time = Unit.mines_visit_time;
 
+        var mines_seen = EconHeuristic.mines_seen;
         int idx2 = mines_seen.indexOf(s);
-        if(idx2 == -1) {
+        if (idx2 == -1) {
             EconHeuristic.time[mines_seen.length()] = 0;
             mines_seen.append(s);
         }
@@ -2972,7 +2971,7 @@ public class Sensing {
             y = loc.y;
             bit = 1L << x;
             boolean is_passable = map_info.isPassable();
-            switch (y) {
+            switch (y) { 
                 case 0:
                     TileManager._seen0 |= bit;
                     if (is_passable) { TileManager._dirt0 &= ~bit; pass[0].setCharAt(x, '1'); }

@@ -102,13 +102,15 @@ public class Combat {
                 if (Bfs.can_reach_greedy(e_loc)) {
                     char id = ids.charAt(i);
                     if (banned.indexOf(String.valueOf(id)) == -1) {
-                        if (!rc.canSenseLocation(e_loc)) {
-                            continue;
-                        }
-
-                        var r_info = rc.senseRobotAtLocation(e_loc);
-                        if (r_info != null && id + 10000 == r_info.getID() && !e_loc.equals(my_loc) && (!e_loc.isWithinDistanceSquared(my_loc, 2) || !rc.canMove(my_loc.directionTo(e_loc)))) {
-                            continue;
+                        if (rc.canSenseLocation(e_loc)) {
+                            var r_info = rc.senseRobotAtLocation(e_loc);
+                            if (r_info != null && id + 10000 == r_info.getID()) {
+                                continue;
+                            }
+                        } else {
+                            if (!my_loc.isAdjacentTo(e_loc) || !rc.canMove(my_loc.directionTo(e_loc))) {
+                                continue;
+                            }
                         }
                     }
                 }
@@ -3230,13 +3232,9 @@ public class Combat {
                         }
                         sum += dist;
                         if (dist <= 2) {
-                            if (dist == 0) {
-                                // ???
-                            } else {
-                                var ord = next.directionTo(e_loc).ordinal();
-                                var safe_dir = safe_pose[0];
-                                adj |= safe_dir[ord] || safe_dir[(ord + 1) % 8] || safe_dir[(ord + 7) % 8];
-                            }
+                            var ord = next.directionTo(e_loc).ordinal();
+                            var safe_dir = safe_pose[0];
+                            adj |= safe_dir[ord] || safe_dir[(ord + 1) % 8] || safe_dir[(ord + 7) % 8];
                         }
                     }
                     long score = sum;
@@ -3265,13 +3263,9 @@ public class Combat {
                         }
                         sum += dist;
                         if (dist <= 2) {
-                            if (dist == 0) {
-                                // ???
-                            } else {
-                                var ord = next.directionTo(e_loc).ordinal();
-                                var safe_dir = safe_pose[1];
-                                adj |= safe_dir[ord] || safe_dir[(ord + 1) % 8] || safe_dir[(ord + 7) % 8];
-                            }
+                            var ord = next.directionTo(e_loc).ordinal();
+                            var safe_dir = safe_pose[1];
+                            adj |= safe_dir[ord] || safe_dir[(ord + 1) % 8] || safe_dir[(ord + 7) % 8];
                         }
                     }
                     long score = sum;
@@ -3300,13 +3294,9 @@ public class Combat {
                         }
                         sum += dist;
                         if (dist <= 2) {
-                            if (dist == 0) {
-                                // ???
-                            } else {
-                                var ord = next.directionTo(e_loc).ordinal();
-                                var safe_dir = safe_pose[2];
-                                adj |= safe_dir[ord] || safe_dir[(ord + 1) % 8] || safe_dir[(ord + 7) % 8];
-                            }
+                            var ord = next.directionTo(e_loc).ordinal();
+                            var safe_dir = safe_pose[2];
+                            adj |= safe_dir[ord] || safe_dir[(ord + 1) % 8] || safe_dir[(ord + 7) % 8];
                         }
                     }
                     long score = sum;
@@ -3335,13 +3325,9 @@ public class Combat {
                         }
                         sum += dist;
                         if (dist <= 2) {
-                            if (dist == 0) {
-                                // ???
-                            } else {
-                                var ord = next.directionTo(e_loc).ordinal();
-                                var safe_dir = safe_pose[3];
-                                adj |= safe_dir[ord] || safe_dir[(ord + 1) % 8] || safe_dir[(ord + 7) % 8];
-                            }
+                            var ord = next.directionTo(e_loc).ordinal();
+                            var safe_dir = safe_pose[3];
+                            adj |= safe_dir[ord] || safe_dir[(ord + 1) % 8] || safe_dir[(ord + 7) % 8];
                         }
                     }
                     long score = sum;
@@ -3370,13 +3356,9 @@ public class Combat {
                         }
                         sum += dist;
                         if (dist <= 2) {
-                            if (dist == 0) {
-                                // ???
-                            } else {
-                                var ord = next.directionTo(e_loc).ordinal();
-                                var safe_dir = safe_pose[4];
-                                adj |= safe_dir[ord] || safe_dir[(ord + 1) % 8] || safe_dir[(ord + 7) % 8];
-                            }
+                            var ord = next.directionTo(e_loc).ordinal();
+                            var safe_dir = safe_pose[4];
+                            adj |= safe_dir[ord] || safe_dir[(ord + 1) % 8] || safe_dir[(ord + 7) % 8];
                         }
                     }
                     long score = sum;
@@ -3405,13 +3387,9 @@ public class Combat {
                         }
                         sum += dist;
                         if (dist <= 2) {
-                            if (dist == 0) {
-                                // ???
-                            } else {
-                                var ord = next.directionTo(e_loc).ordinal();
-                                var safe_dir = safe_pose[5];
-                                adj |= safe_dir[ord] || safe_dir[(ord + 1) % 8] || safe_dir[(ord + 7) % 8];
-                            }
+                            var ord = next.directionTo(e_loc).ordinal();
+                            var safe_dir = safe_pose[5];
+                            adj |= safe_dir[ord] || safe_dir[(ord + 1) % 8] || safe_dir[(ord + 7) % 8];
                         }
                     }
                     long score = sum;
@@ -3440,13 +3418,9 @@ public class Combat {
                         }
                         sum += dist;
                         if (dist <= 2) {
-                            if (dist == 0) {
-                                // ???
-                            } else {
-                                var ord = next.directionTo(e_loc).ordinal();
-                                var safe_dir = safe_pose[6];
-                                adj |= safe_dir[ord] || safe_dir[(ord + 1) % 8] || safe_dir[(ord + 7) % 8];
-                            }
+                            var ord = next.directionTo(e_loc).ordinal();
+                            var safe_dir = safe_pose[6];
+                            adj |= safe_dir[ord] || safe_dir[(ord + 1) % 8] || safe_dir[(ord + 7) % 8];
                         }
                     }
                     long score = sum;
@@ -3475,13 +3449,9 @@ public class Combat {
                         }
                         sum += dist;
                         if (dist <= 2) {
-                            if (dist == 0) {
-                                // ???
-                            } else {
-                                var ord = next.directionTo(e_loc).ordinal();
-                                var safe_dir = safe_pose[7];
-                                adj |= safe_dir[ord] || safe_dir[(ord + 1) % 8] || safe_dir[(ord + 7) % 8];
-                            }
+                            var ord = next.directionTo(e_loc).ordinal();
+                            var safe_dir = safe_pose[7];
+                            adj |= safe_dir[ord] || safe_dir[(ord + 1) % 8] || safe_dir[(ord + 7) % 8];
                         }
                     }
                     long score = sum;
@@ -3510,13 +3480,9 @@ public class Combat {
                         }
                         sum += dist;
                         if (dist <= 2) {
-                            if (dist == 0) {
-                                // ???
-                            } else {
-                                var ord = next.directionTo(e_loc).ordinal();
-                                var safe_dir = safe_pose[8];
-                                adj |= safe_dir[ord] || safe_dir[(ord + 1) % 8] || safe_dir[(ord + 7) % 8];
-                            }
+                            var ord = next.directionTo(e_loc).ordinal();
+                            var safe_dir = safe_pose[8];
+                            adj |= safe_dir[ord] || safe_dir[(ord + 1) % 8] || safe_dir[(ord + 7) % 8];
                         }
                     }
                     long score = sum;
@@ -3537,8 +3503,7 @@ public class Combat {
                 // best should not be null
                 int ord = best.ordinal();
                 var safe_dir = safe_pose[ord];
-                // BESTIEST TODO: fix this! :(
-                if (best != Direction.CENTER && rc.canMove(best)) {
+                if (best != Direction.CENTER) {
                     if (safe_dir[ord]) {
                         rc.turn(best);
                         my_dir_ord = ord;
@@ -4117,9 +4082,7 @@ public class Combat {
                 }
 
                 // best should not be null
-                // BESTIEST TODO: FIX THIS
-                if (best != Direction.CENTER && rc.canMove(best)) {
-                    Unit.debug("Score:", best_score);
+                if (best != Direction.CENTER) {
                     Movement.raw_move(best);
                     my_loc = rc.getLocation();
                 }
