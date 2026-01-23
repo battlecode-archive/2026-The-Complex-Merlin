@@ -142,12 +142,6 @@ public class RatKing {
                 Spawning.enemy_defence_spawn(closest_enemy);
             }
         } else {
-            if(rc.getGlobalCheese() <= 100) {
-                KingMicro.do_micro();
-
-                KingMicro.hunt_cheese();
-            }
-
             /*if (Unit.num_kings < (rc.getRoundNum() >= 1200 ? 2 : 5) && candidate != null && candidate.distanceSquaredTo(rc.getLocation()) > 100) {
                 Communications.write_loc(candidate, 60);
             } else */
@@ -168,6 +162,31 @@ public class RatKing {
                     if(!fails) candidate = newkingloc;
                 }
 
+                if(candidate == null && rc.getRoundNum() > 1850) {
+                    for (int i = 0; i < 8; i += 2) {
+                        Direction big_dir = directions[i];
+                        MapLocation cur = loc.add(big_dir).add(big_dir).add(big_dir);
+                        boolean blocked = false;
+                        for (int j = 9; --j >= 0; ) {
+                            Direction dir = directions[j];
+                            var adj = cur.add(dir);
+                            if (!rc.onTheMap(adj)) break;
+                            MapInfo cur_info = rc.senseMapInfo(adj);
+                            RobotInfo cur_robot = rc.senseRobotAtLocation(adj);
+                            if (!cur_info.isPassable() || cur_robot == null || cur_robot.getType() == UnitType.RAT_KING) {
+                                blocked = true;
+                                break;
+                            }
+                        }
+                        if (!blocked) {
+                            candidate = cur;
+                            break;
+                        }
+                    }
+
+                    if(candidate == null) candidate = MoreKings.closest_mine();
+                }
+
                 if(candidate == null) {
                     var difficult_locs = EconHeuristic.difficult_locs;
                     for(int i = difficult_locs.length() - 1; --i >= 0; ) {
@@ -178,8 +197,8 @@ public class RatKing {
                         boolean fails = false;
                         for(int j = 0; j < 5; j++) {
                             MapLocation king = Unit.kings[j];
-                            rc.setIndicatorLine(loc, king, 255, 0, 0);
                             if(king == null) continue;
+                            rc.setIndicatorLine(loc, king, 255, 0, 0);
                             if(difficult_loc.isWithinDistanceSquared(king, 25)) {
                                 difficult_locs.deleteCharAt(i);
                                 fails = true;
@@ -215,7 +234,10 @@ public class RatKing {
                             for (int j = 9; --j >= 0; ) {
                                 Direction dir = directions[j];
                                 var adj = cur.add(dir);
-                                if (!rc.onTheMap(adj)) break;
+                                if (!rc.onTheMap(adj)) {
+                                    blocked = true;
+                                    break;
+                                }
                                 MapInfo cur_info = rc.senseMapInfo(adj);
                                 RobotInfo cur_robot = rc.senseRobotAtLocation(adj);
                                 if (!cur_info.isPassable() || cur_robot == null || cur_robot.getType() == UnitType.RAT_KING) {
@@ -274,6 +296,10 @@ public class RatKing {
             }
 
             KingMicro.hill_climb();
+
+            if(rc.getGlobalCheese() <= 200) {
+                KingMicro.hunt_cheese();
+            }
 
             rc.writeSharedArray(63, 0);
             Spawning.econ_spawn();
