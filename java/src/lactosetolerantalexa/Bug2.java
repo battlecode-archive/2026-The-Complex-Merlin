@@ -77,7 +77,6 @@ public class Bug2 implements Nav {
                 cur_dir = prev_dir.rotateLeft().rotateLeft();
             }
         }
-        Unit.debug(cur_dir);
 
         int x0 = start.x, y0 = start.y;
         int dx = target.x - x0, dy = target.y - y0;

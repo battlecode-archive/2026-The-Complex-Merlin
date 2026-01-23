@@ -8,6 +8,7 @@ public class BabyRat {
     public static void run() throws Exception {
         Sensing.sense(false);
         Bfs.compute_pass();
+        Unit.debug(Unit.pass[8].charAt(15));
 
         if (Unit.enemy_infos.length > 0 || Unit.cat_infos.length > 0) {
             safe_journey = false;
@@ -134,10 +135,12 @@ public class BabyRat {
                 MapLocation best = null;
                 for (RobotInfo ally_info : Unit.ally_infos) {
                     MapLocation loc = ally_info.getLocation();
-                    int cheese = ally_info.getRawCheeseAmount();
-                    if (cheese > most) {
-                        best = ally_info.getLocation();
-                        most = cheese;
+                    if (Bfs.can_reach_ignore_dirt(loc)) {
+                        int cheese = ally_info.getRawCheeseAmount();
+                        if (cheese > most) {
+                            best = ally_info.getLocation();
+                            most = cheese;
+                        }
                     }
                 }
 

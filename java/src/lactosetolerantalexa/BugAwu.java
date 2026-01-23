@@ -27,7 +27,7 @@ public class BugAwu implements Nav {
         boolean can_move = rc.canMove(dir);
         if (start == -1) {
             if (can_move) {
-                rc.move(dir);
+                Movement.raw_move(dir);
                 return;
             } else {
                 // Some big multiple of 8 so we don't have to deal with negative mod
@@ -63,7 +63,7 @@ public class BugAwu implements Nav {
         }
 
         if (delta == 0 && can_move) {
-            rc.move(dir);
+            Movement.raw_move(dir);
             start = -1;
             return;
         }
@@ -72,7 +72,7 @@ public class BugAwu implements Nav {
             for (int i = 8; --i >= 0;) {
                 Direction cur_dir = directions[(start + delta) % 8];
                 if (rc.canMove(cur_dir)) {
-                    rc.move(cur_dir);
+                    Movement.raw_move(cur_dir);
                     break;
                 } else {
                     ++delta;
@@ -82,7 +82,7 @@ public class BugAwu implements Nav {
             for (int i = 8; --i >= 0;) {
                 Direction cur_dir = directions[(start + delta) % 8];
                 if (rc.canMove(cur_dir)) {
-                    rc.move(cur_dir);
+                    Movement.raw_move(cur_dir);
                     break;
                 } else {
                     --delta;

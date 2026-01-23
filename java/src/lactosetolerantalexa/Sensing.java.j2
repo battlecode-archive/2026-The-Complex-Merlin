@@ -40,9 +40,26 @@ public class Sensing {
         switch (y) { {% for y in range(60) %}
             {% if y == 59 %}default{% else %}case {{ y }}{% endif %}:
                 TileManager._seen{{ y }} |= bit;
-                if (is_passable) { TileManager._dirt{{ y }} &= ~bit; Unit.pass[{{ y }}].setCharAt(x, '1'); }
-                else if (map_info.isDirt()) { TileManager._dirt{{ y }} |= bit; Unit.pass[{{ y }}].setCharAt(x, '2'); }
-                else { TileManager._wall{{ y }} |= bit; Unit.pass[{{ y }}].setCharAt(x, '3'); }
+                if (is_passable) {
+                    TileManager._dirt{{ y }} &= ~bit;
+                    var passy = Unit.pass[{{ y }}];
+                    switch (passy.charAt(x)) {
+                        case '0':
+                        case '2':
+                            passy.setCharAt(x, '1');
+                    }
+                } else if (map_info.isDirt()) {
+                    TileManager._dirt{{ y }} |= bit;
+                    var passy = Unit.pass[{{ y }}];
+                    switch (passy.charAt(x)) {
+                        case '0':
+                        case '1':
+                            passy.setCharAt(x, '2');
+                    }
+                } else {
+                    TileManager._wall{{ y }} |= bit;
+                    Unit.pass[{{ y }}].setCharAt(x, '3');
+                }
                 break;{% endfor %}
         }{% if tag != "_basic" %}
         if (map_info.isPassable()) {

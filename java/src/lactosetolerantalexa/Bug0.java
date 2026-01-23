@@ -28,7 +28,7 @@ public class Bug0 implements Nav {
         MapLocation loc = rc.getLocation();
         Direction dir = loc.directionTo(target);
         if (rc.canMove(dir)) {
-            rc.move(dir);
+            Movement.raw_move(dir);
             wall = false;
         } else {
             if (!wall) {
@@ -39,84 +39,84 @@ public class Bug0 implements Nav {
             if (turn) {
                 dir = dir.rotateLeft();
                 if (rc.canMove(dir)) {
-                    rc.move(dir);
+                    Movement.raw_move(dir);
                     return;
                 }
 
                 dir = dir.rotateLeft();
                 if (rc.canMove(dir)) {
-                    rc.move(dir);
+                    Movement.raw_move(dir);
                     return;
                 }
 
                 dir = dir.rotateLeft();
                 if (rc.canMove(dir)) {
-                    rc.move(dir);
+                    Movement.raw_move(dir);
                     return;
                 }
 
                 dir = dir.rotateLeft();
                 if (rc.canMove(dir)) {
-                    rc.move(dir);
+                    Movement.raw_move(dir);
                     return;
                 }
 
                 dir = dir.rotateLeft();
                 if (rc.canMove(dir)) {
-                    rc.move(dir);
+                    Movement.raw_move(dir);
                     return;
                 }
 
                 dir = dir.rotateLeft();
                 if (rc.canMove(dir)) {
-                    rc.move(dir);
+                    Movement.raw_move(dir);
                     return;
                 }
 
                 dir = dir.rotateLeft();
                 if (rc.canMove(dir)) {
-                    rc.move(dir);
+                    Movement.raw_move(dir);
                 }
             } else {
                 dir = dir.rotateRight();
                 if (rc.canMove(dir)) {
-                    rc.move(dir);
+                    Movement.raw_move(dir);
                     return;
                 }
 
                 dir = dir.rotateRight();
                 if (rc.canMove(dir)) {
-                    rc.move(dir);
+                    Movement.raw_move(dir);
                     return;
                 }
 
                 dir = dir.rotateRight();
                 if (rc.canMove(dir)) {
-                    rc.move(dir);
+                    Movement.raw_move(dir);
                     return;
                 }
 
                 dir = dir.rotateRight();
                 if (rc.canMove(dir)) {
-                    rc.move(dir);
+                    Movement.raw_move(dir);
                     return;
                 }
 
                 dir = dir.rotateRight();
                 if (rc.canMove(dir)) {
-                    rc.move(dir);
+                    Movement.raw_move(dir);
                     return;
                 }
 
                 dir = dir.rotateRight();
                 if (rc.canMove(dir)) {
-                    rc.move(dir);
+                    Movement.raw_move(dir);
                     return;
                 }
 
                 dir = dir.rotateRight();
                 if (rc.canMove(dir)) {
-                    rc.move(dir);
+                    Movement.raw_move(dir);
                 }
             }
         }

@@ -20,6 +20,14 @@ for i in range(8):
                     arr.append((dx, dy))
     SENSIBLE.append(arr)
 
+DEAD_ENDS = []
+for sz in range(4, 8):
+    s = "1" * sz + "0" * (8 - sz)
+    for _ in range(8):
+        DEAD_ENDS.append(hex(int(f"0b{s}", 2)))
+        s = s[1:] + s[0]
+print(DEAD_ENDS)
+
 for i in range(9):
     for j in range(8):
         dx = DX[i]
@@ -118,6 +126,7 @@ def render_templates():
     env.globals["ADJ"] = "0xE0380E000000000L"
     env.globals["plus"] = lambda x: f" + {x}" if x > 0 else f" - {-x}" if x < 0 else ""
     env.globals["get_vision"] = get_vision
+    env.globals["DEAD_ENDS"] = DEAD_ENDS
 
     # Example data you might want to use in your templates
     context = {}
