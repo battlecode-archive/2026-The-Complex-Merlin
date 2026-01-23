@@ -16,12 +16,12 @@ public class GreedyNav implements Nav {
         Direction dir = loc.directionTo(target);
 
         if (rc.canMove(dir)) {
-            rc.move(dir);
+            Movement.raw_move(dir);
         } else {
             if (rc.canTurn()) {
                 rc.turn(dir);
                 if (rc.canMove(dir)) {
-                    rc.move(dir);
+                    Movement.raw_move(dir);
                 }
             }
         }

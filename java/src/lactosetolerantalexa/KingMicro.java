@@ -34,7 +34,7 @@ public class KingMicro {
         }
 
         if (best != null) {
-            rc.move(best);
+            Movement.raw_move(best);
         }
     }
 
@@ -64,7 +64,7 @@ public class KingMicro {
         }
 
         if (best != null) {
-            rc.move(best);
+            Movement.raw_move(best);
         }
     }
 
@@ -113,7 +113,7 @@ public class KingMicro {
         }
 
         if (sz > 0) {
-            rc.move(dirs[Rng.xss() % sz]);
+            Movement.raw_move(dirs[Rng.xss() % sz]);
         } else if (!can_move[8]) {
             dirs = new Direction[8];
             directions = Unit.directions;
@@ -123,7 +123,7 @@ public class KingMicro {
                 }
             }
             if (sz > 0) {
-                rc.move(dirs[Rng.xss() % sz]);
+                Movement.raw_move(dirs[Rng.xss() % sz]);
             }
         }
     }

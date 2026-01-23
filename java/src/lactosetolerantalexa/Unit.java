@@ -14,7 +14,7 @@ public class Unit {
     public static int enemy_chase_start_time;
     public static int enemy_pickup_time;
     public static int W, H;
-    public static StringBuilder[] pass, seen;
+    public static StringBuilder[] pass;
 
     public static int num_kings = 0;
     public static MapLocation[] kings = new MapLocation[5];
@@ -56,12 +56,7 @@ public class Unit {
         Unit.H = H;
         centre = new MapLocation(W / 2, H / 2);
         pass = new StringBuilder[H + 1];
-        seen = new StringBuilder[H];
-        String s = "0".repeat(W);
-        for (int i = H; --i >= 0;) {
-            seen[i] = new StringBuilder(s);
-        }
-        s += '3';
+        String s = "0".repeat(W) + '3';
         for (int i = H; --i >= 0;) {
             pass[i] = new StringBuilder(s);
         }
@@ -81,9 +76,6 @@ public class Unit {
 
     void run() throws Exception {
         Rng.init_xss();
-
-        Sensing.sense(false);
-        Bfs.compute_pass();
 
         if (rc.getType() == UnitType.RAT_KING) {
             RatKing.run();

@@ -9,6 +9,11 @@ public class Movement {
     public static void update() {
         urgent = false;
     }
+    
+    public static void raw_move(Direction dir) throws GameActionException {
+//        DeadEndManager.update();
+        Unit.rc.move(dir);
+    }
 
     public static void move(Direction dir) throws GameActionException {
         RobotController rc = Unit.rc;
@@ -23,6 +28,7 @@ public class Movement {
             }
         }
 
+//        DeadEndManager.update();
         rc.move(dir);
         expiry = rc.getRoundNum() + 3;
     }
@@ -53,6 +59,7 @@ public class Movement {
         }
 
         if (rc.canMove(dir)) {
+//            DeadEndManager.update();
             rc.move(dir);
             expiry = rc.getRoundNum() + 3;
         }

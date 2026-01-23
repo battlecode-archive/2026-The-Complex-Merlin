@@ -6,6 +6,10 @@ public class BabyRat {
     public static boolean safe_journey;
 
     public static void run() throws Exception {
+        Sensing.sense(false);
+        Bfs.compute_pass();
+        Unit.debug(Unit.pass[8].charAt(15));
+
         if (Unit.enemy_infos.length > 0 || Unit.cat_infos.length > 0) {
             safe_journey = false;
         }
@@ -43,13 +47,6 @@ public class BabyRat {
         ChunkManager.update_from_array();
         ChunkManager.update();
         ChunkManager.squeak_queue();
-
-        for (int i = 0; i < Unit.mines.length(); i++) {
-            int hash = Unit.mines.charAt(i);
-            int x = hash >>> 5 << 1;
-            int y = (hash & 31) << 1;
-            Unit.debug(x, y, EconHeuristic.mines_difficulty[i]);
-        }
 
         if (Combat.update_is_carried()) {
             return;
@@ -116,9 +113,7 @@ public class BabyRat {
         if(rc.getRoundNum() > 1950) new_king_radius = 10000;
 
         movement: {
-            Profiler.start();
             if (!Combat.combat()) {
-                Profiler.end(8000);
                 AttackCommunication.squeak_em_info();
 
                 // We already moved/acted, so block other lower priorities
@@ -153,10 +148,12 @@ public class BabyRat {
                 MapLocation best = null;
                 for (RobotInfo ally_info : Unit.ally_infos) {
                     MapLocation loc = ally_info.getLocation();
-                    int cheese = ally_info.getRawCheeseAmount();
-                    if (cheese > most) {
-                        best = ally_info.getLocation();
-                        most = cheese;
+                    if (Bfs.can_reach_ignore_dirt(loc)) {
+                        int cheese = ally_info.getRawCheeseAmount();
+                        if (cheese > most) {
+                            best = ally_info.getLocation();
+                            most = cheese;
+                        }
                     }
                 }
 

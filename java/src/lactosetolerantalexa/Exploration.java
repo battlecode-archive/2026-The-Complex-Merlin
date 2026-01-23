@@ -115,7 +115,7 @@ public class Exploration {
                 int hash = queue.charAt(i);
                 queue.deleteCharAt(i);
                 int x = hash >>> 5 << 1, y = (hash & 31) << 1;
-                if (Unit.seen[y].charAt(x) == '0') {
+                if (!TileManager.seen(x, y)) {
                     return new MapLocation(x, y);
                 }
             }

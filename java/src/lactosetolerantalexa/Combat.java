@@ -99,15 +99,17 @@ public class Combat {
             var em_info = em_infos[i];
             var e_loc = em_info.loc;
             if (e_loc.isWithinDistanceSquared(my_loc, 20)) {
-                char id = ids.charAt(i);
-                if (banned.indexOf(String.valueOf(id)) == -1) {
-                    if (!rc.canSenseLocation(e_loc)) {
-                        continue;
-                    }
+                if (Bfs.can_reach_greedy(e_loc)) {
+                    char id = ids.charAt(i);
+                    if (banned.indexOf(String.valueOf(id)) == -1) {
+                        if (!rc.canSenseLocation(e_loc)) {
+                            continue;
+                        }
 
-                    var r_info = rc.senseRobotAtLocation(e_loc);
-                    if (r_info != null && id + 10000 == r_info.getID() && !e_loc.equals(my_loc) && (!e_loc.isWithinDistanceSquared(my_loc, 2) || !rc.canMove(my_loc.directionTo(e_loc)))) {
-                        continue;
+                        var r_info = rc.senseRobotAtLocation(e_loc);
+                        if (r_info != null && id + 10000 == r_info.getID() && !e_loc.equals(my_loc) && (!e_loc.isWithinDistanceSquared(my_loc, 2) || !rc.canMove(my_loc.directionTo(e_loc)))) {
+                            continue;
+                        }
                     }
                 }
             }
@@ -170,8 +172,14 @@ public class Combat {
         var king_infos = Combat.king_infos;
 
         RobotInfo carrying = rc.getCarrying();
-        if (n_enemies == 0 && (carrying == null || carrying.getTeam() == team)) {
-            return true;
+        if (n_enemies == 0) {
+            if (carrying == null || carrying.getTeam() == team) {
+                return true;
+            } else if (predicted_king != null) {
+                Movement.urgent = true;
+                Unit.nav.move(predicted_king);
+                return false;
+            }
         }
 
         Safety.update(rc, my_loc.x, my_loc.y);
@@ -301,7 +309,7 @@ public class Combat {
                                                 var r_info = rc.senseRobotAtLocation(mid);
                                                 if (r_info == null || r_info.getID() == my_id) {
                                                     if (j < 8) {
-                                                        rc.move(dir0);
+                                                        Movement.raw_move(dir0);
                                                     }
                                                     if (my_dir != dir) {
                                                         rc.turn(dir);
@@ -318,7 +326,7 @@ public class Combat {
                                                 var r_info = rc.senseRobotAtLocation(mid);
                                                 if (r_info == null || r_info.getID() == my_id) {
                                                     if (j < 8) {
-                                                        rc.move(dir0);
+                                                        Movement.raw_move(dir0);
                                                     }
                                                     if (my_dir != dir1) {
                                                         rc.turn(dir1);
@@ -351,7 +359,7 @@ public class Combat {
                                             if (diff <= 46 && rc.canMove(dir1) && Safety.safe_excluding_higher(dir1.ordinal(), dir.ordinal(), mask)) {
                                                 // Is safe!
                                                 if (dir1 != Direction.CENTER) {
-                                                    rc.move(dir1);
+                                                    Movement.raw_move(dir1);
                                                 }
                                                 if (my_dir != dir) {
                                                     rc.turn(dir);
@@ -368,7 +376,7 @@ public class Combat {
                                             if (safe_pose[dir1.ordinal()][dir.ordinal()]) {
                                                 // Is safe!
                                                 if (dir1 != Direction.CENTER) {
-                                                    rc.move(dir1);
+                                                    Movement.raw_move(dir1);
                                                 }
                                                 if (my_dir != dir) {
                                                     rc.turn(dir);
@@ -398,7 +406,7 @@ public class Combat {
                                             if (diff <= 46 && rc.canMove(dir1) && Safety.safe_excluding_higher(dir1.ordinal(), dir0.ordinal(), mask)) {
                                                 // Is safe!
                                                 if (dir1 != Direction.CENTER) {
-                                                    rc.move(dir1);
+                                                    Movement.raw_move(dir1);
                                                 }
                                                 if (my_dir != dir0) {
                                                     rc.turn(dir0);
@@ -415,7 +423,7 @@ public class Combat {
                                             if (safe_pose[dir1.ordinal()][dir0.ordinal()]) {
                                                 // Is safe!
                                                 if (dir1 != Direction.CENTER) {
-                                                    rc.move(dir1);
+                                                    Movement.raw_move(dir1);
                                                 }
                                                 if (my_dir != dir0) {
                                                     rc.turn(dir0);
@@ -445,7 +453,7 @@ public class Combat {
                                             if (diff <= 46 && rc.canMove(dir1) && Safety.safe_excluding_higher(dir1.ordinal(), dir0.ordinal(), mask)) {
                                                 // Is safe!
                                                 if (dir1 != Direction.CENTER) {
-                                                    rc.move(dir1);
+                                                    Movement.raw_move(dir1);
                                                 }
                                                 if (my_dir != dir0) {
                                                     rc.turn(dir0);
@@ -462,7 +470,7 @@ public class Combat {
                                             if (safe_pose[dir1.ordinal()][dir0.ordinal()]) {
                                                 // Is safe!
                                                 if (dir1 != Direction.CENTER) {
-                                                    rc.move(dir1);
+                                                    Movement.raw_move(dir1);
                                                 }
                                                 if (my_dir != dir0) {
                                                     rc.turn(dir0);
@@ -496,7 +504,7 @@ public class Combat {
                                 if (HIT.add(Direction.NORTH).isAdjacentTo(k_loc)) {
                                     var mid = MID.add(Direction.NORTH);
                                     if (rc.sensePassability(mid) && (rc.senseRobotAtLocation(mid) == null || mid.equals(my_loc))) {
-                                        rc.move(Direction.NORTH);
+                                        Movement.raw_move(Direction.NORTH);
                                         Throwing.throw_rat();
                                         return false;
                                     }
@@ -506,7 +514,7 @@ public class Combat {
                                 if (HIT.add(Direction.NORTHEAST).isAdjacentTo(k_loc)) {
                                     var mid = MID.add(Direction.NORTHEAST);
                                     if (rc.sensePassability(mid) && (rc.senseRobotAtLocation(mid) == null || mid.equals(my_loc))) {
-                                        rc.move(Direction.NORTHEAST);
+                                        Movement.raw_move(Direction.NORTHEAST);
                                         Throwing.throw_rat();
                                         return false;
                                     }
@@ -516,7 +524,7 @@ public class Combat {
                                 if (HIT.add(Direction.EAST).isAdjacentTo(k_loc)) {
                                     var mid = MID.add(Direction.EAST);
                                     if (rc.sensePassability(mid) && (rc.senseRobotAtLocation(mid) == null || mid.equals(my_loc))) {
-                                        rc.move(Direction.EAST);
+                                        Movement.raw_move(Direction.EAST);
                                         Throwing.throw_rat();
                                         return false;
                                     }
@@ -526,7 +534,7 @@ public class Combat {
                                 if (HIT.add(Direction.SOUTHEAST).isAdjacentTo(k_loc)) {
                                     var mid = MID.add(Direction.SOUTHEAST);
                                     if (rc.sensePassability(mid) && (rc.senseRobotAtLocation(mid) == null || mid.equals(my_loc))) {
-                                        rc.move(Direction.SOUTHEAST);
+                                        Movement.raw_move(Direction.SOUTHEAST);
                                         Throwing.throw_rat();
                                         return false;
                                     }
@@ -536,7 +544,7 @@ public class Combat {
                                 if (HIT.add(Direction.SOUTH).isAdjacentTo(k_loc)) {
                                     var mid = MID.add(Direction.SOUTH);
                                     if (rc.sensePassability(mid) && (rc.senseRobotAtLocation(mid) == null || mid.equals(my_loc))) {
-                                        rc.move(Direction.SOUTH);
+                                        Movement.raw_move(Direction.SOUTH);
                                         Throwing.throw_rat();
                                         return false;
                                     }
@@ -546,7 +554,7 @@ public class Combat {
                                 if (HIT.add(Direction.SOUTHWEST).isAdjacentTo(k_loc)) {
                                     var mid = MID.add(Direction.SOUTHWEST);
                                     if (rc.sensePassability(mid) && (rc.senseRobotAtLocation(mid) == null || mid.equals(my_loc))) {
-                                        rc.move(Direction.SOUTHWEST);
+                                        Movement.raw_move(Direction.SOUTHWEST);
                                         Throwing.throw_rat();
                                         return false;
                                     }
@@ -556,7 +564,7 @@ public class Combat {
                                 if (HIT.add(Direction.WEST).isAdjacentTo(k_loc)) {
                                     var mid = MID.add(Direction.WEST);
                                     if (rc.sensePassability(mid) && (rc.senseRobotAtLocation(mid) == null || mid.equals(my_loc))) {
-                                        rc.move(Direction.WEST);
+                                        Movement.raw_move(Direction.WEST);
                                         Throwing.throw_rat();
                                         return false;
                                     }
@@ -566,7 +574,7 @@ public class Combat {
                                 if (HIT.add(Direction.NORTHWEST).isAdjacentTo(k_loc)) {
                                     var mid = MID.add(Direction.NORTHWEST);
                                     if (rc.sensePassability(mid) && (rc.senseRobotAtLocation(mid) == null || mid.equals(my_loc))) {
-                                        rc.move(Direction.NORTHWEST);
+                                        Movement.raw_move(Direction.NORTHWEST);
                                         Throwing.throw_rat();
                                         return false;
                                     }
@@ -590,7 +598,7 @@ public class Combat {
                                         if (diff <= 46 && rc.canMove(dir1) && Safety.safe_excluding_higher(dir1.ordinal(), my_dir_ord, mask)) {
                                             // Is safe!
                                             if (dir1 != Direction.CENTER) {
-                                                rc.move(dir1);
+                                                Movement.raw_move(dir1);
                                             }
                                             Throwing.throw_rat_and_update();
                                             carrying = null;
@@ -600,7 +608,7 @@ public class Combat {
                                         if (safe_pose[dir1.ordinal()][my_dir_ord]) {
                                             // Is safe!
                                             if (dir1 != Direction.CENTER) {
-                                                rc.move(dir1);
+                                                Movement.raw_move(dir1);
                                             }
                                             Throwing.throw_rat_and_update();
                                             carrying = null;
@@ -830,7 +838,7 @@ public class Combat {
                         
                         if (throw_pose[0][0]) {
                             rc.turn(Direction.NORTH);
-                            rc.move(Direction.NORTH);
+                            Movement.raw_move(Direction.NORTH);
                             if (rc.canThrowRat()) {
                                 var wall = my_loc.translate(0, 2);
                                 if (rc.onTheMap(wall) && !rc.sensePassability(wall)) {
@@ -842,7 +850,7 @@ public class Combat {
                         }
                         if (throw_pose[1][1]) {
                             rc.turn(Direction.NORTHEAST);
-                            rc.move(Direction.NORTHEAST);
+                            Movement.raw_move(Direction.NORTHEAST);
                             if (rc.canThrowRat()) {
                                 var wall = my_loc.translate(2, 2);
                                 if (rc.onTheMap(wall) && !rc.sensePassability(wall)) {
@@ -854,7 +862,7 @@ public class Combat {
                         }
                         if (throw_pose[2][2]) {
                             rc.turn(Direction.EAST);
-                            rc.move(Direction.EAST);
+                            Movement.raw_move(Direction.EAST);
                             if (rc.canThrowRat()) {
                                 var wall = my_loc.translate(2, 0);
                                 if (rc.onTheMap(wall) && !rc.sensePassability(wall)) {
@@ -866,7 +874,7 @@ public class Combat {
                         }
                         if (throw_pose[3][3]) {
                             rc.turn(Direction.SOUTHEAST);
-                            rc.move(Direction.SOUTHEAST);
+                            Movement.raw_move(Direction.SOUTHEAST);
                             if (rc.canThrowRat()) {
                                 var wall = my_loc.translate(2, -2);
                                 if (rc.onTheMap(wall) && !rc.sensePassability(wall)) {
@@ -878,7 +886,7 @@ public class Combat {
                         }
                         if (throw_pose[4][4]) {
                             rc.turn(Direction.SOUTH);
-                            rc.move(Direction.SOUTH);
+                            Movement.raw_move(Direction.SOUTH);
                             if (rc.canThrowRat()) {
                                 var wall = my_loc.translate(0, -2);
                                 if (rc.onTheMap(wall) && !rc.sensePassability(wall)) {
@@ -890,7 +898,7 @@ public class Combat {
                         }
                         if (throw_pose[5][5]) {
                             rc.turn(Direction.SOUTHWEST);
-                            rc.move(Direction.SOUTHWEST);
+                            Movement.raw_move(Direction.SOUTHWEST);
                             if (rc.canThrowRat()) {
                                 var wall = my_loc.translate(-2, -2);
                                 if (rc.onTheMap(wall) && !rc.sensePassability(wall)) {
@@ -902,7 +910,7 @@ public class Combat {
                         }
                         if (throw_pose[6][6]) {
                             rc.turn(Direction.WEST);
-                            rc.move(Direction.WEST);
+                            Movement.raw_move(Direction.WEST);
                             if (rc.canThrowRat()) {
                                 var wall = my_loc.translate(-2, 0);
                                 if (rc.onTheMap(wall) && !rc.sensePassability(wall)) {
@@ -914,7 +922,7 @@ public class Combat {
                         }
                         if (throw_pose[7][7]) {
                             rc.turn(Direction.NORTHWEST);
-                            rc.move(Direction.NORTHWEST);
+                            Movement.raw_move(Direction.NORTHWEST);
                             if (rc.canThrowRat()) {
                                 var wall = my_loc.translate(-2, 2);
                                 if (rc.onTheMap(wall) && !rc.sensePassability(wall)) {
@@ -928,7 +936,7 @@ public class Combat {
                         for (int i = 8; --i >= 0;) {
                             if (throw_loc[i]) {
                                 var dir = directions[i];
-                                rc.move(dir);
+                                Movement.raw_move(dir);
                                 my_loc = my_loc.add(dir);
 
                                 var mid = my_loc.add(my_dir);
@@ -1105,7 +1113,7 @@ public class Combat {
                         }
                     } else { 
                         if (throw_pose[0][my_dir_ord]) {
-                            rc.move(Direction.NORTH);
+                            Movement.raw_move(Direction.NORTH);
                             my_loc = my_loc.add(Direction.NORTH);
                             if (rc.canThrowRat() && !rc.sensePassability(my_loc.add(my_dir).add(my_dir))) {
                                 Throwing.throw_rat();
@@ -1113,7 +1121,7 @@ public class Combat {
                             return false;
                         }
                         if (throw_pose[1][my_dir_ord]) {
-                            rc.move(Direction.NORTHEAST);
+                            Movement.raw_move(Direction.NORTHEAST);
                             my_loc = my_loc.add(Direction.NORTHEAST);
                             if (rc.canThrowRat() && !rc.sensePassability(my_loc.add(my_dir).add(my_dir))) {
                                 Throwing.throw_rat();
@@ -1121,7 +1129,7 @@ public class Combat {
                             return false;
                         }
                         if (throw_pose[2][my_dir_ord]) {
-                            rc.move(Direction.EAST);
+                            Movement.raw_move(Direction.EAST);
                             my_loc = my_loc.add(Direction.EAST);
                             if (rc.canThrowRat() && !rc.sensePassability(my_loc.add(my_dir).add(my_dir))) {
                                 Throwing.throw_rat();
@@ -1129,7 +1137,7 @@ public class Combat {
                             return false;
                         }
                         if (throw_pose[3][my_dir_ord]) {
-                            rc.move(Direction.SOUTHEAST);
+                            Movement.raw_move(Direction.SOUTHEAST);
                             my_loc = my_loc.add(Direction.SOUTHEAST);
                             if (rc.canThrowRat() && !rc.sensePassability(my_loc.add(my_dir).add(my_dir))) {
                                 Throwing.throw_rat();
@@ -1137,7 +1145,7 @@ public class Combat {
                             return false;
                         }
                         if (throw_pose[4][my_dir_ord]) {
-                            rc.move(Direction.SOUTH);
+                            Movement.raw_move(Direction.SOUTH);
                             my_loc = my_loc.add(Direction.SOUTH);
                             if (rc.canThrowRat() && !rc.sensePassability(my_loc.add(my_dir).add(my_dir))) {
                                 Throwing.throw_rat();
@@ -1145,7 +1153,7 @@ public class Combat {
                             return false;
                         }
                         if (throw_pose[5][my_dir_ord]) {
-                            rc.move(Direction.SOUTHWEST);
+                            Movement.raw_move(Direction.SOUTHWEST);
                             my_loc = my_loc.add(Direction.SOUTHWEST);
                             if (rc.canThrowRat() && !rc.sensePassability(my_loc.add(my_dir).add(my_dir))) {
                                 Throwing.throw_rat();
@@ -1153,7 +1161,7 @@ public class Combat {
                             return false;
                         }
                         if (throw_pose[6][my_dir_ord]) {
-                            rc.move(Direction.WEST);
+                            Movement.raw_move(Direction.WEST);
                             my_loc = my_loc.add(Direction.WEST);
                             if (rc.canThrowRat() && !rc.sensePassability(my_loc.add(my_dir).add(my_dir))) {
                                 Throwing.throw_rat();
@@ -1161,7 +1169,7 @@ public class Combat {
                             return false;
                         }
                         if (throw_pose[7][my_dir_ord]) {
-                            rc.move(Direction.NORTHWEST);
+                            Movement.raw_move(Direction.NORTHWEST);
                             my_loc = my_loc.add(Direction.NORTHWEST);
                             if (rc.canThrowRat() && !rc.sensePassability(my_loc.add(my_dir).add(my_dir))) {
                                 Throwing.throw_rat();
@@ -1248,7 +1256,89 @@ public class Combat {
 
                     if (throw_target != null) {
                         Movement.urgent = true;
-                        Bfs.move(throw_target);
+                        if (!Bfs.move(throw_target)) {
+                            // Greedy should be fine if there's no walls
+                            Direction best = null;
+                            int closest = 10000;
+                            if (rc.canMove(Direction.NORTH)) {
+                                var next = my_loc.add(Direction.NORTH);
+                                int dist = next.distanceSquaredTo(throw_target);
+                                if (dist < closest) {
+                                    best = Direction.NORTH;
+                                    closest = dist;
+                                }
+                            }
+                            if (rc.canMove(Direction.NORTHEAST)) {
+                                var next = my_loc.add(Direction.NORTHEAST);
+                                int dist = next.distanceSquaredTo(throw_target);
+                                if (dist < closest) {
+                                    best = Direction.NORTHEAST;
+                                    closest = dist;
+                                }
+                            }
+                            if (rc.canMove(Direction.EAST)) {
+                                var next = my_loc.add(Direction.EAST);
+                                int dist = next.distanceSquaredTo(throw_target);
+                                if (dist < closest) {
+                                    best = Direction.EAST;
+                                    closest = dist;
+                                }
+                            }
+                            if (rc.canMove(Direction.SOUTHEAST)) {
+                                var next = my_loc.add(Direction.SOUTHEAST);
+                                int dist = next.distanceSquaredTo(throw_target);
+                                if (dist < closest) {
+                                    best = Direction.SOUTHEAST;
+                                    closest = dist;
+                                }
+                            }
+                            if (rc.canMove(Direction.SOUTH)) {
+                                var next = my_loc.add(Direction.SOUTH);
+                                int dist = next.distanceSquaredTo(throw_target);
+                                if (dist < closest) {
+                                    best = Direction.SOUTH;
+                                    closest = dist;
+                                }
+                            }
+                            if (rc.canMove(Direction.SOUTHWEST)) {
+                                var next = my_loc.add(Direction.SOUTHWEST);
+                                int dist = next.distanceSquaredTo(throw_target);
+                                if (dist < closest) {
+                                    best = Direction.SOUTHWEST;
+                                    closest = dist;
+                                }
+                            }
+                            if (rc.canMove(Direction.WEST)) {
+                                var next = my_loc.add(Direction.WEST);
+                                int dist = next.distanceSquaredTo(throw_target);
+                                if (dist < closest) {
+                                    best = Direction.WEST;
+                                    closest = dist;
+                                }
+                            }
+                            if (rc.canMove(Direction.NORTHWEST)) {
+                                var next = my_loc.add(Direction.NORTHWEST);
+                                int dist = next.distanceSquaredTo(throw_target);
+                                if (dist < closest) {
+                                    best = Direction.NORTHWEST;
+                                    closest = dist;
+                                }
+                            }
+                            if (rc.canMove(Direction.CENTER)) {
+                                var next = my_loc.add(Direction.CENTER);
+                                int dist = next.distanceSquaredTo(throw_target);
+                                if (dist < closest) {
+                                    best = Direction.CENTER;
+                                    closest = dist;
+                                }
+                            }
+
+                            if (best != null && best != Direction.CENTER) {
+                                Movement.urgent = true;
+                                Movement.move(best);
+                                return false;
+                            }
+                        }
                     } else if (rc.isActionReady()) {
                         // Just yeet them
                         var next = my_loc.add(my_dir);
@@ -1287,359 +1377,354 @@ public class Combat {
 
                     return false;
                 } else {
-                    if (n_enemies == 0) {
-                        Movement.urgent = true;
-                        Unit.nav.move(predicted_king);
-                    } else {
-                        // Move towards enemy
-                        int closest = 1000000;
-                        Direction best = null;
-                        try_dir: {
-                            if (safe_loc[0] && (safe_pose[0][my_dir_ord] || rc.canTurn())) {
-                                int score = 0;
-                                MapLocation next = my_loc.add(Direction.NORTH);
-                                for (int j = n_enemies; --j >= 0;) {
-                                    int dist = em_infos[j].loc.distanceSquaredTo(next);
-                                    if (dist <= 8) break try_dir;
-                                    score += dist;
-                                }
-                                if (score < closest) {
-                                    best = Direction.NORTH;
-                                    closest = score;
-                                }
+                    // Move towards enemy
+                    int closest = 1000000;
+                    Direction best = null;
+                    try_dir: {
+                        if (safe_loc[0] && (safe_pose[0][my_dir_ord] || rc.canTurn())) {
+                            int score = 0;
+                            MapLocation next = my_loc.add(Direction.NORTH);
+                            for (int j = n_enemies; --j >= 0;) {
+                                int dist = em_infos[j].loc.distanceSquaredTo(next);
+                                if (dist <= 8) break try_dir;
+                                score += dist;
+                            }
+                            if (score < closest) {
+                                best = Direction.NORTH;
+                                closest = score;
                             }
                         }
-                        try_dir: {
-                            if (safe_loc[1] && (safe_pose[1][my_dir_ord] || rc.canTurn())) {
-                                int score = 0;
-                                MapLocation next = my_loc.add(Direction.NORTHEAST);
-                                for (int j = n_enemies; --j >= 0;) {
-                                    int dist = em_infos[j].loc.distanceSquaredTo(next);
-                                    if (dist <= 8) break try_dir;
-                                    score += dist;
-                                }
-                                if (score < closest) {
-                                    best = Direction.NORTHEAST;
-                                    closest = score;
-                                }
+                    }
+                    try_dir: {
+                        if (safe_loc[1] && (safe_pose[1][my_dir_ord] || rc.canTurn())) {
+                            int score = 0;
+                            MapLocation next = my_loc.add(Direction.NORTHEAST);
+                            for (int j = n_enemies; --j >= 0;) {
+                                int dist = em_infos[j].loc.distanceSquaredTo(next);
+                                if (dist <= 8) break try_dir;
+                                score += dist;
+                            }
+                            if (score < closest) {
+                                best = Direction.NORTHEAST;
+                                closest = score;
                             }
                         }
-                        try_dir: {
-                            if (safe_loc[2] && (safe_pose[2][my_dir_ord] || rc.canTurn())) {
-                                int score = 0;
-                                MapLocation next = my_loc.add(Direction.EAST);
-                                for (int j = n_enemies; --j >= 0;) {
-                                    int dist = em_infos[j].loc.distanceSquaredTo(next);
-                                    if (dist <= 8) break try_dir;
-                                    score += dist;
-                                }
-                                if (score < closest) {
-                                    best = Direction.EAST;
-                                    closest = score;
-                                }
+                    }
+                    try_dir: {
+                        if (safe_loc[2] && (safe_pose[2][my_dir_ord] || rc.canTurn())) {
+                            int score = 0;
+                            MapLocation next = my_loc.add(Direction.EAST);
+                            for (int j = n_enemies; --j >= 0;) {
+                                int dist = em_infos[j].loc.distanceSquaredTo(next);
+                                if (dist <= 8) break try_dir;
+                                score += dist;
+                            }
+                            if (score < closest) {
+                                best = Direction.EAST;
+                                closest = score;
                             }
                         }
-                        try_dir: {
-                            if (safe_loc[3] && (safe_pose[3][my_dir_ord] || rc.canTurn())) {
-                                int score = 0;
-                                MapLocation next = my_loc.add(Direction.SOUTHEAST);
-                                for (int j = n_enemies; --j >= 0;) {
-                                    int dist = em_infos[j].loc.distanceSquaredTo(next);
-                                    if (dist <= 8) break try_dir;
-                                    score += dist;
-                                }
-                                if (score < closest) {
-                                    best = Direction.SOUTHEAST;
-                                    closest = score;
-                                }
+                    }
+                    try_dir: {
+                        if (safe_loc[3] && (safe_pose[3][my_dir_ord] || rc.canTurn())) {
+                            int score = 0;
+                            MapLocation next = my_loc.add(Direction.SOUTHEAST);
+                            for (int j = n_enemies; --j >= 0;) {
+                                int dist = em_infos[j].loc.distanceSquaredTo(next);
+                                if (dist <= 8) break try_dir;
+                                score += dist;
+                            }
+                            if (score < closest) {
+                                best = Direction.SOUTHEAST;
+                                closest = score;
                             }
                         }
-                        try_dir: {
-                            if (safe_loc[4] && (safe_pose[4][my_dir_ord] || rc.canTurn())) {
-                                int score = 0;
-                                MapLocation next = my_loc.add(Direction.SOUTH);
-                                for (int j = n_enemies; --j >= 0;) {
-                                    int dist = em_infos[j].loc.distanceSquaredTo(next);
-                                    if (dist <= 8) break try_dir;
-                                    score += dist;
-                                }
-                                if (score < closest) {
-                                    best = Direction.SOUTH;
-                                    closest = score;
-                                }
+                    }
+                    try_dir: {
+                        if (safe_loc[4] && (safe_pose[4][my_dir_ord] || rc.canTurn())) {
+                            int score = 0;
+                            MapLocation next = my_loc.add(Direction.SOUTH);
+                            for (int j = n_enemies; --j >= 0;) {
+                                int dist = em_infos[j].loc.distanceSquaredTo(next);
+                                if (dist <= 8) break try_dir;
+                                score += dist;
+                            }
+                            if (score < closest) {
+                                best = Direction.SOUTH;
+                                closest = score;
                             }
                         }
-                        try_dir: {
-                            if (safe_loc[5] && (safe_pose[5][my_dir_ord] || rc.canTurn())) {
-                                int score = 0;
-                                MapLocation next = my_loc.add(Direction.SOUTHWEST);
-                                for (int j = n_enemies; --j >= 0;) {
-                                    int dist = em_infos[j].loc.distanceSquaredTo(next);
-                                    if (dist <= 8) break try_dir;
-                                    score += dist;
-                                }
-                                if (score < closest) {
-                                    best = Direction.SOUTHWEST;
-                                    closest = score;
-                                }
+                    }
+                    try_dir: {
+                        if (safe_loc[5] && (safe_pose[5][my_dir_ord] || rc.canTurn())) {
+                            int score = 0;
+                            MapLocation next = my_loc.add(Direction.SOUTHWEST);
+                            for (int j = n_enemies; --j >= 0;) {
+                                int dist = em_infos[j].loc.distanceSquaredTo(next);
+                                if (dist <= 8) break try_dir;
+                                score += dist;
+                            }
+                            if (score < closest) {
+                                best = Direction.SOUTHWEST;
+                                closest = score;
                             }
                         }
-                        try_dir: {
-                            if (safe_loc[6] && (safe_pose[6][my_dir_ord] || rc.canTurn())) {
-                                int score = 0;
-                                MapLocation next = my_loc.add(Direction.WEST);
-                                for (int j = n_enemies; --j >= 0;) {
-                                    int dist = em_infos[j].loc.distanceSquaredTo(next);
-                                    if (dist <= 8) break try_dir;
-                                    score += dist;
-                                }
-                                if (score < closest) {
-                                    best = Direction.WEST;
-                                    closest = score;
-                                }
+                    }
+                    try_dir: {
+                        if (safe_loc[6] && (safe_pose[6][my_dir_ord] || rc.canTurn())) {
+                            int score = 0;
+                            MapLocation next = my_loc.add(Direction.WEST);
+                            for (int j = n_enemies; --j >= 0;) {
+                                int dist = em_infos[j].loc.distanceSquaredTo(next);
+                                if (dist <= 8) break try_dir;
+                                score += dist;
+                            }
+                            if (score < closest) {
+                                best = Direction.WEST;
+                                closest = score;
                             }
                         }
-                        try_dir: {
-                            if (safe_loc[7] && (safe_pose[7][my_dir_ord] || rc.canTurn())) {
-                                int score = 0;
-                                MapLocation next = my_loc.add(Direction.NORTHWEST);
-                                for (int j = n_enemies; --j >= 0;) {
-                                    int dist = em_infos[j].loc.distanceSquaredTo(next);
-                                    if (dist <= 8) break try_dir;
-                                    score += dist;
-                                }
-                                if (score < closest) {
-                                    best = Direction.NORTHWEST;
-                                    closest = score;
-                                }
+                    }
+                    try_dir: {
+                        if (safe_loc[7] && (safe_pose[7][my_dir_ord] || rc.canTurn())) {
+                            int score = 0;
+                            MapLocation next = my_loc.add(Direction.NORTHWEST);
+                            for (int j = n_enemies; --j >= 0;) {
+                                int dist = em_infos[j].loc.distanceSquaredTo(next);
+                                if (dist <= 8) break try_dir;
+                                score += dist;
+                            }
+                            if (score < closest) {
+                                best = Direction.NORTHWEST;
+                                closest = score;
                             }
                         }
-                        try_dir: {
-                            if (safe_loc[8] && (safe_pose[8][my_dir_ord] || rc.canTurn())) {
-                                int score = 0;
-                                MapLocation next = my_loc.add(Direction.CENTER);
-                                for (int j = n_enemies; --j >= 0;) {
-                                    int dist = em_infos[j].loc.distanceSquaredTo(next);
-                                    if (dist <= 8) break try_dir;
-                                    score += dist;
-                                }
-                                if (score < closest) {
-                                    best = Direction.CENTER;
-                                    closest = score;
-                                }
+                    }
+                    try_dir: {
+                        if (safe_loc[8] && (safe_pose[8][my_dir_ord] || rc.canTurn())) {
+                            int score = 0;
+                            MapLocation next = my_loc.add(Direction.CENTER);
+                            for (int j = n_enemies; --j >= 0;) {
+                                int dist = em_infos[j].loc.distanceSquaredTo(next);
+                                if (dist <= 8) break try_dir;
+                                score += dist;
                             }
+                            if (score < closest) {
+                                best = Direction.CENTER;
+                                closest = score;
+                            }
+                        }
+                    }
+
+                    if (best != null) {
+                        var safe_dir = safe_pose[best.ordinal()];
+                        if (best != Direction.CENTER) {
+                            Movement.raw_move(best);
                         }
 
-                        if (best != null) {
-                            var safe_dir = safe_pose[best.ordinal()];
-                            if (best != Direction.CENTER) {
-                                rc.move(best);
-                            }
-
-                            if (safe_dir[my_dir_ord]) {
-                                if (best == Direction.CENTER && rc.getTurningCooldownTurns() < (carrying == null ? 10 : 5)) {
-                                    Direction best_dir = null;
-                                    long best_score = 0;
-                                    if (safe_dir[0]) check_dir: {
-                                        long score = Rng.mcg();
-                                        switch (-my_dir_ord) {
-                                            case -1:
-                                            case 7:
-                                            case 1:
-                                            case -7:
-                                                score |= 1L << 31;
-                                                break;
-                                            case -2:
-                                            case 6:
-                                            case 2:
-                                            case -6:
-                                                score |= 2L << 31;
-                                                break;
-                                            default:
-                                                break check_dir;
-                                        }
-                                        if (score > best_score) {
-                                            best_dir = Direction.NORTH;
-                                            best_score = score;
-                                        }
+                        if (safe_dir[my_dir_ord]) {
+                            if (best == Direction.CENTER && rc.getTurningCooldownTurns() < (carrying == null ? 10 : 5)) {
+                                Direction best_dir = null;
+                                long best_score = 0;
+                                if (safe_dir[0]) check_dir: {
+                                    long score = Rng.mcg();
+                                    switch (-my_dir_ord) {
+                                        case -1:
+                                        case 7:
+                                        case 1:
+                                        case -7:
+                                            score |= 1L << 31;
+                                            break;
+                                        case -2:
+                                        case 6:
+                                        case 2:
+                                        case -6:
+                                            score |= 2L << 31;
+                                            break;
+                                        default:
+                                            break check_dir;
                                     }
-                                    if (safe_dir[1]) check_dir: {
-                                        long score = Rng.mcg();
-                                        switch (1 - my_dir_ord) {
-                                            case -1:
-                                            case 7:
-                                            case 1:
-                                            case -7:
-                                                score |= 1L << 31;
-                                                break;
-                                            case -2:
-                                            case 6:
-                                            case 2:
-                                            case -6:
-                                                score |= 2L << 31;
-                                                break;
-                                            default:
-                                                break check_dir;
-                                        }
-                                        if (score > best_score) {
-                                            best_dir = Direction.NORTHEAST;
-                                            best_score = score;
-                                        }
-                                    }
-                                    if (safe_dir[2]) check_dir: {
-                                        long score = Rng.mcg();
-                                        switch (2 - my_dir_ord) {
-                                            case -1:
-                                            case 7:
-                                            case 1:
-                                            case -7:
-                                                score |= 1L << 31;
-                                                break;
-                                            case -2:
-                                            case 6:
-                                            case 2:
-                                            case -6:
-                                                score |= 2L << 31;
-                                                break;
-                                            default:
-                                                break check_dir;
-                                        }
-                                        if (score > best_score) {
-                                            best_dir = Direction.EAST;
-                                            best_score = score;
-                                        }
-                                    }
-                                    if (safe_dir[3]) check_dir: {
-                                        long score = Rng.mcg();
-                                        switch (3 - my_dir_ord) {
-                                            case -1:
-                                            case 7:
-                                            case 1:
-                                            case -7:
-                                                score |= 1L << 31;
-                                                break;
-                                            case -2:
-                                            case 6:
-                                            case 2:
-                                            case -6:
-                                                score |= 2L << 31;
-                                                break;
-                                            default:
-                                                break check_dir;
-                                        }
-                                        if (score > best_score) {
-                                            best_dir = Direction.SOUTHEAST;
-                                            best_score = score;
-                                        }
-                                    }
-                                    if (safe_dir[4]) check_dir: {
-                                        long score = Rng.mcg();
-                                        switch (4 - my_dir_ord) {
-                                            case -1:
-                                            case 7:
-                                            case 1:
-                                            case -7:
-                                                score |= 1L << 31;
-                                                break;
-                                            case -2:
-                                            case 6:
-                                            case 2:
-                                            case -6:
-                                                score |= 2L << 31;
-                                                break;
-                                            default:
-                                                break check_dir;
-                                        }
-                                        if (score > best_score) {
-                                            best_dir = Direction.SOUTH;
-                                            best_score = score;
-                                        }
-                                    }
-                                    if (safe_dir[5]) check_dir: {
-                                        long score = Rng.mcg();
-                                        switch (5 - my_dir_ord) {
-                                            case -1:
-                                            case 7:
-                                            case 1:
-                                            case -7:
-                                                score |= 1L << 31;
-                                                break;
-                                            case -2:
-                                            case 6:
-                                            case 2:
-                                            case -6:
-                                                score |= 2L << 31;
-                                                break;
-                                            default:
-                                                break check_dir;
-                                        }
-                                        if (score > best_score) {
-                                            best_dir = Direction.SOUTHWEST;
-                                            best_score = score;
-                                        }
-                                    }
-                                    if (safe_dir[6]) check_dir: {
-                                        long score = Rng.mcg();
-                                        switch (6 - my_dir_ord) {
-                                            case -1:
-                                            case 7:
-                                            case 1:
-                                            case -7:
-                                                score |= 1L << 31;
-                                                break;
-                                            case -2:
-                                            case 6:
-                                            case 2:
-                                            case -6:
-                                                score |= 2L << 31;
-                                                break;
-                                            default:
-                                                break check_dir;
-                                        }
-                                        if (score > best_score) {
-                                            best_dir = Direction.WEST;
-                                            best_score = score;
-                                        }
-                                    }
-                                    if (safe_dir[7]) check_dir: {
-                                        long score = Rng.mcg();
-                                        switch (7 - my_dir_ord) {
-                                            case -1:
-                                            case 7:
-                                            case 1:
-                                            case -7:
-                                                score |= 1L << 31;
-                                                break;
-                                            case -2:
-                                            case 6:
-                                            case 2:
-                                            case -6:
-                                                score |= 2L << 31;
-                                                break;
-                                            default:
-                                                break check_dir;
-                                        }
-                                        if (score > best_score) {
-                                            best_dir = Direction.NORTHWEST;
-                                            best_score = score;
-                                        }
-                                    }
-
-                                    if (best_dir != my_dir && best_dir != null) {
-                                        rc.turn(best_dir);
+                                    if (score > best_score) {
+                                        best_dir = Direction.NORTH;
+                                        best_score = score;
                                     }
                                 }
-                            } else {
-                                // TODO: pick the best
-                                if (safe_dir[0]) rc.turn(Direction.NORTH);
-                                else if (safe_dir[1]) rc.turn(Direction.NORTHEAST);
-                                else if (safe_dir[2]) rc.turn(Direction.EAST);
-                                else if (safe_dir[3]) rc.turn(Direction.SOUTHEAST);
-                                else if (safe_dir[4]) rc.turn(Direction.SOUTH);
-                                else if (safe_dir[5]) rc.turn(Direction.SOUTHWEST);
-                                else if (safe_dir[6]) rc.turn(Direction.WEST);
-                                else if (safe_dir[7]) rc.turn(Direction.NORTHWEST);
+                                if (safe_dir[1]) check_dir: {
+                                    long score = Rng.mcg();
+                                    switch (1 - my_dir_ord) {
+                                        case -1:
+                                        case 7:
+                                        case 1:
+                                        case -7:
+                                            score |= 1L << 31;
+                                            break;
+                                        case -2:
+                                        case 6:
+                                        case 2:
+                                        case -6:
+                                            score |= 2L << 31;
+                                            break;
+                                        default:
+                                            break check_dir;
+                                    }
+                                    if (score > best_score) {
+                                        best_dir = Direction.NORTHEAST;
+                                        best_score = score;
+                                    }
+                                }
+                                if (safe_dir[2]) check_dir: {
+                                    long score = Rng.mcg();
+                                    switch (2 - my_dir_ord) {
+                                        case -1:
+                                        case 7:
+                                        case 1:
+                                        case -7:
+                                            score |= 1L << 31;
+                                            break;
+                                        case -2:
+                                        case 6:
+                                        case 2:
+                                        case -6:
+                                            score |= 2L << 31;
+                                            break;
+                                        default:
+                                            break check_dir;
+                                    }
+                                    if (score > best_score) {
+                                        best_dir = Direction.EAST;
+                                        best_score = score;
+                                    }
+                                }
+                                if (safe_dir[3]) check_dir: {
+                                    long score = Rng.mcg();
+                                    switch (3 - my_dir_ord) {
+                                        case -1:
+                                        case 7:
+                                        case 1:
+                                        case -7:
+                                            score |= 1L << 31;
+                                            break;
+                                        case -2:
+                                        case 6:
+                                        case 2:
+                                        case -6:
+                                            score |= 2L << 31;
+                                            break;
+                                        default:
+                                            break check_dir;
+                                    }
+                                    if (score > best_score) {
+                                        best_dir = Direction.SOUTHEAST;
+                                        best_score = score;
+                                    }
+                                }
+                                if (safe_dir[4]) check_dir: {
+                                    long score = Rng.mcg();
+                                    switch (4 - my_dir_ord) {
+                                        case -1:
+                                        case 7:
+                                        case 1:
+                                        case -7:
+                                            score |= 1L << 31;
+                                            break;
+                                        case -2:
+                                        case 6:
+                                        case 2:
+                                        case -6:
+                                            score |= 2L << 31;
+                                            break;
+                                        default:
+                                            break check_dir;
+                                    }
+                                    if (score > best_score) {
+                                        best_dir = Direction.SOUTH;
+                                        best_score = score;
+                                    }
+                                }
+                                if (safe_dir[5]) check_dir: {
+                                    long score = Rng.mcg();
+                                    switch (5 - my_dir_ord) {
+                                        case -1:
+                                        case 7:
+                                        case 1:
+                                        case -7:
+                                            score |= 1L << 31;
+                                            break;
+                                        case -2:
+                                        case 6:
+                                        case 2:
+                                        case -6:
+                                            score |= 2L << 31;
+                                            break;
+                                        default:
+                                            break check_dir;
+                                    }
+                                    if (score > best_score) {
+                                        best_dir = Direction.SOUTHWEST;
+                                        best_score = score;
+                                    }
+                                }
+                                if (safe_dir[6]) check_dir: {
+                                    long score = Rng.mcg();
+                                    switch (6 - my_dir_ord) {
+                                        case -1:
+                                        case 7:
+                                        case 1:
+                                        case -7:
+                                            score |= 1L << 31;
+                                            break;
+                                        case -2:
+                                        case 6:
+                                        case 2:
+                                        case -6:
+                                            score |= 2L << 31;
+                                            break;
+                                        default:
+                                            break check_dir;
+                                    }
+                                    if (score > best_score) {
+                                        best_dir = Direction.WEST;
+                                        best_score = score;
+                                    }
+                                }
+                                if (safe_dir[7]) check_dir: {
+                                    long score = Rng.mcg();
+                                    switch (7 - my_dir_ord) {
+                                        case -1:
+                                        case 7:
+                                        case 1:
+                                        case -7:
+                                            score |= 1L << 31;
+                                            break;
+                                        case -2:
+                                        case 6:
+                                        case 2:
+                                        case -6:
+                                            score |= 2L << 31;
+                                            break;
+                                        default:
+                                            break check_dir;
+                                    }
+                                    if (score > best_score) {
+                                        best_dir = Direction.NORTHWEST;
+                                        best_score = score;
+                                    }
+                                }
+
+                                if (best_dir != my_dir && best_dir != null) {
+                                    rc.turn(best_dir);
+                                }
                             }
+                        } else {
+                            // TODO: pick the best
+                            if (safe_dir[0]) rc.turn(Direction.NORTH);
+                            else if (safe_dir[1]) rc.turn(Direction.NORTHEAST);
+                            else if (safe_dir[2]) rc.turn(Direction.EAST);
+                            else if (safe_dir[3]) rc.turn(Direction.SOUTHEAST);
+                            else if (safe_dir[4]) rc.turn(Direction.SOUTH);
+                            else if (safe_dir[5]) rc.turn(Direction.SOUTHWEST);
+                            else if (safe_dir[6]) rc.turn(Direction.WEST);
+                            else if (safe_dir[7]) rc.turn(Direction.NORTHWEST);
                         }
                     }
                 }
@@ -2305,7 +2390,7 @@ public class Combat {
 
                     if (best_e_loc != null) {
                         if (best_dir0 != Direction.CENTER) {
-                            rc.move(best_dir0);
+                            Movement.raw_move(best_dir0);
                         }
 
                         if (best_dir1 != my_dir) {
@@ -2338,7 +2423,7 @@ public class Combat {
                                                 switch (my_dir_ord - em_info.dir.ordinal()) {
                                                     default:
                                                         if (Safety.safe_excluding_higher(dir0.ordinal(), my_dir_ord, mask)) {
-                                                            rc.move(dir0);
+                                                            Movement.raw_move(dir0);
                                                             Carrying.carry_maybe(e_loc);
                                                             return false;
                                                         }
@@ -2361,7 +2446,7 @@ public class Combat {
                                                 }
 
                                                 if (Safety.safe_excluding_lower(dir0.ordinal(), my_dir_ord, mask)) {
-                                                    rc.move(dir0);
+                                                    Movement.raw_move(dir0);
                                                     Carrying.carry_maybe(e_loc);
                                                     return false;
                                                 }
@@ -2551,7 +2636,7 @@ public class Combat {
                                                     my_dir_ord = ord;
                                                 }
 
-                                                rc.move(dir0);
+                                                Movement.raw_move(dir0);
                                             }
 
                                             if (!safe_dir[my_dir_ord]) { 
@@ -3459,7 +3544,7 @@ public class Combat {
                         my_dir_ord = ord;
                     }
 
-                    rc.move(best);
+                    Movement.raw_move(best);
                 }
 
                 if (safe_dir[my_dir_ord]) {
@@ -4035,7 +4120,7 @@ public class Combat {
                 // BESTIEST TODO: FIX THIS
                 if (best != Direction.CENTER && rc.canMove(best)) {
                     Unit.debug("Score:", best_score);
-                    rc.move(best);
+                    Movement.raw_move(best);
                     my_loc = rc.getLocation();
                 }
             }
@@ -4541,7 +4626,7 @@ public class Combat {
                             my_dir_ord = ord;
                         }
 
-                        rc.move(best);
+                        Movement.raw_move(best);
                     }
 
                     if (safe_dir[my_dir_ord]) {
@@ -4905,7 +4990,7 @@ public class Combat {
                         Unit.debug("Nowhere is safe");
                     }
                     if (best != Direction.CENTER) {
-                        rc.move(best);
+                        Movement.raw_move(best);
                     }
                 }
             }

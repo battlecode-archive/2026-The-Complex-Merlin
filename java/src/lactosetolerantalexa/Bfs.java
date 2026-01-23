@@ -5,6 +5,7 @@ import battlecode.common.*;
 public class Bfs {
     public static long pass0, pass1, raw_pass0, raw_pass1, reach0, reach1;
     public static long pass_ignore_dirt0, pass_ignore_dirt1, reach_ignore_dirt0, reach_ignore_dirt1;
+    public static long pass_greedy0, pass_greedy1, reach_greedy0, reach_greedy1;
     public static long ally0, ally1, enemy0, enemy1, cat0, cat1, king_pass0, king_pass1;
     public static boolean clear;
 
@@ -788,23 +789,22 @@ public class Bfs {
      * ~800 bytecode
      */
     public static void compute_pass() {
-        RobotController rc = Unit.rc;
-        StringBuilder[] pass = Unit.pass;
-        MapLocation loc = rc.getLocation();
+        var rc = Unit.rc;
+        var loc = rc.getLocation();
         int x = loc.x, y = loc.y;
-        long pass0 = 0, pass1 = 0, pass_ignore_dirt0 = 0, pass_ignore_dirt1 = 0;
         long[] vision = TileManager.get_vision();
         long seen0 = vision[0], seen1 = vision[1], dirt0 = vision[2], dirt1 = vision[3], wall0 = vision[4], wall1 = vision[5];
-        pass_ignore_dirt0 = seen0 & ~wall0;
-        pass_ignore_dirt1 = seen1 & ~wall1;
-        pass0 = pass_ignore_dirt0 & ~dirt0;
-        pass1 = pass_ignore_dirt1 & ~dirt1;
+        long pass_ignore_dirt0 = seen0 & ~wall0;
+        long pass_ignore_dirt1 = seen1 & ~wall1;
+        long pass0 = pass_ignore_dirt0 & ~dirt0;
+        long pass1 = pass_ignore_dirt1 & ~dirt1;
 
+        Bfs.pass_greedy0 = ~wall0 & 0x7FDFF7FDFF7FDFF0L;
+        Bfs.pass_greedy1 = ~wall1 & 0x1FF7FDFF;
         Bfs.raw_pass0 = pass0;
         Bfs.raw_pass1 = pass1;
 
-        final long ADJ = 0b111000000011100000001110000000000000000000000000000000000000L;
-        clear = (pass0 & ADJ) == ADJ;
+        clear = (pass0 & 0xE0380E000000000L) == 0xE0380E000000000L;
 
         RobotInfo[] ally_infos = Unit.ally_infos;
         long ally0 = 0, ally1 = 0;
@@ -2588,7 +2588,7 @@ public class Bfs {
     }
 
     /**
-     * ~800 bytecode
+     * ~2500 bytecode
      */
     public static void compute_reach() {
         long reach0 = 1L << 48, reach1 = 0, pass0 = Bfs.pass0, pass1 = Bfs.pass1;
@@ -2779,6 +2779,100 @@ public class Bfs {
 
         Bfs.reach_ignore_dirt0 = reach_ignore_dirt0;
         Bfs.reach_ignore_dirt1 = reach_ignore_dirt1;
+        long reach_greedy0 = 1L << 48, reach_greedy1 = 0, pass_greedy0 = Bfs.pass_greedy0, pass_greedy1 = Bfs.pass_greedy1;
+
+        reach_greedy0 |= (reach_greedy0 << 1) | (reach_greedy0 >>> 1);
+        reach_greedy1 |= (reach_greedy1 << 1) | (reach_greedy1 >>> 1);
+        reach_greedy0 |= (reach_greedy0 >>> 10) | (reach_greedy1 << 54);
+        reach_greedy1 = (reach_greedy1 >>> 10 | reach_greedy1 | reach_greedy1 << 10 | reach_greedy0 >>> 54) & pass_greedy1;
+        reach_greedy0 = (reach_greedy0 << 10 | reach_greedy0) & pass_greedy0;
+
+        reach_greedy0 |= (reach_greedy0 << 1) | (reach_greedy0 >>> 1);
+        reach_greedy1 |= (reach_greedy1 << 1) | (reach_greedy1 >>> 1);
+        reach_greedy0 |= (reach_greedy0 >>> 10) | (reach_greedy1 << 54);
+        reach_greedy1 = (reach_greedy1 >>> 10 | reach_greedy1 | reach_greedy1 << 10 | reach_greedy0 >>> 54) & pass_greedy1;
+        reach_greedy0 = (reach_greedy0 << 10 | reach_greedy0) & pass_greedy0;
+
+        reach_greedy0 |= (reach_greedy0 << 1) | (reach_greedy0 >>> 1);
+        reach_greedy1 |= (reach_greedy1 << 1) | (reach_greedy1 >>> 1);
+        reach_greedy0 |= (reach_greedy0 >>> 10) | (reach_greedy1 << 54);
+        reach_greedy1 = (reach_greedy1 >>> 10 | reach_greedy1 | reach_greedy1 << 10 | reach_greedy0 >>> 54) & pass_greedy1;
+        reach_greedy0 = (reach_greedy0 << 10 | reach_greedy0) & pass_greedy0;
+
+        reach_greedy0 |= (reach_greedy0 << 1) | (reach_greedy0 >>> 1);
+        reach_greedy1 |= (reach_greedy1 << 1) | (reach_greedy1 >>> 1);
+        reach_greedy0 |= (reach_greedy0 >>> 10) | (reach_greedy1 << 54);
+        reach_greedy1 = (reach_greedy1 >>> 10 | reach_greedy1 | reach_greedy1 << 10 | reach_greedy0 >>> 54) & pass_greedy1;
+        reach_greedy0 = (reach_greedy0 << 10 | reach_greedy0) & pass_greedy0;
+
+        reach_greedy0 |= (reach_greedy0 << 1) | (reach_greedy0 >>> 1);
+        reach_greedy1 |= (reach_greedy1 << 1) | (reach_greedy1 >>> 1);
+        reach_greedy0 |= (reach_greedy0 >>> 10) | (reach_greedy1 << 54);
+        reach_greedy1 = (reach_greedy1 >>> 10 | reach_greedy1 | reach_greedy1 << 10 | reach_greedy0 >>> 54) & pass_greedy1;
+        reach_greedy0 = (reach_greedy0 << 10 | reach_greedy0) & pass_greedy0;
+
+        reach_greedy0 |= (reach_greedy0 << 1) | (reach_greedy0 >>> 1);
+        reach_greedy1 |= (reach_greedy1 << 1) | (reach_greedy1 >>> 1);
+        reach_greedy0 |= (reach_greedy0 >>> 10) | (reach_greedy1 << 54);
+        reach_greedy1 = (reach_greedy1 >>> 10 | reach_greedy1 | reach_greedy1 << 10 | reach_greedy0 >>> 54) & pass_greedy1;
+        reach_greedy0 = (reach_greedy0 << 10 | reach_greedy0) & pass_greedy0;
+
+        reach_greedy0 |= (reach_greedy0 << 1) | (reach_greedy0 >>> 1);
+        reach_greedy1 |= (reach_greedy1 << 1) | (reach_greedy1 >>> 1);
+        reach_greedy0 |= (reach_greedy0 >>> 10) | (reach_greedy1 << 54);
+        reach_greedy1 = (reach_greedy1 >>> 10 | reach_greedy1 | reach_greedy1 << 10 | reach_greedy0 >>> 54) & pass_greedy1;
+        reach_greedy0 = (reach_greedy0 << 10 | reach_greedy0) & pass_greedy0;
+
+        reach_greedy0 |= (reach_greedy0 << 1) | (reach_greedy0 >>> 1);
+        reach_greedy1 |= (reach_greedy1 << 1) | (reach_greedy1 >>> 1);
+        reach_greedy0 |= (reach_greedy0 >>> 10) | (reach_greedy1 << 54);
+        reach_greedy1 = (reach_greedy1 >>> 10 | reach_greedy1 | reach_greedy1 << 10 | reach_greedy0 >>> 54) & pass_greedy1;
+        reach_greedy0 = (reach_greedy0 << 10 | reach_greedy0) & pass_greedy0;
+
+        reach_greedy0 |= (reach_greedy0 << 1) | (reach_greedy0 >>> 1);
+        reach_greedy1 |= (reach_greedy1 << 1) | (reach_greedy1 >>> 1);
+        reach_greedy0 |= (reach_greedy0 >>> 10) | (reach_greedy1 << 54);
+        reach_greedy1 = (reach_greedy1 >>> 10 | reach_greedy1 | reach_greedy1 << 10 | reach_greedy0 >>> 54) & pass_greedy1;
+        reach_greedy0 = (reach_greedy0 << 10 | reach_greedy0) & pass_greedy0;
+
+        reach_greedy0 |= (reach_greedy0 << 1) | (reach_greedy0 >>> 1);
+        reach_greedy1 |= (reach_greedy1 << 1) | (reach_greedy1 >>> 1);
+        reach_greedy0 |= (reach_greedy0 >>> 10) | (reach_greedy1 << 54);
+        reach_greedy1 = (reach_greedy1 >>> 10 | reach_greedy1 | reach_greedy1 << 10 | reach_greedy0 >>> 54) & pass_greedy1;
+        reach_greedy0 = (reach_greedy0 << 10 | reach_greedy0) & pass_greedy0;
+
+        reach_greedy0 |= (reach_greedy0 << 1) | (reach_greedy0 >>> 1);
+        reach_greedy1 |= (reach_greedy1 << 1) | (reach_greedy1 >>> 1);
+        reach_greedy0 |= (reach_greedy0 >>> 10) | (reach_greedy1 << 54);
+        reach_greedy1 = (reach_greedy1 >>> 10 | reach_greedy1 | reach_greedy1 << 10 | reach_greedy0 >>> 54) & pass_greedy1;
+        reach_greedy0 = (reach_greedy0 << 10 | reach_greedy0) & pass_greedy0;
+
+        reach_greedy0 |= (reach_greedy0 << 1) | (reach_greedy0 >>> 1);
+        reach_greedy1 |= (reach_greedy1 << 1) | (reach_greedy1 >>> 1);
+        reach_greedy0 |= (reach_greedy0 >>> 10) | (reach_greedy1 << 54);
+        reach_greedy1 = (reach_greedy1 >>> 10 | reach_greedy1 | reach_greedy1 << 10 | reach_greedy0 >>> 54) & pass_greedy1;
+        reach_greedy0 = (reach_greedy0 << 10 | reach_greedy0) & pass_greedy0;
+
+        reach_greedy0 |= (reach_greedy0 << 1) | (reach_greedy0 >>> 1);
+        reach_greedy1 |= (reach_greedy1 << 1) | (reach_greedy1 >>> 1);
+        reach_greedy0 |= (reach_greedy0 >>> 10) | (reach_greedy1 << 54);
+        reach_greedy1 = (reach_greedy1 >>> 10 | reach_greedy1 | reach_greedy1 << 10 | reach_greedy0 >>> 54) & pass_greedy1;
+        reach_greedy0 = (reach_greedy0 << 10 | reach_greedy0) & pass_greedy0;
+
+        reach_greedy0 |= (reach_greedy0 << 1) | (reach_greedy0 >>> 1);
+        reach_greedy1 |= (reach_greedy1 << 1) | (reach_greedy1 >>> 1);
+        reach_greedy0 |= (reach_greedy0 >>> 10) | (reach_greedy1 << 54);
+        reach_greedy1 = (reach_greedy1 >>> 10 | reach_greedy1 | reach_greedy1 << 10 | reach_greedy0 >>> 54) & pass_greedy1;
+        reach_greedy0 = (reach_greedy0 << 10 | reach_greedy0) & pass_greedy0;
+
+        reach_greedy0 |= (reach_greedy0 << 1) | (reach_greedy0 >>> 1);
+        reach_greedy1 |= (reach_greedy1 << 1) | (reach_greedy1 >>> 1);
+        reach_greedy0 |= (reach_greedy0 >>> 10) | (reach_greedy1 << 54);
+        reach_greedy1 = (reach_greedy1 >>> 10 | reach_greedy1 | reach_greedy1 << 10 | reach_greedy0 >>> 54) & pass_greedy1;
+        reach_greedy0 = (reach_greedy0 << 10 | reach_greedy0) & pass_greedy0;
+
+        Bfs.reach_greedy0 = reach_greedy0;
+        Bfs.reach_greedy1 = reach_greedy1;
     }
 
     public static boolean can_reach(MapLocation target) {
@@ -2792,6 +2886,40 @@ public class Bfs {
         } else {
             if (dy <= 4 && dx >= -4 && dx <= 4) {
                 return (reach1 >> (dx + dy * 10 - 16) & 1) > 0;
+            }
+        }
+
+        return false;
+    }
+
+    public static boolean can_reach_ignore_dirt(MapLocation target) {
+        MapLocation loc = Unit.rc.getLocation();
+        int dx = target.x - loc.x, dy = target.y - loc.y;
+
+        if (dy <= 1) {
+            if (dy >= -4 && dx >= -4 && dx <= 4) {
+                return (reach_ignore_dirt0 >> (dx + dy * 10 + 48) & 1) > 0;
+            }
+        } else {
+            if (dy <= 4 && dx >= -4 && dx <= 4) {
+                return (reach_ignore_dirt1 >> (dx + dy * 10 - 16) & 1) > 0;
+            }
+        }
+
+        return false;
+    }
+
+    public static boolean can_reach_greedy(MapLocation target) {
+        MapLocation loc = Unit.rc.getLocation();
+        int dx = target.x - loc.x, dy = target.y - loc.y;
+
+        if (dy <= 1) {
+            if (dy >= -4 && dx >= -4 && dx <= 4) {
+                return (reach_greedy0 >> (dx + dy * 10 + 48) & 1) > 0;
+            }
+        } else {
+            if (dy <= 4 && dx >= -4 && dx <= 4) {
+                return (reach_greedy1 >> (dx + dy * 10 - 16) & 1) > 0;
             }
         }
 
@@ -3140,22 +3268,6 @@ public class Bfs {
         }
     }
 
-    public static boolean can_reach_ignore_dirt(MapLocation target) {
-        MapLocation loc = Unit.rc.getLocation();
-        int dx = target.x - loc.x, dy = target.y - loc.y;
-
-        if (dy <= 1) {
-            if (dy >= -4 && dx >= -4 && dx <= 4) {
-                return (reach_ignore_dirt0 >> (dx + dy * 10 + 48) & 1) > 0;
-            }
-        } else {
-            if (dy <= 4 && dx >= -4 && dx <= 4) {
-                return (reach_ignore_dirt1 >> (dx + dy * 10 - 16) & 1) > 0;
-            }
-        }
-
-        return false;
-    }
 
     public static boolean move_ignore_dirt(MapLocation target) throws Exception {
         return move_ignore_dirt(target, false);
