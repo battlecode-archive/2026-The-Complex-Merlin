@@ -1,7 +1,6 @@
 package lactosetolerantalexa;
 
 import battlecode.common.*;
-import scala.collection.MapLike$class;
 
 import java.awt.*;
 
@@ -108,6 +107,9 @@ public class AttackCat {
         for(RobotInfo cat : cat_infos) {
             MapLocation cur = cat.getLocation();
             Direction dir = cat.getDirection();
+            if(rc.getType() == UnitType.BABY_RAT &&
+                cur.isWithinDistanceSquared(Unit.closest_king, 25)) continue;
+            // king should put in global array if he wants us to deal with this cat
             int id = cat.getID();
             int idx = -1;
             for(int i = 0; i < 5; i++) {
@@ -138,7 +140,6 @@ public class AttackCat {
                 int x = hash >>> 5 << 1, y = (hash & 31) << 1;
                 MapLocation temp = new MapLocation(x, y);
                 if (rc.getLocation().distanceSquaredTo(temp) <= 50) {
-                    if (rc.canSenseLocation(temp)) break ummm;
                     freeix = 0;
                     while (freeix < 5 && cat_loc[freeix] != null) freeix++;
                     if (freeix >= 5) break ummm;
@@ -175,6 +176,12 @@ public class AttackCat {
 
         RobotController rc = Unit.rc;
         MapLocation loc = rc.getLocation();
+
+        if(fear > 15 && rc.getHealth() < 350) {
+            Unit.i_will_die_for_the_greater_good = true;
+            MoreKings.try_make_new_king();
+            return true;
+        }
 
         distancetoclosestcat(loc);
         MapLocation closest_cat_loc = AttackCat.closest_cat_loc;

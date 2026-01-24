@@ -23,7 +23,7 @@ public class MoreKings {
         int turns_left = (2000 - rc.getRoundNum());
         int turns_trying = rc.getRoundNum() - Unit.make_king_start_time;
         if(turns_left < 22 + 2 * (5 - num_kings) && rc.getGlobalCheese() >= 50) return true;
-        if(100 < turns_trying && turns_trying < 180) return false;
+        if(100 < turns_trying && turns_trying < 200) return false;
         if(num_kings >= Unit.mines.length() && turns_left > 100) return false;
         if(rc.getGlobalCheese() < 400) return false;
 //        if(!EconHeuristic.difficult_locs.isEmpty() && rc.getGlobalCheese() >= 1200) return true;
@@ -83,6 +83,7 @@ public class MoreKings {
                     closest_dist = dist;
                 }
             }
+
             if(closest_dist > bestdist) {
                 furthest_mine = mine;
                 bestdist = closest_dist;
@@ -104,7 +105,7 @@ public class MoreKings {
             int furthest_dist = 0;
             boolean fails = false;
             for(int j = 0; j < 5; j++) {
-                if(Unit.kings[j] == null) continue;
+                if(kings[j] == null) continue;
                 int dist = kings[j].distanceSquaredTo(mine);
                 if(dist <= 8) {
                     fails = true;
@@ -112,6 +113,16 @@ public class MoreKings {
                 }
                 if (dist > furthest_dist) {
                     furthest_dist = dist;
+                }
+            }
+            if(!fails) {
+                for(int j = 0; j < 5; j++) {
+                    MapLocation cloc = AttackCat.cat_loc[j];
+                    if(cloc == null) continue;
+                    if(cloc.isWithinDistanceSquared(mine, 20)) {
+                        fails = true;
+                        break;
+                    }
                 }
             }
             if(fails) continue;
@@ -124,4 +135,125 @@ public class MoreKings {
         return closest_mine;
     }
 
+    public static void try_make_new_king() throws GameActionException {
+        Unit.debug("try make new king!!");
+
+        var rc = Unit.rc;
+        var loc = rc.getLocation();
+        var directions = Unit.directions;
+
+        MapLocation candidate = null;
+
+        MapLocation newkingloc = Unit.new_king_location;
+        if (newkingloc != null) {
+            boolean fails = false;
+            for(int j = 0; j < 5; j++) {
+                MapLocation king = Unit.kings[j];
+                if(king == null) continue;
+                if(newkingloc.isWithinDistanceSquared(king, 25)) {
+                    fails = true;
+                    break;
+                }
+            }
+            if(!fails) candidate = newkingloc;
+        }
+
+        if(candidate == null && rc.getRoundNum() > 1850) {
+            for (int i = 0; i < 8; i += 2) {
+                Direction big_dir = directions[i];
+                MapLocation cur = loc.add(big_dir).add(big_dir).add(big_dir);
+                boolean blocked = false;
+                for (int j = 9; --j >= 0; ) {
+                    Direction dir = directions[j];
+                    var adj = cur.add(dir);
+                    if (!rc.onTheMap(adj)) {
+                        blocked = true;
+                        break;
+                    }
+                    MapInfo cur_info = rc.senseMapInfo(adj);
+                    RobotInfo cur_robot = rc.senseRobotAtLocation(adj);
+                    if (!cur_info.isPassable() || cur_robot != null) {
+                        blocked = true;
+                        break;
+                    }
+                }
+                if (!blocked) {
+                    candidate = cur;
+                    break;
+                }
+            }
+
+            if(candidate == null) candidate = MoreKings.closest_mine();
+        }
+
+        if(candidate == null && Unit.i_will_die_for_the_greater_good) candidate = MoreKings.closest_mine();
+
+        if(candidate == null) {
+            var difficult_locs = EconHeuristic.difficult_locs;
+            for(int i = difficult_locs.length() - 1; --i >= 0; ) {
+                int hash = difficult_locs.charAt(i);
+                int x = hash >>> 5 << 1;
+                int y = (hash & 31) << 1;
+                MapLocation difficult_loc = new MapLocation(x, y);
+                boolean fails = false;
+                for(int j = 0; j < 5; j++) {
+                    MapLocation king = Unit.kings[j];
+                    if(king == null) continue;
+                    rc.setIndicatorLine(loc, king, 255, 0, 0);
+                    if(difficult_loc.isWithinDistanceSquared(king, 25)) {
+                        difficult_locs.deleteCharAt(i);
+                        fails = true;
+                        break;
+                    }
+                }
+                if(!fails) {
+                    candidate = difficult_loc;
+                    break;
+                }
+            }
+        }
+
+        if(candidate == null) {
+            candidate = MoreKings.furthest_mine();
+        }
+
+        if (candidate != null) {
+            boolean fails = false;
+            for (int i = 0; i < 5; i++) {
+                MapLocation king = Unit.kings[i];
+                if (king == null) continue;
+                if (king.distanceSquaredTo(candidate) <= 20) {
+                    fails = true;
+                    break;
+                }
+            }
+            if (fails) {
+                for (int i = 0; i < 8; i += 2) {
+                    Direction big_dir = directions[i];
+                    MapLocation cur = loc.add(big_dir).add(big_dir).add(big_dir);
+                    boolean blocked = false;
+                    for (int j = 9; --j >= 0; ) {
+                        Direction dir = directions[j];
+                        var adj = cur.add(dir);
+                        if (!rc.onTheMap(adj)) {
+                            blocked = true;
+                            break;
+                        }
+                        MapInfo cur_info = rc.senseMapInfo(adj);
+                        RobotInfo cur_robot = rc.senseRobotAtLocation(adj);
+                        if (!cur_info.isPassable() || cur_robot != null) {
+                            blocked = true;
+                            break;
+                        }
+                    }
+                    if (!blocked) {
+                        candidate = cur;
+                        break;
+                    }
+                }
+            }
+            rc.setIndicatorLine(loc, candidate, 0, 0, 255);
+            Communications.write_loc(candidate, 60);
+        }
+    }
 }
