@@ -29,6 +29,11 @@ public class RatKing {
 //            rc.setIndicatorLine(loc, new MapLocation(x, y), 255, 255, 0);
 //        }
 
+        var mines = Unit.mines;
+        for (int i = mines.length(); --i >= 0;) {
+            int hash = mines.charAt(i);
+            rc.setIndicatorLine(rc.getLocation(), new MapLocation(hash >>> 5 << 1, (hash & 31) << 1), 0, 255, 255);
+        }
         for (int i = 0; i < EconHeuristic.difficult_locs.length(); i++) {
             int hash = EconHeuristic.difficult_locs.charAt(i);
             int x = hash >>> 5 << 1;
@@ -36,23 +41,7 @@ public class RatKing {
             rc.setIndicatorLine(loc, new MapLocation(x, y), 255, 255, 0);
         }
 
-        Unit.i_will_die_for_the_greater_good = false;
-        int firstking = 0;
-        for(int i = 0; i < 5; i++) {
-            if(Unit.kings[i] != null) {
-                firstking = i;
-                break;
-            }
-        }
-        if(rc.getRoundNum() < 1850 && rc.getGlobalCheese() < 250 && Unit.king_index == firstking && Unit.num_kings > 1) {
-            Unit.i_will_die_for_the_greater_good = true;
-        }
-        if(rc.getRoundNum() < 1850 && rc.getHealth() < 75 && rc.getCurrentRatCost() >= 30 && rc.getGlobalCheese() > 200) {
-            Unit.i_will_die_for_the_greater_good = true;
-        }
-        if(Unit.i_will_die_for_the_greater_good && Unit.num_kings > 1) {
-            rc.disintegrate();
-        }
+        KingSacrifice.update();
 
         rc.writeSharedArray(61, 0);
         rc.writeSharedArray(62, 0);
@@ -142,128 +131,9 @@ public class RatKing {
                 Spawning.enemy_defence_spawn(closest_enemy);
             }
         } else {
-            /*if (Unit.num_kings < (rc.getRoundNum() >= 1200 ? 2 : 5) && candidate != null && candidate.distanceSquaredTo(rc.getLocation()) > 100) {
-                Communications.write_loc(candidate, 60);
-            } else */
-            if (MoreKings.right_time() || Unit.i_will_die_for_the_greater_good) {
-                MapLocation candidate = null;
+            KingMaker.try_make_king();
 
-                MapLocation newkingloc = Unit.new_king_location;
-                if (newkingloc != null) {
-                    boolean fails = false;
-                    for(int j = 0; j < 5; j++) {
-                        MapLocation king = Unit.kings[j];
-                        if(king == null) continue;
-                        if(newkingloc.isWithinDistanceSquared(king, 25)) {
-                            fails = true;
-                            break;
-                        }
-                    }
-                    if(!fails) candidate = newkingloc;
-                }
-
-                if(candidate == null && rc.getRoundNum() > 1850) {
-                    for (int i = 0; i < 8; i += 2) {
-                        Direction big_dir = directions[i];
-                        MapLocation cur = loc.add(big_dir).add(big_dir).add(big_dir);
-                        boolean blocked = false;
-                        for (int j = 9; --j >= 0; ) {
-                            Direction dir = directions[j];
-                            var adj = cur.add(dir);
-                            if (!rc.onTheMap(adj)) break;
-                            MapInfo cur_info = rc.senseMapInfo(adj);
-                            RobotInfo cur_robot = rc.senseRobotAtLocation(adj);
-                            if (!cur_info.isPassable() || cur_robot == null || cur_robot.getType() == UnitType.RAT_KING) {
-                                blocked = true;
-                                break;
-                            }
-                        }
-                        if (!blocked) {
-                            candidate = cur;
-                            break;
-                        }
-                    }
-
-                    if(candidate == null) candidate = MoreKings.closest_mine();
-                }
-
-                if(candidate == null) {
-                    var difficult_locs = EconHeuristic.difficult_locs;
-                    for(int i = difficult_locs.length() - 1; --i >= 0; ) {
-                        int hash = difficult_locs.charAt(i);
-                        int x = hash >>> 5 << 1;
-                        int y = (hash & 31) << 1;
-                        MapLocation difficult_loc = new MapLocation(x, y);
-                        boolean fails = false;
-                        for(int j = 0; j < 5; j++) {
-                            MapLocation king = Unit.kings[j];
-                            if(king == null) continue;
-                            rc.setIndicatorLine(loc, king, 255, 0, 0);
-                            if(difficult_loc.isWithinDistanceSquared(king, 25)) {
-                                difficult_locs.deleteCharAt(i);
-                                fails = true;
-                                break;
-                            }
-                        }
-                        if(!fails) {
-                            candidate = difficult_loc;
-                            break;
-                        }
-                    }
-                }
-
-                if(candidate == null) {
-                    candidate = MoreKings.furthest_mine();
-                }
-
-                if (candidate != null) {
-                    boolean fails = false;
-                    for (int i = 0; i < 5; i++) {
-                        MapLocation king = Unit.kings[i];
-                        if (king == null) continue;
-                        if (king.distanceSquaredTo(candidate) <= 50) {
-                            fails = true;
-                            break;
-                        }
-                    }
-
-                    candidate = null;
-                    if (fails) {
-                        for (int i = 0; i < 8; i += 2) {
-                            Direction big_dir = directions[i];
-                            MapLocation cur = loc.add(big_dir).add(big_dir).add(big_dir);
-                            boolean blocked = false;
-                            for (int j = 9; --j >= 0; ) {
-                                Direction dir = directions[j];
-                                var adj = cur.add(dir);
-                                if (!rc.onTheMap(adj)) {
-                                    blocked = true;
-                                    break;
-                                }
-                                MapInfo cur_info = rc.senseMapInfo(adj);
-                                RobotInfo cur_robot = rc.senseRobotAtLocation(adj);
-                                if (!cur_info.isPassable() || cur_robot == null || cur_robot.getType() == UnitType.RAT_KING) {
-                                    blocked = true;
-                                    break;
-                                }
-                            }
-                            if (!blocked) {
-                                candidate = cur;
-                                break;
-                            }
-                        }
-                    }
-
-                    if (candidate != null) {
-                        rc.setIndicatorLine(loc, candidate, 0, 0, 255);
-                        Communications.write_loc(candidate, 60);
-                    }
-                }
-            } else {
-                rc.writeSharedArray(60, 0);
-            }
-
-            if(rc.getRoundNum() > 1900 || Unit.i_will_die_for_the_greater_good) {
+            if(rc.getRoundNum() > 1900 || KingSacrifice.do_sacrifice) {
                 MapLocation closest_mine = null;
                 int mindist = 10000;
                 for (int i = 0; i < Unit.mines.length(); i++) {

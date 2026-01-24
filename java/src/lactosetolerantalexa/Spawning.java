@@ -456,20 +456,18 @@ public class Spawning {
         if (!rc.canTurn()) return;
 
         int cost = rc.getCurrentRatCost(), cheese = rc.getGlobalCheese();
-        if (rc.getRoundNum() > 20) {
-            if (cheese <= switch (cost) {
-                case 10 -> 30;
-                case 20 -> 150;
-                case 30 -> 300;
-                case 40 -> 1500;
-                case 50 -> 1600;
-                case 60 -> 1700;
-                case 70 -> 1800;
-                case 80 -> 1900;
-                case 90 -> 2000;
-                default -> 0x7FFFFFFF;
-            }) return;
-        }
+        if (cheese <= switch (cost) {
+            case 10 -> 30;
+            case 20 -> 150;
+            case 30 -> 300;
+            case 40 -> 2100;
+            case 50 -> 2100;
+            case 60 -> 2100;
+            case 70 -> 2100;
+            case 80 -> 2100;
+            case 90 -> 2100;
+            default -> 0x7FFFFFFF;
+        }) return;
 
         int closest = 10000;
         MapLocation best = null, target = Exploration.initial_target(rc.getRoundNum() - 1);

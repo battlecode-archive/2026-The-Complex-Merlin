@@ -54,11 +54,6 @@ public class CheeseTransfer {
             if (rc.canPickUpCheese(cur)) {
                 rc.pickUpCheese(cur);
             }
-            if(rc.isCooperation()) {
-                if(rc.canRemoveCatTrap(cur) && aged && AttackCat.num_cats == 0 && cur.distanceSquaredTo(Unit.closest_king) > 8) {
-                    rc.removeCatTrap(cur);
-                }
-            }
         }
     }
 

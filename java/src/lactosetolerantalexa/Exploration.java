@@ -84,9 +84,6 @@ public class Exploration {
             case 1:
             case 6:
             case 7:
-            case 8:
-            case 9:
-            case 10:
                 return Unit.centre;
             case 2:
             case 4:
