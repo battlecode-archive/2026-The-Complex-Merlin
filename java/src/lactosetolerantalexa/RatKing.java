@@ -221,11 +221,13 @@ public class RatKing {
                     for (int i = 0; i < 5; i++) {
                         MapLocation king = Unit.kings[i];
                         if (king == null) continue;
-                        if (king.distanceSquaredTo(candidate) <= 20) {
+                        if (king.distanceSquaredTo(candidate) <= 50) {
                             fails = true;
                             break;
                         }
                     }
+
+                    candidate = null;
                     if (fails) {
                         for (int i = 0; i < 8; i += 2) {
                             Direction big_dir = directions[i];
@@ -251,8 +253,11 @@ public class RatKing {
                             }
                         }
                     }
-                    rc.setIndicatorLine(loc, candidate, 0, 0, 255);
-                    Communications.write_loc(candidate, 60);
+
+                    if (candidate != null) {
+                        rc.setIndicatorLine(loc, candidate, 0, 0, 255);
+                        Communications.write_loc(candidate, 60);
+                    }
                 }
             } else {
                 rc.writeSharedArray(60, 0);

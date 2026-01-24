@@ -1,0 +1,298 @@
+package lactosetolerantalexa;
+
+import battlecode.common.*;
+{% set MAX = 6 %}
+public class CatCombat {
+    public static CatMicroInfo[] cm_infos = new CatMicroInfo[{{ MAX }}];
+    public static int n_cats;
+
+    public static Direction directionToCat(MapLocation my_loc, MapLocation c_loc) {
+        return my_loc.translate(my_loc.x, my_loc.y).directionTo(c_loc.translate(c_loc.x, c_loc.y).add(Direction.NORTHEAST));
+    }
+
+    public static boolean combat() throws Exception {
+        var cat_infos = Unit.cat_infos;
+        var cm_infos = CatCombat.cm_infos;
+        n_cats = cat_infos.length;
+
+        var rc = Unit.rc;
+        var my_loc = rc.getLocation();
+        var my_dir = rc.getDirection();
+
+        if (n_cats == 0) {
+            var next = my_loc.add(my_dir);
+            if (rc.canRemoveCatTrap(next)) {
+                rc.removeCatTrap(next);
+                return false;
+            }
+
+            next = my_loc.add(my_dir.rotateLeft());
+            if (rc.canRemoveCatTrap(next)) {
+                rc.removeCatTrap(next);
+                return false;
+            }
+
+            next = my_loc.add(my_dir.rotateRight());
+            if (rc.canRemoveCatTrap(next)) {
+                rc.removeCatTrap(next);
+            }
+
+            return false;
+        }
+
+        for (int i = n_cats; --i >= 0;) {
+            var cat_info = cat_infos[i];
+            cm_infos[i] = new CatMicroInfo(cat_info.getLocation(), cat_info.getDirection());
+        }
+
+        int x = my_loc.x, y = my_loc.y;
+        long has_cat = 0, good_mask = 0, bad_mask = 0;
+        if (rc.isCooperation()) {
+            for (int i = n_cats; --i >= 0;) {
+                var cm_info = cm_infos[i];
+                var c_loc = cm_info.loc;
+                switch (c_loc.x - x) { {% for x in range(-4, 4) %}
+                    case {{ x }}:
+                        switch (c_loc.y - y) { {% for y in range(-4, 4) %}
+                            case {{ y }}:
+                                has_cat |= {{ has_cat(x, y) }}L;
+                                switch (cm_info.dir) { {% for i in range(8) %}
+                                    {% if i == 7 %}default{% else %}case Direction.{{ name[i] }}{% endif %}:{% if cat_bad(x, y, i) %}
+                                        bad_mask |= {{ cat_bad(x, y, i) }}L;{% endif %}
+                                        good_mask |= {{ cat_good(x, y, i, True) }}L;
+                                        break;{% endfor %}
+                                }
+                                break;{% endfor %}
+                        }
+                        break;{% endfor %}
+                }
+            }
+        } else {
+            for (int i = n_cats; --i >= 0;) {
+                var cm_info = cm_infos[i];
+                var c_loc = cm_info.loc;
+                switch (c_loc.x - x) { {% for x in range(-4, 4) %}
+                    case {{ x }}:
+                        switch (c_loc.y - y) { {% for y in range(-4, 4) %}
+                            case {{ y }}:
+                                has_cat |= {{ has_cat(x, y) }}L;
+                                switch (cm_info.dir) { {% for i in range(8) %}
+                                    {% if i == 7 %}default{% else %}case Direction.{{ name[i] }}{% endif %}:{% if cat_bad(x, y, i) %}
+                                        bad_mask |= {{ cat_bad(x, y, i) }}L;{% endif %}
+                                        good_mask |= {{ cat_good(x, y, i, False) }}L;
+                                        break;{% endfor %}
+                                }
+                                break;{% endfor %}
+                        }
+                        break;{% endfor %}
+                }
+            }
+        }
+        {% for i in range(9) %}{% if i != 8 %}
+        var next{{ i }} = my_loc.add(Direction.{{ name[i] }}){% endif %};
+        boolean safe{{ i }}, good{{ i }};
+        if ({% if i < 8 %}rc.canMove(Direction.{{ name[i] }}) && {% endif %}(bad_mask & {{ dir_local(i) }}L) == 0) {
+            safe{{ i }} = true;
+            good{{ i }} = (good_mask & {{ dir_local(i) }}L) > 0;
+        } else {
+            safe{{ i }} = false;
+            good{{ i }} = false;
+        }{% endfor %}
+
+        if (rc.isActionReady() && rc.isCooperation()) try_trap: {
+            MapLocation next;{% for i in range(8) %}
+            next = my_loc.add(Direction.{{ name[i] }});
+            if (rc.canPlaceCatTrap(next)) {
+                for (int i = n_cats; --i >= 0;) {
+                    var cm_info = cm_infos[i];
+                    var c_loc = cm_info.loc;
+                    // Bruh
+                    if (c_loc.isWithinDistanceSquared(next, 5, cm_info.dir, 89, true)) {
+                        rc.placeCatTrap(next);
+
+                        if (good8) {
+                            var opt = directionToCat(my_loc, c_loc);
+                            if (opt != my_dir && rc.canTurn()) {
+                                rc.turn(opt);
+                            }
+                        }
+                        break try_trap;
+                    }
+                }
+            }{% endfor %}
+
+            if (rc.isMovementReady()) {
+                if (!good8) move_then_trap: {
+                    if (rc.isTurningReady()) { {% for i in range(8) %}
+                        if (good{{ i }}) {
+                            next = my_loc.add(Direction.{{ name[i] }});
+                            for (int j = n_cats; --j >= 0;) {
+                                var cm_info = cm_infos[j];
+                                var c_loc = cm_info.loc;
+                                var dir = directionToCat(next, c_loc);
+                                var t_loc = next.add(dir);
+                                if (c_loc.isWithinDistanceSquared(t_loc, 5, cm_info.dir, 89, true)) {
+                                    Movement.raw_move(Direction.{{ name[i] }});
+                                    my_loc = next;
+                                    if (my_dir != dir) {
+                                        rc.turn(dir);
+                                    }
+                                    if (rc.canPlaceCatTrap(t_loc)) {
+                                        rc.placeCatTrap(t_loc);
+                                    }
+                                    break move_then_trap;
+                                }
+                            }
+                        }{% endfor %}
+                    }
+                }
+            }
+        }
+
+        if (rc.isActionReady()) try_attack: {
+            // If we can bite, do so
+            var next = my_loc.add(my_dir);
+            if (rc.canAttack(next) && rc.senseRobotAtLocation(next).getType() == UnitType.CAT) {
+                rc.attack(next);
+                break try_attack;
+            }
+
+            next = my_loc.add(my_dir.rotateLeft());
+            if (rc.canAttack(next) && rc.senseRobotAtLocation(next).getType() == UnitType.CAT) {
+                rc.attack(next);
+                break try_attack;
+            }
+
+            next = my_loc.add(my_dir.rotateRight());
+            if (rc.canAttack(next) && rc.senseRobotAtLocation(next).getType() == UnitType.CAT) {
+                rc.attack(next);
+                break try_attack;
+            }
+
+            CatMicroInfo best = null;
+            float closest = 10000;
+            for (int i = n_cats; --i >= 0;) {
+                var cm_info = cm_infos[i];
+                var c_loc = cm_info.loc;
+                float dist = c_loc.bottomLeftDistanceSquaredTo(my_loc);
+                if (dist < closest) {
+                    best = cm_info;
+                    closest = dist;
+                }
+            }
+
+            if (closest > 4.5) {
+                if (rc.isMovementReady()) move_towards: {
+                    if (rc.isTurningReady()) {
+                        Unit.debug(safe6);
+                        Unit.debug(Long.toBinaryString(has_cat));
+                        // Try moving behind a cat{% for i in range(8) %}
+                        if (safe{{ i }}) {
+                            if ((has_cat & {{ VIS_LOCAL[i][i] }}L) > 0) {
+                                if (my_dir != Direction.{{ name[i] }}) {
+                                    my_dir = Direction.{{ name[i] }};
+                                    rc.turn(my_dir);
+                                }
+
+                                Movement.raw_move(Direction.{{ name[i] }});
+                                my_loc = my_loc.add(my_dir);
+
+                                next = my_loc.add(my_dir);
+                                if (rc.canAttack(next) && rc.senseRobotAtLocation(next).getType() == UnitType.CAT) {
+                                    rc.attack(next);
+                                    return true;
+                                }
+
+                                next = my_loc.add(my_dir.rotateLeft());
+                                if (rc.canAttack(next) && rc.senseRobotAtLocation(next).getType() == UnitType.CAT) {
+                                    rc.attack(next);
+                                    return true;
+                                }
+
+                                rc.attack(my_loc.add(my_dir.rotateRight()));
+                                return true;
+                            }
+                        }{% endfor %}{% for i in range(8) %}
+                        if (safe{{ i }}) {
+                            for (int j = n_cats; --j >= 0;) {
+                                var cm_info = cm_infos[j];
+                                if (cm_info.loc.isWithinDistanceSquared({{ next[i] }}, 5, cm_info.dir.opposite(), 90, true)) {
+                                    Movement.raw_move(Direction.{{ name[i] }});
+                                    break move_towards;
+                                }
+                            }
+                        }{% endfor %}
+                    } else {
+                        // TODO
+                    }
+                }
+
+                best = null;
+                closest = 10000;
+                for (int i = n_cats; --i >= 0;) {
+                    var cm_info = cm_infos[i];
+                    var c_loc = cm_info.loc;
+                    float dist = c_loc.bottomLeftDistanceSquaredTo(my_loc);
+                    if (dist < closest) {
+                        best = cm_info;
+                        closest = dist;
+                    }
+                }
+            }
+
+            if (closest <= 4.5 && rc.isTurningReady()) {
+                // Turn towards closest cat?
+                my_dir = directionToCat(my_loc, best.loc);
+                rc.turn(my_dir);
+                rc.attack(my_loc.add(my_dir));
+                if (!rc.isMovementReady() || safe8) {
+                    return true;
+                }
+            }
+        }
+
+        if (safe8) {
+            // If this is a good spot, stay here
+            if (good8) {
+                if (rc.canTurn()) {
+                    // Turn to closest
+                    MapLocation best = null;
+                    float closest = 10000;
+                    for (int i = n_cats; --i >= 0;) {
+                        var cm_info = cm_infos[i];
+                        var c_loc = cm_info.loc;
+                        float dist = c_loc.bottomLeftDistanceSquaredTo(my_loc);
+                        if (dist < closest) {
+                            best = c_loc;
+                            closest = dist;
+                        }
+                    }
+
+                    rc.turn(directionToCat(my_loc, best));
+                }
+
+                return true;
+            }
+            // Block if any direction is unsafe{% for i in range(8) %}
+            if (rc.canMove(Direction.{{ name[i] }}) && !safe{{ i }}) return true;{% endfor %}
+            return false;
+        } else if (rc.isMovementReady()) { {% for i in range(8) %}
+            if (safe{{ i }}) {
+                Movement.raw_move(Direction.{{ name[i] }});
+                return true;
+            }{% endfor %}{% for i in range(8) %}
+            if (rc.canMove(Direction.{{ name[i] }})) maybe_safe: {
+                var next = my_loc.add(Direction.{{ name[i] }});
+                for (int j = n_cats; --j >= 0;) {
+                    var cm_info = cm_infos[j];
+                    if (cm_info.loc.isWithinDistanceSquared(next, 5, cm_info.dir, 89, true)) {
+                        break maybe_safe;
+                    }
+                }
+                Movement.raw_move(Direction.{{ name[i] }});
+            }{% endfor %}
+        }
+
+        return true;
+    }
+}

@@ -456,30 +456,20 @@ public class Spawning {
         if (!rc.canTurn()) return;
 
         int cost = rc.getCurrentRatCost(), cheese = rc.getGlobalCheese();
-        boolean good_to_spawn = false;
-        if(cost <= 10 && cheese >= 30) good_to_spawn = true;
-        if(cost <= 20 && cheese >= 150) good_to_spawn = true;
-        if(cost <= 30 && cheese >= 300) good_to_spawn = true;
-        if(cost <= 40 && cheese >= 500) good_to_spawn = true;
-        if (cost > 100) return;
-        int num_rounds = rc.getRoundNum();
-        for(int i = 0; i < 4; i++) {
-            int budget = Math.max(750, (1875 - (num_rounds)) + (i * 42));
-            if(cost <= 30 + (i * 10) && cheese >= budget
-                    && num_rounds >= 125 + (i * 4)) {
-                good_to_spawn = true;
-            }
+        if (rc.getRoundNum() > 20) {
+            if (cheese <= switch (cost) {
+                case 10 -> 30;
+                case 20 -> 150;
+                case 30 -> 300;
+                case 40 -> 1500;
+                case 50 -> 1600;
+                case 60 -> 1700;
+                case 70 -> 1800;
+                case 80 -> 1900;
+                case 90 -> 2000;
+                default -> 0x7FFFFFFF;
+            }) return;
         }
-        for(int i = 4; i <= 12; i++) {
-            int budget = Math.max(750, (1875 - (num_rounds)) + (i * 42));
-            if(cost <= 30 + (i * 10) && cheese >= budget
-                    && num_rounds >= 125 + (i * 4)
-                    && Unit.mines.length() > 2 + (i / 2)) {
-                good_to_spawn = true;
-            }
-        }
-        if (rc.getRoundNum() <= 20) good_to_spawn = true;
-        if(!good_to_spawn) return;
 
         int closest = 10000;
         MapLocation best = null, target = Exploration.initial_target(rc.getRoundNum() - 1);

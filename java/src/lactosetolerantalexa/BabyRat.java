@@ -38,7 +38,7 @@ public class BabyRat {
         Unit.closest_king = closest_king;
         if(closest_king == null) return;
 
-        AttackCat.detect_cats();
+//        AttackCat.detect_cats();
 
         Communications.broadcast_queue();
 //        EconHeuristic.update_heuristic();
@@ -121,10 +121,14 @@ public class BabyRat {
                 break movement;
             }
 
-            boolean cat_stratted = AttackCat.cat_strat();
-            AttackCat.passive_attack();
-            if(rc.isCooperation()) AttackCat.place_trap_around_cat();
-            if (cat_stratted) {
+//            boolean cat_stratted = AttackCat.cat_strat();
+//            AttackCat.passive_attack();
+//            if(rc.isCooperation()) AttackCat.place_trap_around_cat();
+//            if (cat_stratted) {
+//                Unit.explore_last_gain = rc.getRoundNum();
+//                break movement;
+//            }
+            if (CatCombat.combat()) {
                 Unit.explore_last_gain = rc.getRoundNum();
                 break movement;
             }
