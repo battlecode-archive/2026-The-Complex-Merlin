@@ -84,6 +84,9 @@ public class VirtualBug2Unrolled implements Nav{
 
         if (--backup_turns > 0) {
             backup.move(backup.target);
+            if (rc.isMovementReady()) {
+                backup.start = null;
+            }
             return;
         }
 
@@ -125,6 +128,9 @@ public class VirtualBug2Unrolled implements Nav{
         if (!Bfs.move(cur)) {
             // Ggs
             backup.move(cur);
+            if (rc.isMovementReady()) {
+                backup.start = null;
+            }
             Unit.debug("ggs" + rc.getDirection());
             backup_turns = 5;
         }
@@ -5062,6 +5068,9 @@ public class VirtualBug2Unrolled implements Nav{
 
         if (--backup_turns > 0) {
             backup.move(backup.target);
+            if (rc.isMovementReady()) {
+                backup.start = null;
+            }
             return;
         }
 
@@ -5103,6 +5112,9 @@ public class VirtualBug2Unrolled implements Nav{
         if (!Bfs.move_ignore_dirt(cur)) {
             // Ggs
             backup.move(cur);
+            if (rc.isMovementReady()) {
+                backup.start = null;
+            }
             Unit.debug("ggs" + rc.getDirection());
             backup_turns = 5;
         }
