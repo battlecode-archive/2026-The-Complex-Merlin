@@ -1,0 +1,100 @@
+package copy4;
+
+import battlecode.common.*;
+
+public class Safety {
+    public static long pass, adj_one_lower, adj_two_lower, adj_one_higher, adj_two_higher;
+    public static boolean[][] safe_pose;
+    public static boolean[] safe_loc;
+
+    public static void update(RobotController rc, int x, int y) {
+        int health = rc.getHealth();
+        var em_infos = Combat.em_infos;
+        long adj_one_lower = 0, adj_two_lower = 0, adj_one_higher = 0, adj_two_higher = 0;
+        for (int i = Combat.n_enemies; --i >= 0;) {
+            var em_info = em_infos[i];
+            var loc = em_info.loc;
+            if (em_info.health > health) {
+                switch (loc.x - x) { {% for dx in range(-3, 4) %}
+                    case {{ dx }}:
+                        switch (loc.y - y) { {% for dy in range(-3, 4) %}
+                            case {{ dy }}:
+                                adj_two_higher |= adj_one_higher & {{ adj_local(dx, dy) }}L; 
+                                adj_one_higher |= {{ adj_local(dx, dy) }}L;
+                                break;{% endfor %}
+                        }
+                        break;{% endfor %}
+                }
+            } else {
+                switch (loc.x - x) { {% for dx in range(-3, 4) %}
+                    case {{ dx }}:
+                        switch (loc.y - y) { {% for dy in range(-3, 4) %}
+                            case {{ dy }}:
+                                adj_two_lower |= adj_one_lower & {{ adj_local(dx, dy) }}L;
+                                adj_one_lower |= {{ adj_local(dx, dy) }}L;
+                                break;{% endfor %}
+                        }
+                        break;{% endfor %}
+                }
+            }
+        }
+        long pass = Safety.pass;
+        adj_one_lower &= pass;
+        Safety.adj_one_lower = adj_one_lower;
+        adj_two_lower &= pass;
+        Safety.adj_two_lower = adj_two_lower;
+        adj_one_higher &= pass;
+        Safety.adj_one_higher = adj_one_higher;
+        adj_two_higher &= pass;
+        Safety.adj_two_higher = adj_two_higher;
+
+        var safe_pose = new boolean[9][8];
+        var safe_loc = new boolean[9];{% for i in range(9) %}
+        if ({% if i < 8 %}rc.canMove(Direction.{{ name[i] }}) && {% endif %}({{ adj_local(DX[i], DY[i]) }}L & adj_one_higher) == 0) {
+            var row = safe_pose[{{ i }}];
+            int cnt = 0;{% for j in range(8) %}
+            if (({{ BLIND[i][j] }}L & adj_one_lower) == 0) {
+                row[{{ j }}] = true;
+                ++cnt;
+            }{% endfor %}
+            safe_loc[{{ i }}] = cnt > 0;
+        }{% endfor %}
+        Safety.safe_pose = safe_pose;
+        Safety.safe_loc = safe_loc;
+    }
+
+    public static long get_mask(int dx, int dy) {
+        return switch (dx) { {% for dx in range(-3, 4) %}
+            case {{ dx }} -> switch (dy) { {% for dy in range(-3, 4) %}
+                case {{ dy }} -> ~{{ adj_local(dx, dy) }}L;{% endfor %}
+                default -> ~0L;
+            };{% endfor %}
+            default -> ~0L;
+        };
+    }
+
+    public static boolean safe_excluding_higher(int i, int j, long mask) throws Exception {
+        switch (i) { {% for i in range(9) %}
+            case {{ i }}:
+                switch (j) { {% for j in range(8) %}
+                    case {{ j }}:
+                        return ({{ adj_local(DX[i], DY[i]) }}L & ((adj_one_higher & mask) | adj_two_higher)) == 0 && ({{ BLIND[i][j] }}L & adj_one_lower) == 0;{% endfor %}
+                }{% endfor %}
+        }
+
+        // TODO: if testing is successful remove
+        throw new Exception("Impossible");
+    }
+
+    public static boolean safe_excluding_lower(int i, int j, long mask) throws Exception {
+        switch (i) { {% for i in range(9) %}
+            case {{ i }}:
+                switch (j) { {% for j in range(8) %}
+                    case {{ j }}:
+                        return ({{ adj_local(DX[i], DY[i]) }}L & adj_one_higher) == 0 && ({{ BLIND[i][j] }}L & ((adj_one_lower & mask) | adj_two_lower)) == 0;{% endfor %}
+                }{% endfor %}
+        }
+        // TODO: if testing is successful remove
+        throw new Exception("Impossible");
+    }
+}
