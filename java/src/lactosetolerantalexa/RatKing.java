@@ -36,7 +36,7 @@ public class RatKing {
             rc.setIndicatorLine(loc, new MapLocation(x, y), 255, 255, 0);
         }
 
-        Unit.i_will_die_for_the_greater_good = false;
+//        Unit.i_will_die_for_the_greater_good = false;
         int firstking = 0;
         for(int i = 0; i < 5; i++) {
             if(Unit.kings[i] != null) {
@@ -47,8 +47,11 @@ public class RatKing {
         if(rc.getRoundNum() < 1850 && rc.getGlobalCheese() < 250 && Unit.king_index == firstking && Unit.num_kings > 1) {
             Unit.i_will_die_for_the_greater_good = true;
         }
-        if(rc.getRoundNum() < 1850 && rc.getHealth() < 75 && rc.getCurrentRatCost() >= 30 && rc.getGlobalCheese() > 200) {
+        else if(rc.getRoundNum() < 1850 && rc.getHealth() < 75 && rc.getCurrentRatCost() >= 30 && rc.getGlobalCheese() > 200) {
             Unit.i_will_die_for_the_greater_good = true;
+        }
+        else {
+            Unit.i_will_die_for_the_greater_good = false;
         }
         if(Unit.i_will_die_for_the_greater_good && Unit.num_kings > 1) {
             rc.disintegrate();

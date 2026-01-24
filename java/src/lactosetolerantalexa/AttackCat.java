@@ -177,7 +177,7 @@ public class AttackCat {
         RobotController rc = Unit.rc;
         MapLocation loc = rc.getLocation();
 
-        if(fear > 15 && rc.getHealth() < 350) {
+        if(fear > 17 && rc.getHealth() < 320) {
             Unit.i_will_die_for_the_greater_good = true;
             MoreKings.try_make_new_king();
             return true;
