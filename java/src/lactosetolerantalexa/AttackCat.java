@@ -189,7 +189,7 @@ public class AttackCat {
                 && dist_me_cat <= 18 && dist_cat_king <= 40) {
             rc.squeak(1);
         }
-        else if(!cat_can_see(loc) && closest_cat_dir != null && rc.getGlobalCheese() > 1000 && dist_me_cat <= 30) {
+        else if(!cat_can_see(loc) && closest_cat_dir != null && rc.getGlobalCheese() > 1600 && dist_me_cat <= 30) {
             if(dist_me_cat <= 14) {
                 Direction best = null;
                 int bestscore = -100000;

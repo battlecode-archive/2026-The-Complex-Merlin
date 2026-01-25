@@ -457,10 +457,10 @@ public class Spawning {
 
         int cost = rc.getCurrentRatCost(), cheese = rc.getGlobalCheese();
         boolean good_to_spawn = false;
-        if(cost <= 10 && cheese >= 30) good_to_spawn = true;
-        if(cost <= 20 && cheese >= 150) good_to_spawn = true;
-        if(cost <= 30 && cheese >= 300) good_to_spawn = true;
-        if(cost <= 40 && cheese >= 500) good_to_spawn = true;
+        if(cost <= 10 && cheese >= 20) good_to_spawn = true;
+        if(cost <= 20 && cheese >= 40) good_to_spawn = true;
+        if(cost <= 30 && cheese >= 200) good_to_spawn = true;
+        if(cost <= 40 && cheese >= 400) good_to_spawn = true;
         if (cost > 100) return;
         int num_rounds = rc.getRoundNum();
         for(int i = 0; i < 4; i++) {
