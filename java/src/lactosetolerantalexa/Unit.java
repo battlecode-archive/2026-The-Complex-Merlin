@@ -46,6 +46,8 @@ public class Unit {
 
     public static int seen_by_cat_counter = 0;
 
+    public static int can_place_traps_until_round = 2001;
+
     Unit(RobotController rc) throws Exception {
         Unit.rc = rc;
 //        if(rc.getType() == UnitType.RAT_KING) nav = new Bug0Greedy();

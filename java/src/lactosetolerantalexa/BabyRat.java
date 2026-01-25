@@ -17,6 +17,11 @@ public class BabyRat {
         RobotController rc = Unit.rc;
         MapLocation my_loc = rc.getLocation();
 
+        if(!rc.isCooperation() && Unit.can_place_traps_until_round == 2001) {
+            if(rc.getBackstabbingTeam() == rc.getTeam()) Unit.can_place_traps_until_round = rc.getRoundNum();
+            else Unit.can_place_traps_until_round = rc.getRoundNum() + 100;
+        }
+
         Symmetry.update();
         Communications.read_array();
         SqueakManager.update();
@@ -123,7 +128,9 @@ public class BabyRat {
 
             boolean cat_stratted = AttackCat.cat_strat();
             AttackCat.passive_attack();
-            if(rc.isCooperation()) AttackCat.place_trap_around_cat();
+            if(rc.getRoundNum() < Unit.can_place_traps_until_round && rc.getGlobalCheese() > 200) {
+                AttackCat.place_trap_around_cat();
+            }
             if (cat_stratted) {
                 Unit.explore_last_gain = rc.getRoundNum();
                 break movement;

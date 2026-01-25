@@ -16,72 +16,6 @@ public class AttackCat {
     public static Direction closest_cat_dir = null;
     public static int fear = 0;
 
-//    public static void squeak_cat_info() throws Exception {
-////        if (!SqueakManager.can_squeak) return;
-//        var rc = Unit.rc;
-//
-//        MapLocation cloc = null;
-//        Direction dir = null;
-//        int cid = 0;
-//        int lastseen = 0;
-//        int closestdist = 10000;
-//        for(int i = 0; i < 5; i++) {
-//            MapLocation tloc = cat_loc[i];
-//            if(tloc == null) continue;
-//            Direction tdir = cat_dir[i];
-//            if(tdir == null) continue;
-//            int dist = rc.getLocation().distanceSquaredTo(tloc);
-//            if(dist < closestdist) {
-//                closestdist = dist;
-//                cloc = tloc;
-//                dir = tdir;
-//                cid = cat_id[i];
-//                lastseen = last_time_seen[i];
-//            }
-//        }
-//        if(cloc == null) return;
-//
-//        int msg = 1;
-//        msg |= dir.ordinal() << 2;
-//        msg |= (cloc.y * 60 + cloc.x) << 5;
-//        msg |= cid << 17;
-//        msg |= Math.max(0, rc.getRoundNum() - lastseen - 1) << 29;
-//        rc.squeak(msg);
-//    }
-//
-//    public static void read_squeaks() throws Exception {
-//        var msgs = SqueakManager.msgs;
-//        int freeix = 0;
-//        for (int i = SqueakManager.seen.length(); --i >= 0;) {
-//            while (freeix < 5 && cat_loc[freeix] != null) freeix++;
-//            if (freeix >= 5) break;
-//            var msg = msgs[i];
-//            int content = msg.getBytes();
-//            if(content == 1) continue;
-//            if ((content & 3) == 1) {
-//                int ord = content >> 2 & 7;
-//                int lochash = content >> 5 & 4095;
-//                int id = content >> 17 & 4095;
-//                int seenrounds = content >> 29 & 7;
-//                int lastseen = msg.getRound() - (seenrounds + 1);
-//                if(Unit.rc.getRoundNum() - lastseen > 8) continue;
-//                Direction dir = Unit.directions[ord];
-//                MapLocation cloc = new MapLocation(lochash % 60, lochash / 60);
-//
-//                boolean seen = false;
-//                for(int j = 0; j < 5; j++) {
-//                    if(cat_id[j] == id) seen = true;
-//                }
-//                if(seen) continue;
-//
-//                cat_loc[freeix] = cloc;
-//                cat_dir[freeix] = dir;
-//                last_time_seen[freeix] = lastseen;
-//                cat_id[freeix] = id;
-//            }
-//        }
-//    }
-
     public static void detect_cats() throws Exception {
         RobotController rc = Unit.rc;
         RobotInfo[] cat_infos = rc.senseNearbyRobots(-1, Team.NEUTRAL);
@@ -255,7 +189,7 @@ public class AttackCat {
                 && dist_me_cat <= 18 && dist_cat_king <= 40) {
             rc.squeak(1);
         }
-        else if(!cat_can_see(loc) && closest_cat_dir != null && rc.getGlobalCheese() > 2000 && dist_me_cat <= 30) {
+        else if(!cat_can_see(loc) && closest_cat_dir != null && rc.getGlobalCheese() > 1000 && dist_me_cat <= 30) {
             if(dist_me_cat <= 14) {
                 Direction best = null;
                 int bestscore = -100000;
@@ -315,7 +249,7 @@ public class AttackCat {
                 int sqrt_dist_target = (int) Math.sqrt(100 * dist_target);
 
                 int score;
-                if(rc.isCooperation()) {
+                if(rc.getRoundNum() < Unit.can_place_traps_until_round) {
                     if (dist_cat_king <= 30) {
                         if(rc.getGlobalCheese() < 200) {
                             score = sqrt_dist_king - sqrt_dist_cat;
@@ -325,7 +259,7 @@ public class AttackCat {
                             score = -1 * sqrt_dist_cat;
                         }
                     }
-                    else if(rc.getGlobalCheese() >= 1500) {
+                    else if(rc.getGlobalCheese() > 200) {
                         score = -1 * sqrt_dist_cat;
                     }
                     // if we have enough cheese, should try to put traps in front of the cat
@@ -491,9 +425,9 @@ public class AttackCat {
             if (cat_info != null && cat_info.getType() == UnitType.CAT) {
                 int health = rc.senseRobotAtLocation(loc).getHealth();
                 if (health <= 80) continue;
-                int cheese = rc.getGlobalCheese();
-                if (cheese < 200) continue;
-                if (cheese < 1000 && rc.getLocation().distanceSquaredTo(Unit.closest_king) > 50) continue;
+//                int cheese = rc.getGlobalCheese();
+//                if (cheese < 200) continue;
+//                if (cheese < 1000 && rc.getLocation().distanceSquaredTo(Unit.closest_king) > 50) continue;
                 if (health - cnt_traps * 100 < 80) continue;
                 place_trap_around(loc, dir);
                 place_trap_around(loc.add(dir), dir);
