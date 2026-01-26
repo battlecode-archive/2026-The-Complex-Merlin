@@ -295,6 +295,19 @@ public class Bfs {
         }
 
         return false;
+    }
+
+    public static boolean can_reach_adj{{ tag }}(MapLocation target) {
+        MapLocation loc = Unit.rc.getLocation();
+        int dx = target.x - loc.x, dy = target.y - loc.y;
+
+        return switch (dy) { {% for dy in range(-5, 6) %}
+            case {{ dy }} -> switch (dx) { {% for dx in range(-5, 6) %}
+                case {{ dx }} -> {% if dy <= 0 %}(reach{{ tag }}0 & {{ adj0(dx, dy)}}L) > 0{% elif y == 1 %}((reach{{ tag }}0 & {{ adj0(dx, dy) }}) | (reach{{ tag }}1 & {{ adj1(dx, dy) }})) > 0{% else %}(reach{{ tag }}1 & {{ adj1(dx, dy) }}) > 0{% endif %};{% endfor %}
+                default -> false;
+            };{% endfor %}
+            default -> false;
+        };
     }{% endfor %}{% for tag in ["", "_ignore_dirt"] %}
 
     public static boolean move{{ tag }}(MapLocation target) throws Exception {

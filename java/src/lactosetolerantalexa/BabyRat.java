@@ -8,7 +8,6 @@ public class BabyRat {
     public static void run() throws Exception {
         Sensing.sense(false);
         Bfs.compute_pass();
-        Unit.debug(Unit.pass[8].charAt(15));
 
         if (Unit.enemy_infos.length > 0 || Unit.cat_infos.length > 0) {
             safe_journey = false;
@@ -37,6 +36,10 @@ public class BabyRat {
         }
         Unit.closest_king = closest_king;
         if(closest_king == null) return;
+        if (my_loc.isWithinDistanceSquared(Unit.closest_king, 17)) {
+            safe_journey = true;
+        }
+
 
 //        AttackCat.detect_cats();
 
@@ -59,7 +62,11 @@ public class BabyRat {
 
         Combat.update();
 
-        CheeseTransfer.pick_or_give_cheese();
+//        if (Unit.new_king_location == null) {
+            CheeseTransfer.pick_or_give_cheese();
+//        } else {
+//            CheeseTransfer.give_cheese();
+//        }
 
         Economy.process_cheese();
         int raw_cheese = rc.getRawCheese();
@@ -67,44 +74,50 @@ public class BabyRat {
         StringBuilder cheeses = Unit.cheeses;
 
         int cheese_limit = 60;
-        if (safe_journey) {
-            cheese_limit = rc.getRawCheese() + cheeses.length() * 15;
-            if (cheese_limit < 40) {
-                cheese_limit = 40;
+        if (Unit.new_king_location == null) {
+            if (safe_journey) {
+                cheese_limit = rc.getRawCheese() + cheeses.length() * 15;
+                if (cheese_limit < 40) {
+                    cheese_limit = 40;
+                }
+                if (cheese_limit > 500) {
+                    cheese_limit = 500;
+                }
+            } else {
+                cheese_limit += Math.min(100, (rc.getGlobalCheese() - 2500) / 20);
+                cheese_limit -= Math.max(0, (500 - rc.getGlobalCheese()) / 10);
+                if (cheese_limit < 0) {
+                    cheese_limit = 0;
+                }
+                cheese_limit += cheeses.length() * 7;
+                if (!rc.isCooperation()) {
+                    cheese_limit -= Math.max(0, (int) ((100 - rc.getHealth()) * 0.6));
+                }
+                if (cheese_limit < 20) {
+                    cheese_limit = 20;
+                }
+
+                if (rc.getGlobalCheese() < 150 && cheese_limit > 40) {
+                    cheese_limit = 40;
+                }
+                if (rc.getGlobalCheese() < 500 && cheese_limit > 100) {
+                    cheese_limit = 100;
+                }
+                if (cheese_limit > 200) {
+                    cheese_limit = 200;
+                }
+
             }
-            if(cheese_limit > 500) {
-                cheese_limit = 500;
-            }
+        } else if (my_loc.isWithinDistanceSquared(Unit.new_king_location, 25)) {
+            cheese_limit = 0x7FFFFFFF;
         } else {
-            cheese_limit += Math.min(100, (rc.getGlobalCheese() - 2500) / 20);
-            cheese_limit -= Math.max(0, (500 - rc.getGlobalCheese()) / 10);
-            if (cheese_limit < 0) {
-                cheese_limit = 0;
-            }
-            cheese_limit += cheeses.length() * 7;
-            if (!rc.isCooperation()) {
-                cheese_limit -= Math.max(0, (int) ((100 - rc.getHealth()) * 0.6));
-            }
-            if (cheese_limit < 20) {
-                cheese_limit = 20;
-            }
-
-            if(rc.getGlobalCheese() < 150 && cheese_limit > 40) {
-                cheese_limit = 40;
-            }
-            if(rc.getGlobalCheese() < 500 && cheese_limit > 100) {
-                cheese_limit = 100;
-            }
-            if (cheese_limit > 200) {
-                cheese_limit = 200;
-            }
-
+            cheese_limit = 20;
         }
         if (!Unit.mines_queue.isEmpty()) {
             cheese_limit = 20;
             Unit.debug("Must go back to squeak queue");
         }
-        Unit.go_home = raw_cheese >= cheese_limit || (Unit.cheese_target == null && raw_cheese >= 40);
+        Unit.go_home = raw_cheese >= cheese_limit;
 
         int turns_trying = (rc.getRoundNum() - Unit.make_king_start_time);
         float scale = (Unit.W * Unit.H) / (30 * 30);
@@ -139,9 +152,91 @@ public class BabyRat {
                 break movement;
             }
 
-            if (Unit.new_king_location != null
-                    && my_loc.distanceSquaredTo(Unit.new_king_location) <= new_king_radius) {
-                Unit.nav.move(Unit.new_king_location);
+            var new_king_loc = Unit.new_king_location;
+            if (new_king_loc != null && rc.getRawCheese() <= cheese_limit) {
+                var my_dir = rc.getDirection();
+                try_dig: {
+                    var next = my_loc.add(my_dir);
+                    if (next.isAdjacentTo(new_king_loc) && rc.canRemoveDirt(next)) {
+                        rc.removeDirt(next);
+                        break try_dig;
+                    }
+
+                    next = my_loc.add(my_dir.rotateLeft());
+                    if (next.isAdjacentTo(new_king_loc) && rc.canRemoveDirt(next)) {
+                        rc.removeDirt(next);
+                        break try_dig;
+                    }
+
+                    next = my_loc.add(my_dir.rotateRight());
+                    if (next.isAdjacentTo(new_king_loc) && rc.canRemoveDirt(next)) {
+                        rc.removeDirt(next);
+                    }
+                }
+
+                var directions = Unit.directions;
+                if (my_loc.isAdjacentTo(new_king_loc)) {
+                    if (!my_loc.equals(new_king_loc)) {
+                        var dir_to_loc = my_loc.directionTo(new_king_loc);
+                        if (rc.canMove(dir_to_loc)) {
+                            rc.move(my_loc.directionTo(new_king_loc));
+                            my_loc = rc.getLocation();
+                        }
+
+                        // Rotate counter-clockwise
+                        dir_to_loc = dir_to_loc.rotateLeft();
+                        var next = new_king_loc.subtract(dir_to_loc);
+                        var dir = my_loc.directionTo(next);
+                        if (rc.canMove(dir)) {
+                            rc.move(dir);
+                            my_loc = next;
+                        }
+
+                        dir_to_loc = dir_to_loc.rotateLeft();
+                        next = new_king_loc.subtract(dir_to_loc);
+                        dir = my_loc.directionTo(next);
+                        if (rc.canMove(dir)) {
+                            rc.move(dir);
+                            my_loc = next;
+                        }
+                    }
+
+                    if (rc.canTurn()) {
+                        if (my_loc.equals(new_king_loc)) {
+                            rc.turn(directions[(rc.getDirection().ordinal() + Rng.xss() % 7) % 8]);
+                        } else {
+                            var dir = rc.getDirection();
+                            var opt = new_king_loc.directionTo(my_loc);
+                            if (dir == opt) {
+                                rc.turn(directions[(rc.getDirection().ordinal() + Rng.xss() % 7) % 8]);
+                            } else {
+                                rc.turn(opt);
+                            }
+                        }
+                    }
+                } else {
+                    Unit.nav.move(new_king_loc);
+                }
+
+                try_dig: {
+                    var next = my_loc.add(my_dir);
+                    if (next.isAdjacentTo(new_king_loc) && rc.canRemoveDirt(next)) {
+                        rc.removeDirt(next);
+                        break try_dig;
+                    }
+
+                    next = my_loc.add(my_dir.rotateLeft());
+                    if (next.isAdjacentTo(new_king_loc) && rc.canRemoveDirt(next)) {
+                        rc.removeDirt(next);
+                        break try_dig;
+                    }
+
+                    next = my_loc.add(my_dir.rotateRight());
+                    if (next.isAdjacentTo(new_king_loc) && rc.canRemoveDirt(next)) {
+                        rc.removeDirt(next);
+                    }
+                }
+
                 break movement;
             }
 
@@ -152,7 +247,7 @@ public class BabyRat {
                 MapLocation best = null;
                 for (RobotInfo ally_info : Unit.ally_infos) {
                     MapLocation loc = ally_info.getLocation();
-                    if (Bfs.can_reach_ignore_dirt(loc)) {
+                    if (Bfs.can_reach_adj_ignore_dirt(loc)) {
                         int cheese = ally_info.getRawCheeseAmount();
                         if (cheese > most) {
                             best = ally_info.getLocation();
@@ -340,6 +435,10 @@ public class BabyRat {
             }
         }
 
-        CheeseTransfer.pick_or_give_cheese();
+//        if (Unit.new_king_location == null) {
+            CheeseTransfer.pick_or_give_cheese();
+//        } else {
+//            CheeseTransfer.give_cheese();
+//        }
     }
 }

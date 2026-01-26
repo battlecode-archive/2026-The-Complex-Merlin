@@ -99,7 +99,7 @@ public class Combat {
             var em_info = em_infos[i];
             var e_loc = em_info.loc;
             if (e_loc.isWithinDistanceSquared(my_loc, 20)) {
-                if (Bfs.can_reach_greedy(e_loc)) {
+                if (Bfs.can_reach_adj_greedy(e_loc)) {
                     char id = ids.charAt(i);
                     if (banned.indexOf(String.valueOf(id)) == -1) {
                         if (rc.canSenseLocation(e_loc)) {
@@ -187,6 +187,9 @@ public class Combat {
         Safety.update(rc, my_loc.x, my_loc.y);
         var safe_pose = Safety.safe_pose;
         var safe_loc = Safety.safe_loc;
+        if (n_enemies > 0) {
+            Unit.debug(em_infos[0].loc);
+        }
 
         Throwing.compute_throw_locs();
         var throw_pose = Throwing.throw_pose;
@@ -3213,7 +3216,23 @@ public class Combat {
             rc.turn(best);
         }
 
-        if (!rc.isMovementReady()) return false;
+        if (!rc.isMovementReady()) {
+            if (rc.canTurn()) {
+                var safe_dir = safe_pose[8];
+                if (!safe_dir[my_dir_ord]) { 
+                    if (safe_dir[0]) rc.turn(Direction.NORTH);
+                    else if (safe_dir[1]) rc.turn(Direction.NORTHEAST);
+                    else if (safe_dir[2]) rc.turn(Direction.EAST);
+                    else if (safe_dir[3]) rc.turn(Direction.SOUTHEAST);
+                    else if (safe_dir[4]) rc.turn(Direction.SOUTH);
+                    else if (safe_dir[5]) rc.turn(Direction.SOUTHWEST);
+                    else if (safe_dir[6]) rc.turn(Direction.WEST);
+                    else if (safe_dir[7]) rc.turn(Direction.NORTHWEST);
+                }
+            }
+
+            return false;
+        }
 
         if (rc.isActionReady()) {
             if (rc.canTurn()) {
@@ -3223,25 +3242,26 @@ public class Combat {
                 if (rc.canMove(Direction.NORTH)) {
                     var next = my_loc.add(Direction.NORTH);
                     boolean adj = false;
-                    int sum = 0, min = 10000;
+                    double sum = 0;
+                    long min = 10000;
                     for (int j = n_enemies; --j >= 0; ) {
                         var e_loc = em_infos[j].loc;
                         int dist = next.distanceSquaredTo(e_loc);
                         if (dist < min) {
                             min = dist;
                         }
-                        sum += dist;
+                        sum += Math.sqrt(dist);
                         if (dist <= 2) {
                             var ord = next.directionTo(e_loc).ordinal();
                             var safe_dir = safe_pose[0];
                             adj |= safe_dir[ord] || safe_dir[(ord + 1) % 8] || safe_dir[(ord + 7) % 8];
                         }
                     }
-                    long score = sum;
+                    long score = (long) (sum * 100);
                     if (adj) {
                         score += 1L << 61;
                     } else {
-                        score += (10000 - min) << 15;
+                        score += (10000 - min) << 17;
                     }
                     if (safe_loc[0]) {
                         score |= 1L << 62;
@@ -3254,25 +3274,26 @@ public class Combat {
                 if (rc.canMove(Direction.NORTHEAST)) {
                     var next = my_loc.add(Direction.NORTHEAST);
                     boolean adj = false;
-                    int sum = 0, min = 10000;
+                    double sum = 0;
+                    long min = 10000;
                     for (int j = n_enemies; --j >= 0; ) {
                         var e_loc = em_infos[j].loc;
                         int dist = next.distanceSquaredTo(e_loc);
                         if (dist < min) {
                             min = dist;
                         }
-                        sum += dist;
+                        sum += Math.sqrt(dist);
                         if (dist <= 2) {
                             var ord = next.directionTo(e_loc).ordinal();
                             var safe_dir = safe_pose[1];
                             adj |= safe_dir[ord] || safe_dir[(ord + 1) % 8] || safe_dir[(ord + 7) % 8];
                         }
                     }
-                    long score = sum;
+                    long score = (long) (sum * 100);
                     if (adj) {
                         score += 1L << 61;
                     } else {
-                        score += (10000 - min) << 15;
+                        score += (10000 - min) << 17;
                     }
                     if (safe_loc[1]) {
                         score |= 1L << 62;
@@ -3285,25 +3306,26 @@ public class Combat {
                 if (rc.canMove(Direction.EAST)) {
                     var next = my_loc.add(Direction.EAST);
                     boolean adj = false;
-                    int sum = 0, min = 10000;
+                    double sum = 0;
+                    long min = 10000;
                     for (int j = n_enemies; --j >= 0; ) {
                         var e_loc = em_infos[j].loc;
                         int dist = next.distanceSquaredTo(e_loc);
                         if (dist < min) {
                             min = dist;
                         }
-                        sum += dist;
+                        sum += Math.sqrt(dist);
                         if (dist <= 2) {
                             var ord = next.directionTo(e_loc).ordinal();
                             var safe_dir = safe_pose[2];
                             adj |= safe_dir[ord] || safe_dir[(ord + 1) % 8] || safe_dir[(ord + 7) % 8];
                         }
                     }
-                    long score = sum;
+                    long score = (long) (sum * 100);
                     if (adj) {
                         score += 1L << 61;
                     } else {
-                        score += (10000 - min) << 15;
+                        score += (10000 - min) << 17;
                     }
                     if (safe_loc[2]) {
                         score |= 1L << 62;
@@ -3316,25 +3338,26 @@ public class Combat {
                 if (rc.canMove(Direction.SOUTHEAST)) {
                     var next = my_loc.add(Direction.SOUTHEAST);
                     boolean adj = false;
-                    int sum = 0, min = 10000;
+                    double sum = 0;
+                    long min = 10000;
                     for (int j = n_enemies; --j >= 0; ) {
                         var e_loc = em_infos[j].loc;
                         int dist = next.distanceSquaredTo(e_loc);
                         if (dist < min) {
                             min = dist;
                         }
-                        sum += dist;
+                        sum += Math.sqrt(dist);
                         if (dist <= 2) {
                             var ord = next.directionTo(e_loc).ordinal();
                             var safe_dir = safe_pose[3];
                             adj |= safe_dir[ord] || safe_dir[(ord + 1) % 8] || safe_dir[(ord + 7) % 8];
                         }
                     }
-                    long score = sum;
+                    long score = (long) (sum * 100);
                     if (adj) {
                         score += 1L << 61;
                     } else {
-                        score += (10000 - min) << 15;
+                        score += (10000 - min) << 17;
                     }
                     if (safe_loc[3]) {
                         score |= 1L << 62;
@@ -3347,25 +3370,26 @@ public class Combat {
                 if (rc.canMove(Direction.SOUTH)) {
                     var next = my_loc.add(Direction.SOUTH);
                     boolean adj = false;
-                    int sum = 0, min = 10000;
+                    double sum = 0;
+                    long min = 10000;
                     for (int j = n_enemies; --j >= 0; ) {
                         var e_loc = em_infos[j].loc;
                         int dist = next.distanceSquaredTo(e_loc);
                         if (dist < min) {
                             min = dist;
                         }
-                        sum += dist;
+                        sum += Math.sqrt(dist);
                         if (dist <= 2) {
                             var ord = next.directionTo(e_loc).ordinal();
                             var safe_dir = safe_pose[4];
                             adj |= safe_dir[ord] || safe_dir[(ord + 1) % 8] || safe_dir[(ord + 7) % 8];
                         }
                     }
-                    long score = sum;
+                    long score = (long) (sum * 100);
                     if (adj) {
                         score += 1L << 61;
                     } else {
-                        score += (10000 - min) << 15;
+                        score += (10000 - min) << 17;
                     }
                     if (safe_loc[4]) {
                         score |= 1L << 62;
@@ -3378,25 +3402,26 @@ public class Combat {
                 if (rc.canMove(Direction.SOUTHWEST)) {
                     var next = my_loc.add(Direction.SOUTHWEST);
                     boolean adj = false;
-                    int sum = 0, min = 10000;
+                    double sum = 0;
+                    long min = 10000;
                     for (int j = n_enemies; --j >= 0; ) {
                         var e_loc = em_infos[j].loc;
                         int dist = next.distanceSquaredTo(e_loc);
                         if (dist < min) {
                             min = dist;
                         }
-                        sum += dist;
+                        sum += Math.sqrt(dist);
                         if (dist <= 2) {
                             var ord = next.directionTo(e_loc).ordinal();
                             var safe_dir = safe_pose[5];
                             adj |= safe_dir[ord] || safe_dir[(ord + 1) % 8] || safe_dir[(ord + 7) % 8];
                         }
                     }
-                    long score = sum;
+                    long score = (long) (sum * 100);
                     if (adj) {
                         score += 1L << 61;
                     } else {
-                        score += (10000 - min) << 15;
+                        score += (10000 - min) << 17;
                     }
                     if (safe_loc[5]) {
                         score |= 1L << 62;
@@ -3409,25 +3434,26 @@ public class Combat {
                 if (rc.canMove(Direction.WEST)) {
                     var next = my_loc.add(Direction.WEST);
                     boolean adj = false;
-                    int sum = 0, min = 10000;
+                    double sum = 0;
+                    long min = 10000;
                     for (int j = n_enemies; --j >= 0; ) {
                         var e_loc = em_infos[j].loc;
                         int dist = next.distanceSquaredTo(e_loc);
                         if (dist < min) {
                             min = dist;
                         }
-                        sum += dist;
+                        sum += Math.sqrt(dist);
                         if (dist <= 2) {
                             var ord = next.directionTo(e_loc).ordinal();
                             var safe_dir = safe_pose[6];
                             adj |= safe_dir[ord] || safe_dir[(ord + 1) % 8] || safe_dir[(ord + 7) % 8];
                         }
                     }
-                    long score = sum;
+                    long score = (long) (sum * 100);
                     if (adj) {
                         score += 1L << 61;
                     } else {
-                        score += (10000 - min) << 15;
+                        score += (10000 - min) << 17;
                     }
                     if (safe_loc[6]) {
                         score |= 1L << 62;
@@ -3440,25 +3466,26 @@ public class Combat {
                 if (rc.canMove(Direction.NORTHWEST)) {
                     var next = my_loc.add(Direction.NORTHWEST);
                     boolean adj = false;
-                    int sum = 0, min = 10000;
+                    double sum = 0;
+                    long min = 10000;
                     for (int j = n_enemies; --j >= 0; ) {
                         var e_loc = em_infos[j].loc;
                         int dist = next.distanceSquaredTo(e_loc);
                         if (dist < min) {
                             min = dist;
                         }
-                        sum += dist;
+                        sum += Math.sqrt(dist);
                         if (dist <= 2) {
                             var ord = next.directionTo(e_loc).ordinal();
                             var safe_dir = safe_pose[7];
                             adj |= safe_dir[ord] || safe_dir[(ord + 1) % 8] || safe_dir[(ord + 7) % 8];
                         }
                     }
-                    long score = sum;
+                    long score = (long) (sum * 100);
                     if (adj) {
                         score += 1L << 61;
                     } else {
-                        score += (10000 - min) << 15;
+                        score += (10000 - min) << 17;
                     }
                     if (safe_loc[7]) {
                         score |= 1L << 62;
@@ -3471,25 +3498,26 @@ public class Combat {
                 {
                     var next = my_loc.add(Direction.CENTER);
                     boolean adj = false;
-                    int sum = 0, min = 10000;
+                    double sum = 0;
+                    long min = 10000;
                     for (int j = n_enemies; --j >= 0; ) {
                         var e_loc = em_infos[j].loc;
                         int dist = next.distanceSquaredTo(e_loc);
                         if (dist < min) {
                             min = dist;
                         }
-                        sum += dist;
+                        sum += Math.sqrt(dist);
                         if (dist <= 2) {
                             var ord = next.directionTo(e_loc).ordinal();
                             var safe_dir = safe_pose[8];
                             adj |= safe_dir[ord] || safe_dir[(ord + 1) % 8] || safe_dir[(ord + 7) % 8];
                         }
                     }
-                    long score = sum;
+                    long score = (long) (sum * 100);
                     if (adj) {
                         score += 1L << 61;
                     } else {
-                        score += (10000 - min) << 15;
+                        score += (10000 - min) << 17;
                     }
                     if (safe_loc[8]) {
                         score |= 1L << 62;
@@ -3723,14 +3751,15 @@ public class Combat {
                 if (rc.canMove(Direction.NORTH)) {
                     var next = my_loc.add(Direction.NORTH);
                     boolean adj = false;
-                    int sum = 0, min = 10000;
+                    double sum = 0;
+                    int min = 10000;
                     for (int j = n_enemies; --j >= 0; ) {
                         var e_loc = em_infos[j].loc;
                         int dist = next.distanceSquaredTo(e_loc);
                         if (dist < min) {
                             min = dist;
                         }
-                        sum += dist;
+                        sum += Math.sqrt(dist);
                         if (dist <= 2) {
                             if (dist == 0) {
                                 // ???
@@ -3746,11 +3775,11 @@ public class Combat {
                             }
                         }
                     }
-                    long score = sum;
+                    long score = (long) (sum * 100);
                     if (adj) {
                         score += 1L << 61;
                     } else {
-                        score += (10000 - min) << 15;
+                        score += (10000 - min) << 17;
                     }
                     if (safe_pose[0][my_dir_ord]) {
                         score |= 1L << 62;
@@ -3763,14 +3792,15 @@ public class Combat {
                 if (rc.canMove(Direction.NORTHEAST)) {
                     var next = my_loc.add(Direction.NORTHEAST);
                     boolean adj = false;
-                    int sum = 0, min = 10000;
+                    double sum = 0;
+                    int min = 10000;
                     for (int j = n_enemies; --j >= 0; ) {
                         var e_loc = em_infos[j].loc;
                         int dist = next.distanceSquaredTo(e_loc);
                         if (dist < min) {
                             min = dist;
                         }
-                        sum += dist;
+                        sum += Math.sqrt(dist);
                         if (dist <= 2) {
                             if (dist == 0) {
                                 // ???
@@ -3786,11 +3816,11 @@ public class Combat {
                             }
                         }
                     }
-                    long score = sum;
+                    long score = (long) (sum * 100);
                     if (adj) {
                         score += 1L << 61;
                     } else {
-                        score += (10000 - min) << 15;
+                        score += (10000 - min) << 17;
                     }
                     if (safe_pose[1][my_dir_ord]) {
                         score |= 1L << 62;
@@ -3803,14 +3833,15 @@ public class Combat {
                 if (rc.canMove(Direction.EAST)) {
                     var next = my_loc.add(Direction.EAST);
                     boolean adj = false;
-                    int sum = 0, min = 10000;
+                    double sum = 0;
+                    int min = 10000;
                     for (int j = n_enemies; --j >= 0; ) {
                         var e_loc = em_infos[j].loc;
                         int dist = next.distanceSquaredTo(e_loc);
                         if (dist < min) {
                             min = dist;
                         }
-                        sum += dist;
+                        sum += Math.sqrt(dist);
                         if (dist <= 2) {
                             if (dist == 0) {
                                 // ???
@@ -3826,11 +3857,11 @@ public class Combat {
                             }
                         }
                     }
-                    long score = sum;
+                    long score = (long) (sum * 100);
                     if (adj) {
                         score += 1L << 61;
                     } else {
-                        score += (10000 - min) << 15;
+                        score += (10000 - min) << 17;
                     }
                     if (safe_pose[2][my_dir_ord]) {
                         score |= 1L << 62;
@@ -3843,14 +3874,15 @@ public class Combat {
                 if (rc.canMove(Direction.SOUTHEAST)) {
                     var next = my_loc.add(Direction.SOUTHEAST);
                     boolean adj = false;
-                    int sum = 0, min = 10000;
+                    double sum = 0;
+                    int min = 10000;
                     for (int j = n_enemies; --j >= 0; ) {
                         var e_loc = em_infos[j].loc;
                         int dist = next.distanceSquaredTo(e_loc);
                         if (dist < min) {
                             min = dist;
                         }
-                        sum += dist;
+                        sum += Math.sqrt(dist);
                         if (dist <= 2) {
                             if (dist == 0) {
                                 // ???
@@ -3866,11 +3898,11 @@ public class Combat {
                             }
                         }
                     }
-                    long score = sum;
+                    long score = (long) (sum * 100);
                     if (adj) {
                         score += 1L << 61;
                     } else {
-                        score += (10000 - min) << 15;
+                        score += (10000 - min) << 17;
                     }
                     if (safe_pose[3][my_dir_ord]) {
                         score |= 1L << 62;
@@ -3883,14 +3915,15 @@ public class Combat {
                 if (rc.canMove(Direction.SOUTH)) {
                     var next = my_loc.add(Direction.SOUTH);
                     boolean adj = false;
-                    int sum = 0, min = 10000;
+                    double sum = 0;
+                    int min = 10000;
                     for (int j = n_enemies; --j >= 0; ) {
                         var e_loc = em_infos[j].loc;
                         int dist = next.distanceSquaredTo(e_loc);
                         if (dist < min) {
                             min = dist;
                         }
-                        sum += dist;
+                        sum += Math.sqrt(dist);
                         if (dist <= 2) {
                             if (dist == 0) {
                                 // ???
@@ -3906,11 +3939,11 @@ public class Combat {
                             }
                         }
                     }
-                    long score = sum;
+                    long score = (long) (sum * 100);
                     if (adj) {
                         score += 1L << 61;
                     } else {
-                        score += (10000 - min) << 15;
+                        score += (10000 - min) << 17;
                     }
                     if (safe_pose[4][my_dir_ord]) {
                         score |= 1L << 62;
@@ -3923,14 +3956,15 @@ public class Combat {
                 if (rc.canMove(Direction.SOUTHWEST)) {
                     var next = my_loc.add(Direction.SOUTHWEST);
                     boolean adj = false;
-                    int sum = 0, min = 10000;
+                    double sum = 0;
+                    int min = 10000;
                     for (int j = n_enemies; --j >= 0; ) {
                         var e_loc = em_infos[j].loc;
                         int dist = next.distanceSquaredTo(e_loc);
                         if (dist < min) {
                             min = dist;
                         }
-                        sum += dist;
+                        sum += Math.sqrt(dist);
                         if (dist <= 2) {
                             if (dist == 0) {
                                 // ???
@@ -3946,11 +3980,11 @@ public class Combat {
                             }
                         }
                     }
-                    long score = sum;
+                    long score = (long) (sum * 100);
                     if (adj) {
                         score += 1L << 61;
                     } else {
-                        score += (10000 - min) << 15;
+                        score += (10000 - min) << 17;
                     }
                     if (safe_pose[5][my_dir_ord]) {
                         score |= 1L << 62;
@@ -3963,14 +3997,15 @@ public class Combat {
                 if (rc.canMove(Direction.WEST)) {
                     var next = my_loc.add(Direction.WEST);
                     boolean adj = false;
-                    int sum = 0, min = 10000;
+                    double sum = 0;
+                    int min = 10000;
                     for (int j = n_enemies; --j >= 0; ) {
                         var e_loc = em_infos[j].loc;
                         int dist = next.distanceSquaredTo(e_loc);
                         if (dist < min) {
                             min = dist;
                         }
-                        sum += dist;
+                        sum += Math.sqrt(dist);
                         if (dist <= 2) {
                             if (dist == 0) {
                                 // ???
@@ -3986,11 +4021,11 @@ public class Combat {
                             }
                         }
                     }
-                    long score = sum;
+                    long score = (long) (sum * 100);
                     if (adj) {
                         score += 1L << 61;
                     } else {
-                        score += (10000 - min) << 15;
+                        score += (10000 - min) << 17;
                     }
                     if (safe_pose[6][my_dir_ord]) {
                         score |= 1L << 62;
@@ -4003,14 +4038,15 @@ public class Combat {
                 if (rc.canMove(Direction.NORTHWEST)) {
                     var next = my_loc.add(Direction.NORTHWEST);
                     boolean adj = false;
-                    int sum = 0, min = 10000;
+                    double sum = 0;
+                    int min = 10000;
                     for (int j = n_enemies; --j >= 0; ) {
                         var e_loc = em_infos[j].loc;
                         int dist = next.distanceSquaredTo(e_loc);
                         if (dist < min) {
                             min = dist;
                         }
-                        sum += dist;
+                        sum += Math.sqrt(dist);
                         if (dist <= 2) {
                             if (dist == 0) {
                                 // ???
@@ -4026,11 +4062,11 @@ public class Combat {
                             }
                         }
                     }
-                    long score = sum;
+                    long score = (long) (sum * 100);
                     if (adj) {
                         score += 1L << 61;
                     } else {
-                        score += (10000 - min) << 15;
+                        score += (10000 - min) << 17;
                     }
                     if (safe_pose[7][my_dir_ord]) {
                         score |= 1L << 62;
@@ -4043,14 +4079,15 @@ public class Combat {
                 {
                     var next = my_loc.add(Direction.CENTER);
                     boolean adj = false;
-                    int sum = 0, min = 10000;
+                    double sum = 0;
+                    int min = 10000;
                     for (int j = n_enemies; --j >= 0; ) {
                         var e_loc = em_infos[j].loc;
                         int dist = next.distanceSquaredTo(e_loc);
                         if (dist < min) {
                             min = dist;
                         }
-                        sum += dist;
+                        sum += Math.sqrt(dist);
                         if (dist <= 2) {
                             if (dist == 0) {
                                 // ???
@@ -4066,11 +4103,11 @@ public class Combat {
                             }
                         }
                     }
-                    long score = sum;
+                    long score = (long) (sum * 100);
                     if (adj) {
                         score += 1L << 61;
                     } else {
-                        score += (10000 - min) << 15;
+                        score += (10000 - min) << 17;
                     }
                     if (safe_pose[8][my_dir_ord]) {
                         score |= 1L << 62;
@@ -4432,146 +4469,155 @@ public class Combat {
                 
                 if (rc.canMove(Direction.NORTH)) {
                     var next = my_loc.add(Direction.NORTH);
-                    int sum = 0;
+                    double sum = 0;
                     for (int j = n_enemies; --j >= 0; ) {
                         var e_loc = em_infos[j].loc;
                         int dist = next.distanceSquaredTo(e_loc);
-                        sum += dist;
+                        sum += Math.sqrt(dist);
                     }
+                    int score = (int) (sum * 100);
                     if (safe_loc[0]) {
-                        sum |= 1 << 30;
+                        score |= 1 << 30;
                     }
-                    if (sum >= best_score) {
+                    if (score >= best_score) {
                         best = Direction.NORTH;
-                        best_score = sum;
+                        best_score = score;
                     }
                 }
                 if (rc.canMove(Direction.NORTHEAST)) {
                     var next = my_loc.add(Direction.NORTHEAST);
-                    int sum = 0;
+                    double sum = 0;
                     for (int j = n_enemies; --j >= 0; ) {
                         var e_loc = em_infos[j].loc;
                         int dist = next.distanceSquaredTo(e_loc);
-                        sum += dist;
+                        sum += Math.sqrt(dist);
                     }
+                    int score = (int) (sum * 100);
                     if (safe_loc[1]) {
-                        sum |= 1 << 30;
+                        score |= 1 << 30;
                     }
-                    if (sum >= best_score) {
+                    if (score >= best_score) {
                         best = Direction.NORTHEAST;
-                        best_score = sum;
+                        best_score = score;
                     }
                 }
                 if (rc.canMove(Direction.EAST)) {
                     var next = my_loc.add(Direction.EAST);
-                    int sum = 0;
+                    double sum = 0;
                     for (int j = n_enemies; --j >= 0; ) {
                         var e_loc = em_infos[j].loc;
                         int dist = next.distanceSquaredTo(e_loc);
-                        sum += dist;
+                        sum += Math.sqrt(dist);
                     }
+                    int score = (int) (sum * 100);
                     if (safe_loc[2]) {
-                        sum |= 1 << 30;
+                        score |= 1 << 30;
                     }
-                    if (sum >= best_score) {
+                    if (score >= best_score) {
                         best = Direction.EAST;
-                        best_score = sum;
+                        best_score = score;
                     }
                 }
                 if (rc.canMove(Direction.SOUTHEAST)) {
                     var next = my_loc.add(Direction.SOUTHEAST);
-                    int sum = 0;
+                    double sum = 0;
                     for (int j = n_enemies; --j >= 0; ) {
                         var e_loc = em_infos[j].loc;
                         int dist = next.distanceSquaredTo(e_loc);
-                        sum += dist;
+                        sum += Math.sqrt(dist);
                     }
+                    int score = (int) (sum * 100);
                     if (safe_loc[3]) {
-                        sum |= 1 << 30;
+                        score |= 1 << 30;
                     }
-                    if (sum >= best_score) {
+                    if (score >= best_score) {
                         best = Direction.SOUTHEAST;
-                        best_score = sum;
+                        best_score = score;
                     }
                 }
                 if (rc.canMove(Direction.SOUTH)) {
                     var next = my_loc.add(Direction.SOUTH);
-                    int sum = 0;
+                    double sum = 0;
                     for (int j = n_enemies; --j >= 0; ) {
                         var e_loc = em_infos[j].loc;
                         int dist = next.distanceSquaredTo(e_loc);
-                        sum += dist;
+                        sum += Math.sqrt(dist);
                     }
+                    int score = (int) (sum * 100);
                     if (safe_loc[4]) {
-                        sum |= 1 << 30;
+                        score |= 1 << 30;
                     }
-                    if (sum >= best_score) {
+                    if (score >= best_score) {
                         best = Direction.SOUTH;
-                        best_score = sum;
+                        best_score = score;
                     }
                 }
                 if (rc.canMove(Direction.SOUTHWEST)) {
                     var next = my_loc.add(Direction.SOUTHWEST);
-                    int sum = 0;
+                    double sum = 0;
                     for (int j = n_enemies; --j >= 0; ) {
                         var e_loc = em_infos[j].loc;
                         int dist = next.distanceSquaredTo(e_loc);
-                        sum += dist;
+                        sum += Math.sqrt(dist);
                     }
+                    int score = (int) (sum * 100);
                     if (safe_loc[5]) {
-                        sum |= 1 << 30;
+                        score |= 1 << 30;
                     }
-                    if (sum >= best_score) {
+                    if (score >= best_score) {
                         best = Direction.SOUTHWEST;
-                        best_score = sum;
+                        best_score = score;
                     }
                 }
                 if (rc.canMove(Direction.WEST)) {
                     var next = my_loc.add(Direction.WEST);
-                    int sum = 0;
+                    double sum = 0;
                     for (int j = n_enemies; --j >= 0; ) {
                         var e_loc = em_infos[j].loc;
                         int dist = next.distanceSquaredTo(e_loc);
-                        sum += dist;
+                        sum += Math.sqrt(dist);
                     }
+                    int score = (int) (sum * 100);
                     if (safe_loc[6]) {
-                        sum |= 1 << 30;
+                        score |= 1 << 30;
                     }
-                    if (sum >= best_score) {
+                    if (score >= best_score) {
                         best = Direction.WEST;
-                        best_score = sum;
+                        best_score = score;
                     }
                 }
                 if (rc.canMove(Direction.NORTHWEST)) {
                     var next = my_loc.add(Direction.NORTHWEST);
-                    int sum = 0;
+                    double sum = 0;
                     for (int j = n_enemies; --j >= 0; ) {
                         var e_loc = em_infos[j].loc;
                         int dist = next.distanceSquaredTo(e_loc);
-                        sum += dist;
+                        sum += Math.sqrt(dist);
                     }
+                    int score = (int) (sum * 100);
                     if (safe_loc[7]) {
-                        sum |= 1 << 30;
+                        score |= 1 << 30;
                     }
-                    if (sum >= best_score) {
+                    if (score >= best_score) {
                         best = Direction.NORTHWEST;
-                        best_score = sum;
+                        best_score = score;
                     }
                 }
                 {
                     var next = my_loc.add(Direction.CENTER);
-                    int sum = 0;
+                    double sum = 0;
                     for (int j = n_enemies; --j >= 0; ) {
                         var e_loc = em_infos[j].loc;
                         int dist = next.distanceSquaredTo(e_loc);
-                        sum += dist;
+                        sum += Math.sqrt(dist);
                     }
+                    int score = (int) (sum * 100);
                     if (safe_loc[8]) {
-                        sum |= 1 << 30;
+                        score |= 1 << 30;
                     }
-                    if (sum >= best_score) {
+                    if (score >= best_score) {
                         best = Direction.CENTER;
-                        best_score = sum;
+                        best_score = score;
                     }
                 }
 
@@ -4592,6 +4638,7 @@ public class Combat {
                         Movement.raw_move(best);
                     }
 
+                    Unit.debug("a", safe_dir[my_dir_ord]);
                     if (safe_dir[my_dir_ord]) {
                         if (best == Direction.CENTER && rc.getTurningCooldownTurns() < (carrying == null ? 10 : 5)) {
                             Direction best_dir = null;
@@ -4803,146 +4850,155 @@ public class Combat {
                 
                 if (rc.canMove(Direction.NORTH)) {
                     var next = my_loc.add(Direction.NORTH);
-                    int sum = 0;
+                    double sum = 0;
                     for (int j = n_enemies; --j >= 0; ) {
                         var e_loc = em_infos[j].loc;
                         int dist = next.distanceSquaredTo(e_loc);
-                        sum += dist;
+                        sum += Math.sqrt(dist);
                     }
+                    int score = (int) (sum * 100);
                     if (safe_pose[0][my_dir_ord]) {
-                        sum |= 1 << 30;
+                        score |= 1 << 30;
                     }
-                    if (sum >= best_score) {
+                    if (score >= best_score) {
                         best = Direction.NORTH;
-                        best_score = sum;
+                        best_score = score;
                     }
                 }
                 if (rc.canMove(Direction.NORTHEAST)) {
                     var next = my_loc.add(Direction.NORTHEAST);
-                    int sum = 0;
+                    double sum = 0;
                     for (int j = n_enemies; --j >= 0; ) {
                         var e_loc = em_infos[j].loc;
                         int dist = next.distanceSquaredTo(e_loc);
-                        sum += dist;
+                        sum += Math.sqrt(dist);
                     }
+                    int score = (int) (sum * 100);
                     if (safe_pose[1][my_dir_ord]) {
-                        sum |= 1 << 30;
+                        score |= 1 << 30;
                     }
-                    if (sum >= best_score) {
+                    if (score >= best_score) {
                         best = Direction.NORTHEAST;
-                        best_score = sum;
+                        best_score = score;
                     }
                 }
                 if (rc.canMove(Direction.EAST)) {
                     var next = my_loc.add(Direction.EAST);
-                    int sum = 0;
+                    double sum = 0;
                     for (int j = n_enemies; --j >= 0; ) {
                         var e_loc = em_infos[j].loc;
                         int dist = next.distanceSquaredTo(e_loc);
-                        sum += dist;
+                        sum += Math.sqrt(dist);
                     }
+                    int score = (int) (sum * 100);
                     if (safe_pose[2][my_dir_ord]) {
-                        sum |= 1 << 30;
+                        score |= 1 << 30;
                     }
-                    if (sum >= best_score) {
+                    if (score >= best_score) {
                         best = Direction.EAST;
-                        best_score = sum;
+                        best_score = score;
                     }
                 }
                 if (rc.canMove(Direction.SOUTHEAST)) {
                     var next = my_loc.add(Direction.SOUTHEAST);
-                    int sum = 0;
+                    double sum = 0;
                     for (int j = n_enemies; --j >= 0; ) {
                         var e_loc = em_infos[j].loc;
                         int dist = next.distanceSquaredTo(e_loc);
-                        sum += dist;
+                        sum += Math.sqrt(dist);
                     }
+                    int score = (int) (sum * 100);
                     if (safe_pose[3][my_dir_ord]) {
-                        sum |= 1 << 30;
+                        score |= 1 << 30;
                     }
-                    if (sum >= best_score) {
+                    if (score >= best_score) {
                         best = Direction.SOUTHEAST;
-                        best_score = sum;
+                        best_score = score;
                     }
                 }
                 if (rc.canMove(Direction.SOUTH)) {
                     var next = my_loc.add(Direction.SOUTH);
-                    int sum = 0;
+                    double sum = 0;
                     for (int j = n_enemies; --j >= 0; ) {
                         var e_loc = em_infos[j].loc;
                         int dist = next.distanceSquaredTo(e_loc);
-                        sum += dist;
+                        sum += Math.sqrt(dist);
                     }
+                    int score = (int) (sum * 100);
                     if (safe_pose[4][my_dir_ord]) {
-                        sum |= 1 << 30;
+                        score |= 1 << 30;
                     }
-                    if (sum >= best_score) {
+                    if (score >= best_score) {
                         best = Direction.SOUTH;
-                        best_score = sum;
+                        best_score = score;
                     }
                 }
                 if (rc.canMove(Direction.SOUTHWEST)) {
                     var next = my_loc.add(Direction.SOUTHWEST);
-                    int sum = 0;
+                    double sum = 0;
                     for (int j = n_enemies; --j >= 0; ) {
                         var e_loc = em_infos[j].loc;
                         int dist = next.distanceSquaredTo(e_loc);
-                        sum += dist;
+                        sum += Math.sqrt(dist);
                     }
+                    int score = (int) (sum * 100);
                     if (safe_pose[5][my_dir_ord]) {
-                        sum |= 1 << 30;
+                        score |= 1 << 30;
                     }
-                    if (sum >= best_score) {
+                    if (score >= best_score) {
                         best = Direction.SOUTHWEST;
-                        best_score = sum;
+                        best_score = score;
                     }
                 }
                 if (rc.canMove(Direction.WEST)) {
                     var next = my_loc.add(Direction.WEST);
-                    int sum = 0;
+                    double sum = 0;
                     for (int j = n_enemies; --j >= 0; ) {
                         var e_loc = em_infos[j].loc;
                         int dist = next.distanceSquaredTo(e_loc);
-                        sum += dist;
+                        sum += Math.sqrt(dist);
                     }
+                    int score = (int) (sum * 100);
                     if (safe_pose[6][my_dir_ord]) {
-                        sum |= 1 << 30;
+                        score |= 1 << 30;
                     }
-                    if (sum >= best_score) {
+                    if (score >= best_score) {
                         best = Direction.WEST;
-                        best_score = sum;
+                        best_score = score;
                     }
                 }
                 if (rc.canMove(Direction.NORTHWEST)) {
                     var next = my_loc.add(Direction.NORTHWEST);
-                    int sum = 0;
+                    double sum = 0;
                     for (int j = n_enemies; --j >= 0; ) {
                         var e_loc = em_infos[j].loc;
                         int dist = next.distanceSquaredTo(e_loc);
-                        sum += dist;
+                        sum += Math.sqrt(dist);
                     }
+                    int score = (int) (sum * 100);
                     if (safe_pose[7][my_dir_ord]) {
-                        sum |= 1 << 30;
+                        score |= 1 << 30;
                     }
-                    if (sum >= best_score) {
+                    if (score >= best_score) {
                         best = Direction.NORTHWEST;
-                        best_score = sum;
+                        best_score = score;
                     }
                 }
                 {
                     var next = my_loc.add(Direction.CENTER);
-                    int sum = 0;
+                    double sum = 0;
                     for (int j = n_enemies; --j >= 0; ) {
                         var e_loc = em_infos[j].loc;
                         int dist = next.distanceSquaredTo(e_loc);
-                        sum += dist;
+                        sum += Math.sqrt(dist);
                     }
+                    int score = (int) (sum * 100);
                     if (safe_pose[8][my_dir_ord]) {
-                        sum |= 1 << 30;
+                        score |= 1 << 30;
                     }
-                    if (sum >= best_score) {
+                    if (score >= best_score) {
                         best = Direction.CENTER;
-                        best_score = sum;
+                        best_score = score;
                     }
                 }
 

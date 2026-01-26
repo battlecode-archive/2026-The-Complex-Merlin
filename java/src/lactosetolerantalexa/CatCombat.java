@@ -5110,11 +5110,25 @@ public class CatCombat {
                                 var dir = directionToCat(next, c_loc);
                                 var t_loc = next.add(dir);
                                 if (c_loc.isWithinDistanceSquared(t_loc, 5, cm_info.dir, 89, true)) {
-                                    Movement.raw_move(Direction.NORTH);
-                                    my_loc = next;
-                                    if (my_dir != dir) {
-                                        rc.turn(dir);
+                                    switch (dir.ordinal()) {
+                                        default:
+                                            Movement.raw_move(Direction.NORTH);
+                                            if (my_dir != dir) {
+                                                rc.turn(dir);
+                                            }
+                                            break;
+                                        case -1:
+                                        case 7:
+                                        case 0:
+                                        case 1:
+                                        case -7:
+                                            if (my_dir != Direction.NORTH) {
+                                                rc.turn(Direction.NORTH);
+                                            }
+                                            Movement.raw_move(Direction.NORTH);
                                     }
+
+                                    my_loc = next;
                                     if (rc.canPlaceCatTrap(t_loc)) {
                                         rc.placeCatTrap(t_loc);
                                     }
@@ -5130,11 +5144,25 @@ public class CatCombat {
                                 var dir = directionToCat(next, c_loc);
                                 var t_loc = next.add(dir);
                                 if (c_loc.isWithinDistanceSquared(t_loc, 5, cm_info.dir, 89, true)) {
-                                    Movement.raw_move(Direction.NORTHEAST);
-                                    my_loc = next;
-                                    if (my_dir != dir) {
-                                        rc.turn(dir);
+                                    switch (dir.ordinal() - 1) {
+                                        default:
+                                            Movement.raw_move(Direction.NORTHEAST);
+                                            if (my_dir != dir) {
+                                                rc.turn(dir);
+                                            }
+                                            break;
+                                        case -1:
+                                        case 7:
+                                        case 0:
+                                        case 1:
+                                        case -7:
+                                            if (my_dir != Direction.NORTHEAST) {
+                                                rc.turn(Direction.NORTHEAST);
+                                            }
+                                            Movement.raw_move(Direction.NORTHEAST);
                                     }
+
+                                    my_loc = next;
                                     if (rc.canPlaceCatTrap(t_loc)) {
                                         rc.placeCatTrap(t_loc);
                                     }
@@ -5150,11 +5178,25 @@ public class CatCombat {
                                 var dir = directionToCat(next, c_loc);
                                 var t_loc = next.add(dir);
                                 if (c_loc.isWithinDistanceSquared(t_loc, 5, cm_info.dir, 89, true)) {
-                                    Movement.raw_move(Direction.EAST);
-                                    my_loc = next;
-                                    if (my_dir != dir) {
-                                        rc.turn(dir);
+                                    switch (dir.ordinal() - 2) {
+                                        default:
+                                            Movement.raw_move(Direction.EAST);
+                                            if (my_dir != dir) {
+                                                rc.turn(dir);
+                                            }
+                                            break;
+                                        case -1:
+                                        case 7:
+                                        case 0:
+                                        case 1:
+                                        case -7:
+                                            if (my_dir != Direction.EAST) {
+                                                rc.turn(Direction.EAST);
+                                            }
+                                            Movement.raw_move(Direction.EAST);
                                     }
+
+                                    my_loc = next;
                                     if (rc.canPlaceCatTrap(t_loc)) {
                                         rc.placeCatTrap(t_loc);
                                     }
@@ -5170,11 +5212,25 @@ public class CatCombat {
                                 var dir = directionToCat(next, c_loc);
                                 var t_loc = next.add(dir);
                                 if (c_loc.isWithinDistanceSquared(t_loc, 5, cm_info.dir, 89, true)) {
-                                    Movement.raw_move(Direction.SOUTHEAST);
-                                    my_loc = next;
-                                    if (my_dir != dir) {
-                                        rc.turn(dir);
+                                    switch (dir.ordinal() - 3) {
+                                        default:
+                                            Movement.raw_move(Direction.SOUTHEAST);
+                                            if (my_dir != dir) {
+                                                rc.turn(dir);
+                                            }
+                                            break;
+                                        case -1:
+                                        case 7:
+                                        case 0:
+                                        case 1:
+                                        case -7:
+                                            if (my_dir != Direction.SOUTHEAST) {
+                                                rc.turn(Direction.SOUTHEAST);
+                                            }
+                                            Movement.raw_move(Direction.SOUTHEAST);
                                     }
+
+                                    my_loc = next;
                                     if (rc.canPlaceCatTrap(t_loc)) {
                                         rc.placeCatTrap(t_loc);
                                     }
@@ -5190,11 +5246,25 @@ public class CatCombat {
                                 var dir = directionToCat(next, c_loc);
                                 var t_loc = next.add(dir);
                                 if (c_loc.isWithinDistanceSquared(t_loc, 5, cm_info.dir, 89, true)) {
-                                    Movement.raw_move(Direction.SOUTH);
-                                    my_loc = next;
-                                    if (my_dir != dir) {
-                                        rc.turn(dir);
+                                    switch (dir.ordinal() - 4) {
+                                        default:
+                                            Movement.raw_move(Direction.SOUTH);
+                                            if (my_dir != dir) {
+                                                rc.turn(dir);
+                                            }
+                                            break;
+                                        case -1:
+                                        case 7:
+                                        case 0:
+                                        case 1:
+                                        case -7:
+                                            if (my_dir != Direction.SOUTH) {
+                                                rc.turn(Direction.SOUTH);
+                                            }
+                                            Movement.raw_move(Direction.SOUTH);
                                     }
+
+                                    my_loc = next;
                                     if (rc.canPlaceCatTrap(t_loc)) {
                                         rc.placeCatTrap(t_loc);
                                     }
@@ -5210,11 +5280,25 @@ public class CatCombat {
                                 var dir = directionToCat(next, c_loc);
                                 var t_loc = next.add(dir);
                                 if (c_loc.isWithinDistanceSquared(t_loc, 5, cm_info.dir, 89, true)) {
-                                    Movement.raw_move(Direction.SOUTHWEST);
-                                    my_loc = next;
-                                    if (my_dir != dir) {
-                                        rc.turn(dir);
+                                    switch (dir.ordinal() - 5) {
+                                        default:
+                                            Movement.raw_move(Direction.SOUTHWEST);
+                                            if (my_dir != dir) {
+                                                rc.turn(dir);
+                                            }
+                                            break;
+                                        case -1:
+                                        case 7:
+                                        case 0:
+                                        case 1:
+                                        case -7:
+                                            if (my_dir != Direction.SOUTHWEST) {
+                                                rc.turn(Direction.SOUTHWEST);
+                                            }
+                                            Movement.raw_move(Direction.SOUTHWEST);
                                     }
+
+                                    my_loc = next;
                                     if (rc.canPlaceCatTrap(t_loc)) {
                                         rc.placeCatTrap(t_loc);
                                     }
@@ -5230,11 +5314,25 @@ public class CatCombat {
                                 var dir = directionToCat(next, c_loc);
                                 var t_loc = next.add(dir);
                                 if (c_loc.isWithinDistanceSquared(t_loc, 5, cm_info.dir, 89, true)) {
-                                    Movement.raw_move(Direction.WEST);
-                                    my_loc = next;
-                                    if (my_dir != dir) {
-                                        rc.turn(dir);
+                                    switch (dir.ordinal() - 6) {
+                                        default:
+                                            Movement.raw_move(Direction.WEST);
+                                            if (my_dir != dir) {
+                                                rc.turn(dir);
+                                            }
+                                            break;
+                                        case -1:
+                                        case 7:
+                                        case 0:
+                                        case 1:
+                                        case -7:
+                                            if (my_dir != Direction.WEST) {
+                                                rc.turn(Direction.WEST);
+                                            }
+                                            Movement.raw_move(Direction.WEST);
                                     }
+
+                                    my_loc = next;
                                     if (rc.canPlaceCatTrap(t_loc)) {
                                         rc.placeCatTrap(t_loc);
                                     }
@@ -5250,11 +5348,25 @@ public class CatCombat {
                                 var dir = directionToCat(next, c_loc);
                                 var t_loc = next.add(dir);
                                 if (c_loc.isWithinDistanceSquared(t_loc, 5, cm_info.dir, 89, true)) {
-                                    Movement.raw_move(Direction.NORTHWEST);
-                                    my_loc = next;
-                                    if (my_dir != dir) {
-                                        rc.turn(dir);
+                                    switch (dir.ordinal() - 7) {
+                                        default:
+                                            Movement.raw_move(Direction.NORTHWEST);
+                                            if (my_dir != dir) {
+                                                rc.turn(dir);
+                                            }
+                                            break;
+                                        case -1:
+                                        case 7:
+                                        case 0:
+                                        case 1:
+                                        case -7:
+                                            if (my_dir != Direction.NORTHWEST) {
+                                                rc.turn(Direction.NORTHWEST);
+                                            }
+                                            Movement.raw_move(Direction.NORTHWEST);
                                     }
+
+                                    my_loc = next;
                                     if (rc.canPlaceCatTrap(t_loc)) {
                                         rc.placeCatTrap(t_loc);
                                     }
@@ -5299,11 +5411,9 @@ public class CatCombat {
                 }
             }
 
-            if (closest > 4.5) {
+            if (closest > 4.5 && rc.isCooperation()) {
                 if (rc.isMovementReady()) move_towards: {
                     if (rc.isTurningReady()) {
-                        Unit.debug(safe6);
-                        Unit.debug(Long.toBinaryString(has_cat));
                         // Try moving behind a cat
                         if (safe0) {
                             if ((has_cat & 0x3800000000000L) > 0) {
@@ -5615,8 +5725,86 @@ public class CatCombat {
         }
 
         if (safe8) {
-            // If this is a good spot, stay here
-            if (good8) {
+            if (rc.isCooperation()) {
+                // If this is a good spot, stay here
+                if (!good8 && rc.isMovementReady()) move_better: {
+                    switch (my_dir.ordinal()) { 
+                        case 0:
+                            if (good0) {
+                                Movement.raw_move(Direction.NORTH);
+                                good8 = true;
+                            }
+                            break move_better;
+                        case 1:
+                            if (good1) {
+                                Movement.raw_move(Direction.NORTHEAST);
+                                good8 = true;
+                            }
+                            break move_better;
+                        case 2:
+                            if (good2) {
+                                Movement.raw_move(Direction.EAST);
+                                good8 = true;
+                            }
+                            break move_better;
+                        case 3:
+                            if (good3) {
+                                Movement.raw_move(Direction.SOUTHEAST);
+                                good8 = true;
+                            }
+                            break move_better;
+                        case 4:
+                            if (good4) {
+                                Movement.raw_move(Direction.SOUTH);
+                                good8 = true;
+                            }
+                            break move_better;
+                        case 5:
+                            if (good5) {
+                                Movement.raw_move(Direction.SOUTHWEST);
+                                good8 = true;
+                            }
+                            break move_better;
+                        case 6:
+                            if (good6) {
+                                Movement.raw_move(Direction.WEST);
+                                good8 = true;
+                            }
+                            break move_better;
+                        case 7:
+                            if (good7) {
+                                Movement.raw_move(Direction.NORTHWEST);
+                                good8 = true;
+                            }
+                            break move_better;
+                    }
+                    if (good0) {
+                        Movement.raw_move(Direction.NORTH);
+                        good8 = true;
+                    } else if (good1) {
+                        Movement.raw_move(Direction.NORTHEAST);
+                        good8 = true;
+                    } else if (good2) {
+                        Movement.raw_move(Direction.EAST);
+                        good8 = true;
+                    } else if (good3) {
+                        Movement.raw_move(Direction.SOUTHEAST);
+                        good8 = true;
+                    } else if (good4) {
+                        Movement.raw_move(Direction.SOUTH);
+                        good8 = true;
+                    } else if (good5) {
+                        Movement.raw_move(Direction.SOUTHWEST);
+                        good8 = true;
+                    } else if (good6) {
+                        Movement.raw_move(Direction.WEST);
+                        good8 = true;
+                    } else if (good7) {
+                        Movement.raw_move(Direction.NORTHWEST);
+                        good8 = true;
+                    }
+                }
+
                 if (rc.canTurn()) {
                     // Turn to closest
                     MapLocation best = null;
@@ -5634,8 +5822,11 @@ public class CatCombat {
                     rc.turn(directionToCat(my_loc, best));
                 }
 
-                return true;
+                if (good8) {
+                    return true;
+                }
             }
+
             // Block if any direction is unsafe
             if (rc.canMove(Direction.NORTH) && !safe0) return true;
             if (rc.canMove(Direction.NORTHEAST) && !safe1) return true;
@@ -5645,6 +5836,7 @@ public class CatCombat {
             if (rc.canMove(Direction.SOUTHWEST) && !safe5) return true;
             if (rc.canMove(Direction.WEST) && !safe6) return true;
             if (rc.canMove(Direction.NORTHWEST) && !safe7) return true;
+
             return false;
         } else if (rc.isMovementReady()) { 
             if (safe0) {

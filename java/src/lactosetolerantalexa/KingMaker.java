@@ -14,6 +14,7 @@ public class KingMaker {
                 // We wrote this, and it's expired. Remove it.
                 rc.writeSharedArray(60, 0);
             } else invalidate: {
+                Unit.debug("e", expiry);
                 // Check if closeness invalidates it
                 var new_loc = Unit.new_king_location;
                 for (int i = 5; --i >= 0;) {
@@ -29,24 +30,28 @@ public class KingMaker {
         }
 
         // First priority is at a difficult mine
-        var difficult_locs = EconHeuristic.difficult_locs;
-        for (int i = difficult_locs.length(); --i >= 0; ) try_difficult_loc: {
-            int hash = difficult_locs.charAt(i);
-            int x = hash >>> 5 << 1;
-            int y = (hash & 31) << 1;
-            var loc = new MapLocation(x, y);
-            for (int j = 5; --j >= 0;) {
-                MapLocation king = kings[j];
-                if (king != null && loc.isWithinDistanceSquared(king, 50)) {
-                    difficult_locs.deleteCharAt(i);
-                    break try_difficult_loc;
+        int time = 20 + (Unit.W + Unit.H) * 2;
+        if (rc.getRoundNum() >= time) {
+            var difficult_locs = EconHeuristic.difficult_locs;
+            try_difficult_loc: for (int i = difficult_locs.length(); --i >= 0; ) {
+                int hash = difficult_locs.charAt(i);
+                int x = hash >>> 5 << 1;
+                int y = (hash & 31) << 1;
+                var loc = new MapLocation(x, y);
+                for (int j = 5; --j >= 0; ) {
+                    MapLocation king = kings[j];
+                    if (king != null && loc.isWithinDistanceSquared(king, 50)) {
+                        difficult_locs.deleteCharAt(i);
+                        break try_difficult_loc;
+                    }
                 }
-            }
 
-            // No kings are nearby. Green light.
-            ++hash;
-            rc.writeSharedArray(60, hash);
-            expiry = rc.getRoundNum() + 50;
+                // No kings are nearby. Green light.
+                ++hash;
+                rc.writeSharedArray(60, hash);
+                expiry = rc.getRoundNum() + 50;
+                return;
+            }
         }
 
         // Next make kings for points
@@ -66,29 +71,28 @@ public class KingMaker {
             var my_loc = rc.getLocation();
             var directions = Unit.directions;
 
-            // Backup (forced if endgame) — cardinally adjacent
-            if (candidate == null || (rc.getRoundNum() > 1850 && Unit.num_kings < 2)) {
-                for (int i = 0; i < 8; i += 2) try_adj: {
-                    Direction big_dir = directions[i];
-                    MapLocation cur = my_loc.add(big_dir).add(big_dir).add(big_dir);
-                    for (int j = 9; --j >= 0; ) {
-                        Direction dir = directions[j];
-                        var adj = cur.add(dir);
-                        if (!rc.onTheMap(adj)) break try_adj;
-                        MapInfo cur_info = rc.senseMapInfo(adj);
-                        RobotInfo cur_robot = rc.senseRobotAtLocation(adj);
-                        if (!cur_info.isPassable() || cur_robot == null || cur_robot.getType() == UnitType.RAT_KING) {
-                            break try_adj;
-                        }
-                    }
-
-                    candidate = cur;
-                }
+            if (candidate == null || (rc.getRoundNum() > 1850 && Unit.num_kings < 2)) find_close: {
+                // Backup (forced if endgame) — cardinally adjacent
+//                try_adj: for (int i = 0; i < 8; i += 2) {
+//                    Direction big_dir = directions[i];
+//                    MapLocation cur = my_loc.add(big_dir).add(big_dir).add(big_dir);
+//                    for (int j = 9; --j >= 0; ) {
+//                        Direction dir = directions[j];
+//                        var adj = cur.add(dir);
+//                        if (!rc.onTheMap(adj)) continue try_adj;
+//                        MapInfo cur_info = rc.senseMapInfo(adj);
+//                        RobotInfo cur_robot = rc.senseRobotAtLocation(adj);
+//                        if (!cur_info.isPassable() || (cur_robot != null && cur_robot.getType() == UnitType.RAT_KING)) {
+//                            continue try_adj;
+//                        }
+//                    }
+//
+//                    candidate = cur;
+//                    break find_close;
+//                }
 
                 // Final backup — closest mine
-                if (candidate == null) {
-                    candidate = MoreKings.closest_mine();
-                }
+                candidate = MoreKings.closest_mine();
             }
 
             if (candidate != null) {

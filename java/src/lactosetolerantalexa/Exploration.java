@@ -25,7 +25,6 @@ public class Exploration {
         }
 
         if (Unit.explore_target == null) {
-            BabyRat.safe_journey = true;
             if (Economy.dissatisfaction <= 30 &&
                     !(rc.getRoundNum() <= 150 && rc.getGlobalCheese() >= 1500)) {
 //                var mines_difficulty = EconHeuristic.mines_difficulty;
@@ -84,6 +83,10 @@ public class Exploration {
             case 1:
             case 6:
             case 7:
+            case 8:
+            case 9:
+            case 10:
+            case 11:
                 return Unit.centre;
             case 2:
             case 4:

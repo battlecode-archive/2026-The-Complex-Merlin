@@ -132,11 +132,25 @@ public class CatCombat {
                                 var dir = directionToCat(next, c_loc);
                                 var t_loc = next.add(dir);
                                 if (c_loc.isWithinDistanceSquared(t_loc, 5, cm_info.dir, 89, true)) {
-                                    Movement.raw_move(Direction.{{ name[i] }});
-                                    my_loc = next;
-                                    if (my_dir != dir) {
-                                        rc.turn(dir);
+                                    switch (dir.ordinal(){% if i %} - {{ i }}{% endif %}) {
+                                        default:
+                                            Movement.raw_move(Direction.{{ name[i] }});
+                                            if (my_dir != dir) {
+                                                rc.turn(dir);
+                                            }
+                                            break;
+                                        case -1:
+                                        case 7:
+                                        case 0:
+                                        case 1:
+                                        case -7:
+                                            if (my_dir != Direction.{{ name[i] }}) {
+                                                rc.turn(Direction.{{ name[i] }});
+                                            }
+                                            Movement.raw_move(Direction.{{ name[i] }});
                                     }
+
+                                    my_loc = next;
                                     if (rc.canPlaceCatTrap(t_loc)) {
                                         rc.placeCatTrap(t_loc);
                                     }
@@ -181,11 +195,9 @@ public class CatCombat {
                 }
             }
 
-            if (closest > 4.5) {
+            if (closest > 4.5 && rc.isCooperation()) {
                 if (rc.isMovementReady()) move_towards: {
                     if (rc.isTurningReady()) {
-                        Unit.debug(safe6);
-                        Unit.debug(Long.toBinaryString(has_cat));
                         // Try moving behind a cat{% for i in range(8) %}
                         if (safe{{ i }}) {
                             if ((has_cat & {{ VIS_LOCAL[i][i] }}L) > 0) {
@@ -252,8 +264,23 @@ public class CatCombat {
         }
 
         if (safe8) {
-            // If this is a good spot, stay here
-            if (good8) {
+            if (rc.isCooperation()) {
+                // If this is a good spot, stay here
+                if (!good8 && rc.isMovementReady()) move_better: {
+                    switch (my_dir.ordinal()) { {% for i in range(8) %}
+                        case {{ i }}:
+                            if (good{{ i }}) {
+                                Movement.raw_move(Direction.{{ name[i] }});
+                                good8 = true;
+                            }
+                            break move_better;{% endfor %}
+                    }
+                    {% for i in range(8) %}{% if i %} else {% endif %}if (good{{ i }}) {
+                        Movement.raw_move(Direction.{{ name[i] }});
+                        good8 = true;
+                    }{% endfor %}
+                }
+
                 if (rc.canTurn()) {
                     // Turn to closest
                     MapLocation best = null;
@@ -271,10 +298,14 @@ public class CatCombat {
                     rc.turn(directionToCat(my_loc, best));
                 }
 
-                return true;
+                if (good8) {
+                    return true;
+                }
             }
+
             // Block if any direction is unsafe{% for i in range(8) %}
             if (rc.canMove(Direction.{{ name[i] }}) && !safe{{ i }}) return true;{% endfor %}
+
             return false;
         } else if (rc.isMovementReady()) { {% for i in range(8) %}
             if (safe{{ i }}) {

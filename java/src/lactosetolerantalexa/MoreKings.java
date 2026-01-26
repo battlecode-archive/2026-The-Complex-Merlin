@@ -18,12 +18,11 @@ public class MoreKings {
     public static boolean right_time() {
         RobotController rc = Unit.rc;
         int num_kings = Unit.num_kings;
-        if (rc.getRoundNum() > 1200 && num_kings >= 2) return false;
-        if(num_kings == 5) return false;
+        if (num_kings == (rc.getRoundNum() >= 1200 ? 2 : 5)) return false;
         int turns_left = (2000 - rc.getRoundNum());
         int turns_trying = rc.getRoundNum() - Unit.make_king_start_time;
-        if(turns_left < 22 + 2 * (5 - num_kings) && rc.getGlobalCheese() >= 50) return true;
-        if(100 < turns_trying && turns_trying < 180) return false;
+        if (turns_left < 100 && rc.getGlobalCheese() >= 50) return true;
+        if (100 < turns_trying && turns_trying < 180) return false;
         if(num_kings >= Unit.mines.length() && turns_left > 100) return false;
         if(rc.getGlobalCheese() < 400) return false;
 //        if(!EconHeuristic.difficult_locs.isEmpty() && rc.getGlobalCheese() >= 1200) return true;
@@ -96,26 +95,26 @@ public class MoreKings {
         var kings = Unit.kings;
         MapLocation closest_mine = null;
         int bestdist = 10000;
-        for (int i = 0; i < Unit.mines.length(); i++) {
+        try_mine: for (int i = 0; i < Unit.mines.length(); i++) {
             int hash = Unit.mines.charAt(i);
             int x = hash >>> 5 << 1;
             int y = (hash & 31) << 1;
-            MapLocation mine = new MapLocation(x, y);
+            var mine = new MapLocation(x, y);
             int furthest_dist = 0;
-            boolean fails = false;
-            for(int j = 0; j < 5; j++) {
-                if(Unit.kings[j] == null) continue;
-                int dist = kings[j].distanceSquaredTo(mine);
-                if(dist <= 8) {
-                    fails = true;
-                    break;
-                }
-                if (dist > furthest_dist) {
-                    furthest_dist = dist;
+            for (int j = 5; --j >= 0;) {
+                if (kings[j] != null) {
+                    int dist = kings[j].distanceSquaredTo(mine);
+                    if (dist <= 20) {
+                        continue try_mine;
+                    }
+
+                    if (dist > furthest_dist) {
+                        furthest_dist = dist;
+                    }
                 }
             }
-            if(fails) continue;
-            if(furthest_dist < bestdist) {
+
+            if (furthest_dist < bestdist) {
                 closest_mine = mine;
                 bestdist = furthest_dist;
             }

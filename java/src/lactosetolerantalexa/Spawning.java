@@ -1,6 +1,7 @@
 package lactosetolerantalexa;
 
 import battlecode.common.*;
+import battlecode.world.RobotControllerImpl;
 
 public class Spawning {
     public static int last_spawn;
@@ -456,18 +457,20 @@ public class Spawning {
         if (!rc.canTurn()) return;
 
         int cost = rc.getCurrentRatCost(), cheese = rc.getGlobalCheese();
-        if (cheese <= switch (cost) {
-            case 10 -> 30;
-            case 20 -> 150;
-            case 30 -> 300;
-            case 40 -> 2100;
-            case 50 -> 2100;
-            case 60 -> 2100;
-            case 70 -> 2100;
-            case 80 -> 2100;
-            case 90 -> 2100;
-            default -> 0x7FFFFFFF;
-        }) return;
+        if (Unit.new_king_location == null || cost > 40 || cheese <= 100) {
+            if (cheese <= switch (cost) {
+                case 10 -> 30;
+                case 20 -> 150;
+                case 30 -> 300;
+                case 40 -> 2100;
+                case 50 -> 2100;
+                case 60 -> 2100;
+                case 70 -> 2100;
+                case 80 -> 2100;
+                case 90 -> 2100;
+                default -> 0x7FFFFFFF;
+            }) return;
+        }
 
         int closest = 10000;
         MapLocation best = null, target = Exploration.initial_target(rc.getRoundNum() - 1);

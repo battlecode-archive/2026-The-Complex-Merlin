@@ -44,6 +44,8 @@ public class Unit {
 
     public static int seen_by_cat_counter = 0;
 
+    public static MapLocation ignore_new_king;
+
     Unit(RobotController rc) throws Exception {
         Unit.rc = rc;
 //        if(rc.getType() == UnitType.RAT_KING) nav = new Bug0Greedy();

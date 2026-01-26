@@ -2966,6 +2966,169 @@ public class Bfs {
         return false;
     }
 
+    public static boolean can_reach_adj(MapLocation target) {
+        MapLocation loc = Unit.rc.getLocation();
+        int dx = target.x - loc.x, dy = target.y - loc.y;
+
+        return switch (dy) { 
+            case -5 -> switch (dx) { 
+                case -5 -> (reach0 & 16L) > 0;
+                case -4 -> (reach0 & 48L) > 0;
+                case -3 -> (reach0 & 112L) > 0;
+                case -2 -> (reach0 & 224L) > 0;
+                case -1 -> (reach0 & 448L) > 0;
+                case 0 -> (reach0 & 896L) > 0;
+                case 1 -> (reach0 & 1792L) > 0;
+                case 2 -> (reach0 & 3584L) > 0;
+                case 3 -> (reach0 & 7168L) > 0;
+                case 4 -> (reach0 & 6144L) > 0;
+                case 5 -> (reach0 & 4096L) > 0;
+                default -> false;
+            };
+            case -4 -> switch (dx) { 
+                case -5 -> (reach0 & 16400L) > 0;
+                case -4 -> (reach0 & 49200L) > 0;
+                case -3 -> (reach0 & 114800L) > 0;
+                case -2 -> (reach0 & 229600L) > 0;
+                case -1 -> (reach0 & 459200L) > 0;
+                case 0 -> (reach0 & 918400L) > 0;
+                case 1 -> (reach0 & 1836800L) > 0;
+                case 2 -> (reach0 & 3673600L) > 0;
+                case 3 -> (reach0 & 7347200L) > 0;
+                case 4 -> (reach0 & 6297600L) > 0;
+                case 5 -> (reach0 & 4198400L) > 0;
+                default -> false;
+            };
+            case -3 -> switch (dx) { 
+                case -5 -> (reach0 & 16793616L) > 0;
+                case -4 -> (reach0 & 50380848L) > 0;
+                case -3 -> (reach0 & 117555312L) > 0;
+                case -2 -> (reach0 & 235110624L) > 0;
+                case -1 -> (reach0 & 470221248L) > 0;
+                case 0 -> (reach0 & 940442496L) > 0;
+                case 1 -> (reach0 & 1880884992L) > 0;
+                case 2 -> (reach0 & 3761769984L) > 0;
+                case 3 -> (reach0 & 7523539968L) > 0;
+                case 4 -> (reach0 & 6448748544L) > 0;
+                case 5 -> (reach0 & 4299165696L) > 0;
+                default -> false;
+            };
+            case -2 -> switch (dx) { 
+                case -5 -> (reach0 & 17196662784L) > 0;
+                case -4 -> (reach0 & 51589988352L) > 0;
+                case -3 -> (reach0 & 120376639488L) > 0;
+                case -2 -> (reach0 & 240753278976L) > 0;
+                case -1 -> (reach0 & 481506557952L) > 0;
+                case 0 -> (reach0 & 963013115904L) > 0;
+                case 1 -> (reach0 & 1926026231808L) > 0;
+                case 2 -> (reach0 & 3852052463616L) > 0;
+                case 3 -> (reach0 & 7704104927232L) > 0;
+                case 4 -> (reach0 & 6603518509056L) > 0;
+                case 5 -> (reach0 & 4402345672704L) > 0;
+                default -> false;
+            };
+            case -1 -> switch (dx) { 
+                case -5 -> (reach0 & 17609382690816L) > 0;
+                case -4 -> (reach0 & 52828148072448L) > 0;
+                case -3 -> (reach0 & 123265678835712L) > 0;
+                case -2 -> (reach0 & 246531357671424L) > 0;
+                case -1 -> (reach0 & 493062715342848L) > 0;
+                case 0 -> (reach0 & 986125430685696L) > 0;
+                case 1 -> (reach0 & 1972250861371392L) > 0;
+                case 2 -> (reach0 & 3944501722742784L) > 0;
+                case 3 -> (reach0 & 7889003445485568L) > 0;
+                case 4 -> (reach0 & 6762002953273344L) > 0;
+                case 5 -> (reach0 & 4508001968848896L) > 0;
+                default -> false;
+            };
+            case 0 -> switch (dx) { 
+                case -5 -> (reach0 & 18032007875395584L) > 0;
+                case -4 -> (reach0 & 54096023626186752L) > 0;
+                case -3 -> (reach0 & 126224055127769088L) > 0;
+                case -2 -> (reach0 & 252448110255538176L) > 0;
+                case -1 -> (reach0 & 504896220511076352L) > 0;
+                case 0 -> (reach0 & 1009792441022152704L) > 0;
+                case 1 -> (reach0 & 2019584882044305408L) > 0;
+                case 2 -> (reach0 & 4039169764088610816L) > 0;
+                case 3 -> (reach0 & 8078339528177221632L) > 0;
+                case 4 -> (reach0 & 6924291024151904256L) > 0;
+                case 5 -> (reach0 & 4616194016101269504L) > 0;
+                default -> false;
+            };
+            case 1 -> switch (dx) { 
+                case -5 -> (reach1 & 1) > 0;
+                case -4 -> (reach1 & 3) > 0;
+                case -3 -> (reach1 & 7) > 0;
+                case -2 -> (reach1 & 14) > 0;
+                case -1 -> (reach1 & 28) > 0;
+                case 0 -> (reach1 & 56) > 0;
+                case 1 -> (reach1 & 112) > 0;
+                case 2 -> (reach1 & 224) > 0;
+                case 3 -> (reach1 & 448) > 0;
+                case 4 -> (reach1 & 384) > 0;
+                case 5 -> (reach1 & 256) > 0;
+                default -> false;
+            };
+            case 2 -> switch (dx) { 
+                case -5 -> (reach1 & 1025) > 0;
+                case -4 -> (reach1 & 3075) > 0;
+                case -3 -> (reach1 & 7175) > 0;
+                case -2 -> (reach1 & 14350) > 0;
+                case -1 -> (reach1 & 28700) > 0;
+                case 0 -> (reach1 & 57400) > 0;
+                case 1 -> (reach1 & 114800) > 0;
+                case 2 -> (reach1 & 229600) > 0;
+                case 3 -> (reach1 & 459200) > 0;
+                case 4 -> (reach1 & 393600) > 0;
+                case 5 -> (reach1 & 262400) > 0;
+                default -> false;
+            };
+            case 3 -> switch (dx) { 
+                case -5 -> (reach1 & 1049601) > 0;
+                case -4 -> (reach1 & 3148803) > 0;
+                case -3 -> (reach1 & 7347207) > 0;
+                case -2 -> (reach1 & 14694414) > 0;
+                case -1 -> (reach1 & 29388828) > 0;
+                case 0 -> (reach1 & 58777656) > 0;
+                case 1 -> (reach1 & 117555312) > 0;
+                case 2 -> (reach1 & 235110624) > 0;
+                case 3 -> (reach1 & 470221248) > 0;
+                case 4 -> (reach1 & 403046784) > 0;
+                case 5 -> (reach1 & 268697856) > 0;
+                default -> false;
+            };
+            case 4 -> switch (dx) { 
+                case -5 -> (reach1 & 1049600) > 0;
+                case -4 -> (reach1 & 3148800) > 0;
+                case -3 -> (reach1 & 7347200) > 0;
+                case -2 -> (reach1 & 14694400) > 0;
+                case -1 -> (reach1 & 29388800) > 0;
+                case 0 -> (reach1 & 58777600) > 0;
+                case 1 -> (reach1 & 117555200) > 0;
+                case 2 -> (reach1 & 235110400) > 0;
+                case 3 -> (reach1 & 470220800) > 0;
+                case 4 -> (reach1 & 403046400) > 0;
+                case 5 -> (reach1 & 268697600) > 0;
+                default -> false;
+            };
+            case 5 -> switch (dx) { 
+                case -5 -> (reach1 & 1048576) > 0;
+                case -4 -> (reach1 & 3145728) > 0;
+                case -3 -> (reach1 & 7340032) > 0;
+                case -2 -> (reach1 & 14680064) > 0;
+                case -1 -> (reach1 & 29360128) > 0;
+                case 0 -> (reach1 & 58720256) > 0;
+                case 1 -> (reach1 & 117440512) > 0;
+                case 2 -> (reach1 & 234881024) > 0;
+                case 3 -> (reach1 & 469762048) > 0;
+                case 4 -> (reach1 & 402653184) > 0;
+                case 5 -> (reach1 & 268435456) > 0;
+                default -> false;
+            };
+            default -> false;
+        };
+    }
+
     public static boolean can_reach_ignore_dirt(MapLocation target) {
         MapLocation loc = Unit.rc.getLocation();
         int dx = target.x - loc.x, dy = target.y - loc.y;
@@ -2983,6 +3146,169 @@ public class Bfs {
         return false;
     }
 
+    public static boolean can_reach_adj_ignore_dirt(MapLocation target) {
+        MapLocation loc = Unit.rc.getLocation();
+        int dx = target.x - loc.x, dy = target.y - loc.y;
+
+        return switch (dy) { 
+            case -5 -> switch (dx) { 
+                case -5 -> (reach_ignore_dirt0 & 16L) > 0;
+                case -4 -> (reach_ignore_dirt0 & 48L) > 0;
+                case -3 -> (reach_ignore_dirt0 & 112L) > 0;
+                case -2 -> (reach_ignore_dirt0 & 224L) > 0;
+                case -1 -> (reach_ignore_dirt0 & 448L) > 0;
+                case 0 -> (reach_ignore_dirt0 & 896L) > 0;
+                case 1 -> (reach_ignore_dirt0 & 1792L) > 0;
+                case 2 -> (reach_ignore_dirt0 & 3584L) > 0;
+                case 3 -> (reach_ignore_dirt0 & 7168L) > 0;
+                case 4 -> (reach_ignore_dirt0 & 6144L) > 0;
+                case 5 -> (reach_ignore_dirt0 & 4096L) > 0;
+                default -> false;
+            };
+            case -4 -> switch (dx) { 
+                case -5 -> (reach_ignore_dirt0 & 16400L) > 0;
+                case -4 -> (reach_ignore_dirt0 & 49200L) > 0;
+                case -3 -> (reach_ignore_dirt0 & 114800L) > 0;
+                case -2 -> (reach_ignore_dirt0 & 229600L) > 0;
+                case -1 -> (reach_ignore_dirt0 & 459200L) > 0;
+                case 0 -> (reach_ignore_dirt0 & 918400L) > 0;
+                case 1 -> (reach_ignore_dirt0 & 1836800L) > 0;
+                case 2 -> (reach_ignore_dirt0 & 3673600L) > 0;
+                case 3 -> (reach_ignore_dirt0 & 7347200L) > 0;
+                case 4 -> (reach_ignore_dirt0 & 6297600L) > 0;
+                case 5 -> (reach_ignore_dirt0 & 4198400L) > 0;
+                default -> false;
+            };
+            case -3 -> switch (dx) { 
+                case -5 -> (reach_ignore_dirt0 & 16793616L) > 0;
+                case -4 -> (reach_ignore_dirt0 & 50380848L) > 0;
+                case -3 -> (reach_ignore_dirt0 & 117555312L) > 0;
+                case -2 -> (reach_ignore_dirt0 & 235110624L) > 0;
+                case -1 -> (reach_ignore_dirt0 & 470221248L) > 0;
+                case 0 -> (reach_ignore_dirt0 & 940442496L) > 0;
+                case 1 -> (reach_ignore_dirt0 & 1880884992L) > 0;
+                case 2 -> (reach_ignore_dirt0 & 3761769984L) > 0;
+                case 3 -> (reach_ignore_dirt0 & 7523539968L) > 0;
+                case 4 -> (reach_ignore_dirt0 & 6448748544L) > 0;
+                case 5 -> (reach_ignore_dirt0 & 4299165696L) > 0;
+                default -> false;
+            };
+            case -2 -> switch (dx) { 
+                case -5 -> (reach_ignore_dirt0 & 17196662784L) > 0;
+                case -4 -> (reach_ignore_dirt0 & 51589988352L) > 0;
+                case -3 -> (reach_ignore_dirt0 & 120376639488L) > 0;
+                case -2 -> (reach_ignore_dirt0 & 240753278976L) > 0;
+                case -1 -> (reach_ignore_dirt0 & 481506557952L) > 0;
+                case 0 -> (reach_ignore_dirt0 & 963013115904L) > 0;
+                case 1 -> (reach_ignore_dirt0 & 1926026231808L) > 0;
+                case 2 -> (reach_ignore_dirt0 & 3852052463616L) > 0;
+                case 3 -> (reach_ignore_dirt0 & 7704104927232L) > 0;
+                case 4 -> (reach_ignore_dirt0 & 6603518509056L) > 0;
+                case 5 -> (reach_ignore_dirt0 & 4402345672704L) > 0;
+                default -> false;
+            };
+            case -1 -> switch (dx) { 
+                case -5 -> (reach_ignore_dirt0 & 17609382690816L) > 0;
+                case -4 -> (reach_ignore_dirt0 & 52828148072448L) > 0;
+                case -3 -> (reach_ignore_dirt0 & 123265678835712L) > 0;
+                case -2 -> (reach_ignore_dirt0 & 246531357671424L) > 0;
+                case -1 -> (reach_ignore_dirt0 & 493062715342848L) > 0;
+                case 0 -> (reach_ignore_dirt0 & 986125430685696L) > 0;
+                case 1 -> (reach_ignore_dirt0 & 1972250861371392L) > 0;
+                case 2 -> (reach_ignore_dirt0 & 3944501722742784L) > 0;
+                case 3 -> (reach_ignore_dirt0 & 7889003445485568L) > 0;
+                case 4 -> (reach_ignore_dirt0 & 6762002953273344L) > 0;
+                case 5 -> (reach_ignore_dirt0 & 4508001968848896L) > 0;
+                default -> false;
+            };
+            case 0 -> switch (dx) { 
+                case -5 -> (reach_ignore_dirt0 & 18032007875395584L) > 0;
+                case -4 -> (reach_ignore_dirt0 & 54096023626186752L) > 0;
+                case -3 -> (reach_ignore_dirt0 & 126224055127769088L) > 0;
+                case -2 -> (reach_ignore_dirt0 & 252448110255538176L) > 0;
+                case -1 -> (reach_ignore_dirt0 & 504896220511076352L) > 0;
+                case 0 -> (reach_ignore_dirt0 & 1009792441022152704L) > 0;
+                case 1 -> (reach_ignore_dirt0 & 2019584882044305408L) > 0;
+                case 2 -> (reach_ignore_dirt0 & 4039169764088610816L) > 0;
+                case 3 -> (reach_ignore_dirt0 & 8078339528177221632L) > 0;
+                case 4 -> (reach_ignore_dirt0 & 6924291024151904256L) > 0;
+                case 5 -> (reach_ignore_dirt0 & 4616194016101269504L) > 0;
+                default -> false;
+            };
+            case 1 -> switch (dx) { 
+                case -5 -> (reach_ignore_dirt1 & 1) > 0;
+                case -4 -> (reach_ignore_dirt1 & 3) > 0;
+                case -3 -> (reach_ignore_dirt1 & 7) > 0;
+                case -2 -> (reach_ignore_dirt1 & 14) > 0;
+                case -1 -> (reach_ignore_dirt1 & 28) > 0;
+                case 0 -> (reach_ignore_dirt1 & 56) > 0;
+                case 1 -> (reach_ignore_dirt1 & 112) > 0;
+                case 2 -> (reach_ignore_dirt1 & 224) > 0;
+                case 3 -> (reach_ignore_dirt1 & 448) > 0;
+                case 4 -> (reach_ignore_dirt1 & 384) > 0;
+                case 5 -> (reach_ignore_dirt1 & 256) > 0;
+                default -> false;
+            };
+            case 2 -> switch (dx) { 
+                case -5 -> (reach_ignore_dirt1 & 1025) > 0;
+                case -4 -> (reach_ignore_dirt1 & 3075) > 0;
+                case -3 -> (reach_ignore_dirt1 & 7175) > 0;
+                case -2 -> (reach_ignore_dirt1 & 14350) > 0;
+                case -1 -> (reach_ignore_dirt1 & 28700) > 0;
+                case 0 -> (reach_ignore_dirt1 & 57400) > 0;
+                case 1 -> (reach_ignore_dirt1 & 114800) > 0;
+                case 2 -> (reach_ignore_dirt1 & 229600) > 0;
+                case 3 -> (reach_ignore_dirt1 & 459200) > 0;
+                case 4 -> (reach_ignore_dirt1 & 393600) > 0;
+                case 5 -> (reach_ignore_dirt1 & 262400) > 0;
+                default -> false;
+            };
+            case 3 -> switch (dx) { 
+                case -5 -> (reach_ignore_dirt1 & 1049601) > 0;
+                case -4 -> (reach_ignore_dirt1 & 3148803) > 0;
+                case -3 -> (reach_ignore_dirt1 & 7347207) > 0;
+                case -2 -> (reach_ignore_dirt1 & 14694414) > 0;
+                case -1 -> (reach_ignore_dirt1 & 29388828) > 0;
+                case 0 -> (reach_ignore_dirt1 & 58777656) > 0;
+                case 1 -> (reach_ignore_dirt1 & 117555312) > 0;
+                case 2 -> (reach_ignore_dirt1 & 235110624) > 0;
+                case 3 -> (reach_ignore_dirt1 & 470221248) > 0;
+                case 4 -> (reach_ignore_dirt1 & 403046784) > 0;
+                case 5 -> (reach_ignore_dirt1 & 268697856) > 0;
+                default -> false;
+            };
+            case 4 -> switch (dx) { 
+                case -5 -> (reach_ignore_dirt1 & 1049600) > 0;
+                case -4 -> (reach_ignore_dirt1 & 3148800) > 0;
+                case -3 -> (reach_ignore_dirt1 & 7347200) > 0;
+                case -2 -> (reach_ignore_dirt1 & 14694400) > 0;
+                case -1 -> (reach_ignore_dirt1 & 29388800) > 0;
+                case 0 -> (reach_ignore_dirt1 & 58777600) > 0;
+                case 1 -> (reach_ignore_dirt1 & 117555200) > 0;
+                case 2 -> (reach_ignore_dirt1 & 235110400) > 0;
+                case 3 -> (reach_ignore_dirt1 & 470220800) > 0;
+                case 4 -> (reach_ignore_dirt1 & 403046400) > 0;
+                case 5 -> (reach_ignore_dirt1 & 268697600) > 0;
+                default -> false;
+            };
+            case 5 -> switch (dx) { 
+                case -5 -> (reach_ignore_dirt1 & 1048576) > 0;
+                case -4 -> (reach_ignore_dirt1 & 3145728) > 0;
+                case -3 -> (reach_ignore_dirt1 & 7340032) > 0;
+                case -2 -> (reach_ignore_dirt1 & 14680064) > 0;
+                case -1 -> (reach_ignore_dirt1 & 29360128) > 0;
+                case 0 -> (reach_ignore_dirt1 & 58720256) > 0;
+                case 1 -> (reach_ignore_dirt1 & 117440512) > 0;
+                case 2 -> (reach_ignore_dirt1 & 234881024) > 0;
+                case 3 -> (reach_ignore_dirt1 & 469762048) > 0;
+                case 4 -> (reach_ignore_dirt1 & 402653184) > 0;
+                case 5 -> (reach_ignore_dirt1 & 268435456) > 0;
+                default -> false;
+            };
+            default -> false;
+        };
+    }
+
     public static boolean can_reach_greedy(MapLocation target) {
         MapLocation loc = Unit.rc.getLocation();
         int dx = target.x - loc.x, dy = target.y - loc.y;
@@ -2998,6 +3324,169 @@ public class Bfs {
         }
 
         return false;
+    }
+
+    public static boolean can_reach_adj_greedy(MapLocation target) {
+        MapLocation loc = Unit.rc.getLocation();
+        int dx = target.x - loc.x, dy = target.y - loc.y;
+
+        return switch (dy) { 
+            case -5 -> switch (dx) { 
+                case -5 -> (reach_greedy0 & 16L) > 0;
+                case -4 -> (reach_greedy0 & 48L) > 0;
+                case -3 -> (reach_greedy0 & 112L) > 0;
+                case -2 -> (reach_greedy0 & 224L) > 0;
+                case -1 -> (reach_greedy0 & 448L) > 0;
+                case 0 -> (reach_greedy0 & 896L) > 0;
+                case 1 -> (reach_greedy0 & 1792L) > 0;
+                case 2 -> (reach_greedy0 & 3584L) > 0;
+                case 3 -> (reach_greedy0 & 7168L) > 0;
+                case 4 -> (reach_greedy0 & 6144L) > 0;
+                case 5 -> (reach_greedy0 & 4096L) > 0;
+                default -> false;
+            };
+            case -4 -> switch (dx) { 
+                case -5 -> (reach_greedy0 & 16400L) > 0;
+                case -4 -> (reach_greedy0 & 49200L) > 0;
+                case -3 -> (reach_greedy0 & 114800L) > 0;
+                case -2 -> (reach_greedy0 & 229600L) > 0;
+                case -1 -> (reach_greedy0 & 459200L) > 0;
+                case 0 -> (reach_greedy0 & 918400L) > 0;
+                case 1 -> (reach_greedy0 & 1836800L) > 0;
+                case 2 -> (reach_greedy0 & 3673600L) > 0;
+                case 3 -> (reach_greedy0 & 7347200L) > 0;
+                case 4 -> (reach_greedy0 & 6297600L) > 0;
+                case 5 -> (reach_greedy0 & 4198400L) > 0;
+                default -> false;
+            };
+            case -3 -> switch (dx) { 
+                case -5 -> (reach_greedy0 & 16793616L) > 0;
+                case -4 -> (reach_greedy0 & 50380848L) > 0;
+                case -3 -> (reach_greedy0 & 117555312L) > 0;
+                case -2 -> (reach_greedy0 & 235110624L) > 0;
+                case -1 -> (reach_greedy0 & 470221248L) > 0;
+                case 0 -> (reach_greedy0 & 940442496L) > 0;
+                case 1 -> (reach_greedy0 & 1880884992L) > 0;
+                case 2 -> (reach_greedy0 & 3761769984L) > 0;
+                case 3 -> (reach_greedy0 & 7523539968L) > 0;
+                case 4 -> (reach_greedy0 & 6448748544L) > 0;
+                case 5 -> (reach_greedy0 & 4299165696L) > 0;
+                default -> false;
+            };
+            case -2 -> switch (dx) { 
+                case -5 -> (reach_greedy0 & 17196662784L) > 0;
+                case -4 -> (reach_greedy0 & 51589988352L) > 0;
+                case -3 -> (reach_greedy0 & 120376639488L) > 0;
+                case -2 -> (reach_greedy0 & 240753278976L) > 0;
+                case -1 -> (reach_greedy0 & 481506557952L) > 0;
+                case 0 -> (reach_greedy0 & 963013115904L) > 0;
+                case 1 -> (reach_greedy0 & 1926026231808L) > 0;
+                case 2 -> (reach_greedy0 & 3852052463616L) > 0;
+                case 3 -> (reach_greedy0 & 7704104927232L) > 0;
+                case 4 -> (reach_greedy0 & 6603518509056L) > 0;
+                case 5 -> (reach_greedy0 & 4402345672704L) > 0;
+                default -> false;
+            };
+            case -1 -> switch (dx) { 
+                case -5 -> (reach_greedy0 & 17609382690816L) > 0;
+                case -4 -> (reach_greedy0 & 52828148072448L) > 0;
+                case -3 -> (reach_greedy0 & 123265678835712L) > 0;
+                case -2 -> (reach_greedy0 & 246531357671424L) > 0;
+                case -1 -> (reach_greedy0 & 493062715342848L) > 0;
+                case 0 -> (reach_greedy0 & 986125430685696L) > 0;
+                case 1 -> (reach_greedy0 & 1972250861371392L) > 0;
+                case 2 -> (reach_greedy0 & 3944501722742784L) > 0;
+                case 3 -> (reach_greedy0 & 7889003445485568L) > 0;
+                case 4 -> (reach_greedy0 & 6762002953273344L) > 0;
+                case 5 -> (reach_greedy0 & 4508001968848896L) > 0;
+                default -> false;
+            };
+            case 0 -> switch (dx) { 
+                case -5 -> (reach_greedy0 & 18032007875395584L) > 0;
+                case -4 -> (reach_greedy0 & 54096023626186752L) > 0;
+                case -3 -> (reach_greedy0 & 126224055127769088L) > 0;
+                case -2 -> (reach_greedy0 & 252448110255538176L) > 0;
+                case -1 -> (reach_greedy0 & 504896220511076352L) > 0;
+                case 0 -> (reach_greedy0 & 1009792441022152704L) > 0;
+                case 1 -> (reach_greedy0 & 2019584882044305408L) > 0;
+                case 2 -> (reach_greedy0 & 4039169764088610816L) > 0;
+                case 3 -> (reach_greedy0 & 8078339528177221632L) > 0;
+                case 4 -> (reach_greedy0 & 6924291024151904256L) > 0;
+                case 5 -> (reach_greedy0 & 4616194016101269504L) > 0;
+                default -> false;
+            };
+            case 1 -> switch (dx) { 
+                case -5 -> (reach_greedy1 & 1) > 0;
+                case -4 -> (reach_greedy1 & 3) > 0;
+                case -3 -> (reach_greedy1 & 7) > 0;
+                case -2 -> (reach_greedy1 & 14) > 0;
+                case -1 -> (reach_greedy1 & 28) > 0;
+                case 0 -> (reach_greedy1 & 56) > 0;
+                case 1 -> (reach_greedy1 & 112) > 0;
+                case 2 -> (reach_greedy1 & 224) > 0;
+                case 3 -> (reach_greedy1 & 448) > 0;
+                case 4 -> (reach_greedy1 & 384) > 0;
+                case 5 -> (reach_greedy1 & 256) > 0;
+                default -> false;
+            };
+            case 2 -> switch (dx) { 
+                case -5 -> (reach_greedy1 & 1025) > 0;
+                case -4 -> (reach_greedy1 & 3075) > 0;
+                case -3 -> (reach_greedy1 & 7175) > 0;
+                case -2 -> (reach_greedy1 & 14350) > 0;
+                case -1 -> (reach_greedy1 & 28700) > 0;
+                case 0 -> (reach_greedy1 & 57400) > 0;
+                case 1 -> (reach_greedy1 & 114800) > 0;
+                case 2 -> (reach_greedy1 & 229600) > 0;
+                case 3 -> (reach_greedy1 & 459200) > 0;
+                case 4 -> (reach_greedy1 & 393600) > 0;
+                case 5 -> (reach_greedy1 & 262400) > 0;
+                default -> false;
+            };
+            case 3 -> switch (dx) { 
+                case -5 -> (reach_greedy1 & 1049601) > 0;
+                case -4 -> (reach_greedy1 & 3148803) > 0;
+                case -3 -> (reach_greedy1 & 7347207) > 0;
+                case -2 -> (reach_greedy1 & 14694414) > 0;
+                case -1 -> (reach_greedy1 & 29388828) > 0;
+                case 0 -> (reach_greedy1 & 58777656) > 0;
+                case 1 -> (reach_greedy1 & 117555312) > 0;
+                case 2 -> (reach_greedy1 & 235110624) > 0;
+                case 3 -> (reach_greedy1 & 470221248) > 0;
+                case 4 -> (reach_greedy1 & 403046784) > 0;
+                case 5 -> (reach_greedy1 & 268697856) > 0;
+                default -> false;
+            };
+            case 4 -> switch (dx) { 
+                case -5 -> (reach_greedy1 & 1049600) > 0;
+                case -4 -> (reach_greedy1 & 3148800) > 0;
+                case -3 -> (reach_greedy1 & 7347200) > 0;
+                case -2 -> (reach_greedy1 & 14694400) > 0;
+                case -1 -> (reach_greedy1 & 29388800) > 0;
+                case 0 -> (reach_greedy1 & 58777600) > 0;
+                case 1 -> (reach_greedy1 & 117555200) > 0;
+                case 2 -> (reach_greedy1 & 235110400) > 0;
+                case 3 -> (reach_greedy1 & 470220800) > 0;
+                case 4 -> (reach_greedy1 & 403046400) > 0;
+                case 5 -> (reach_greedy1 & 268697600) > 0;
+                default -> false;
+            };
+            case 5 -> switch (dx) { 
+                case -5 -> (reach_greedy1 & 1048576) > 0;
+                case -4 -> (reach_greedy1 & 3145728) > 0;
+                case -3 -> (reach_greedy1 & 7340032) > 0;
+                case -2 -> (reach_greedy1 & 14680064) > 0;
+                case -1 -> (reach_greedy1 & 29360128) > 0;
+                case 0 -> (reach_greedy1 & 58720256) > 0;
+                case 1 -> (reach_greedy1 & 117440512) > 0;
+                case 2 -> (reach_greedy1 & 234881024) > 0;
+                case 3 -> (reach_greedy1 & 469762048) > 0;
+                case 4 -> (reach_greedy1 & 402653184) > 0;
+                case 5 -> (reach_greedy1 & 268435456) > 0;
+                default -> false;
+            };
+            default -> false;
+        };
     }
 
     public static boolean move(MapLocation target) throws Exception {

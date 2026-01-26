@@ -147,12 +147,19 @@ public class VirtualBug2Unrolled implements Nav{
         StringBuilder path = this.path;
         StringBuilder[] pass = Unit.pass;
 
-        while (--t >= 0) {
+        loop: while (--t >= 0) {
             if (Clock.getBytecodesLeft() <= 2000) return null;
             int len = this.len;
             MapLocation loc = locs[len - 1];
             rc.setIndicatorDot(loc, 0, t * 50, 0);
-            if (loc.equals(target)) break;
+            switch (loc.distanceSquaredTo(target)) {
+                case 1:
+                case 2:
+                    locs[len] = target;
+                    ++this.len;
+                case 0:
+                    break loop;
+            }
 
             int idx = path.length();
             if (idx >= 8) {
@@ -5131,12 +5138,19 @@ public class VirtualBug2Unrolled implements Nav{
         StringBuilder path = this.path;
         StringBuilder[] pass = Unit.pass;
 
-        while (--t >= 0) {
+        loop: while (--t >= 0) {
             if (Clock.getBytecodesLeft() <= 2000) return null;
             int len = this.len;
             MapLocation loc = locs[len - 1];
             rc.setIndicatorDot(loc, 0, t * 50, 0);
-            if (loc.equals(target)) break;
+            switch (loc.distanceSquaredTo(target)) {
+                case 1:
+                case 2:
+                    locs[len] = target;
+                    ++this.len;
+                case 0:
+                    break loop;
+            }
 
             int idx = path.length();
             if (idx >= 8) {

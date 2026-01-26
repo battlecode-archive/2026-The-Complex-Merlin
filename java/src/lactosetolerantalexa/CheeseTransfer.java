@@ -39,7 +39,6 @@ public class CheeseTransfer {
             }
         }
         Direction[] directions = Unit.directions;
-        boolean aged = rc.getRoundNum() - Unit.born_turn > 50;
         if (rc.canTurn() && sz > 0) {
             rc.turn(loc.directionTo(cheese_locs[0]));
             for (int i = sz; --i >= 0;) {
@@ -57,4 +56,28 @@ public class CheeseTransfer {
         }
     }
 
+    public static void give_cheese() throws GameActionException {
+        RobotController rc = Unit.rc;
+        MapLocation loc = rc.getLocation();
+        int raw_cheese = rc.getRawCheese();
+        if (raw_cheese > 0) {
+            MapLocation home = Unit.closest_king;
+            if (!rc.canSenseLocation(home) && rc.canTurn() && loc.isWithinDistanceSquared(home, 29)) {
+                Direction dir = rc.getLocation().directionTo(home);
+                if (rc.getDirection() != dir) {
+                    rc.turn(dir);
+                }
+            }
+            Direction dir = home.directionTo(rc.getLocation());
+            if (rc.canTransferCheese(home.add(dir), raw_cheese)) {
+                rc.transferCheese(home.add(dir), raw_cheese);
+            }
+            if (rc.canTransferCheese(home.add(dir.rotateLeft()), raw_cheese)) {
+                rc.transferCheese(home.add(dir.rotateLeft()), raw_cheese);
+            }
+            if (rc.canTransferCheese(home.add(dir.rotateRight()), raw_cheese)) {
+                rc.transferCheese(home.add(dir.rotateRight()), raw_cheese);
+            }
+        }
+    }
 }

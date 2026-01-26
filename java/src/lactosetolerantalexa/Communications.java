@@ -92,12 +92,23 @@ public class Communications {
         int hash = rc.readSharedArray(60) - 1;
         if (hash < 0) {
             Unit.new_king_location = null;
+            Unit.ignore_new_king = null;
         } else {
             int x = hash >>> 5 << 1, y = (hash & 31) << 1;
             if (Unit.new_king_location == null) {
                 Unit.make_king_start_time = rc.getRoundNum();
             }
-            Unit.new_king_location = new MapLocation(x, y);
+            if (rc.getRoundNum() == Unit.born_turn) {
+                Unit.ignore_new_king = new MapLocation(x, y);
+            } else {
+                Unit.new_king_location = new MapLocation(x, y);
+                if (Unit.new_king_location.equals(Unit.ignore_new_king)) {
+                    Unit.new_king_location = null;
+                }
+            }
+            if (Unit.new_king_location != null) {
+                rc.setIndicatorLine(rc.getLocation(), Unit.new_king_location, 0, 0, 255);
+            }
         }
 
         hash = rc.readSharedArray(61) - 1;

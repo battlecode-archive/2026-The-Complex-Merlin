@@ -99,7 +99,7 @@ public class Combat {
             var em_info = em_infos[i];
             var e_loc = em_info.loc;
             if (e_loc.isWithinDistanceSquared(my_loc, 20)) {
-                if (Bfs.can_reach_greedy(e_loc)) {
+                if (Bfs.can_reach_adj_greedy(e_loc)) {
                     char id = ids.charAt(i);
                     if (banned.indexOf(String.valueOf(id)) == -1) {
                         if (rc.canSenseLocation(e_loc)) {
@@ -187,6 +187,9 @@ public class Combat {
         Safety.update(rc, my_loc.x, my_loc.y);
         var safe_pose = Safety.safe_pose;
         var safe_loc = Safety.safe_loc;
+        if (n_enemies > 0) {
+            Unit.debug(em_infos[0].loc);
+        }
 
         Throwing.compute_throw_locs();
         var throw_pose = Throwing.throw_pose;
@@ -1297,7 +1300,16 @@ public class Combat {
             rc.turn(best);
         }
 
-        if (!rc.isMovementReady()) return false;
+        if (!rc.isMovementReady()) {
+            if (rc.canTurn()) {
+                var safe_dir = safe_pose[8];
+                if (!safe_dir[my_dir_ord]) { {% for i in range(8) %}
+                    {% if i %}else {% endif %}if (safe_dir[{{ i }}]) rc.turn(Direction.{{ name[i] }});{% endfor %}
+                }
+            }
+
+            return false;
+        }
 
         if (rc.isActionReady()) {
             if (rc.canTurn()) {
@@ -1307,25 +1319,26 @@ public class Combat {
                 {% if i != 8 %}if (rc.canMove({{ dir }})) {% endif %}{
                     var next = my_loc.add({{ dir }});
                     boolean adj = false;
-                    int sum = 0, min = 10000;
+                    double sum = 0;
+                    long min = 10000;
                     for (int j = n_enemies; --j >= 0; ) {
                         var e_loc = em_infos[j].loc;
                         int dist = next.distanceSquaredTo(e_loc);
                         if (dist < min) {
                             min = dist;
                         }
-                        sum += dist;
+                        sum += Math.sqrt(dist);
                         if (dist <= 2) {
                             var ord = next.directionTo(e_loc).ordinal();
                             var safe_dir = safe_pose[{{ i }}];
                             adj |= safe_dir[ord] || safe_dir[(ord + 1) % 8] || safe_dir[(ord + 7) % 8];
                         }
                     }
-                    long score = sum;
+                    long score = (long) (sum * 100);
                     if (adj) {
                         score += 1L << 61;
                     } else {
-                        score += (10000 - min) << 15;
+                        score += (10000 - min) << 17;
                     }
                     if (safe_loc[{{ i }}]) {
                         score |= 1L << 62;
@@ -1391,14 +1404,15 @@ public class Combat {
                 {% if i != 8 %}if (rc.canMove({{ dir }})) {% endif %}{
                     var next = my_loc.add({{ dir }});
                     boolean adj = false;
-                    int sum = 0, min = 10000;
+                    double sum = 0;
+                    int min = 10000;
                     for (int j = n_enemies; --j >= 0; ) {
                         var e_loc = em_infos[j].loc;
                         int dist = next.distanceSquaredTo(e_loc);
                         if (dist < min) {
                             min = dist;
                         }
-                        sum += dist;
+                        sum += Math.sqrt(dist);
                         if (dist <= 2) {
                             if (dist == 0) {
                                 // ???
@@ -1414,11 +1428,11 @@ public class Combat {
                             }
                         }
                     }
-                    long score = sum;
+                    long score = (long) (sum * 100);
                     if (adj) {
                         score += 1L << 61;
                     } else {
-                        score += (10000 - min) << 15;
+                        score += (10000 - min) << 17;
                     }
                     if (safe_pose[{{ i }}][my_dir_ord]) {
                         score |= 1L << 62;
@@ -1461,18 +1475,19 @@ public class Combat {
                 {% for i in range(9) %}
                 {% if i != 8 %}if (rc.canMove(Direction.{{ name[i] }})) {% endif %}{
                     var next = my_loc.add(Direction.{{ name[i] }});
-                    int sum = 0;
+                    double sum = 0;
                     for (int j = n_enemies; --j >= 0; ) {
                         var e_loc = em_infos[j].loc;
                         int dist = next.distanceSquaredTo(e_loc);
-                        sum += dist;
+                        sum += Math.sqrt(dist);
                     }
+                    int score = (int) (sum * 100);
                     if (safe_loc[{{ i }}]) {
-                        sum |= 1 << 30;
+                        score |= 1 << 30;
                     }
-                    if (sum >= best_score) {
+                    if (score >= best_score) {
                         best = Direction.{{ name[i] }};
-                        best_score = sum;
+                        best_score = score;
                     }
                 }{% endfor %}
 
@@ -1493,6 +1508,7 @@ public class Combat {
                         Movement.raw_move(best);
                     }
 
+                    Unit.debug("a", safe_dir[my_dir_ord]);
                     if (safe_dir[my_dir_ord]) {
                         if (best == Direction.CENTER && rc.getTurningCooldownTurns() < (carrying == null ? 10 : 5)) {
                             Direction best_dir = null;
@@ -1536,18 +1552,19 @@ public class Combat {
                 {% for i in range(9) %}
                 {% if i != 8 %}if (rc.canMove(Direction.{{ name[i] }})) {% endif %}{
                     var next = my_loc.add(Direction.{{ name[i] }});
-                    int sum = 0;
+                    double sum = 0;
                     for (int j = n_enemies; --j >= 0; ) {
                         var e_loc = em_infos[j].loc;
                         int dist = next.distanceSquaredTo(e_loc);
-                        sum += dist;
+                        sum += Math.sqrt(dist);
                     }
+                    int score = (int) (sum * 100);
                     if (safe_pose[{{ i }}][my_dir_ord]) {
-                        sum |= 1 << 30;
+                        score |= 1 << 30;
                     }
-                    if (sum >= best_score) {
+                    if (score >= best_score) {
                         best = Direction.{{ name[i] }};
-                        best_score = sum;
+                        best_score = score;
                     }
                 }{% endfor %}
 
