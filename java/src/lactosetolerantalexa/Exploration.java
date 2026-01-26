@@ -82,26 +82,27 @@ public class Exploration {
         switch (rat_index) {
             case 0:
             case 1:
-            case 6:
-            case 7:
-            case 8:
-            case 9:
             case 10:
                 return Unit.centre;
             case 2:
-            case 4:
+            case 5:
+            case 8:
                 if (W > H) {
                     return new MapLocation(W - 1 - x, y);
                 } else {
                     return new MapLocation(x, H - 1 - y);
                 }
             case 3:
-            case 5:
+            case 6:
+            case 9:
                 if (W > H) {
                     return new MapLocation(x, H - 1 - y);
                 } else {
                     return new MapLocation(W - 1 - x, y);
                 }
+            case 4:
+            case 7:
+                return new MapLocation(W - 1 - x, H - 1 - y);
         }
 
         return null;
