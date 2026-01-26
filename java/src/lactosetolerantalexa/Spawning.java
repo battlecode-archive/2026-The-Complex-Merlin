@@ -17,10 +17,10 @@ public class Spawning {
         MapLocation twice_loc = new MapLocation(loc.x << 1, loc.y << 1);
         MapLocation twice_cat = new MapLocation(cat.x << 1 | 1, cat.y << 1 | 1);
 
-        if (Unit.ally_infos.length >= 4) return;
-        if (Unit.ally_infos.length >= 2
-                && rc.getRoundNum() - last_spawn <= 2 && twice_loc.distanceSquaredTo(twice_cat) >= 24) return;
-
+        if (Unit.ally_infos.length >= 6) return;
+//        if (Unit.ally_infos.length >= 2
+//                && rc.getRoundNum() - last_spawn <= 1 && twice_loc.distanceSquaredTo(twice_cat) >= 24) return;
+        if(rc.getGlobalCheese() - rc.getCurrentRatCost() < 30) return;
 
         int bad_range = 18;
         MapLocation best = null, cur;
@@ -459,19 +459,19 @@ public class Spawning {
         boolean good_to_spawn = false;
         if(cost <= 10 && cheese >= 20) good_to_spawn = true;
         if(cost <= 20 && cheese >= 40) good_to_spawn = true;
-        if(cost <= 30 && cheese >= 200) good_to_spawn = true;
-        if(cost <= 40 && cheese >= 400) good_to_spawn = true;
+        if(cost <= 30 && cheese >= 100) good_to_spawn = true;
+        if(cost <= 40 && cheese >= 200) good_to_spawn = true;
         if (cost > 100) return;
         int num_rounds = rc.getRoundNum();
         for(int i = 0; i < 4; i++) {
-            int budget = Math.max(750, (1875 - (num_rounds)) + (i * 42));
+            int budget = Math.max(750, (1800 - num_rounds) + (i * 50));
             if(cost <= 30 + (i * 10) && cheese >= budget
                     && num_rounds >= 125 + (i * 4)) {
                 good_to_spawn = true;
             }
         }
         for(int i = 4; i <= 12; i++) {
-            int budget = Math.max(750, (1875 - (num_rounds)) + (i * 42));
+            int budget = Math.max(750, (1800 - num_rounds) + (i * 50));
             if(cost <= 30 + (i * 10) && cheese >= budget
                     && num_rounds >= 125 + (i * 4)
                     && Unit.mines.length() > 2 + (i / 2)) {
