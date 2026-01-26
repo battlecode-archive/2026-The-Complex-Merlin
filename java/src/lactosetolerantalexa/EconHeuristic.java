@@ -10,8 +10,10 @@ public class EconHeuristic {
     public static int[] mines_visit_amount = new int[45];
 
     public static int far = 20;
+    public static int extra_far = 45;
 
     public static StringBuilder difficult_locs = new StringBuilder(); // for king
+    public static StringBuilder extra_difficult_locs = new StringBuilder(); // for king
 
     public static void increase_difficulty() {
         for(int i = mines_seen.length(); --i >= 0; ) {

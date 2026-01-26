@@ -28,18 +28,13 @@ public class RatKing {
 //            int y = (hash & 31) << 1;
 //            rc.setIndicatorLine(loc, new MapLocation(x, y), 255, 255, 0);
 //        }
-
-        var mines = Unit.mines;
-        for (int i = mines.length(); --i >= 0;) {
-            int hash = mines.charAt(i);
-            rc.setIndicatorLine(rc.getLocation(), new MapLocation(hash >>> 5 << 1, (hash & 31) << 1), 0, 255, 255);
-        }
-        for (int i = 0; i < EconHeuristic.difficult_locs.length(); i++) {
-            int hash = EconHeuristic.difficult_locs.charAt(i);
-            int x = hash >>> 5 << 1;
-            int y = (hash & 31) << 1;
-            rc.setIndicatorLine(loc, new MapLocation(x, y), 255, 255, 0);
-        }
+//
+//        for (int i = 0; i < EconHeuristic.extra_difficult_locs.length(); i++) {
+//            int hash = EconHeuristic.extra_difficult_locs.charAt(i);
+//            int x = hash >>> 5 << 1;
+//            int y = (hash & 31) << 1;
+//            rc.setIndicatorLine(loc, new MapLocation(x, y), 0, 0, 255);
+//        }
 
         KingSacrifice.update();
 
@@ -94,6 +89,10 @@ public class RatKing {
         }
 
         AttackCat.detect_cats();
+        AttackCat.passive_attack();
+        if(rc.getRoundNum() < Unit.can_place_traps_until_round && rc.getGlobalCheese() > 200) {
+            AttackCat.place_trap_around_cat();
+        }
         if (AttackCat.king_cat_strat(closest_enemy)) {
 
         }
@@ -131,7 +130,14 @@ public class RatKing {
                 Spawning.enemy_defence_spawn(closest_enemy);
             }
         } else {
-            KingMaker.try_make_king();
+            /*if (Unit.num_kings < (rc.getRoundNum() >= 1200 ? 2 : 5) && candidate != null && candidate.distanceSquaredTo(rc.getLocation()) > 100) {
+                Communications.write_loc(candidate, 60);
+            } else */
+            if (MoreKings.right_time() || KingSacrifice.do_sacrifice) {
+                MoreKings.try_make_new_king();
+            } else {
+                rc.writeSharedArray(60, 0);
+            }
 
             if(rc.getRoundNum() > 1900 || KingSacrifice.do_sacrifice) {
                 MapLocation closest_mine = null;

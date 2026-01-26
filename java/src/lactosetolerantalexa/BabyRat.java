@@ -16,6 +16,11 @@ public class BabyRat {
         RobotController rc = Unit.rc;
         MapLocation my_loc = rc.getLocation();
 
+        if(!rc.isCooperation() && Unit.can_place_traps_until_round == 2001) {
+            if(rc.getBackstabbingTeam() == rc.getTeam()) Unit.can_place_traps_until_round = rc.getRoundNum();
+            else Unit.can_place_traps_until_round = rc.getRoundNum() + 100;
+        }
+
         Symmetry.update();
         Communications.read_array();
         SqueakManager.update();
@@ -80,8 +85,8 @@ public class BabyRat {
                 if (cheese_limit < 40) {
                     cheese_limit = 40;
                 }
-                if (cheese_limit > 500) {
-                    cheese_limit = 500;
+                if (cheese_limit > 350) {
+                    cheese_limit = 350;
                 }
             } else {
                 cheese_limit += Math.min(100, (rc.getGlobalCheese() - 2500) / 20);
@@ -121,7 +126,7 @@ public class BabyRat {
 
         int turns_trying = (rc.getRoundNum() - Unit.make_king_start_time);
         float scale = (Unit.W * Unit.H) / (30 * 30);
-        int new_king_radius = (int)(scale * (float)(16 + turns_trying * turns_trying));
+        int new_king_radius = (int)(scale * (float)(64 + turns_trying * turns_trying));
         if(rc.getRoundNum() > 1900) new_king_radius = (int)(scale * (float)(64 + 4 * turns_trying * turns_trying));
         if(rc.getRoundNum() > 1950) new_king_radius = 10000;
 

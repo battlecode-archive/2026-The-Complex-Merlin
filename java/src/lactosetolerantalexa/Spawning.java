@@ -1,7 +1,6 @@
 package lactosetolerantalexa;
 
 import battlecode.common.*;
-import battlecode.world.RobotControllerImpl;
 
 public class Spawning {
     public static int last_spawn;
@@ -18,10 +17,10 @@ public class Spawning {
         MapLocation twice_loc = new MapLocation(loc.x << 1, loc.y << 1);
         MapLocation twice_cat = new MapLocation(cat.x << 1 | 1, cat.y << 1 | 1);
 
-        if (Unit.ally_infos.length >= 4) return;
-        if (Unit.ally_infos.length >= 2
-                && rc.getRoundNum() - last_spawn <= 2 && twice_loc.distanceSquaredTo(twice_cat) >= 24) return;
-
+        if (Unit.ally_infos.length >= 6) return;
+//        if (Unit.ally_infos.length >= 2
+//                && rc.getRoundNum() - last_spawn <= 1 && twice_loc.distanceSquaredTo(twice_cat) >= 24) return;
+        if(rc.getGlobalCheese() - rc.getCurrentRatCost() < 30) return;
 
         int bad_range = 18;
         MapLocation best = null, cur;
@@ -457,20 +456,30 @@ public class Spawning {
         if (!rc.canTurn()) return;
 
         int cost = rc.getCurrentRatCost(), cheese = rc.getGlobalCheese();
-        if (Unit.new_king_location == null || cost > 40 || cheese <= 100) {
-            if (cheese <= switch (cost) {
-                case 10 -> 30;
-                case 20 -> 150;
-                case 30 -> 300;
-                case 40 -> 2100;
-                case 50 -> 2100;
-                case 60 -> 2100;
-                case 70 -> 2100;
-                case 80 -> 2100;
-                case 90 -> 2100;
-                default -> 0x7FFFFFFF;
-            }) return;
+        boolean good_to_spawn = false;
+        if(cost <= 10 && cheese >= 20) good_to_spawn = true;
+        if(cost <= 20 && cheese >= 40) good_to_spawn = true;
+        if(cost <= 30 && cheese >= 100) good_to_spawn = true;
+        if(cost <= 40 && cheese >= 200) good_to_spawn = true;
+        if (cost > 100) return;
+        int num_rounds = rc.getRoundNum();
+        for(int i = 0; i < 4; i++) {
+            int budget = Math.max(750, (1800 - num_rounds) + (i * 50));
+            if(cost <= 30 + (i * 10) && cheese >= budget
+                    && num_rounds >= 125 + (i * 4)) {
+                good_to_spawn = true;
+            }
         }
+        for(int i = 4; i <= 12; i++) {
+            int budget = Math.max(750, (1800 - num_rounds) + (i * 50));
+            if(cost <= 30 + (i * 10) && cheese >= budget
+                    && num_rounds >= 125 + (i * 4)
+                    && Unit.mines.length() > 2 + (i / 2)) {
+                good_to_spawn = true;
+            }
+        }
+        if (rc.getRoundNum() <= 20) good_to_spawn = true;
+        if(!good_to_spawn) return;
 
         int closest = 10000;
         MapLocation best = null, target = Exploration.initial_target(rc.getRoundNum() - 1);

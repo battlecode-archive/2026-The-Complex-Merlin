@@ -133,7 +133,7 @@ public class Communications {
 
                 mines_queue.deleteCharAt(0);
                 ++c;
-                msg = msg << 11 | (c << 1) | (time > EconHeuristic.far ? 1 : 0);
+                msg = msg << 12 | (c << 2) | ((time > EconHeuristic.far ? 1 : 0) << 1) | (time > EconHeuristic.extra_far ? 1 : 0);
             }
             SqueakManager.squeak(msg << 2);
         }
@@ -153,10 +153,11 @@ public class Communications {
             int info = msg.getBytes();
             switch (info & 3) {
                 case 0:
-                    for (info >>= 2; info > 0; info >>>= 11) {
+                    for (info >>= 2; info > 0; info >>>= 12) {
                         if (mines.length() == 45) return;
-                        int difficulty = info & 1;
-                        int hash = (info >> 1) & 1023;
+                        int extra_difficulty = info & 1;
+                        int difficulty = (info >> 1) & 1;
+                        int hash = (info >> 2) & 1023;
                         c = (char) hash;
                         --c;
                         int idx = mines.indexOf(String.valueOf(c));
@@ -164,7 +165,14 @@ public class Communications {
                             rc.writeSharedArray(mines.length(), hash);
                             mines.append(c);
                         }
-                        if(difficulty == 1) {
+                        if(extra_difficulty == 1) {
+                            var extra_difficult_locs = EconHeuristic.extra_difficult_locs;
+                            int idx2 = extra_difficult_locs.indexOf(String.valueOf(c));
+                            if(idx2 == -1) {
+                                extra_difficult_locs.append(c);
+                            }
+                        }
+                        else if(difficulty == 1) {
                             var difficult_locs = EconHeuristic.difficult_locs;
                             int idx2 = difficult_locs.indexOf(String.valueOf(c));
                             if(idx2 == -1) {
