@@ -1,0 +1,33 @@
+package TheComplexMerlin;
+
+public class TileManager {
+    public static long {% for y in range(60) %}{% if y %}, {% endif %}_seen{{ y }}, _dirt{{ y }}, _wall{{ y }}{% endfor %};
+
+    public static long[] get_vision() {
+        var loc = Unit.rc.getLocation();
+        int x = loc.x, y = loc.y;
+        return switch (y) { {% for y in range(60) %}
+            {% if y == 59 %}default{% else %}case {{ y }}{% endif %} -> get_vision_{{ y }}(x);{% endfor %}
+        };
+    }{% for y in range(60) %}
+
+    public static long[] get_vision_{{ y }}(int x) {
+        int shift = x - 4;
+        if (shift >= 0) {
+            return {% if y > 15 %}switch (Unit.H - {{ y }}) { {% set hi = min(4, 59 - y) %}{% for dy in range(hi + 1) %}
+                {% if dy == hi %}default{% else %}case {{ dy + 1}}{% endif %} -> new long[]{ {{ get_vision("seen", y, -4, dy, ">>>") }}, {{ get_vision("dirt", y, -4, dy, ">>>") }}, {{ get_vision("wall", y, -4, dy, ">>>") }} };{% endfor %}
+            }{% else %}new long[]{ {{ get_vision("seen", y, -4, 4, ">>>") }}, {{ get_vision("dirt", y, -4, 4, ">>>") }}, {{ get_vision("wall", y, -4, 4, ">>>") }} }{% endif %};
+        } else {
+            shift *= -1;
+            return {% if y > 15 %}switch (Unit.H - {{ y }}) { {% for dy in range(5) %}
+                {% if dy == 4 %}default{% else %}case {{ dy + 1}}{% endif %} -> new long[]{ {{ get_vision("seen", y, -4, dy, "<<") }}, {{ get_vision("dirt", y, -4, dy, "<<") }}, {{ get_vision("wall", y, -4, dy, "<<") }} };{% endfor %}
+            }{% else %}new long[]{ {{ get_vision("seen", y, -4, 4, "<<") }}, {{ get_vision("dirt", y, -4, 4, "<<") }}, {{ get_vision("wall", y, -4, 4, "<<") }} }{% endif %};
+        }
+    }{% endfor %}
+
+    public static boolean seen(int x, int y) {
+        return switch (y) { {% for y in range(60) %}
+            {% if y == 59 %}default{% else %}case {{ y }}{% endif %} -> (_seen{{ y }} >> x & 1) > 0;{% endfor %}
+        };
+    }
+}

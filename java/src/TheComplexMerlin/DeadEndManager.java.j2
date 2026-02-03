@@ -1,0 +1,33 @@
+package TheComplexMerlin;
+
+public class DeadEndManager {
+    public static void update() {
+        var pass = Unit.pass;
+        var loc = Unit.rc.getLocation();
+        int x = loc.x, y = loc.y;
+        int wall = 0;
+        ++y;
+        if (pass[y].charAt(x) == '3') wall |= 0x1;
+        ++x;
+        if (pass[y].charAt(x) == '3') wall |= 0x2;
+        --y;
+        if (pass[y].charAt(x) == '3') wall |= 0x4;
+        --y;
+        if (y < 0 || pass[y].charAt(x) == '3') wall |= 0x8;
+        --x;
+        if (y < 0 || pass[y].charAt(x) == '3') wall |= 0x10;
+        --x;
+        if (x < 0 || y < 0 || pass[y].charAt(x) == '3') wall |= 0x20;
+        ++y;
+        if (x < 0 || pass[y].charAt(x) == '3') wall |= 0x40;
+        ++y;
+        if (x < 0 || pass[y].charAt(x) == '3') wall |= 0x80;
+
+        switch (wall) { {% for m in DEAD_ENDS %}
+            case {{ m }}:{% endfor %}
+                ++x;
+                --y;
+                pass[y].setCharAt(x, '3');
+        }
+    }
+}
