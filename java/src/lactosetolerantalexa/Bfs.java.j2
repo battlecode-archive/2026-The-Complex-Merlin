@@ -7,12 +7,12 @@ public class Bfs {
     public static long pass_ignore_dirt0, pass_ignore_dirt1, reach_ignore_dirt0, reach_ignore_dirt1;
     public static long pass_greedy0, pass_greedy1, reach_greedy0, reach_greedy1;
     public static long ally0, ally1, enemy0, enemy1, cat0, cat1, king_pass0, king_pass1;
-    public static boolean clear;
+    public static boolean clear;{% for tag in ["_inc", "_exc"] %}
 
-    public static boolean check_king_bad() {
+    public static boolean check_king_bad{{ tag }}() {
         var ally_infos = Unit.ally_infos;
 
-        long pass0 = Bfs.raw_pass0 & ~{{ hex(adj0(0, 0)) }}L, pass1 = Bfs.raw_pass1;
+        long pass0 = Bfs.raw_pass0{% if tag == "_inc" %} & ~{{ hex(adj0(0, 0)) }}L{% endif %}, pass1 = Bfs.raw_pass1;
         var loc = Unit.rc.getLocation();
         int x = loc.x, y = loc.y;
         long r0 = 0, r1 = 0;
@@ -59,7 +59,7 @@ public class Bfs {
         }
 
         return false;
-    }
+    }{% endfor %}
 
     public static long[] compute_mask(StringBuilder locs) {
         MapLocation loc = Unit.rc.getLocation();

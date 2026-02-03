@@ -6,7 +6,7 @@ public class Unit {
     public static RobotController rc;
     public static String indicator = "";
     public static Direction[] directions = Direction.allDirections();
-    public static Nav nav = new VirtualBug2Unrolled();
+    public static Nav nav;
     public static MapInfo[] map_infos;
     public static RobotInfo[] ally_infos, enemy_infos, cat_infos;
     public static RobotInfo enemy_robotinfo;
@@ -50,7 +50,6 @@ public class Unit {
 
     Unit(RobotController rc) throws Exception {
         Unit.rc = rc;
-//        if(rc.getType() == UnitType.RAT_KING) nav = new Bug0Greedy();
         Rng.seed();
         int W = rc.getMapWidth();
         int H = rc.getMapHeight();
@@ -58,17 +57,20 @@ public class Unit {
         Unit.H = H;
         centre = new MapLocation(W / 2, H / 2);
         pass = new StringBuilder[H + 1];
-        String s = "0".repeat(W) + '3';
+        String s = "0".repeat(W) + '4';
         for (int i = H; --i >= 0;) {
             pass[i] = new StringBuilder(s);
         }
-        s = "3".repeat(W + 1);
+        s = "4".repeat(W + 1);
         pass[H] = new StringBuilder(s);
 
         if (rc.getType() == UnitType.BABY_RAT) {
+            nav = new VirtualBug2Unrolled();
             cost_when_born = rc.getCurrentRatCost();
             Exploration.init();
             explore_target = Exploration.initial_target(rc.getRoundNum() - 2);
+        } else {
+            nav = new Bug0Better();
         }
 
         Unit.born_turn = rc.getRoundNum();

@@ -3,7 +3,7 @@ package lactosetolerantalexa;
 import battlecode.common.*;
 
 public class Rng {
-    static int s0 = 1958589714, s1, s2, s3;
+    static int s0 = 1, s1, s2, s3;
 
     /**
      * Call this at the start of each round if you're using mcg, lcg or xorshift<br>

@@ -3,7 +3,9 @@ package lactosetolerantalexa;
 import battlecode.common.*;
 
 public class KingMicro {
-    public static StringBuilder banned = new StringBuilder();
+    public static StringBuilder banned = new StringBuilder(), banned_target = new StringBuilder();
+    public static MapLocation target;
+    public static int expiry;
 
     public static void do_micro() throws GameActionException  {
         RobotController rc = Unit.rc;
@@ -68,7 +70,7 @@ public class KingMicro {
         }
     }
 
-    public static void hill_climb() throws GameActionException {
+    public static void hill_climb() throws Exception {
         RobotController rc = Unit.rc;
         if (!rc.isMovementReady() || Endgame.active()) return;
 
@@ -78,7 +80,7 @@ public class KingMicro {
         char hash = (char) (my_loc.x << 6 | my_loc.y);
         var banned = KingMicro.banned;
         if (banned.indexOf(String.valueOf(hash)) == -1) {
-            if (Bfs.check_king_bad()) {
+            if (Bfs.check_king_bad_inc() && !Bfs.check_king_bad_exc()) {
                 banned.append(hash);
             } else {
                 can_move[8] = true;
@@ -114,18 +116,88 @@ public class KingMicro {
 
         if (sz > 0) {
             Movement.raw_move(dirs[Rng.xss() % sz]);
-        } else if (!can_move[8]) {
-            dirs = new Direction[8];
-            directions = Unit.directions;
+        } else {
+            var mines = Unit.mines;
+            MapLocation[] mine = new MapLocation[mines.length()];
+            int[] dist = new int[mines.length()];
+            for (int i = mines.length(); --i >= 0;) {
+                hash = mines.charAt(i);
+                int x = hash >>> 5 << 1;
+                int y = (hash & 31) << 1;
+                mine[i] = new MapLocation(x, y);
+                dist[i] = my_loc.distanceSquaredTo(mine[i]);
+            }
+
+            Direction best = null;
+            int best_score = 0;
             for (int i = 8; --i >= 0;) {
-                if (can_move[i]) {
-                    dirs[sz++] = directions[i];
+                if (can_move[i]) try_move: {
+                    var next = my_loc.add(directions[i]);
+                    int sum = 0;
+                    for (int j = mines.length(); --j >= 0;) {
+                        int diff = dist[j] - next.distanceSquaredTo(mine[j]);
+                        if (diff < 0) break try_move;
+                        sum += diff;
+                    }
+
+                    if (sum > best_score) {
+                        best = directions[i];
+                        best_score = sum;
+                    }
                 }
             }
-            if (sz > 0) {
-                Movement.raw_move(dirs[Rng.xss() % sz]);
+
+            if (best != null) {
+                rc.move(best);
+                return;
+            }
+
+            if (!can_move[8]) {
+                dirs = new Direction[8];
+                for (int i = 8; --i >= 0; ) {
+                    if (can_move[i]) {
+                        dirs[sz++] = directions[i];
+                    }
+                }
+                if (sz > 0) {
+                    Movement.raw_move(dirs[Rng.xss() % sz]);
+                }
             }
         }
+
+//        if (rc.isMovementReady()) {
+//            if (target != null) {
+//                if (rc.getRoundNum() >= expiry) {
+//                    hash = (char) (target.x >>> 1 << 5 | target.y >>> 1);
+//                    banned_target.append(hash);
+//                    target = null;
+//                }
+//            }
+//
+//            if (target == null) {
+//                var mines = Unit.mines;
+//                int closest = 10000;
+//                for (int i = 0; i < mines.length(); i++) {
+//                    hash = mines.charAt(i);
+//                    if (banned_target.indexOf(String.valueOf(hash)) == -1) {
+//                        int x = hash >>> 5 << 1;
+//                        int y = (hash & 31) << 1;
+//                        var mine = new MapLocation(x, y);
+//                        int dist = my_loc.distanceSquaredTo(mine);
+//                        if (dist < closest) {
+//                            target = mine;
+//                            closest = dist;
+//                        }
+//                    }
+//                }
+//
+//                expiry = rc.getRoundNum() + 100;
+//            }
+//
+//            if (target != null) {
+//                Unit.nav.move(target);
+//            }
+//        }
     }
 
     public static void hunt_cheese() throws Exception {

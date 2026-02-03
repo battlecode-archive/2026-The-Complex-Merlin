@@ -19,7 +19,7 @@ public class MoreKings {
     public static boolean right_time() {
         RobotController rc = Unit.rc;
         int num_kings = Unit.num_kings;
-        if (num_kings == (rc.getRoundNum() >= 1200 ? 2 : 5)) return false;
+        if (num_kings >= (rc.getRoundNum() >= 1200 ? 2 : 5)) return false;
         int turns_left = (2000 - rc.getRoundNum());
         int turns_trying = rc.getRoundNum() - Unit.make_king_start_time;
         if (turns_left < 100 && rc.getGlobalCheese() >= 50) return true;

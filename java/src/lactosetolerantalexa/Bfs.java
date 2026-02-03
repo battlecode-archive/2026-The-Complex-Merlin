@@ -9,10 +9,734 @@ public class Bfs {
     public static long ally0, ally1, enemy0, enemy1, cat0, cat1, king_pass0, king_pass1;
     public static boolean clear;
 
-    public static boolean check_king_bad() {
+    public static boolean check_king_bad_inc() {
         var ally_infos = Unit.ally_infos;
 
         long pass0 = Bfs.raw_pass0 & ~0xe0380e000000000L, pass1 = Bfs.raw_pass1;
+        var loc = Unit.rc.getLocation();
+        int x = loc.x, y = loc.y;
+        long r0 = 0, r1 = 0;
+        int cnt = 0;
+        for (int i = ally_infos.length; --i >= 0;) {
+            loc = ally_infos[i].getLocation();
+            switch (loc.x - x) { 
+                case -4:
+                    switch (loc.y - y) { 
+                        case -4:
+                            r0 = 0x10L;
+                            break;
+                        case -3:
+                            r0 = 0x4000L;
+                            break;
+                        case -2:
+                            r0 = 0x1000000L;
+                            break;
+                        case -1:
+                            r0 = 0x400000000L;
+                            break;
+                        case 0:
+                            r0 = 0x100000000000L;
+                            break;
+                        case 1:
+                            r0 = 0x40000000000000L;
+                            break;
+                        case 2:
+                            r1 = 0x1L;
+                            break;
+                        case 3:
+                            r1 = 0x400L;
+                            break;
+                        case 4:
+                            r1 = 0x100000L;
+                            break;
+                        default:
+                            continue;
+                    }
+                    break;
+                case -3:
+                    switch (loc.y - y) { 
+                        case -4:
+                            r0 = 0x20L;
+                            break;
+                        case -3:
+                            r0 = 0x8000L;
+                            break;
+                        case -2:
+                            r0 = 0x2000000L;
+                            break;
+                        case -1:
+                            r0 = 0x800000000L;
+                            break;
+                        case 0:
+                            r0 = 0x200000000000L;
+                            break;
+                        case 1:
+                            r0 = 0x80000000000000L;
+                            break;
+                        case 2:
+                            r1 = 0x2L;
+                            break;
+                        case 3:
+                            r1 = 0x800L;
+                            break;
+                        case 4:
+                            r1 = 0x200000L;
+                            break;
+                        default:
+                            continue;
+                    }
+                    break;
+                case -2:
+                    switch (loc.y - y) { 
+                        case -4:
+                            r0 = 0x40L;
+                            break;
+                        case -3:
+                            r0 = 0x10000L;
+                            break;
+                        case -2:
+                            r0 = 0x4000000L;
+                            break;
+                        case -1:
+                            r0 = 0x1000000000L;
+                            break;
+                        case 0:
+                            r0 = 0x400000000000L;
+                            break;
+                        case 1:
+                            r0 = 0x100000000000000L;
+                            break;
+                        case 2:
+                            r1 = 0x4L;
+                            break;
+                        case 3:
+                            r1 = 0x1000L;
+                            break;
+                        case 4:
+                            r1 = 0x400000L;
+                            break;
+                        default:
+                            continue;
+                    }
+                    break;
+                case -1:
+                    switch (loc.y - y) { 
+                        case -4:
+                            r0 = 0x80L;
+                            break;
+                        case -3:
+                            r0 = 0x20000L;
+                            break;
+                        case -2:
+                            r0 = 0x8000000L;
+                            break;
+                        case -1:
+                            r0 = 0x2000000000L;
+                            break;
+                        case 0:
+                            r0 = 0x800000000000L;
+                            break;
+                        case 1:
+                            r0 = 0x200000000000000L;
+                            break;
+                        case 2:
+                            r1 = 0x8L;
+                            break;
+                        case 3:
+                            r1 = 0x2000L;
+                            break;
+                        case 4:
+                            r1 = 0x800000L;
+                            break;
+                        default:
+                            continue;
+                    }
+                    break;
+                case 0:
+                    switch (loc.y - y) { 
+                        case -4:
+                            r0 = 0x100L;
+                            break;
+                        case -3:
+                            r0 = 0x40000L;
+                            break;
+                        case -2:
+                            r0 = 0x10000000L;
+                            break;
+                        case -1:
+                            r0 = 0x4000000000L;
+                            break;
+                        case 0:
+                            r0 = 0x1000000000000L;
+                            break;
+                        case 1:
+                            r0 = 0x400000000000000L;
+                            break;
+                        case 2:
+                            r1 = 0x10L;
+                            break;
+                        case 3:
+                            r1 = 0x4000L;
+                            break;
+                        case 4:
+                            r1 = 0x1000000L;
+                            break;
+                        default:
+                            continue;
+                    }
+                    break;
+                case 1:
+                    switch (loc.y - y) { 
+                        case -4:
+                            r0 = 0x200L;
+                            break;
+                        case -3:
+                            r0 = 0x80000L;
+                            break;
+                        case -2:
+                            r0 = 0x20000000L;
+                            break;
+                        case -1:
+                            r0 = 0x8000000000L;
+                            break;
+                        case 0:
+                            r0 = 0x2000000000000L;
+                            break;
+                        case 1:
+                            r0 = 0x800000000000000L;
+                            break;
+                        case 2:
+                            r1 = 0x20L;
+                            break;
+                        case 3:
+                            r1 = 0x8000L;
+                            break;
+                        case 4:
+                            r1 = 0x2000000L;
+                            break;
+                        default:
+                            continue;
+                    }
+                    break;
+                case 2:
+                    switch (loc.y - y) { 
+                        case -4:
+                            r0 = 0x400L;
+                            break;
+                        case -3:
+                            r0 = 0x100000L;
+                            break;
+                        case -2:
+                            r0 = 0x40000000L;
+                            break;
+                        case -1:
+                            r0 = 0x10000000000L;
+                            break;
+                        case 0:
+                            r0 = 0x4000000000000L;
+                            break;
+                        case 1:
+                            r0 = 0x1000000000000000L;
+                            break;
+                        case 2:
+                            r1 = 0x40L;
+                            break;
+                        case 3:
+                            r1 = 0x10000L;
+                            break;
+                        case 4:
+                            r1 = 0x4000000L;
+                            break;
+                        default:
+                            continue;
+                    }
+                    break;
+                case 3:
+                    switch (loc.y - y) { 
+                        case -4:
+                            r0 = 0x800L;
+                            break;
+                        case -3:
+                            r0 = 0x200000L;
+                            break;
+                        case -2:
+                            r0 = 0x80000000L;
+                            break;
+                        case -1:
+                            r0 = 0x20000000000L;
+                            break;
+                        case 0:
+                            r0 = 0x8000000000000L;
+                            break;
+                        case 1:
+                            r0 = 0x2000000000000000L;
+                            break;
+                        case 2:
+                            r1 = 0x80L;
+                            break;
+                        case 3:
+                            r1 = 0x20000L;
+                            break;
+                        case 4:
+                            r1 = 0x8000000L;
+                            break;
+                        default:
+                            continue;
+                    }
+                    break;
+                case 4:
+                    switch (loc.y - y) { 
+                        case -4:
+                            r0 = 0x1000L;
+                            break;
+                        case -3:
+                            r0 = 0x400000L;
+                            break;
+                        case -2:
+                            r0 = 0x100000000L;
+                            break;
+                        case -1:
+                            r0 = 0x40000000000L;
+                            break;
+                        case 0:
+                            r0 = 0x10000000000000L;
+                            break;
+                        case 1:
+                            r0 = 0x4000000000000000L;
+                            break;
+                        case 2:
+                            r1 = 0x100L;
+                            break;
+                        case 3:
+                            r1 = 0x40000L;
+                            break;
+                        case 4:
+                            r1 = 0x10000000L;
+                            break;
+                        default:
+                            continue;
+                    }
+                    break;
+                default:
+                    continue;
+            }
+            ++cnt;
+        }
+
+        if (cnt <= 1) return false;
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & pass1;
+        r0 = (r0 << 10 | r0) & pass0;
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & pass1;
+        r0 = (r0 << 10 | r0) & pass0;
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & pass1;
+        r0 = (r0 << 10 | r0) & pass0;
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & pass1;
+        r0 = (r0 << 10 | r0) & pass0;
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & pass1;
+        r0 = (r0 << 10 | r0) & pass0;
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & pass1;
+        r0 = (r0 << 10 | r0) & pass0;
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & pass1;
+        r0 = (r0 << 10 | r0) & pass0;
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & pass1;
+        r0 = (r0 << 10 | r0) & pass0;
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & pass1;
+        r0 = (r0 << 10 | r0) & pass0;
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & pass1;
+        r0 = (r0 << 10 | r0) & pass0;
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & pass1;
+        r0 = (r0 << 10 | r0) & pass0;
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & pass1;
+        r0 = (r0 << 10 | r0) & pass0;
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & pass1;
+        r0 = (r0 << 10 | r0) & pass0;
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & pass1;
+        r0 = (r0 << 10 | r0) & pass0;
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & pass1;
+        r0 = (r0 << 10 | r0) & pass0;
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & pass1;
+        r0 = (r0 << 10 | r0) & pass0;
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & pass1;
+        r0 = (r0 << 10 | r0) & pass0;
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & pass1;
+        r0 = (r0 << 10 | r0) & pass0;
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & pass1;
+        r0 = (r0 << 10 | r0) & pass0;
+
+        r0 |= r0 << 1 | r0 >> 1;
+        r1 |= r1 << 1 | r1 >> 1;
+        r0 |= (r0 >>> 10) | (r1 << 54);
+        r1 = (r1 >>> 10 | r1 | r1 << 10 | r0 >>> 54) & pass1;
+        r0 = (r0 << 10 | r0) & pass0;
+
+        for (int i = ally_infos.length; --i >= 0;) {
+            loc = ally_infos[i].getLocation();
+            switch (loc.x - x) { 
+                case -4:
+                    switch (loc.y - y) { 
+                        case -4:
+                            if ((r0 & 0x10L) == 0) return true;
+                            break;
+                        case -3:
+                            if ((r0 & 0x4000L) == 0) return true;
+                            break;
+                        case -2:
+                            if ((r0 & 0x1000000L) == 0) return true;
+                            break;
+                        case -1:
+                            if ((r0 & 0x400000000L) == 0) return true;
+                            break;
+                        case 0:
+                            if ((r0 & 0x100000000000L) == 0) return true;
+                            break;
+                        case 1:
+                            if ((r0 & 0x40000000000000L) == 0) return true;
+                            break;
+                        case 2:
+                            if ((r1 & 0x1L) == 0) return true;
+                            break;
+                        case 3:
+                            if ((r1 & 0x400L) == 0) return true;
+                            break;
+                        case 4:
+                            if ((r1 & 0x100000L) == 0) return true;
+                            break;
+                    }
+                    break;
+                case -3:
+                    switch (loc.y - y) { 
+                        case -4:
+                            if ((r0 & 0x20L) == 0) return true;
+                            break;
+                        case -3:
+                            if ((r0 & 0x8000L) == 0) return true;
+                            break;
+                        case -2:
+                            if ((r0 & 0x2000000L) == 0) return true;
+                            break;
+                        case -1:
+                            if ((r0 & 0x800000000L) == 0) return true;
+                            break;
+                        case 0:
+                            if ((r0 & 0x200000000000L) == 0) return true;
+                            break;
+                        case 1:
+                            if ((r0 & 0x80000000000000L) == 0) return true;
+                            break;
+                        case 2:
+                            if ((r1 & 0x2L) == 0) return true;
+                            break;
+                        case 3:
+                            if ((r1 & 0x800L) == 0) return true;
+                            break;
+                        case 4:
+                            if ((r1 & 0x200000L) == 0) return true;
+                            break;
+                    }
+                    break;
+                case -2:
+                    switch (loc.y - y) { 
+                        case -4:
+                            if ((r0 & 0x40L) == 0) return true;
+                            break;
+                        case -3:
+                            if ((r0 & 0x10000L) == 0) return true;
+                            break;
+                        case -2:
+                            if ((r0 & 0x4000000L) == 0) return true;
+                            break;
+                        case -1:
+                            if ((r0 & 0x1000000000L) == 0) return true;
+                            break;
+                        case 0:
+                            if ((r0 & 0x400000000000L) == 0) return true;
+                            break;
+                        case 1:
+                            if ((r0 & 0x100000000000000L) == 0) return true;
+                            break;
+                        case 2:
+                            if ((r1 & 0x4L) == 0) return true;
+                            break;
+                        case 3:
+                            if ((r1 & 0x1000L) == 0) return true;
+                            break;
+                        case 4:
+                            if ((r1 & 0x400000L) == 0) return true;
+                            break;
+                    }
+                    break;
+                case -1:
+                    switch (loc.y - y) { 
+                        case -4:
+                            if ((r0 & 0x80L) == 0) return true;
+                            break;
+                        case -3:
+                            if ((r0 & 0x20000L) == 0) return true;
+                            break;
+                        case -2:
+                            if ((r0 & 0x8000000L) == 0) return true;
+                            break;
+                        case -1:
+                            if ((r0 & 0x2000000000L) == 0) return true;
+                            break;
+                        case 0:
+                            if ((r0 & 0x800000000000L) == 0) return true;
+                            break;
+                        case 1:
+                            if ((r0 & 0x200000000000000L) == 0) return true;
+                            break;
+                        case 2:
+                            if ((r1 & 0x8L) == 0) return true;
+                            break;
+                        case 3:
+                            if ((r1 & 0x2000L) == 0) return true;
+                            break;
+                        case 4:
+                            if ((r1 & 0x800000L) == 0) return true;
+                            break;
+                    }
+                    break;
+                case 0:
+                    switch (loc.y - y) { 
+                        case -4:
+                            if ((r0 & 0x100L) == 0) return true;
+                            break;
+                        case -3:
+                            if ((r0 & 0x40000L) == 0) return true;
+                            break;
+                        case -2:
+                            if ((r0 & 0x10000000L) == 0) return true;
+                            break;
+                        case -1:
+                            if ((r0 & 0x4000000000L) == 0) return true;
+                            break;
+                        case 0:
+                            if ((r0 & 0x1000000000000L) == 0) return true;
+                            break;
+                        case 1:
+                            if ((r0 & 0x400000000000000L) == 0) return true;
+                            break;
+                        case 2:
+                            if ((r1 & 0x10L) == 0) return true;
+                            break;
+                        case 3:
+                            if ((r1 & 0x4000L) == 0) return true;
+                            break;
+                        case 4:
+                            if ((r1 & 0x1000000L) == 0) return true;
+                            break;
+                    }
+                    break;
+                case 1:
+                    switch (loc.y - y) { 
+                        case -4:
+                            if ((r0 & 0x200L) == 0) return true;
+                            break;
+                        case -3:
+                            if ((r0 & 0x80000L) == 0) return true;
+                            break;
+                        case -2:
+                            if ((r0 & 0x20000000L) == 0) return true;
+                            break;
+                        case -1:
+                            if ((r0 & 0x8000000000L) == 0) return true;
+                            break;
+                        case 0:
+                            if ((r0 & 0x2000000000000L) == 0) return true;
+                            break;
+                        case 1:
+                            if ((r0 & 0x800000000000000L) == 0) return true;
+                            break;
+                        case 2:
+                            if ((r1 & 0x20L) == 0) return true;
+                            break;
+                        case 3:
+                            if ((r1 & 0x8000L) == 0) return true;
+                            break;
+                        case 4:
+                            if ((r1 & 0x2000000L) == 0) return true;
+                            break;
+                    }
+                    break;
+                case 2:
+                    switch (loc.y - y) { 
+                        case -4:
+                            if ((r0 & 0x400L) == 0) return true;
+                            break;
+                        case -3:
+                            if ((r0 & 0x100000L) == 0) return true;
+                            break;
+                        case -2:
+                            if ((r0 & 0x40000000L) == 0) return true;
+                            break;
+                        case -1:
+                            if ((r0 & 0x10000000000L) == 0) return true;
+                            break;
+                        case 0:
+                            if ((r0 & 0x4000000000000L) == 0) return true;
+                            break;
+                        case 1:
+                            if ((r0 & 0x1000000000000000L) == 0) return true;
+                            break;
+                        case 2:
+                            if ((r1 & 0x40L) == 0) return true;
+                            break;
+                        case 3:
+                            if ((r1 & 0x10000L) == 0) return true;
+                            break;
+                        case 4:
+                            if ((r1 & 0x4000000L) == 0) return true;
+                            break;
+                    }
+                    break;
+                case 3:
+                    switch (loc.y - y) { 
+                        case -4:
+                            if ((r0 & 0x800L) == 0) return true;
+                            break;
+                        case -3:
+                            if ((r0 & 0x200000L) == 0) return true;
+                            break;
+                        case -2:
+                            if ((r0 & 0x80000000L) == 0) return true;
+                            break;
+                        case -1:
+                            if ((r0 & 0x20000000000L) == 0) return true;
+                            break;
+                        case 0:
+                            if ((r0 & 0x8000000000000L) == 0) return true;
+                            break;
+                        case 1:
+                            if ((r0 & 0x2000000000000000L) == 0) return true;
+                            break;
+                        case 2:
+                            if ((r1 & 0x80L) == 0) return true;
+                            break;
+                        case 3:
+                            if ((r1 & 0x20000L) == 0) return true;
+                            break;
+                        case 4:
+                            if ((r1 & 0x8000000L) == 0) return true;
+                            break;
+                    }
+                    break;
+                case 4:
+                    switch (loc.y - y) { 
+                        case -4:
+                            if ((r0 & 0x1000L) == 0) return true;
+                            break;
+                        case -3:
+                            if ((r0 & 0x400000L) == 0) return true;
+                            break;
+                        case -2:
+                            if ((r0 & 0x100000000L) == 0) return true;
+                            break;
+                        case -1:
+                            if ((r0 & 0x40000000000L) == 0) return true;
+                            break;
+                        case 0:
+                            if ((r0 & 0x10000000000000L) == 0) return true;
+                            break;
+                        case 1:
+                            if ((r0 & 0x4000000000000000L) == 0) return true;
+                            break;
+                        case 2:
+                            if ((r1 & 0x100L) == 0) return true;
+                            break;
+                        case 3:
+                            if ((r1 & 0x40000L) == 0) return true;
+                            break;
+                        case 4:
+                            if ((r1 & 0x10000000L) == 0) return true;
+                            break;
+                    }
+                    break;
+            }
+        }
+
+        return false;
+    }
+
+    public static boolean check_king_bad_exc() {
+        var ally_infos = Unit.ally_infos;
+
+        long pass0 = Bfs.raw_pass0, pass1 = Bfs.raw_pass1;
         var loc = Unit.rc.getLocation();
         int x = loc.x, y = loc.y;
         long r0 = 0, r1 = 0;

@@ -284,6 +284,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -307,7 +314,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         --y;
@@ -330,7 +351,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         --y;
@@ -353,7 +388,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         ++x;
@@ -376,7 +425,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         ++x;
@@ -399,7 +462,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         ++y;
@@ -422,6 +499,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -447,6 +531,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -470,6 +561,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -493,7 +591,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         --y;
@@ -516,7 +628,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         --y;
@@ -539,7 +665,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         ++x;
@@ -562,7 +702,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         ++x;
@@ -585,7 +739,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                     break;
@@ -610,6 +778,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -633,6 +808,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -656,6 +838,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -679,7 +868,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         --y;
@@ -702,7 +905,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         --y;
@@ -725,7 +942,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         ++x;
@@ -748,7 +979,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                     break;
@@ -773,7 +1018,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         ++y;
@@ -796,6 +1055,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -819,6 +1085,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -842,6 +1115,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -865,7 +1145,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         --y;
@@ -888,7 +1182,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         --y;
@@ -911,7 +1219,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                     break;
@@ -936,7 +1258,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         ++x;
@@ -959,7 +1295,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         ++y;
@@ -982,6 +1332,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -1005,6 +1362,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -1028,6 +1392,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -1051,7 +1422,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         --y;
@@ -1074,7 +1459,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                     break;
@@ -1099,7 +1498,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         ++x;
@@ -1122,7 +1535,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         ++x;
@@ -1145,7 +1572,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         ++y;
@@ -1168,6 +1609,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -1191,6 +1639,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -1214,6 +1669,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -1237,7 +1699,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                     break;
@@ -1262,7 +1738,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         --y;
@@ -1285,7 +1775,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         ++x;
@@ -1308,7 +1812,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         ++x;
@@ -1331,7 +1849,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         ++y;
@@ -1354,6 +1886,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -1377,6 +1916,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -1400,6 +1946,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -1425,7 +1978,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         --y;
@@ -1448,7 +2015,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         --y;
@@ -1471,7 +2052,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         ++x;
@@ -1494,7 +2089,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         ++x;
@@ -1517,7 +2126,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         ++y;
@@ -1540,6 +2163,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -1563,6 +2193,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -1590,6 +2227,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -1613,6 +2257,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -1636,6 +2287,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -1659,7 +2317,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         --x;
@@ -1682,7 +2354,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         --x;
@@ -1705,7 +2391,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         ++y;
@@ -1728,7 +2428,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                     break;
@@ -1753,6 +2467,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -1776,6 +2497,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -1799,7 +2527,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         --x;
@@ -1822,7 +2564,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         --x;
@@ -1845,7 +2601,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         ++y;
@@ -1868,7 +2638,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         ++y;
@@ -1891,7 +2675,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                     break;
@@ -1916,6 +2714,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -1939,7 +2744,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         --x;
@@ -1962,7 +2781,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         --x;
@@ -1985,7 +2818,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         ++y;
@@ -2008,7 +2855,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         ++y;
@@ -2031,7 +2892,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         ++x;
@@ -2054,6 +2929,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -2079,7 +2961,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         --x;
@@ -2102,7 +2998,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         --x;
@@ -2125,7 +3035,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         ++y;
@@ -2148,7 +3072,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         ++y;
@@ -2171,7 +3109,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         ++x;
@@ -2194,6 +3146,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -2217,6 +3176,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -2242,7 +3208,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         --x;
@@ -2265,7 +3245,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         ++y;
@@ -2288,7 +3282,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         ++y;
@@ -2311,7 +3319,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         ++x;
@@ -2334,6 +3356,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -2357,6 +3386,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -2380,6 +3416,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -2405,7 +3448,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         ++y;
@@ -2428,7 +3485,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         ++y;
@@ -2451,7 +3522,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         ++x;
@@ -2474,6 +3559,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -2497,6 +3589,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -2520,6 +3619,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -2543,7 +3649,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                     break;
@@ -2568,7 +3688,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         ++y;
@@ -2591,7 +3725,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         ++x;
@@ -2614,6 +3762,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -2637,6 +3792,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -2660,6 +3822,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -2683,7 +3852,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         --x;
@@ -2706,7 +3889,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                     break;
@@ -2731,7 +3928,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         ++x;
@@ -2754,6 +3965,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -2777,6 +3995,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -2800,6 +4025,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -2823,7 +4055,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         --x;
@@ -2846,7 +4092,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         --x;
@@ -2869,7 +4129,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                     break;}
@@ -5277,6 +6551,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -5301,7 +6582,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         --y;
@@ -5325,7 +6620,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         --y;
@@ -5349,7 +6658,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         ++x;
@@ -5373,7 +6696,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         ++x;
@@ -5397,7 +6734,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         ++y;
@@ -5421,6 +6772,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -5447,6 +6805,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -5471,6 +6836,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -5495,7 +6867,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         --y;
@@ -5519,7 +6905,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         --y;
@@ -5543,7 +6943,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         ++x;
@@ -5567,7 +6981,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         ++x;
@@ -5591,7 +7019,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                     break;
@@ -5617,6 +7059,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -5641,6 +7090,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -5665,6 +7121,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -5689,7 +7152,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         --y;
@@ -5713,7 +7190,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         --y;
@@ -5737,7 +7228,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         ++x;
@@ -5761,7 +7266,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                     break;
@@ -5787,7 +7306,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         ++y;
@@ -5811,6 +7344,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -5835,6 +7375,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -5859,6 +7406,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -5883,7 +7437,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         --y;
@@ -5907,7 +7475,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         --y;
@@ -5931,7 +7513,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                     break;
@@ -5957,7 +7553,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         ++x;
@@ -5981,7 +7591,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         ++y;
@@ -6005,6 +7629,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -6029,6 +7660,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -6053,6 +7691,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -6077,7 +7722,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         --y;
@@ -6101,7 +7760,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                     break;
@@ -6127,7 +7800,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         ++x;
@@ -6151,7 +7838,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         ++x;
@@ -6175,7 +7876,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         ++y;
@@ -6199,6 +7914,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -6223,6 +7945,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -6247,6 +7976,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -6271,7 +8007,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                     break;
@@ -6297,7 +8047,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         --y;
@@ -6321,7 +8085,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         ++x;
@@ -6345,7 +8123,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         ++x;
@@ -6369,7 +8161,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         ++y;
@@ -6393,6 +8199,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -6417,6 +8230,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -6441,6 +8261,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -6467,7 +8294,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         --y;
@@ -6491,7 +8332,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         --y;
@@ -6515,7 +8370,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         ++x;
@@ -6539,7 +8408,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         ++x;
@@ -6563,7 +8446,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = false;
+                            continue loop;
                         }
                     
                         ++y;
@@ -6587,6 +8484,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -6611,6 +8515,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = false;
+                                    continue loop;
                             }
                         }
                     
@@ -6639,6 +8550,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -6663,6 +8581,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -6687,6 +8612,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -6711,7 +8643,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         --x;
@@ -6735,7 +8681,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         --x;
@@ -6759,7 +8719,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         ++y;
@@ -6783,7 +8757,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                     break;
@@ -6809,6 +8797,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -6833,6 +8828,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -6857,7 +8859,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         --x;
@@ -6881,7 +8897,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         --x;
@@ -6905,7 +8935,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         ++y;
@@ -6929,7 +8973,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         ++y;
@@ -6953,7 +9011,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                     break;
@@ -6979,6 +9051,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -7003,7 +9082,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         --x;
@@ -7027,7 +9120,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         --x;
@@ -7051,7 +9158,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         ++y;
@@ -7075,7 +9196,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         ++y;
@@ -7099,7 +9234,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         ++x;
@@ -7123,6 +9272,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -7149,7 +9305,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         --x;
@@ -7173,7 +9343,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         --x;
@@ -7197,7 +9381,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         ++y;
@@ -7221,7 +9419,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         ++y;
@@ -7245,7 +9457,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         ++x;
@@ -7269,6 +9495,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -7293,6 +9526,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -7319,7 +9559,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         --x;
@@ -7343,7 +9597,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         ++y;
@@ -7367,7 +9635,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         ++y;
@@ -7391,7 +9673,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         ++x;
@@ -7415,6 +9711,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -7439,6 +9742,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -7463,6 +9773,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -7489,7 +9806,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         ++y;
@@ -7513,7 +9844,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         ++y;
@@ -7537,7 +9882,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         ++x;
@@ -7561,6 +9920,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -7585,6 +9951,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -7609,6 +9982,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -7633,7 +10013,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                     break;
@@ -7659,7 +10053,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         ++y;
@@ -7683,7 +10091,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         ++x;
@@ -7707,6 +10129,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -7731,6 +10160,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -7755,6 +10191,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -7779,7 +10222,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         --x;
@@ -7803,7 +10260,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                     break;
@@ -7829,7 +10300,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         ++x;
@@ -7853,6 +10338,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -7877,6 +10369,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -7901,6 +10400,13 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
                         }
                     
@@ -7925,7 +10431,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         --x;
@@ -7949,7 +10469,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                         --x;
@@ -7973,7 +10507,21 @@ public class VirtualBug2Unrolled implements Nav{
                                     path.append((char) x);
                                     path.append((char) y);
                                     break dir_switch;
+                                case '4':
+                                    if (!start.equals(loc)) {
+                                        locs[len] = locs[len - 2];
+                                        ++this.len;
+                                    }
+                                    turn = true;
+                                    continue loop;
                             }
+                        } else {
+                            if (!start.equals(loc)) {
+                                locs[len] = locs[len - 2];
+                                ++this.len;
+                            }
+                            turn = true;
+                            continue loop;
                         }
                     
                     break;}
